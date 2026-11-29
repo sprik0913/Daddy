@@ -44,6 +44,8 @@ function mergeData(local, remote) {
   for (const [id, c] of Object.entries(remote.memory?.cards || {})) { const l = local.memory.cards[id]; if (!l || (c.last || 0) > (l.last || 0)) local.memory.cards[id] = c; }
   const cust = new Set(local.memory.custom.map((c) => c.id)); for (const c of remote.memory?.custom || []) if (!cust.has(c.id)) local.memory.custom.push(c);
   for (const [n, p] of Object.entries(remote.dayParts || {})) local.dayParts[n] = { ...p, ...(local.dayParts[n] || {}) };
+  for (const k of ['log', 'checkins', 'dailyMissions', 'reflections']) { local[k] ||= {}; for (const [d, v] of Object.entries(remote[k] || {})) local[k][d] = typeof v === 'object' && v ? { ...v, ...(local[k][d] || {}) } : (local[k][d] ?? v); }
+  local.challenges ||= {}; for (const [id, c] of Object.entries(remote.challenges || {})) { const l = local.challenges[id]; local.challenges[id] = !l ? c : { ...c, ...l, days: { ...(c.days || {}), ...(l.days || {}) }, done: l.done || c.done }; }
   if ((remote.updated || 0) > (local.updated || 0)) { local.prefs = { ...local.prefs, ...(remote.prefs || {}) }; local.readerPos = remote.readerPos || local.readerPos; }
   local.seenAch = [...new Set([...(local.seenAch || []), ...(remote.seenAch || [])])];
   local.onboarded = local.onboarded || !!remote.onboarded;

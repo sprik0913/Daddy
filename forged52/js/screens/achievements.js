@@ -9,19 +9,38 @@ const prayerDays = () => Object.values(store.st.dayParts).filter((p) => p.prayer
 const brotherhood = () => +(localStorage.getItem('forged.crewActs') || 0);
 const stewardDone = () => [21, 22, 23, 24].every((w) => store.missions.has(w));
 
+const challengeDone = (id) => !!store.st.challenges?.[id]?.done;
+const challengesDone = () => Object.values(store.st.challenges || {}).filter((c) => c.done).length;
+// New Testament chapters read, from the plan days actually completed
+function ntRead() {
+  const nt = new Set(P.CANON.slice(39).map(([u]) => u)); const got = new Set(); let total = 0;
+  P.CANON.slice(39).forEach(([, , n]) => { total += n; });
+  for (const n of store.done) if (n >= 1 && n <= 364) for (const c of P.parseRef(P.reading(D.plans, store.route, n).ref)) if (nt.has(c.usfm)) got.add(c.usfm + '.' + c.ch);
+  return [got.size, total];
+}
+
+// Milestones mark faithfulness over time. None is streak-based, so a missed day never takes one away.
 export const ACHIEVEMENTS = [
-  { id: 'first-fire', name: 'First Fire', desc: 'Completed your first reading.', shape: 'shield', glyph: 'flame', test: () => store.done.size >= 1, prog: () => [Math.min(store.done.size, 1), 1] },
-  { id: 'foundation', name: 'The Foundation', desc: 'Completed your first full week.', shape: 'shield', glyph: 'stone', test: () => weeksComplete() >= 1, prog: () => [Math.min(weeksComplete(), 1), 1] },
-  { id: 'forged', name: 'Forged', desc: '30 days of Scripture read.', shape: 'round', glyph: 'anvil', test: () => store.done.size >= 30, prog: () => [Math.min(store.done.size, 30), 30] },
-  { id: 'faithful', name: 'Faithful', desc: '90 days of Scripture read.', shape: 'round', glyph: 'cross', test: () => store.done.size >= 90, prog: () => [Math.min(store.done.size, 90), 90] },
-  { id: 'watchman', name: 'The Watchman', desc: '30 times in prayer.', shape: 'shield', glyph: 'tower', test: () => prayerDays() >= 30, prog: () => [Math.min(prayerDays(), 30), 30] },
-  { id: 'steward', name: 'The Steward', desc: 'Completed the Steward missions (weeks 21–24).', shape: 'diamond', glyph: 'key', test: stewardDone, prog: () => [[21, 22, 23, 24].filter((w) => store.missions.has(w)).length, 4] },
-  { id: 'iron-brother', name: 'Iron Brother', desc: '10 acts of brotherhood: posts, prayers and encouragement in your crew.', shape: 'diamond', glyph: 'swords', test: () => brotherhood() >= 10, prog: () => [Math.min(brotherhood(), 10), 10] },
-  { id: 'servant', name: 'The Servant', desc: '12 weekly missions completed.', shape: 'round', glyph: 'towel', test: () => store.missions.size >= 12, prog: () => [Math.min(store.missions.size, 12), 12] },
-  { id: 'halfway', name: 'The Halfway Mark', desc: '26 weeks of readings completed.', shape: 'shield', glyph: 'half', test: () => store.done.size >= 182, prog: () => [Math.min(store.done.size, 182), 182] },
-  { id: 'finisher', name: 'The Finisher', desc: 'All 52 weeks completed.', shape: 'shield', glyph: 'crown', test: () => weeksComplete() >= 52, prog: () => [weeksComplete(), 52] },
-  { id: 'the-word', name: 'The Word', desc: 'The entire Bible reading plan completed.', shape: 'round', glyph: 'book', test: () => store.done.size >= 364, prog: () => [store.done.size, 364] },
+  { id: 'first-fire', name: 'First Spark', desc: 'Completed your first reading.', shape: 'shield', glyph: 'flame', metal: 'copper', test: () => store.done.size >= 1, prog: () => [Math.min(store.done.size, 1), 1] },
+  { id: 'first-week', name: 'First Fire', desc: 'Seven days of Scripture read.', shape: 'shield', glyph: 'flame', metal: 'copper', test: () => store.done.size >= 7, prog: () => [Math.min(store.done.size, 7), 7] },
+  { id: 'foundation', name: 'The Foundation', desc: 'Completed your first full week.', shape: 'shield', glyph: 'stone', metal: 'bronze', test: () => weeksComplete() >= 1, prog: () => [Math.min(weeksComplete(), 1), 1] },
+  { id: 'forged', name: 'Forged', desc: '30 days of Scripture read.', shape: 'round', glyph: 'anvil', metal: 'bronze', test: () => store.done.size >= 30, prog: () => [Math.min(store.done.size, 30), 30] },
+  { id: 'faithful', name: 'Steadfast', desc: '90 days of Scripture read.', shape: 'round', glyph: 'cross', metal: 'gold', test: () => store.done.size >= 90, prog: () => [Math.min(store.done.size, 90), 90] },
+  { id: 'unshaken', name: 'Unshaken', desc: '180 days of Scripture read.', shape: 'round', glyph: 'mountain', metal: 'gold', test: () => store.done.size >= 180, prog: () => [Math.min(store.done.size, 180), 180] },
+  { id: 'word-warrior', name: 'Word Warrior', desc: 'Every chapter of the New Testament read in your plan.', shape: 'diamond', glyph: 'sword', metal: 'emerald', test: () => { const [a, b] = ntRead(); return a >= b; }, prog: ntRead },
+  { id: 'watchman', name: 'Prayer Warrior', desc: '30 times in prayer.', shape: 'shield', glyph: 'tower', metal: 'slate', test: () => prayerDays() >= 30, prog: () => [Math.min(prayerDays(), 30), 30] },
+  { id: 'steward', name: 'The Steward', desc: 'Completed the Steward missions (weeks 21–24).', shape: 'diamond', glyph: 'key', metal: 'bronze', test: stewardDone, prog: () => [[21, 22, 23, 24].filter((w) => store.missions.has(w)).length, 4] },
+  { id: 'iron-brother', name: 'Iron Brother', desc: '10 acts of brotherhood: posts, prayers and encouragement in your crew.', shape: 'diamond', glyph: 'swords', metal: 'gold', test: () => brotherhood() >= 10, prog: () => [Math.min(brotherhood(), 10), 10] },
+  { id: 'iron-sharpens', name: 'Iron Sharpens Iron', desc: 'Completed the Iron Sharpens Iron challenge.', shape: 'diamond', glyph: 'swords', metal: 'gold', test: () => challengeDone('iron-sharpens-iron'), prog: () => [challengeDone('iron-sharpens-iron') ? 1 : 0, 1] },
+  { id: 'faithful-father', name: 'Faithful Father', desc: 'Completed a fatherhood challenge.', shape: 'shield', glyph: 'home', metal: 'emerald', test: () => challengeDone('intentional-father'), prog: () => [challengeDone('intentional-father') ? 1 : 0, 1] },
+  { id: 'servant-leader', name: 'Servant Leader', desc: 'Completed a leadership challenge.', shape: 'shield', glyph: 'towel', metal: 'copper', test: () => challengeDone('unto-the-lord'), prog: () => [challengeDone('unto-the-lord') ? 1 : 0, 1] },
+  { id: 'forge-three', name: 'Tempered', desc: 'Completed three challenges in The Forge.', shape: 'round', glyph: 'anvil', metal: 'copper', test: () => challengesDone() >= 3, prog: () => [Math.min(challengesDone(), 3), 3] },
+  { id: 'servant', name: 'The Servant', desc: '12 weekly missions completed.', shape: 'round', glyph: 'towel', metal: 'bronze', test: () => store.missions.size >= 12, prog: () => [Math.min(store.missions.size, 12), 12] },
+  { id: 'halfway', name: 'The Halfway Mark', desc: '26 weeks of readings completed.', shape: 'shield', glyph: 'half', metal: 'gold', test: () => store.done.size >= 182, prog: () => [Math.min(store.done.size, 182), 182] },
+  { id: 'the-word', name: 'The Word', desc: 'The entire Bible reading plan completed.', shape: 'round', glyph: 'book', metal: 'emerald', test: () => store.done.size >= 364, prog: () => [store.done.size, 364] },
+  { id: 'finisher', name: 'FORGED52', desc: 'All 52 weeks of the journey completed.', shape: 'shield', glyph: 'crown', metal: 'gold', test: () => weeksComplete() >= 52, prog: () => [weeksComplete(), 52] },
 ];
+const METAL = { bronze: ['#E2C08A', '#C59B61', '#8A6532'], gold: ['#F3DC9A', '#D8B66B', '#9C7A2E'], copper: ['#F2A86E', '#D4793C', '#8E4419'], emerald: ['#8FD6AE', '#32865B', '#1C4D35'], slate: ['#B3C6DB', '#6F8BA8', '#3A4F66'] };
 
 const GLYPH = {
   flame: '<path d="M60 38c8 10 14 16 14 26a14 14 0 0 1-28 0c0-6 3-10 6-13 0 6 3 9 6 9-2-8 0-14 2-22z" fill="currentColor"/>',
@@ -34,6 +53,9 @@ const GLYPH = {
   towel: '<path d="M42 44h36v8H42zM46 52h28v32H46z" fill="currentColor" opacity=".9"/><path d="M50 60h20M50 68h20" stroke="#1D211B" stroke-width="2"/>',
   half: '<circle cx="60" cy="62" r="20" fill="none" stroke="currentColor" stroke-width="5"/><path d="M60 42a20 20 0 0 1 0 40z" fill="currentColor"/>',
   crown: '<path d="M40 76l-4-30 14 12 10-18 10 18 14-12-4 30z" fill="currentColor"/>',
+  mountain: '<path d="M34 80l18-30 10 14 8-10 16 26z" fill="currentColor"/>',
+  sword: '<path d="M58 34h4v36h-4zM48 70h24v5H48zM57 75h6v10h-6z" fill="currentColor"/><path d="M58 34l2-6 2 6z" fill="currentColor"/>',
+  home: '<path d="M40 64l20-18 20 18v20H66V72H54v12H40z" fill="currentColor"/>',
   book: '<path d="M38 46c8-3 16-3 22 2v34c-6-5-14-5-22-2zM82 46c-8-3-16-3-22 2v34c6-5 14-5 22-2z" fill="currentColor"/>',
 };
 const SHAPE = {
@@ -42,10 +64,11 @@ const SHAPE = {
   diamond: (s) => `<path d="M60 8 L112 64 L60 120 L8 64 Z" ${s}/>`,
 };
 export function patchSVG(a) {
-  return `<svg viewBox="0 0 120 128" role="img" aria-label="${esc(a.name)} patch"><defs><linearGradient id="bz-${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2C08A"/><stop offset=".5" stop-color="#C59B61"/><stop offset="1" stop-color="#8A6532"/></linearGradient></defs>
-    ${SHAPE[a.shape](`fill="#1D211B" stroke="url(#bz-${a.id})" stroke-width="6"`)}
-    <g transform="translate(0,-2)">${SHAPE[a.shape]('fill="none" stroke="#C59B61" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 3" transform="translate(60 64) scale(.84) translate(-60 -64)"')}</g>
-    <g style="color:#C59B61" transform="translate(0,-4)">${GLYPH[a.glyph]}</g>
+  const m = METAL[a.metal] || METAL.bronze;
+  return `<svg viewBox="0 0 120 128" role="img" aria-label="${esc(a.name)} patch"><defs><linearGradient id="bz-${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".5" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient><radialGradient id="bg-${a.id}" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#22362B"/><stop offset="1" stop-color="#101915"/></radialGradient></defs>
+    ${SHAPE[a.shape](`fill="url(#bg-${a.id})" stroke="url(#bz-${a.id})" stroke-width="6"`)}
+    <g transform="translate(0,-2)">${SHAPE[a.shape](`fill="none" stroke="${m[1]}" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 3" transform="translate(60 64) scale(.84) translate(-60 -64)"`)}</g>
+    <g style="color:${m[1]}" transform="translate(0,-4)">${GLYPH[a.glyph]}</g>
     <text x="60" y="${a.shape === 'diamond' ? 100 : 106}" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-weight="700" font-size="${a.name.length > 12 ? 9 : 11}" letter-spacing="1.2" fill="#F4F0E7">${esc(a.name.toUpperCase())}</text></svg>`;
 }
 export const earned = () => ACHIEVEMENTS.filter((a) => a.test());

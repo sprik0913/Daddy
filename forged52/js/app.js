@@ -18,15 +18,20 @@ const screens = {
   word: () => import('./screens/word.js'),
   welcome: () => import('./screens/landing.js'),
   start: () => import('./screens/onboarding.js'),
+  forge: () => import('./screens/forge.js'),
+  achievements: () => import('./screens/growth.js'),
+  declare: () => import('./screens/growth.js'),
+  family: () => import('./screens/growth.js'),
+  reflect: () => import('./screens/growth.js'),
 };
 const FULL = new Set(['welcome', 'start']);
 const ALIAS = { challenge: 'welcome', why: 'welcome', plan: 'journey', join: 'profile', you: 'profile', setup: 'profile' };
-const TAB = { today: 'today', journey: 'journey', week: 'journey', study: 'study', crew: 'crew', lead: 'crew', profile: 'profile', journal: 'profile', memory: 'today', word: 'profile' };
+const TAB = { today: 'today', journey: 'journey', week: 'journey', study: 'study', crew: 'crew', lead: 'crew', profile: 'profile', journal: 'profile', memory: 'today', word: 'profile', forge: 'today', achievements: 'profile', declare: 'today', family: 'today', reflect: 'today' };
 
 export function applyTheme() {
-  document.documentElement.setAttribute('data-theme', store.prefs.theme || 'iron');
+  document.documentElement.setAttribute('data-theme', ({ iron: 'forest', bone: 'linen' })[store.prefs.theme] || store.prefs.theme || 'forest');
   document.documentElement.classList.toggle('big', !!store.prefs.big);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0C0C0C';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#101915';
 }
 
 function parseHash() {
@@ -37,7 +42,9 @@ function parseHash() {
 }
 
 let current = { cleanup: null, key: '' };
+let routeSeq = 0;
 export async function route() {
+  const seq = ++routeSeq; // only the latest navigation may draw; an older one still loading is dropped
   const { name, param } = parseHash();
   const key = name + ':' + param;
   if (current.cleanup) { try { current.cleanup(); } catch { /* ignore */ } current.cleanup = null; }
@@ -48,15 +55,18 @@ export async function route() {
   main.classList.toggle('wide', FULL.has(name));
   try {
     const mod = await screens[name]();
+    if (seq !== routeSeq) return;
     const target = FULL.has(name) ? $('#fullscreen') : main;
     if (FULL.has(name)) { main.innerHTML = ''; } else { $('#fullscreen').innerHTML = ''; }
     const fn = mod.screens ? mod.screens[name] : mod.render;
-    current.cleanup = (await fn(target, param)) || null;
+    const cl = await fn(target, param);
+    if (seq !== routeSeq) { try { cl && cl(); } catch { /* ignore */ } return; }
+    current.cleanup = cl || null;
     current.key = key;
     paintIcons(target);
     if (key !== route.last) { scrollTo(0, 0); if (!FULL.has(name)) main.focus({ preventScroll: true }); }
     route.last = key;
-    document.title = { today: 'Today', journey: 'Journey', week: 'Week ' + param, study: 'Study', crew: 'Brotherhood', lead: 'Point Man guide', profile: 'Profile', journal: 'Journal', memory: 'Scripture memory', word: 'Post a word', welcome: 'FORGED52', start: 'Get started' }[name] + ' · FORGED52';
+    document.title = { today: 'Today', journey: 'Journey', week: 'Week ' + param, study: 'Study', crew: 'Brotherhood', lead: 'Point Man guide', profile: 'Profile', journal: 'Journal', memory: 'Scripture memory', word: 'Post a word', welcome: 'FORGED52', start: 'Get started', forge: 'The Forge', achievements: 'Milestones', declare: 'Declarations', family: 'Family', reflect: 'Weekly reflection' }[name] + ' · FORGED52';
   } catch (e) {
     console.error(e);
     main.innerHTML = `<div class="card"><div class="h3">Something went wrong</div><p class="muted" style="margin-top:8px">This screen couldn't load. Check your connection and try again.</p><button class="btn" style="margin-top:16px" onclick="location.reload()">Reload</button></div>`;

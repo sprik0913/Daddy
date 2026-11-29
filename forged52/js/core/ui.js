@@ -42,3 +42,13 @@ export function download(name, data, type = 'application/json') {
 }
 export const fmt = (d, o) => d.toLocaleDateString(undefined, o);
 export const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+
+// A small burst of embers for completed moments (respects reduced motion), with a light haptic tap where supported
+export function celebrate(color = 'var(--good)') {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = document.createElement('div'); b.className = 'burst'; b.setAttribute('aria-hidden', 'true');
+  const cols = [color, 'var(--accent)', 'var(--c-bro)', 'var(--c-word)'];
+  b.innerHTML = Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * Math.PI * 2, d = 90 + Math.random() * 110; return `<i style="--c:${cols[i % 4]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 40}px;animation-delay:${Math.random() * 120}ms"></i>`; }).join('');
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1500);
+  try { navigator.vibrate && navigator.vibrate(18); } catch { /* not supported */ }
+}

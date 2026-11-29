@@ -3,12 +3,13 @@ import { json } from './bible.js';
 import { store } from './store.js';
 import * as P from './plan.js';
 
-export const D = { plans: null, cur: null, recap: null, wc: null, study: null };
+export const D = { plans: null, cur: null, recap: null, wc: null, study: null, forge: null };
 export async function loadCore() {
   const [plans, cur, recap, wc] = await Promise.all([json('data/plans.json'), json('data/curriculum.json'), json('data/recap.json'), json('data/wordcount.json')]);
   Object.assign(D, { plans, cur, recap, wc });
 }
 export const loadStudy = async () => (D.study ||= await json('data/study.json'));
+export const loadForge = async () => (D.forge ||= await json('data/forge.json'));
 
 export const today = () => P.scheduledDay(store.start);
 export const started = () => P.dayIndex(store.start) >= 0;

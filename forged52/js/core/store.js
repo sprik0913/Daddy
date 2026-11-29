@@ -26,8 +26,13 @@ const defaults = () => ({
   weekNotes: {},        // "28": end-of-week reflection
   meetingNotes: {},     // "28": Point Man notes
   readerPos: null,      // {day, ci, vi}
+  log: {},              // private activity by local date: {"2026-11-29": {read:1, prayer:1, mission:1, memory:1, challenge:1, journal:1}}
+  checkins: {},         // private daily check-in: {"2026-11-29": {mood, at}}
+  challenges: {},       // The Forge: {id: {started, days: {1: "2026-11-29"}, done?}}
+  dailyMissions: {},    // {"2026-11-29": true}
+  reflections: {},      // weekly reflection answers by plan week: {"29": {taught, struggle, ..., at}}
   prefs: {
-    theme: 'iron', translation: 'nlt', readerMode: 'dark', font: 'serif', size: 1.2, lh: 1.75,
+    theme: 'forest', translation: 'nlt', readerMode: 'dark', font: 'serif', size: 1.2, lh: 1.75,
     readTime: '06:00', focus: [], season: { married: true, kids: true },
     notify: { reading: true, memory: true, prayer: false, mission: true, encourage: true, meeting: true, discussion: true, prayers: true },
     shareCheckins: true, big: false, photo: '',
@@ -49,7 +54,7 @@ function migrateLegacy() {
     if (m && v) { const n = +m[1]; const d = iso(dateFor(start, n)); st.journal.push({ id: 'legacy-' + n, type: 'reflection', title: 'Where I saw God', body: v, tags: [], day: n, date: d, created: d, updated: Date.now() }); }
   }
   // 3) preferences
-  const col = snap['f52.color']; st.prefs.theme = col === 'venom' ? 'venom' : 'iron';
+  const col = snap['f52.color']; st.prefs.theme = col === 'venom' ? 'venom' : 'forest';
   if (snap['f52.big'] === '1') st.prefs.big = true;
   if (snap['f52.tr2'] === 'web' || snap['f52.tr2'] === 'kjv') st.prefs.translation = 'web';
   if (snap['f52.remHour']) st.prefs.readTime = String(snap['f52.remHour']).padStart(2, '0') + ':00';
@@ -66,6 +71,7 @@ class Store {
     if (!st) st = migrateLegacy();
     const d = defaults();
     st = { ...d, ...st, prefs: { ...d.prefs, ...(st.prefs || {}), notify: { ...d.prefs.notify, ...((st.prefs || {}).notify || {}) }, season: { ...d.prefs.season, ...((st.prefs || {}).season || {}) } }, memory: { ...d.memory, ...(st.memory || {}) } };
+    st.prefs.theme = ({ iron: 'forest', bone: 'linen' })[st.prefs.theme] || st.prefs.theme; // same themes, new names
     this.st = st;
     this.route = ls.get('f52.plan') === 'chrono' ? 'chrono' : 'topical';
     this.start = ls.get('f52.start') || iso(nextSunday());
@@ -93,12 +99,14 @@ class Store {
   }
   get prefs() { return this.st.prefs; }
   setPref(k, v) { this.st.prefs[k] = v; this.write(); }
-  setDone(n, v) { (v ?? !this.done.has(n)) ? this.done.add(n) : this.done.delete(n); this.write(); }
-  setMission(w, v) { (v ?? !this.missions.has(w)) ? this.missions.add(w) : this.missions.delete(w); this.write(); }
-  part(n, key, v) { const p = (this.st.dayParts[n] ||= {}); p[key] = v ?? !p[key]; this.write(); return p[key]; }
+  // record real activity for today's date (used for the growth calendar; never shown to anyone else)
+  mark(kind, on = true) { const d = iso(new Date()); const e = (this.st.log[d] ||= {}); if (on) e[kind] = 1; else delete e[kind]; }
+  setDone(n, v) { const on = v ?? !this.done.has(n); on ? this.done.add(n) : this.done.delete(n); if (on) this.mark('read'); this.write(); }
+  setMission(w, v) { const on = v ?? !this.missions.has(w); on ? this.missions.add(w) : this.missions.delete(w); if (on) this.mark('mission'); this.write(); }
+  part(n, key, v) { const p = (this.st.dayParts[n] ||= {}); p[key] = v ?? !p[key]; if (p[key] && (key === 'prayer' || key === 'memory')) this.mark(key); this.write(); return p[key]; }
   parts(n) { return this.st.dayParts[n] || {}; }
   // journal
-  addEntry(e) { const now = Date.now(); const entry = { id: 'j' + now.toString(36) + Math.random().toString(36).slice(2, 6), tags: [], created: new Date().toISOString(), updated: now, date: iso(new Date()), ...e }; this.st.journal.unshift(entry); this.mirrorLegacy(entry); this.write(); return entry; }
+  addEntry(e) { const now = Date.now(); const entry = { id: 'j' + now.toString(36) + Math.random().toString(36).slice(2, 6), tags: [], created: new Date().toISOString(), updated: now, date: iso(new Date()), ...e }; this.st.journal.unshift(entry); this.mirrorLegacy(entry); this.mark(e.type === 'prayer' ? 'prayer' : 'journal'); this.write(); return entry; }
   updateEntry(id, patch) { const e = this.st.journal.find((x) => x.id === id); if (e) { Object.assign(e, patch, { updated: Date.now() }); this.mirrorLegacy(e); this.write(); } return e; }
   deleteEntry(id) { const e = this.st.journal.find((x) => x.id === id); this.st.journal = this.st.journal.filter((x) => x.id !== id); if (e && e.type === 'reflection' && e.day) ls.del('f52.j.' + e.day); this.write(); }
   mirrorLegacy(e) { if (e.type === 'reflection' && e.day) ls.set('f52.j.' + e.day, e.body || ''); }

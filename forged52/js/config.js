@@ -59,8 +59,8 @@ export const phaseOf = (w) => PHASES.find((p) => w >= p.weeks[0] && w <= p.weeks
 export const FOCUS_AREAS = ['Marriage', 'Fatherhood', 'Prayer', 'Biblical understanding', 'Leadership', 'Financial stewardship', 'Business and work', 'Spiritual discipline', 'Overcoming temptation', 'Brotherhood'];
 
 export const THEMES = [
-  { id: 'iron', name: 'Iron & Bronze', note: 'Signature' },
-  { id: 'bone', name: 'Bone', note: 'Light' },
+  { id: 'forest', name: 'Forest', note: 'Dark' },
+  { id: 'linen', name: 'Linen', note: 'Light' },
   { id: 'venom', name: 'Venom', note: 'Green' },
   { id: 'contrast', name: 'High contrast', note: 'Accessible' },
 ];

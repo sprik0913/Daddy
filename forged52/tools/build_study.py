@@ -68,19 +68,25 @@ def bible():
     return secs
 
 
-books = [{'u': u, 'name': NAMES[u], **RECAP['books'][u]} for u in NAMES if u in RECAP['books']]
-if len(books) != 66: problems.append(f'book intros: {len(books)} of 66')
-data = {
-    'draft': True,
-    'books': books,
-    'bible': bible(),
-    'manhood': topics('manhood'),
-    'questions': topics('questions'),
-    'prayer': topics('prayer'),
-    'library': topics('library'),
-    'assistant': {'enabled': False, 'note': 'The AI study assistant is designed but not active. It needs a server-side provider (see README). No API keys are stored in the app.'},
-}
-if problems:
-    print('\n'.join(problems)); sys.exit(1)
-json.dump(data, open(os.path.join(ROOT, 'data/study.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-print('study.json:', {k: len(v) for k, v in data.items() if isinstance(v, list)}, os.path.getsize(os.path.join(ROOT, 'data/study.json')) // 1024, 'KB')
+
+def main():
+    books = [{'u': u, 'name': NAMES[u], **RECAP['books'][u]} for u in NAMES if u in RECAP['books']]
+    if len(books) != 66: problems.append(f'book intros: {len(books)} of 66')
+    data = {
+        'draft': True,
+        'books': books,
+        'bible': bible(),
+        'manhood': topics('manhood'),
+        'questions': topics('questions'),
+        'prayer': topics('prayer'),
+        'library': topics('library'),
+        'assistant': {'enabled': False, 'note': 'The AI study assistant is designed but not active. It needs a server-side provider (see README). No API keys are stored in the app.'},
+    }
+    if problems:
+        print('\n'.join(problems)); sys.exit(1)
+    json.dump(data, open(os.path.join(ROOT, 'data/study.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('study.json:', {k: len(v) for k, v in data.items() if isinstance(v, list)}, os.path.getsize(os.path.join(ROOT, 'data/study.json')) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main()

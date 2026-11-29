@@ -10,6 +10,7 @@ const COLORS = [['gold', '#d6aa5a'], ['olive', '#82965f'], ['blue', '#6e96c8'], 
 let R = null; // active reader state
 
 export function openReader({ day = null, chapters = null, startCi = 0, startV = null, listen = false, title = '', onDone = null } = {}) {
+  if (R && R.el && R.el.isConnected) R.el.remove(); // never stack two readers (double tap)
   const chs = chapters || P.parseRef(reading(day).ref);
   const resume = day && store.st.readerPos && store.st.readerPos.day === day ? store.st.readerPos : null;
   R = { day, chs, ci: resume ? Math.min(resume.ci, chs.length - 1) : startCi, startV: resume ? resume.vi : startV, sel: new Set(), title: title || (day ? P.nice(reading(day).ref) : label(chs[0])), onDone, audio: null, verses: [], translation: '', readCh: new Set(resume?.readCh || []) };

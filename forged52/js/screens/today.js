@@ -1,53 +1,45 @@
 // TODAY: the dashboard men open every morning.
+// Layout: greeting, photo hero with Scripture, progress rings, week tracker, today's reading (the main action),
+// verse of the day, daily mission, prayer, The Forge, check-in, memory, brotherhood. Each item appears once.
 import { BRAND, FLAGS, phaseOf } from '../config.js';
 import { store, ls } from '../core/store.js';
-import { D, today, started, reading, week, dateFor, dayFor, minutes, recapFor, bookInfo, missionFor, P } from '../core/data.js';
+import { D, today, started, reading, week, dateFor, minutes, recapFor, bookInfo, missionFor, loadForge, P } from '../core/data.js';
+import { verseText } from '../core/bible.js';
+import { HEROES, HERO_VERSES, VOTD, MISSIONS, MISSION_COLOR, MOODS, CHECKIN_NOTE, pick } from '../core/daily.js';
+import { currentStreak, longestStreak, prayerDays } from '../core/stats.js';
 import { cloud, onCloud, latestWord, myCrews, crewStatus, posts, prayers, names } from '../core/cloud.js';
-import { $, esc, icon, toast, fmt, greeting, sheet, sheetHead, paintIcons } from '../core/ui.js';
+import { $, esc, icon, toast, fmt, greeting, sheet, sheetHead, paintIcons, share, celebrate } from '../core/ui.js';
 import { openReader } from './reader.js';
 import { practiceBlock, wirePractice, cardFor, reviewCard } from './memory.js';
-import { checkAchievements } from './achievements.js';
+import { checkAchievements, earned } from './achievements.js';
+import { openStudio } from './studio.js';
+import { cover } from './forge.js';
 
 const ENCOURAGE = [
-  'Before you lead others, let God lead you.', 'Steady beats intense. Show up today.', 'You are not earning his love. You are learning to live in it.',
-  'Iron sharpens iron. Lean on your brothers.', 'Strength under God’s control looks like humility.', 'Grace got you here. Grace will carry you on.', 'Lead your home by following Jesus first.',
+  'A new day to become the man God has called you to be.', 'Before you lead others, let God lead you.', 'Steady beats intense. Show up today.',
+  'You are not earning his love. You are learning to live in it.', 'Iron sharpens iron. Lean on your brothers.', 'Grace got you here. Grace will carry you on.',
+  'Lead your home by following Jesus first.', 'His mercies are new this morning. So is your reading.',
 ];
-const CLOSERS = [
-  ['The steadfast love of the LORD never ceases; his mercies never come to an end; they are new every morning.', 'Lamentations 3:22–23'],
-  ['He who began a good work in you will bring it to completion at the day of Jesus Christ.', 'Philippians 1:6'],
-  ['Your word is a lamp to my feet and a light to my path.', 'Psalm 119:105'],
-  ['Let us not grow weary of doing good, for in due season we will reap, if we do not give up.', 'Galatians 6:9'],
-];
-
-// Which plan day the Today screen is showing. null = the calendar's today. Set by tapping the week calendar.
-let viewDay = null;
-let viewStamp = '';
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// Monday-to-Sunday calendar week containing `date`, each date mapped to its plan day (or null)
-function calWeek(date) {
-  const d0 = P.today0(date); const back = (d0.getDay() + 6) % 7; d0.setDate(d0.getDate() - back);
-  return [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return { d, n: dayFor(d) }; });
-}
-function gauge(pct, days, chapters, cap) {
-  return `<div class="gauge" role="img" aria-label="${pct}% of the Bible read, ${days} days, ${chapters} chapters">
-    <div class="side"><b>${days}</b><span>days read</span></div>
-    <div class="arc"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="trk" d="M12 102 A88 88 0 0 1 188 102" fill="none" stroke-width="9" stroke-linecap="round" pathLength="100"/>
-      <path class="val" d="M12 102 A88 88 0 0 1 188 102" fill="none" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - pct}"/></svg>
-      <div class="mid"><b>${pct}<small>%</small></b><span>Bible completed</span></div></div>
-    <div class="side r"><b>${chapters}</b><span>chapters read</span></div>
-  </div><div class="gauge-cap">${esc(cap)}</div>`;
-}
-const okMark = (txt) => `<span class="ok">${icon('check')} ${txt}</span>`;
-const sumRow = (k, n, title, preview, ok, right = '') => `<summary><div class="sec-k"><span class="n">${n}</span>— ${k}${ok ? okMark(ok) : right ? `<span class="r">${right}</span>` : ''}</div>
-  <div class="sec-row"><div class="grow"><div class="sec-t">${title}</div>${preview ? `<div class="sec-p">${preview}</div>` : ''}</div>${icon('chevron-right')}</div></summary>`;
+// Which plan day the reading panel shows. null = the calendar's today. Set by tapping the week tracker.
+let viewDay = null, viewStamp = '';
+let offCloud = null; // one cloud listener at a time, however often Today re-renders
+
+const ring = (c, frac, mid, lab, sub = '') => {
+  const f = Math.max(0, Math.min(1, frac || 0));
+  return `<div class="rtile" data-c="${c}"><div class="rsvg"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="30" fill="none" stroke-width="7"/><circle class="val" cx="36" cy="36" r="30" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${(100 - f * 100).toFixed(1)}"/></svg><div class="mid">${mid}</div></div><div class="lab">${lab}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+};
+const pk = (ic, t, right = '') => `<div class="pk"><span class="ic">${icon(ic)}</span><span class="t">${t}</span>${right}</div>`;
+const ok = (t) => `<span class="ok">${icon('check')} ${t}</span>`;
+
 
 export async function render(main) {
-  const todayStr = P.iso(new Date());
+  const now = new Date(), todayStr = P.iso(now);
   if (viewStamp !== todayStr) { viewDay = null; viewStamp = todayStr; } // a new calendar day always opens on today
   const cal = today(), isStarted = started();
   const n = viewDay || cal, isToday = n === cal;
-  const r = reading(n), w = r.week, wk = week(w), ph = phaseOf(w);
+  const r = reading(n), w = r.week, wk = week(w), ph = phaseOf(w), curW = P.weekOf(cal);
   const parts = store.parts(n), done = store.done.has(n);
   const chs = P.parseRef(r.ref), first = chs[0];
   const info = first ? bookInfo(first.usfm) : null;
@@ -56,205 +48,310 @@ export async function render(main) {
   const extra = gradual && isToday ? P.gradualToday(store.done, store.start).filter((x) => x !== n) : [];
   const pct = Math.round((store.done.size / 364) * 100);
   const chDone = P.chaptersDone(D.plans, store.route, store.done);
+  const streak = isStarted ? currentStreak(store.done, cal) : 0, best = longestStreak(store.done);
+  const pray = prayerDays(store.st.dayParts, isStarted ? cal : 1);
   const entry = store.dayEntry(n);
   const mins = minutes(r.ref);
   const pos = !done && store.st.readerPos && store.st.readerPos.day === n ? store.st.readerPos : null;
-  const dayIdx = (n - 1) % 7; const q = wk.reflect[dayIdx % wk.reflect.length];
-  const memCard = cardFor('w' + w);
+  const q = wk.reflect[((n - 1) % 7) % wk.reflect.length];
+  const memCard = cardFor('w' + curW);
+  const memWk = week(curW);
   const nameStr = store.name ? esc(store.name) : 'brother';
   const bmKey = first ? `${first.usfm}.${first.ch}` : '';
   const bookmarked = bmKey && store.st.bookmarks.includes(bmKey);
   const draft = FLAGS.contentReviewed ? '' : `<div class="draft">${icon('info')}<span>Devotional content is a draft awaiting pastoral review. Scripture is the authority; test everything by it.</span></div>`;
-  const viewDate = dateFor(n);
-  const days = calWeek(isStarted ? viewDate : new Date());
+  const hero = pick(HEROES, now), hv = pick(HERO_VERSES, now, 5), votd = pick(VOTD, now, 11);
+  const dm = pick(MISSIONS, now, 3), dmDone = !!store.st.dailyMissions[todayStr];
+  const mood = store.st.checkins[todayStr]?.mood;
+  const wkStart = (w - 1) * 7 + 1;
   const prayerText = `Lord, as I read ${P.nice(r.ref)} today, open my eyes to see you and my heart to obey. ${wk.prayer}`;
+  const votdKey = Array.from({ length: votd[3] - votd[2] + 1 }, (_, i) => `${votd[0]}.${votd[1]}.${votd[2] + i}`).join(',');
+  const votdSaved = store.st.saved.some((s) => s.key === votdKey), votdBm = store.st.bookmarks.includes(votdKey);
+  const memId = 'c-' + votdKey.split(',')[0];
+  const votdMem = !!store.st.memory.custom.find((x) => x.id === memId);
+  const earnedCount = earned().length;
+  const showThemeTip = ['venom', 'contrast'].includes(store.prefs.theme) && !ls.get('forged.themeTip');
 
   main.innerHTML = `
   <header class="topbar">
-    <a class="brandmark" href="#today" aria-label="FORGED home"><b>FORGED</b></a>
+    <a class="brandmark" href="#today" aria-label="FORGED52 home"><b>FORGED<span>52</span></b></a>
     <div class="row-btns">
       <button class="iconbtn" type="button" id="tBell" aria-label="Updates">${icon('bell')}<span class="dot" id="tBellDot" hidden></span></button>
       <a class="avatar" href="#profile" aria-label="Profile" ${store.prefs.photo ? `style="background-image:url(${store.prefs.photo})"` : ''}>${store.prefs.photo ? '' : esc((store.name || 'F')[0].toUpperCase())}</a>
     </div>
   </header>
 
-  <section class="greet rise">
-    <div class="eyebrow">${fmt(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div>
-    <h1 class="h1">${greeting()}, ${nameStr}</h1>
-    <div class="theme"><span>Week ${w} of 52</span><span aria-hidden="true">·</span><b>${esc(wk.theme)}</b><span aria-hidden="true">·</span><span>${esc(ph.name)}</span></div>
+  <section class="hello rise">
+    <div class="eyebrow">${fmt(now, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+    <h1 class="h1">${greeting()}, ${nameStr}.</h1>
+    <p class="lead">${ENCOURAGE[(cal + now.getDate()) % ENCOURAGE.length]}</p>
   </section>
 
-  <nav class="weekcal" aria-label="This week">${days.map(({ d, n: dn }) => {
-    const cls = [dn && store.done.has(dn) ? 'on' : '', dn === cal && isStarted ? 'today' : '', dn === n && isStarted ? 'sel' : ''].join(' ');
-    return `<button type="button" class="${cls}" ${dn ? `data-day="${dn}"` : 'disabled'} aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}${dn ? ', day ' + dn : ''}${dn && store.done.has(dn) ? ', read' : ''}"${dn === n ? ' aria-current="date"' : ''}>${DOW[d.getDay()]}<span class="dn">${d.getDate()}</span><span class="dot"></span></button>`;
-  }).join('')}</nav>
+  ${showThemeTip ? `<section class="panel rise" data-c="lead" id="tTheme">${pk('palette', 'New colors')}<p class="muted">FORGED52 has a new look with rich forest and copper tones. You are using the ${store.prefs.theme === 'venom' ? 'Venom' : 'High contrast'} theme. Want to try the new one?</p><div class="acts"><button class="btn cc" type="button" data-tt="forest">Try Forest</button><button class="btn ghost" type="button" data-tt="keep">Keep my theme</button></div></section>` : ''}
 
-  ${!isToday ? `<p class="faint" style="text-align:center;margin-top:6px">Viewing ${fmt(viewDate, { weekday: 'long', month: 'short', day: 'numeric' })} · <button class="link" type="button" id="tBack">Back to today</button></p>` : ''}
-
-  ${gauge(pct, store.done.size, chDone, `${store.route === 'chrono' ? 'Chronological' : 'Topical'} plan · Week ${w} of 52`)}
+  <section class="hero rise" aria-label="Today's encouragement">
+    <img src="assets/hero/${hero.file}" alt="${esc(hero.alt)}" width="960" height="600" fetchpriority="high" decoding="async">
+    <button class="credit" type="button" id="tCredit" aria-label="Photo credit">${icon('camera')}</button>
+    <div class="in"><span class="tag">${icon('sunrise')} Week ${curW} · ${esc(week(curW).theme)}</span><blockquote id="tHeroV">&nbsp;</blockquote><cite>${esc(hv[4])} (WEB)</cite></div>
+  </section>
 
   <div id="tWord"></div>
 
-  ${!isStarted ? `<section class="sec rise" style="margin-top:var(--s6)"><div class="sec-k">Getting ready</div><p class="muted">Your journey begins ${fmt(dateFor(1), { weekday: 'long', month: 'long', day: 'numeric' })}. You can read ahead, or start today.</p><div class="row-btns" style="margin-top:12px"><button class="btn primary" type="button" id="tStartNow">Start today</button><a class="btn ghost" href="#profile">Change start date</a></div></section>` : ''}
+  <section aria-label="Your progress">
+    <div class="rings">
+      ${ring('forge', best ? streak / Math.max(best, 7) : 0, `${icon('flame')}<b class="num">${streak}</b>`, 'Day streak', `Best ${best}`)}
+      ${ring('word', pct / 100, `${icon('book-open')}<b class="num">${pct}%</b>`, 'Bible read', `${chDone} chapters`)}
+      ${ring('pray', pray.of ? pray.k / pray.of : 0, `${icon('hand-heart')}<b class="num">${pray.k}/${pray.of || 7}</b>`, 'Prayer', 'Last 7 days')}
+    </div>
+    <div class="minis">
+      <a class="mini" data-c="bro" href="#journey" style="text-decoration:none"><b class="num">${curW}</b><span>Week of 52</span></a>
+      <div class="mini" data-c="word"><b class="num">${store.done.size}</b><span>Days read</span></div>
+      <div class="mini" data-c="forge"><b class="num">${store.missions.size}</b><span>Missions</span></div>
+      <a class="mini" data-c="ach" href="#achievements" style="text-decoration:none"><b class="num">${earnedCount}</b><span>Milestones</span></a>
+    </div>
+  </section>
 
-  ${isStarted && isToday && c.behind > 1 && !gradual && ls.get('forged.cuDismiss') !== P.iso(new Date()) ? `
-  <section class="surface rise" id="tCatch" style="margin-top:var(--s6)">
-    <div class="h3">Welcome back, brother</div>
-    <p class="muted" style="margin-top:4px;font-size:.9375rem">You're ${c.behind} readings behind, and that's okay. Nothing is lost.</p>
-    <div class="list" style="margin-top:12px;background:var(--card)">
-      <button class="li" type="button" data-cu="resume" style="width:100%;text-align:left">${icon('play')}<span class="grow"><span class="t">Resume where I left off</span><br><span class="s">Pick up at Day ${c.next}. Completed readings stay completed.</span></span>${icon('chevron-right')}</button>
-      <button class="li" type="button" data-cu="gradual" style="width:100%;text-align:left">${icon('trending-up')}<span class="grow"><span class="t">Catch up gradually</span><br><span class="s">Two readings a day until you're caught up</span></span>${icon('chevron-right')}</button>
-      <button class="li" type="button" data-cu="keep" style="width:100%;text-align:left">${icon('calendar-check')}<span class="grow"><span class="t">Keep today's reading</span><br><span class="s">Continue at my pace</span></span>${icon('chevron-right')}</button>
+  <nav class="tracker" aria-label="Week ${w}">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const dn = wkStart + i, d = dateFor(dn), isDone = store.done.has(dn);
+    const st = isDone ? 'done' : !isStarted ? 'up' : dn === cal ? 'today' : dn < cal ? 'missed' : 'up';
+    const cls = [st, dn === cal && isStarted ? 'today' : '', dn === n ? 'sel' : ''].join(' ');
+    return `<button type="button" class="${cls}" data-day="${dn}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${isDone ? 'read' : st === 'missed' ? 'not read yet' : st === 'today' ? 'today' : 'upcoming'}"${dn === n ? ' aria-current="date"' : ''}>${DOW[d.getDay()]}<span class="dd">${isDone ? icon('check') : d.getDate()}</span></button>`;
+  }).join('')}</nav>
+  <div class="tracker-key" aria-hidden="true"><span><i style="background:var(--good)"></i>Read</span><span><i style="background:var(--accent)"></i>Today</span><span><i style="border:1.5px dashed var(--c-forge)"></i>To catch up</span></div>
+
+  ${!isStarted ? `<section class="panel rise" data-c="lead">${pk('calendar', 'Getting ready')}<p class="muted">Your journey begins ${fmt(dateFor(1), { weekday: 'long', month: 'long', day: 'numeric' })}. You can read ahead, or start today.</p><div class="acts"><button class="btn cc" type="button" id="tStartNow">Start today</button><a class="btn ghost" href="#profile">Change start date</a></div></section>` : ''}
+
+  ${isStarted && isToday && c.behind > 1 && !gradual && ls.get('forged.cuDismiss') !== todayStr ? `
+  <section class="panel rise" data-c="bro" id="tCatch">
+    ${pk('heart-handshake', 'Welcome back')}
+    <div class="h3">Today is another opportunity to grow.</div>
+    <p class="muted" style="margin-top:4px">You have ${c.behind} readings to catch up on, and that's okay. Nothing is lost. Today's reading is below.</p>
+    <div class="list" style="margin-top:12px">
+      <button class="li" type="button" data-cu="gradual" style="width:100%;text-align:left">${icon('trending-up')}<span class="grow"><span class="t">Catch up gradually</span><br><span class="s">One extra reading a day until you're caught up</span></span>${icon('chevron-right')}</button>
+      <a class="li" href="#journey-catchup">${icon('list-checks')}<span class="grow"><span class="t">Open the catch-up center</span><br><span class="s">See every missed reading and pick what to read</span></span>${icon('chevron-right')}</a>
+      <button class="li" type="button" data-cu="resume" style="width:100%;text-align:left">${icon('rotate-ccw')}<span class="grow"><span class="t">Move my plan forward</span><br><span class="s">Pick up at Day ${c.next}. Completed readings stay completed.</span></span>${icon('chevron-right')}</button>
+      <button class="li" type="button" data-cu="keep" style="width:100%;text-align:left">${icon('x')}<span class="grow"><span class="t">Not today</span><br><span class="s">Hide this until tomorrow</span></span></button>
     </div>
   </section>` : ''}
 
-  <div style="margin-top:var(--s6)">
-  <section class="sec rise" aria-labelledby="w01">
-    <div class="sec-k"><span class="n">01</span>— Scripture${done ? okMark('Read') : `<span class="r">~${mins} min</span>`}</div>
-    <h2 class="word-ref" id="w01">${esc(P.nice(r.ref))}</h2>
-    <div class="word-meta">${esc(r.cat || r.day)} · Day ${n}${isToday ? '' : ' · ' + esc(r.day)}</div>
-    ${info ? `<p class="word-intro">${esc(recapFor(first))}</p>` : ''}
-    <div class="word-acts">
-      <button class="btn primary" type="button" id="tRead">${icon(done ? 'rotate-ccw' : 'book-open')} ${done ? 'Read again' : pos ? 'Continue' : 'Read'}</button>
-      <button class="circ" type="button" id="tListen" aria-label="Listen">${icon('headphones')}</button>
-      <button class="circ" type="button" id="tBm" aria-pressed="${!!bookmarked}" aria-label="${bookmarked ? 'Remove bookmark' : 'Bookmark this reading'}">${icon(bookmarked ? 'bookmark-check' : 'bookmark')}</button>
-      <button class="btn ghost ${done ? 'done' : ''}" type="button" id="tDone" aria-pressed="${done}" style="margin-left:auto" title="${done ? 'Tap to mark as not read' : ''}">${done ? icon('check') + ' Read' : 'Mark read'}</button>
+  <section class="panel rise" data-c="word" id="tReading" aria-labelledby="tRef">
+    ${pk('book-open', isToday ? "Today's reading" : esc(fmt(dateFor(n), { weekday: 'long', month: 'short', day: 'numeric' })), done ? ok('Complete') : `<span class="r">${icon('clock')} ~${mins} min</span>`)}
+    <h2 class="ref-big" id="tRef">${esc(P.nice(r.ref))}</h2>
+    <div class="faint" style="margin-top:4px">${esc(r.cat || '')}${r.cat ? ' · ' : ''}Day ${n} of 364 · Week ${w}: ${esc(wk.theme)}</div>
+    ${info ? `<p class="muted" style="margin-top:10px">${esc(recapFor(first))}</p>` : ''}
+    ${pos ? `<div class="prog" aria-label="Reading progress"><i style="width:${Math.round(((pos.ci || 0) / chs.length) * 100)}%"></i></div><div class="faint" style="margin-top:4px">Chapter ${(pos.ci || 0) + 1} of ${chs.length}</div>` : ''}
+    <div class="acts">
+      <button class="btn cc" type="button" id="tRead">${icon(done ? 'rotate-ccw' : pos ? 'book-open-check' : 'book-open')} ${done ? 'Read again' : pos ? 'Continue reading' : 'Start reading'}</button>
+      <button class="circ soft" type="button" id="tListen" aria-label="Listen to this reading">${icon('headphones')}</button>
+      <button class="circ soft" type="button" id="tBm" aria-pressed="${!!bookmarked}" aria-label="${bookmarked ? 'Remove bookmark' : 'Bookmark this reading'}">${icon(bookmarked ? 'bookmark-check' : 'bookmark')}</button>
+      <span class="grow"></span>
+      <button class="btn ${done ? 'done' : 'soft'}" type="button" id="tDone" aria-pressed="${done}">${done ? icon('check-circle-2') + ' Read' : icon('circle') + ' Mark complete'}</button>
     </div>
+    ${!isToday ? `<p class="faint" style="margin-top:10px"><button class="link" type="button" id="tBack">Back to today's reading</button></p>` : ''}
     ${extra.length ? `<div class="list" style="margin-top:var(--s4)">${extra.map((x) => `<button class="li" type="button" data-open="${x}" style="width:100%;text-align:left">${icon('rotate-ccw')}<span class="grow"><span class="t">${esc(P.nice(reading(x).ref))}</span><br><span class="s">Catch-up · Day ${x}</span></span>${icon('chevron-right')}</button>`).join('')}</div>` : ''}
-  </section>
-
-  <details class="sec" aria-labelledby="w02">
-    ${sumRow('Reflect', '02', `<span id="w02">${esc(wk.theme)}</span>`, esc(q), entry ? 'Reflected' : '')}
-    <div class="sec-body">
-      <p class="quote">${esc(wk.truth)}</p>
-      <div class="stack" style="margin-top:var(--s4);gap:8px">${chs.map((ch) => `<p style="font-size:.9375rem"><b style="font-weight:600">${esc(ch.name)} ${ch.ch}</b> <span class="muted">${esc(recapFor(ch))}</span></p>`).join('')}</div>
-      ${info ? `<details class="more"><summary>${icon('scroll')} Context: ${esc(first.name)}</summary><dl class="kv" style="margin-top:8px"><div><dt>Written by</dt><dd>${esc(info.who)}</dd></div><div><dt>When &amp; where</dt><dd>${esc(info.when)}</dd></div><div><dt>Big idea</dt><dd>${esc(info.big)}</dd></div><div><dt>Where Jesus shows up</dt><dd>${esc(info.jesus)}</dd></div></dl></details>` : ''}
+    <details class="understand">
+      <summary>${icon('lightbulb')} Understand and apply ${icon('chevron-right').replace('aria-hidden', 'class="chev" aria-hidden')}</summary>
+      ${info ? `<div class="ublk"><h4>Historical context</h4><p><b>${esc(first.name)}</b>: ${esc(info.when)}. Written by ${esc(info.who)}. ${esc(info.big)}</p></div>` : ''}
+      <div class="ublk"><h4>Key takeaway</h4><p>${esc(wk.truth)}</p></div>
+      ${chs.length > 1 ? `<div class="ublk"><h4>Chapter by chapter</h4>${chs.map((ch) => `<p style="margin-top:4px"><b>${esc(ch.name)} ${ch.ch}</b> ${esc(recapFor(ch))}</p>`).join('')}</div>` : ''}
+      ${info ? `<div class="ublk"><h4>Where Jesus shows up</h4><p>${esc(info.jesus)}</p></div>` : ''}
+      <div class="ublk"><h4>Reflection</h4><p class="q" style="color:var(--text)">${esc(q)}</p>
+        <label class="sr" for="tJournal">Your reflection</label>
+        <textarea class="textarea" id="tJournal" style="margin-top:10px" placeholder="What did God show you? Private to you.">${esc(entry?.body || '')}</textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px"><span class="faint" id="tSaved">${entry ? 'Saved privately' : 'Only you can see this'}</span><a class="link" href="#journal">Journal</a></div></div>
+      <div class="ublk"><h4>Personal application · this week</h4><p>${esc(missionFor(w))}</p>
+        <button class="btn sm ${store.missions.has(w) ? 'done' : 'soft'}" type="button" id="tMission" style="margin-top:8px">${store.missions.has(w) ? icon('check') + ' Mission done' : 'Mark this week’s mission done'}</button></div>
       <details class="more"><summary>${icon('flame')} This week's devotional</summary><p class="muted" style="margin-top:8px">${esc(wk.devotional)}</p><p class="faint" style="margin-top:8px">Foundation: ${esc(wk.foundation)}</p></details>
-      <p class="q" style="margin-top:var(--s4)">${esc(q)}</p>
-      <label class="sr" for="tJournal">Your reflection</label>
-      <textarea class="textarea" id="tJournal" style="margin-top:10px" placeholder="What did God show you? Private to you.">${esc(entry?.body || '')}</textarea>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px"><span class="faint" id="tSaved">${entry ? 'Saved privately' : 'Only you can see this'}</span><a class="link" href="#journal">Journal</a></div>
       ${draft}
-    </div>
-  </details>
-
-  <section class="sec" aria-labelledby="w03">
-    <div class="sec-k"><span class="n">03</span>— Apply${store.missions.has(w) ? okMark('Done') : '<span class="r">This week</span>'}</div>
-    <div class="sec-t" id="w03">This week's mission</div>
-    <p class="sec-p" style="-webkit-line-clamp:unset;display:block">${esc(missionFor(w))}</p>
-    <button class="btn sm ${store.missions.has(w) ? 'done' : ''}" type="button" id="tMission" style="margin-top:10px">${store.missions.has(w) ? icon('check') + ' Mission done' : 'Mark done'}</button>
+    </details>
   </section>
 
-  <details class="sec" aria-labelledby="w04">
-    ${sumRow('Pray', '04', '<span id="w04">Today\'s prayer</span>', esc(prayerText), parts.prayer ? 'Prayed' : '')}
-    <div class="sec-body">
-      <p class="serif" style="font-size:1.0625rem;line-height:1.6">${esc(prayerText)}</p>
-      <div class="section-h" style="margin:var(--s5) 0 8px"><div class="eyebrow">My prayer requests</div><a class="link" href="#journal" style="font-size:.84rem">All prayers</a></div>
-      <div id="tPrayList"></div>
-      <form id="tPrayForm" style="display:flex;gap:6px;margin-top:8px"><label class="sr" for="tPrayIn">New prayer request</label><input class="input" id="tPrayIn" maxlength="300" placeholder="Add a request"><select class="select" id="tPrayScope" style="width:auto" aria-label="For"><option value="personal">Me</option><option value="family">Family</option><option value="others">Others</option></select><button class="circ" type="submit" aria-label="Add">${icon('plus')}</button></form>
-      <div id="tCrewPrayers"></div>
-      <button class="btn ${parts.prayer ? 'done' : 'primary'}" type="button" id="tPrayed" style="margin-top:var(--s4)">${parts.prayer ? icon('check') + ' Prayed today' : icon('hand-heart') + ' I prayed'}</button>
+  <section class="panel rise" data-c="ach" aria-labelledby="tVotdRef">
+    ${pk('sparkles', 'Verse of the day')}
+    <p class="verse" id="tVotd">&nbsp;</p>
+    <div class="verse-ref" id="tVotdRef">${esc(votd[4])} · WEB</div>
+    <div class="toolrow" role="group" aria-label="Verse actions">
+      <button class="tool" type="button" data-vt="save" aria-pressed="${votdSaved}">${icon(votdSaved ? 'heart' : 'heart')}Save</button>
+      <button class="tool" type="button" data-vt="bm" aria-pressed="${votdBm}">${icon(votdBm ? 'bookmark-check' : 'bookmark')}Bookmark</button>
+      <button class="tool" type="button" data-vt="copy">${icon('copy')}Copy</button>
+      <button class="tool" type="button" data-vt="share">${icon('share-2')}Share</button>
+      <button class="tool" type="button" data-vt="img">${icon('image')}Image</button>
+      <button class="tool" type="button" data-vt="mem" aria-pressed="${votdMem}">${icon('brain')}Memorize</button>
     </div>
-  </details>
-
-  <details class="sec" aria-labelledby="w05">
-    ${sumRow('Memorize', '05', `<span id="w05">${esc(wk.memory.ref)}</span>`, esc(wk.memory.text), parts.memory ? 'Practiced' : '', `Level ${memCard.box}/5`)}
-    <div class="sec-body">
-      ${practiceBlock(wk.memory, 'tMem')}
-      <div class="row-btns" style="margin-top:var(--s4)"><button class="btn ${parts.memory ? 'done' : ''}" type="button" id="tMemDone">${parts.memory ? icon('check') + ' Practiced today' : icon('brain') + ' I said it from memory'}</button><a class="btn ghost" href="#memory">Practice mode</a></div>
-    </div>
-  </details>
-
-  <section class="sec" aria-labelledby="w06" id="tBro">
-    <div class="sec-k"><span class="n">06</span>— Brotherhood</div>
-    <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="sec-t" id="w06">Start or join a crew</div><div class="sec-p">Optional. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
   </section>
+
+  <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
+    ${pk('target', "Today's mission", dmDone ? ok('Done') : '<span class="r">Optional</span>')}
+    <p class="h3" id="tDm" style="font-weight:600;line-height:1.35">${esc(dm[1])}</p>
+    <button class="refbtn" type="button" id="tDmRef" style="margin-top:10px">${icon('book-open')} ${esc(dm[3])}</button>
+    <div class="acts"><button class="btn ${dmDone ? 'done' : 'cc'}" type="button" id="tDmDone">${dmDone ? icon('check-circle-2') + ' Done today' : icon('circle') + ' I did this'}</button></div>
+  </section>
+
+  <section class="panel rise" data-c="pray" aria-labelledby="tPrayH">
+    ${pk('hand-heart', 'Prayer', parts.prayer ? ok('Prayed') : '')}
+    <p class="serif" id="tPrayH" style="font-size:1.06rem;line-height:1.6">${esc(prayerText)}</p>
+    <div class="section-h" style="margin:var(--s5) 0 8px"><div class="eyebrow c">My prayer requests</div><a class="link" href="#journal-prayer" style="font-size:.84rem">All prayers</a></div>
+    <div id="tPrayList"></div>
+    <form id="tPrayForm" style="display:flex;gap:6px;margin-top:8px"><label class="sr" for="tPrayIn">New prayer request</label><input class="input" id="tPrayIn" maxlength="300" placeholder="Add a prayer request"><button class="circ soft" type="submit" aria-label="Add prayer request">${icon('plus')}</button></form>
+    <div id="tCrewPrayers"></div>
+    <div class="acts"><button class="btn ${parts.prayer ? 'done' : 'cc'}" type="button" id="tPrayed">${parts.prayer ? icon('check') + ' Prayed today' : icon('hand-heart') + ' I prayed'}</button><a class="btn ghost" href="#study-prayer">${icon('compass')} Guided prayer</a></div>
+  </section>
+
+  <div class="section-title"><h2>The Forge</h2><a href="#forge">All challenges</a></div>
+  <div id="tForge" class="chal-row" aria-label="Guided challenges"><p class="faint">Loading challenges…</p></div>
+
+  <div class="shortcuts" aria-label="Shortcuts">
+    <a class="sc" data-c="pray" href="#study-prayer"><span class="ic">${icon('hand-heart')}</span>Guided prayer</a>
+    <a class="sc" data-c="lead" href="#declare"><span class="ic">${icon('megaphone')}</span>Declarations</a>
+    <a class="sc" data-c="father" href="#family"><span class="ic">${icon('home')}</span>Family</a>
+    <a class="sc" data-c="memory" href="#memory"><span class="ic">${icon('brain')}</span>Memory</a>
+    <a class="sc" data-c="word" href="#journal-sermon"><span class="ic">${icon('notebook-pen')}</span>Sermon notes</a>
+    <a class="sc" data-c="ach" href="#achievements"><span class="ic">${icon('award')}</span>Milestones</a>
+    <a class="sc" data-c="bro" href="#reflect"><span class="ic">${icon('calendar-check')}</span>Weekly reflection</a>
+    <a class="sc" data-c="forge" href="#journal"><span class="ic">${icon('book-marked')}</span>Journal</a>
   </div>
 
-  <section id="tComplete" style="margin-top:var(--s4)"></section>
+  <section class="panel rise" data-c="${mood ? 'pray' : 'father'}" aria-labelledby="tMoodH">
+    ${pk('heart-pulse', 'Check in', '<span class="r">' + icon('lock') + ' Private</span>')}
+    <p class="h3" id="tMoodH">How is your heart today?</p>
+    <div class="moods" style="margin-top:12px" role="group" aria-label="How are you today">${MOODS.map((m) => `<button class="mood" type="button" data-mood="${m.id}" aria-pressed="${mood === m.id}">${icon(m.icon)} ${esc(m.name)}</button>`).join('')}</div>
+    <div id="tMoodOut"></div>
+  </section>
 
-  <details class="more" style="margin-top:var(--s5)"><summary>${icon('timer')} The daily routine (about 25 minutes)</summary>
-    <ol class="muted" style="margin:10px 0 0 20px;display:grid;gap:4px;font-size:.9375rem"><li>Opening prayer (1 min)</li><li>Scripture reading or audio (~${mins} min today)</li><li>Understand the passage (3 min)</li><li>Reflect and journal (2 min)</li><li>Practical application (2 min)</li><li>Closing prayer (2 min)</li></ol>
-    <p class="faint" style="margin-top:8px">Short on time? Read the Scripture. Everything else is here to help, never to burden.</p></details>
+  <section class="panel rise" data-c="memory" aria-labelledby="tMemH">
+    ${pk('brain', 'Scripture memory', parts.memory ? ok('Practiced') : `<span class="r">Level ${memCard.box}/5</span>`)}
+    <p class="h3" id="tMemH">${esc(memWk.memory.ref)}</p>
+    <details class="understand"><summary>${icon('play')} Practice this week's verse ${icon('chevron-right').replace('aria-hidden', 'class="chev" aria-hidden')}</summary>
+      <div style="margin-top:10px">${practiceBlock(memWk.memory, 'tMem')}</div>
+      <div class="acts"><button class="btn ${parts.memory ? 'done' : 'cc'}" type="button" id="tMemDone">${parts.memory ? icon('check') + ' Practiced today' : icon('brain') + ' I said it from memory'}</button><a class="btn ghost" href="#memory">Practice mode</a></div>
+    </details>
+  </section>
+
+  <section class="panel rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
+    ${pk('users', 'Brotherhood')}
+    <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
+  </section>
+
   <p class="faint" style="text-align:center;margin:var(--s7) 0 0">${esc(BRAND.grace)}</p>`;
 
-  requestAnimationFrame(() => requestAnimationFrame(() => { const v = main.querySelector('.gauge .val'); if (v) v.style.strokeDashoffset = v.dataset.to; }));
-  main.querySelectorAll('.weekcal [data-day]').forEach((b) => b.onclick = () => { const d = +b.dataset.day; viewDay = d === cal ? null : d; rerender(); });
-  $('#tBack')?.addEventListener('click', () => { viewDay = null; rerender(); });
-  $('#tBm').onclick = () => { if (!bmKey) return; const i = store.st.bookmarks.indexOf(bmKey); if (i >= 0) store.st.bookmarks.splice(i, 1); else store.st.bookmarks.push(bmKey); store.write(); toast(i >= 0 ? 'Bookmark removed' : 'Bookmarked ' + first.name + ' ' + first.ch); rerender(); };
+  // ----- animate rings -----
+  requestAnimationFrame(() => requestAnimationFrame(() => main.querySelectorAll('.rsvg .val').forEach((v) => { v.style.strokeDashoffset = v.dataset.to; })));
+
+  // ----- Scripture text (exact WEB) -----
+  verseText(hv[0], hv[1], hv[2], hv[3]).then((t) => { const el = $('#tHeroV'); if (el) el.textContent = t; }).catch(() => {});
+  let votdText = '';
+  verseText(votd[0], votd[1], votd[2], votd[3]).then((t) => { votdText = t; const el = $('#tVotd'); if (el) el.textContent = t; }).catch(() => {});
 
   // ----- wiring -----
   const rerender = () => render(main).then(() => paintIcons(main));
   const openDay = (day, listen = false) => openReader({ day, listen, onDone: rerender });
+  $('#tCredit').onclick = () => sheet(`${sheetHead('Photo')}<p class="muted">${esc(hero.alt)}.</p><p class="faint" style="margin-top:8px">Photo by ${esc(hero.credit)}, ${esc(hero.license)}, via <a class="link" href="${esc(hero.src)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Cropped and color graded for FORGED52.</p>`, { label: 'Photo credit' });
+  main.querySelectorAll('[data-tt]').forEach((b) => b.onclick = () => { ls.set('forged.themeTip', '1'); if (b.dataset.tt === 'forest') { store.prefs.theme = 'forest'; store.write(); import('../app.js').then((m) => m.applyTheme && m.applyTheme()); } rerender(); });
+  main.querySelectorAll('.tracker [data-day]').forEach((b) => b.onclick = () => { const d = +b.dataset.day; viewDay = d === cal ? null : d; rerender().then(() => $('#tReading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
+  $('#tBack')?.addEventListener('click', () => { viewDay = null; rerender(); });
+  $('#tBm').onclick = () => { if (!bmKey) return; const i = store.st.bookmarks.indexOf(bmKey); if (i >= 0) store.st.bookmarks.splice(i, 1); else store.st.bookmarks.push(bmKey); store.write(); toast(i >= 0 ? 'Bookmark removed' : `Bookmarked ${first.name} ${first.ch}`); rerender(); };
   $('#tRead').onclick = () => openDay(n);
   $('#tListen').onclick = () => openDay(n, true);
   main.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openDay(+b.dataset.open));
-  $('#tDone').onclick = () => { store.setDone(n); if (store.done.has(n)) { toast('Well done. Keep going.'); checkAchievements(); } else toast('Marked as not read'); rerender(); };
+  $('#tDone').onclick = () => {
+    store.setDone(n);
+    if (store.done.has(n)) { celebrate('var(--c-word)'); toast(n === cal ? 'Today’s reading is complete. Well done.' : `Day ${n} complete`); checkAchievements(); } else toast('Marked as not read');
+    rerender().then(() => $('#tReading')?.classList.add('done-glow'));
+  };
   $('#tStartNow')?.addEventListener('click', () => { store.start = P.iso(new Date()); store.write(); rerender(); });
   main.querySelectorAll('[data-cu]').forEach((b) => b.onclick = () => {
     const m = b.dataset.cu;
-    if (m === 'resume') { store.start = P.startFor(c.next); store.prefs.catchup = 'normal'; ls.set('forged.cuDismiss', P.iso(new Date())); store.write(); toast(`Today is now Day ${P.scheduledDay(store.start)}`); }
-    else if (m === 'gradual') { store.prefs.catchup = 'gradual'; store.write(); toast('Two readings a day until you’re caught up'); }
-    else { ls.set('forged.cuDismiss', P.iso(new Date())); }
+    if (m === 'resume') { store.start = P.startFor(c.next); store.prefs.catchup = 'normal'; ls.set('forged.cuDismiss', todayStr); store.write(); toast(`Today is now Day ${P.scheduledDay(store.start)}`); }
+    else if (m === 'gradual') { store.prefs.catchup = 'gradual'; store.write(); toast('One extra reading a day until you’re caught up'); }
+    else ls.set('forged.cuDismiss', todayStr);
     rerender();
   });
   let jt = 0;
   $('#tJournal').addEventListener('input', (e) => {
     clearTimeout(jt); const v = e.target.value; $('#tSaved').textContent = 'Saving…';
-    jt = setTimeout(() => { const ex = store.dayEntry(n); if (ex) { if (v.trim()) store.updateEntry(ex.id, { body: v }); else store.deleteEntry(ex.id); } else if (v.trim()) store.addEntry({ type: 'reflection', title: 'Where I saw God', body: v, day: n, ref: r.ref, prompt: q, date: P.iso(new Date()) }); store.part(n, 'forge', !!v.trim()); $('#tSaved').textContent = 'Saved privately'; }, 600);
+    jt = setTimeout(() => { const ex = store.dayEntry(n); if (ex) { if (v.trim()) store.updateEntry(ex.id, { body: v }); else store.deleteEntry(ex.id); } else if (v.trim()) store.addEntry({ type: 'reflection', title: 'Where I saw God', body: v, day: n, ref: r.ref, prompt: q, date: todayStr }); store.part(n, 'forge', !!v.trim()); $('#tSaved').textContent = 'Saved privately'; }, 600);
   });
-  $('#tMission').onclick = () => { store.setMission(w); if (store.missions.has(w)) { toast('Mission done. Lead on.'); checkAchievements(); } rerender(); };
-  $('#tPrayed').onclick = () => { store.part(n, 'prayer'); checkAchievements(); rerender(); };
-  $('#tMemDone').onclick = () => { if (!parts.memory) reviewCard('w' + w, true); store.part(n, 'memory', true); rerender(); };
-  wirePractice(main, 'tMem');
+  $('#tMission').onclick = () => { store.setMission(w); if (store.missions.has(w)) { celebrate('var(--c-forge)'); toast('Mission done. Lead on.'); checkAchievements(); } rerender(); };
 
-  // prayer requests (private, local + synced to own row)
+  // verse of the day
+  main.querySelector('[aria-label="Verse actions"]').onclick = async (e) => {
+    const b = e.target.closest('[data-vt]'); if (!b) return; const a = b.dataset.vt; const text = votdText || await verseText(votd[0], votd[1], votd[2], votd[3]);
+    const line = `“${text}” ${votd[4]} (WEB)`;
+    if (a === 'save') { const ex = store.st.saved.find((s) => s.key === votdKey); if (ex) store.st.saved = store.st.saved.filter((s) => s !== ex); else store.st.saved.unshift({ key: votdKey, ref: votd[4], text, collections: ['Favorites'], saved: new Date().toISOString() }); store.write(); b.setAttribute('aria-pressed', !ex); toast(ex ? 'Removed from Favorites' : 'Saved to Favorites'); }
+    else if (a === 'bm') { const i = store.st.bookmarks.indexOf(votdKey); if (i >= 0) store.st.bookmarks.splice(i, 1); else store.st.bookmarks.push(votdKey); store.write(); b.setAttribute('aria-pressed', i < 0); toast(i >= 0 ? 'Bookmark removed' : 'Bookmarked'); }
+    else if (a === 'copy') { try { await navigator.clipboard.writeText(line); toast('Copied'); } catch { toast('Copy is not available here'); } }
+    else if (a === 'share') share({ title: votd[4], text: line, url: BRAND.siteUrl });
+    else if (a === 'img') openStudio({ text, ref: votd[4], tr: 'WEB' });
+    else if (a === 'mem') { if (!store.st.memory.custom.find((x) => x.id === memId)) { store.st.memory.custom.push({ id: memId, ref: votd[4], text }); store.write(); toast('Added to Scripture memory'); } else toast('Already in your memory verses'); b.setAttribute('aria-pressed', 'true'); }
+  };
+
+  // daily mission
+  $('#tDmRef').onclick = () => { const m = dm[2].match(/^(\w{3})\.(\d+)\.(\d+)(?:-(\d+))?$/); verseText(m[1], +m[2], +m[3], +(m[4] || m[3])).then((t) => sheet(`${sheetHead(dm[3], 'World English Bible')}<p class="verse">${esc(t)}</p>`, { label: dm[3] })); };
+  $('#tDmDone').onclick = () => { const on = !store.st.dailyMissions[todayStr]; if (on) { store.st.dailyMissions[todayStr] = true; store.mark('mission'); celebrate('var(--c-forge)'); } else delete store.st.dailyMissions[todayStr]; store.write(); rerender(); };
+
+  // prayer
+  $('#tPrayed').onclick = () => { const was = parts.prayer; store.part(n, 'prayer'); if (!was) celebrate('var(--c-pray)'); checkAchievements(); rerender(); };
   const drawPrayers = () => {
-    const open = store.st.journal.filter((e) => e.type === 'prayer' && !e.answered).slice(0, 5);
-    $('#tPrayList').innerHTML = open.length ? `<div class="list">${open.map((e) => `<div class="li"><span class="grow"><span class="t">${esc(e.body)}</span><br><span class="s">${esc({ personal: 'For me', family: 'For my family', others: 'For others' }[e.scope] || 'Prayer')}</span></span><button class="btn sm ghost" type="button" data-ans="${e.id}">Answered</button></div>`).join('')}</div>` : '<p class="faint">No open requests yet.</p>';
+    const open = store.st.journal.filter((e) => e.type === 'prayer' && !e.answered).slice(0, 4);
+    $('#tPrayList').innerHTML = open.length ? `<div class="list">${open.map((e) => `<div class="li"><span class="grow"><span class="t">${esc(e.body)}</span><br><span class="s">${esc(e.category || { personal: 'For me', family: 'For my family', others: 'For others' }[e.scope] || 'Prayer')}</span></span><button class="btn sm ghost" type="button" data-ans="${e.id}">Answered</button></div>`).join('')}</div>` : '<p class="faint">No open requests yet.</p>';
     $('#tPrayList').querySelectorAll('[data-ans]').forEach((b) => b.onclick = () => answerSheet(b.dataset.ans, drawPrayers));
     paintIcons($('#tPrayList'));
   };
   drawPrayers();
-  $('#tPrayForm').onsubmit = (e) => { e.preventDefault(); const v = $('#tPrayIn').value.trim(); if (!v) return; store.addEntry({ type: 'prayer', title: 'Prayer request', body: v, scope: $('#tPrayScope').value }); $('#tPrayIn').value = ''; drawPrayers(); toast('Added to your prayers'); };
+  $('#tPrayForm').onsubmit = (e) => { e.preventDefault(); const v = $('#tPrayIn').value.trim(); if (!v) return; store.addEntry({ type: 'prayer', title: 'Prayer request', body: v, scope: 'personal', category: 'Personal' }); $('#tPrayIn').value = ''; drawPrayers(); toast('Added to your prayers'); };
 
-  // completion
-  const drawComplete = () => {
-    const p = store.parts(n); const items = [['Scripture', store.done.has(n)], ['Reflect', !!store.dayEntry(n)], ['Apply', store.missions.has(w)], ['Pray', !!p.prayer], ['Memorize', !!p.memory]];
-    const count = items.filter((x) => x[1]).length; const closer = CLOSERS[n % CLOSERS.length];
-    $('#tComplete').innerHTML = p.complete ? `<div class="surface complete-day pop"><div class="glow">${icon('flame')}</div><div class="h2">Day ${n} complete</div><p class="quote" style="text-align:left;margin:16px auto 0;max-width:520px">${esc(closer[0])}<cite>${esc(closer[1])}</cite></p><p class="faint" style="margin-top:14px">Not to earn his love. Because you have it.</p></div>`
-      : `<div class="surface"><div class="section-h" style="margin:0"><div class="h3" style="font-size:1rem">${n === today() ? 'Today' : 'Day ' + n} · ${count} of 5</div><span class="faint num">${count * 20}%</span></div><div class="bar" style="margin:10px 0 12px"><i style="width:${count * 20}%"></i></div><div class="chips">${items.map(([t, ok]) => `<span class="chip" aria-pressed="${ok}">${ok ? icon('check') : ''}${t}</span>`).join('')}</div><button class="btn primary block" type="button" id="tFinish" style="margin-top:14px" ${store.done.has(n) ? '' : 'disabled'}>Complete the day</button>${store.done.has(n) ? '' : '<p class="faint" style="margin-top:8px;text-align:center">Read the Scripture to complete the day. The rest is optional.</p>'}</div>`;
-    paintIcons($('#tComplete'));
-    $('#tFinish')?.addEventListener('click', () => { store.part(n, 'complete', true); drawComplete(); checkAchievements(); $('#tComplete').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  // check-in
+  const drawMood = (id) => {
+    const m = MOODS.find((x) => x.id === id); const out = $('#tMoodOut'); if (!m) { out.innerHTML = ''; return; }
+    out.innerHTML = `<div class="ublk" style="margin-top:14px">${m.refs.map((rf) => `<p class="serif" data-mv="${rf.join('|')}" style="color:var(--text);font-size:1.02rem;margin-top:6px">&nbsp;</p><div class="faint">${esc(rf[4])} (WEB)</div>`).join('')}<h4 style="margin-top:12px">A prayer</h4><p>${esc(m.prayer)}</p></div><p class="faint" style="margin-top:10px">${esc(CHECKIN_NOTE)}</p>`;
+    out.querySelectorAll('[data-mv]').forEach((p) => { const [u, ch, a, b] = p.dataset.mv.split('|'); verseText(u, +ch, +a, +b).then((t) => { p.textContent = t; }); });
   };
-  drawComplete();
+  drawMood(mood);
+  main.querySelectorAll('[data-mood]').forEach((b) => b.onclick = () => {
+    const id = b.dataset.mood, same = store.st.checkins[todayStr]?.mood === id;
+    if (same) delete store.st.checkins[todayStr]; else store.st.checkins[todayStr] = { mood: id, at: new Date().toISOString() };
+    store.write(); main.querySelectorAll('[data-mood]').forEach((x) => x.setAttribute('aria-pressed', !same && x === b)); drawMood(same ? null : id);
+  });
+
+  // memory
+  $('#tMemDone').onclick = () => { if (!parts.memory) { reviewCard('w' + curW, true); celebrate('var(--c-memory)'); } store.part(n, 'memory', true); rerender(); };
+  wirePractice(main, 'tMem');
+
+  // The Forge: active challenges first, then a few to start
+  loadForge().then((F) => {
+    const el = $('#tForge'); if (!el) return;
+    const mine = F.challenges.filter((x) => store.st.challenges[x.id] && !store.st.challenges[x.id].done);
+    const rest = F.challenges.filter((x) => !store.st.challenges[x.id]);
+    el.innerHTML = [...mine, ...rest].slice(0, 6).map((x) => cover(x, store.st.challenges[x.id])).join('');
+    paintIcons(el);
+  }).catch(() => { const el = $('#tForge'); if (el) el.innerHTML = '<p class="faint">Challenges load when you are online the first time.</p>'; });
 
   // cloud-driven sections
   const drawCloud = async () => {
     if (!cloud.ready) return;
     try {
       const word = await latestWord();
-      if (word && Date.now() - Date.parse(word.created_at) < 10 * 864e5) {
-        $('#tWord').innerHTML = `<section class="surface rise" style="margin-top:var(--s6)"><div class="sec-k" style="color:var(--accent)">${icon('megaphone')} From the ${esc(BRAND.leaderTitle)}</div><div class="h3">${esc(word.title)}</div>${word.body ? `<p class="muted" style="margin-top:8px;white-space:pre-line">${esc(word.body)}</p>` : ''}${word.audio_url ? `<audio controls preload="none" src="${esc(word.audio_url)}" style="width:100%;margin-top:12px"></audio>` : ''}${word.video_url && /^https:\/\//.test(word.video_url) ? `<a class="btn" style="margin-top:12px" href="${esc(word.video_url)}" target="_blank" rel="noopener">${icon('play-circle')} Watch</a>` : ''}<div class="faint" style="margin-top:10px">${fmt(new Date(word.created_at), { weekday: 'long', month: 'short', day: 'numeric' })}</div></section>`;
+      if (word && Date.now() - Date.parse(word.created_at) < 10 * 864e5 && $('#tWord')) {
+        $('#tWord').innerHTML = `<section class="panel rise" data-c="lead">${pk('megaphone', 'From the ' + esc(BRAND.leaderTitle))}<div class="h3">${esc(word.title)}</div>${word.body ? `<p class="muted" style="margin-top:8px;white-space:pre-line">${esc(word.body)}</p>` : ''}${word.audio_url ? `<audio controls preload="none" src="${esc(word.audio_url)}" style="width:100%;margin-top:12px"></audio>` : ''}${word.video_url && /^https:\/\//.test(word.video_url) ? `<a class="btn" style="margin-top:12px" href="${esc(word.video_url)}" target="_blank" rel="noopener">${icon('play-circle')} Watch</a>` : ''}<div class="faint" style="margin-top:10px">${fmt(new Date(word.created_at), { weekday: 'long', month: 'short', day: 'numeric' })}</div></section>`;
         paintIcons($('#tWord')); $('#tBellDot').hidden = false;
       }
       const crews = await myCrews(); const crew = crews[0];
-      if (crew) {
+      if (crew && $('#tBroBody')) {
         const [st, ps, prs] = await Promise.all([crewStatus(crew.id), posts(crew.id, 2), prayers(crew.id)]);
         const sharing = st.filter((m) => m.shares || m.is_me); const inToday = sharing.filter((m) => m.read_today).length;
         const nm = await names([...new Set([...ps.map((x) => x.user_id), ...prs.slice(0, 3).map((x) => x.user_id)])]);
-        $('#tBroBody').innerHTML = `<a class="sec-row" href="#crew"><div class="grow"><div class="sec-t">${esc(crew.name)}</div><div class="faint">${st.length} men · ${inToday} of ${sharing.length} sharing checked in today</div></div>${icon('chevron-right')}</a>
-          <div class="eyebrow" style="margin:var(--s4) 0 4px">This week's question</div><p class="q">${esc(wk.discuss[0])}</p>
-          ${ps.length ? `<div class="divider"></div>${ps.map((p) => `<div style="margin-bottom:10px"><span class="faint"><b style="color:var(--text)">${esc(nm[p.user_id] || 'Brother')}</b> · ${esc({ discussion: 'Discussion', encourage: 'Encouragement', testimony: 'Testimony', announcement: 'Announcement' }[p.kind])}</span><p style="margin-top:2px">${esc(p.body.slice(0, 160))}${p.body.length > 160 ? '…' : ''}</p></div>`).join('')}` : ''}
-          `;
+        $('#tBroBody').innerHTML = `<a class="sec-row" href="#crew"><div class="grow"><div class="h3">${esc(crew.name)}</div><div class="faint">${st.length} men · ${inToday} of ${sharing.length} sharing checked in today</div></div>${icon('chevron-right')}</a>
+          <div class="eyebrow c" style="margin:var(--s4) 0 4px">This week's question</div><p class="q">${esc(wk.discuss[0])}</p>
+          ${ps.length ? `<div class="divider"></div>${ps.map((p) => `<div style="margin-bottom:10px"><span class="faint"><b style="color:var(--text)">${esc(nm[p.user_id] || 'Brother')}</b> · ${esc({ discussion: 'Discussion', encourage: 'Encouragement', testimony: 'Testimony', announcement: 'Announcement' }[p.kind])}</span><p style="margin-top:2px">${esc(p.body.slice(0, 160))}${p.body.length > 160 ? '…' : ''}</p></div>`).join('')}` : ''}`;
         const open = prs.filter((x) => !x.answered).slice(0, 3);
-        if (open.length) { $('#tCrewPrayers').innerHTML = `<div class="divider"></div><div class="eyebrow" style="margin-bottom:6px">Brothers' requests</div>${open.map((x) => `<p class="muted" style="margin-bottom:6px"><b style="color:var(--text)">${esc(nm[x.user_id] || 'Brother')}:</b> ${esc(x.body)}</p>`).join('')}`; }
+        if (open.length && $('#tCrewPrayers')) $('#tCrewPrayers').innerHTML = `<div class="divider"></div><div class="eyebrow c" style="margin-bottom:6px">Brothers' requests</div>${open.map((x) => `<p class="muted" style="margin-bottom:6px"><b style="color:var(--text)">${esc(nm[x.user_id] || 'Brother')}:</b> ${esc(x.body)}</p>`).join('')}`;
         paintIcons($('#tBro'));
       }
     } catch (e) { console.warn(e); }
   };
   drawCloud();
-  const off = onCloud(drawCloud);
+  if (offCloud) offCloud();
+  offCloud = onCloud(drawCloud);
 
   $('#tBell').onclick = async () => {
     const word = cloud.ready ? await latestWord().catch(() => null) : null;
@@ -262,13 +359,14 @@ export async function render(main) {
     const items = [];
     if (word) items.push(`<a class="li" href="#today" data-close>${icon('megaphone')}<span class="grow"><span class="t">${esc(word.title)}</span><br><span class="s">From the ${esc(BRAND.leaderTitle)} · ${fmt(new Date(word.created_at), { month: 'short', day: 'numeric' })}</span></span></a>`);
     if (pend) items.push(`<a class="li" href="#crew" data-close>${icon('user-plus')}<span class="grow"><span class="t">You've been invited to a crew</span><br><span class="s">Code ${esc(pend)}</span></span></a>`);
-    if (c.behind > 1) items.push(`<div class="li">${icon('heart-handshake')}<span class="grow"><span class="t">Welcome back</span><br><span class="s">Pick up at Day ${c.next} whenever you're ready.</span></span></div>`);
+    if (c.behind > 1) items.push(`<a class="li" href="#journey-catchup" data-close>${icon('heart-handshake')}<span class="grow"><span class="t">Catch-up center</span><br><span class="s">${c.behind} readings ready whenever you are.</span></span></a>`);
+    if (now.getDay() === 6 || now.getDay() === 0) items.push(`<a class="li" href="#reflect" data-close>${icon('calendar-check')}<span class="grow"><span class="t">Weekly reflection</span><br><span class="s">Look back on what God did this week.</span></span></a>`);
     sheet(sheetHead('Updates') + (items.length ? `<div class="list">${items.join('')}</div>` : '<p class="muted">You’re all caught up.</p>') + '<p class="faint" style="margin-top:14px">Manage notifications in Profile.</p>', { label: 'Updates' });
   };
-  return () => off();
+  return () => { if (offCloud) { offCloud(); offCloud = null; } };
 }
 
 export function answerSheet(id, after) {
   const s = sheet(`${sheetHead('Answered prayer', 'Give thanks and remember what God did.')}<label class="label" for="ansNote">How did God answer? (optional)</label><textarea class="textarea" id="ansNote" placeholder="Write it down so you remember"></textarea><button class="btn primary block" type="button" id="ansSave" style="margin-top:14px">Mark answered</button>`, { label: 'Answered prayer' });
-  s.el.querySelector('#ansSave').onclick = () => { store.updateEntry(id, { answered: true, answeredNote: s.el.querySelector('#ansNote').value.trim(), answeredAt: new Date().toISOString() }); s.close(); toast('Praise God'); after && after(); };
+  s.el.querySelector('#ansSave').onclick = () => { store.updateEntry(id, { answered: true, answeredNote: s.el.querySelector('#ansNote').value.trim(), answeredAt: new Date().toISOString() }); s.close(); toast('Praise God'); celebrate('var(--c-ach)'); after && after(); };
 }
