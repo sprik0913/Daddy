@@ -6,6 +6,7 @@ FORGED52 is the flagship program of FORGED, a free discipleship app for men. It 
 
 - **Live (production):** https://forged52.pages.dev, a Cloudflare Pages project (`forged52`). The redesign went live on 2026-11-28 as deployment `3259f1e8`.
 - **Preview branch:** https://preview.forged52.pages.dev (Pages branch `preview`).
+- **Live code in git:** on 2026-11-29 production (deployment `aa7dc891`) was found to have been deployed from a working copy that was never committed. Its files (a black restyle and the Saturday calendar fix) were pulled from the live site into this branch before the color redesign, so nothing live was lost.
 - **Rollback:** the last pre-redesign production deployment is `658f8cc1` (https://658f8cc1.forged52.pages.dev). Roll back in the Cloudflare dashboard under Pages → forged52 → Deployments.
 
 ## Architecture
@@ -41,6 +42,10 @@ tests/                  unit tests (node:test) and a Playwright smoke test
 | `#today` | Daily dashboard: the Word, the Forge, the Mission, the Prayer, the Brotherhood, Scripture memory, completion |
 | `#journey`, `#week-N` | 12 phases and 52 weeks; each week's devotional, readings, questions, mission, discussion guide |
 | `#study`, `#study-<section>[-<id>]` | Understand the Bible (66 book intros, timeline, covenants, prophecies, genres, places, background), Biblical manhood (20 topics), Hard questions (21), Prayer room (16 guides), Scripture library (22 topics), My library, Study assistant (not configured) |
+| `#journey-catchup` | Catch-up center: every missed reading, read in any order |
+| `#forge`, `#forge-<id>` | The Forge: guided challenges (7 complete 7-day challenges) |
+| `#declare[-<id>]`, `#family`, `#reflect[-N]`, `#achievements` | Scripture declarations, family discipleship, weekly reflection, milestones |
+| `#journal-prayer`, `#journal-sermon`, `#journal-answered` | Prayer journal by category, sermon notes, answered-prayer timeline |
 | `#crew`, `#lead-N` | Brotherhood (crews) and the printable Point Man meeting guide |
 | `#profile`, `#journal`, `#memory`, `#word` | Profile and settings, private journal, Scripture memory, posting the weekly word |
 
@@ -50,23 +55,29 @@ The old app's links still work. `#challenge`, `#plan`, `#join` and `#why` redire
 
 Every product name, tagline and hero line lives in `BRAND` in `js/config.js`. To rename the app, change it there. Programs are listed in `PROGRAMS`, and FORGED52 is the flagship. A future program reuses the same week, phase and curriculum shape.
 
-## Design system: Iron & Bronze
+## Design system: Forest and Linen
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#141613` | Background |
-| `--bg-2` | `#1D211B` | Deep charcoal surfaces |
-| `--card` | `#272B25` | Cards |
-| `--olive` | `#626B52` | Tactical olive |
-| `--accent` | `#C59B61` | Bronze accent |
-| `--text` | `#F4F0E7` | Bone text |
-| `--text-2` | `#B7B8AE` | Secondary text |
-| `--line` | `#393B34` | Borders |
+Colors live in `css/tokens.css`; components in `css/app.css` (the "color layer" section holds panels, rings, hero, tracker and trail).
 
-- **Type:** Barlow Condensed for headings, Inter for UI, Source Serif 4 for Scripture.
-- **Themes:** Iron & Bronze (default), Bone (light), Venom and High contrast. They live in `css/tokens.css` and are chosen in Profile.
-- **Large text:** a separate option.
-- **Icons:** Lucide.
+| Token | Forest (dark) | Linen (light) | Use |
+|---|---|---|---|
+| `--bg` | `#101915` | `#F1EDE3` | Background (with a soft green and copper glow and a fine texture) |
+| `--card` | `#1A2921` | `#FBF8F1` | Surfaces |
+| `--accent` | `#D4793C` | `#B05A22` | Forged copper: primary actions |
+| `--c-word` | `#43A872` | `#23784D` | Bible reading (emerald) |
+| `--c-pray` | `#7F9EC0` | `#45607D` | Prayer (slate blue) |
+| `--c-forge` | `#E2734A` | `#B04E25` | Challenges (burnt orange) |
+| `--c-bro` | `#D8B66B` | `#8C6A1E` | Brotherhood (antique gold) |
+| `--c-marriage` | `#C07686` | `#713D49` | Marriage (burgundy) |
+| `--c-father` | `#9DB391` | `#55704A` | Fatherhood (sage) |
+| `--c-lead` | `#D4793C` | `#B05A22` | Leadership (copper) |
+| `--c-ach` | `#D8B66B` | `#8C6A1E` | Milestones (gold) |
+| `--c-memory` | `#B49ADB` | `#6A4FA0` | Scripture memory |
+
+- Any element with `data-c="word|pray|forge|bro|marriage|father|lead|ach|memory"` gets `--cc` / `--cc-rgb`; `.panel`, `.pk`, `.btn.cc`, `.mini`, `.sc`, `.chal` use them.
+- **Themes:** Forest (default), Linen, Venom and High contrast. The older ids `iron` and `bone` map to Forest and Linen. A user who chose Venom keeps it and is offered (once) to try Forest.
+- **Hero photos** (`assets/hero/`, via Wikimedia Commons, credited in Profile and in `js/core/daily.js`): Renee Grayson (CC BY 2.0), Vyacheslav Argenberg (CC BY 4.0, two photos), Jorge Royan (CC BY-SA 3.0), Yellowstone National Park (public domain), Ryk Neethling (CC BY 2.0).
+- **Icons:** Lucide. **Type:** system UI font with Inter fallback; Source Serif 4 for Scripture.
 
 ## Data and migration (nothing is lost)
 
@@ -85,6 +96,14 @@ Every product name, tagline and hero line lives in `BRAND` in `js/config.js`. To
 - **Landing hero photo:** "Vintage smith's workshop - 0172" by Jorge Royan, CC BY-SA 3.0, via Wikimedia Commons (cropped and color-graded). The license requires the credit line shown in the landing page footer.
 - **Narration:** Winfred W. Henson's public-domain WEB recording, streamed from ebible.org.
 - **No text changes:** Scripture text is never edited. Memory and library verses are copied exactly, and a unit test checks every memory verse against the WEB.
+
+## New content (draft, awaiting pastoral review)
+
+- `content/forge.txt` → `data/forge.json` (`python3 tools/build_forge.py`): 7 complete 7-day challenges (prayer, marriage, fatherhood, temptation, work and leadership, brotherhood, grace). Each day has a WEB passage (exact text attached at build time), devotional, question, action step and prayer. No prosperity teaching. Longer 14/21/30-day challenges are not written yet and are not shown.
+- `js/core/daily.js`: hero verses, 31 verses of the day, 31 daily missions with references, check-in Scripture and prayers (private; never treats struggle as a lack of faith; points to 988 and trusted people).
+- `js/core/growthdata.js`: declarations (Scripture shown verbatim, personal declarations labeled "Based on …"), family devotionals for each phase with questions for three age groups, bedtime prayers, traditions, conversation starters, weekly reflection questions.
+- `content/study/prayer.txt`: 24 guided prayers, adding morning, evening, spiritual warfare, gratitude, repentance, forgiveness, wisdom and surrender.
+- `tools/build_forge.py` validates every reference in `daily.js` and `growthdata.js` too.
 
 ## Content review status
 
@@ -144,16 +163,26 @@ curl -X POST "https://api.cloudflare.com/client/v4/accounts/<account>/pages/proj
 ## Tests
 
 ```
-node --test tests/*.test.mjs             # 14 unit tests: plans, dates, catch-up, lookup, curriculum, migration
+node --test tests/*.test.mjs             # 21 unit tests: plans, every weekday/DST/month/year, catch-up, streaks, daily content refs, Forge text exactness, migration
 python3 -m http.server 8765 & node tests/e2e.mjs test-results   # Playwright smoke test
 ```
 
 The smoke test opens every screen at 390, 768 and 1280 px as a returning week-28 user with old-app data. It fails on any page error, console error, horizontal scroll or failed render. It also checks that the old journal entry and theme survived, opens the reader, and walks a new visitor from the landing page through onboarding to Today. Live services (Supabase, NLT, audio) are blocked so the run is repeatable.
 
+## Ask FORGED (AI study assistant)
+
+Built but **not live**: the app shows "Not available yet" until it is configured, and never shows simulated answers.
+
+- Server: `supabase/functions/ask/index.ts` (official Anthropic SDK, Claude Opus 5.5, structured output). The model returns Scripture as references only; the app displays the exact WEB text for each reference and drops any that do not exist. Answers separate direct teaching from interpretation and name differing Christian views.
+- Limits: signed-in (anonymous) users, 20 questions a day, logged in `ask_log` without the question text.
+- To enable: (1) add `ANTHROPIC_API_KEY` as a Supabase function secret, (2) apply `supabase/migrations/003_ask_log.sql`, (3) deploy the `ask` function (same command as `api`, with `verify_jwt` false; it checks the user itself), (4) have a pastor review the system prompt.
+
 ## Known limitations
 
 - **NLT:** ends January 1, 2027 unless Tyndale licenses continued use.
-- **Cross-references:** none; no licensed cross-reference dataset is connected.
+- **Cross-references, word studies, character studies:** not included; they need a dataset (Treasury of Scripture Knowledge and Strong's are public domain and could be added).
+- **Activity calendar:** daily activity is recorded from 2026-11-29 on. Earlier progress counts in totals but has no dates, so it is not drawn on the calendar.
+- **Prayer reminders:** a reminder date shows the request at the top of Today on that day; it does not send a separate push.
 - **Study assistant:** designed but **not active**. It needs a server-side AI provider behind a Supabase edge function, never a key in the browser, plus content guardrails. The Study tab says so plainly.
 - **iPhone notifications:** only work after the app is added to the Home Screen (an iOS 16.4+ requirement).
 - **Accounts:** anonymous. Moving to a new device uses a 15-minute transfer code; there is no email sign-in yet, because Supabase's free tier does not allow custom email templates.

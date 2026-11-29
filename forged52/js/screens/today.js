@@ -292,8 +292,8 @@ export async function render(main) {
   // prayer
   $('#tPrayed').onclick = () => { const was = parts.prayer; store.part(n, 'prayer'); if (!was) celebrate('var(--c-pray)'); checkAchievements(); rerender(); };
   const drawPrayers = () => {
-    const open = store.st.journal.filter((e) => e.type === 'prayer' && !e.answered).slice(0, 4);
-    $('#tPrayList').innerHTML = open.length ? `<div class="list">${open.map((e) => `<div class="li"><span class="grow"><span class="t">${esc(e.body)}</span><br><span class="s">${esc(e.category || { personal: 'For me', family: 'For my family', others: 'For others' }[e.scope] || 'Prayer')}</span></span><button class="btn sm ghost" type="button" data-ans="${e.id}">Answered</button></div>`).join('')}</div>` : '<p class="faint">No open requests yet.</p>';
+    const open = store.st.journal.filter((e) => e.type === 'prayer' && !e.answered).sort((x, y) => (y.remind && y.remind <= todayStr) - (x.remind && x.remind <= todayStr)).slice(0, 4);
+    $('#tPrayList').innerHTML = open.length ? `<div class="list">${open.map((e) => `<div class="li"><span class="grow"><span class="t">${esc(e.body)}</span><br><span class="s">${e.remind && e.remind <= todayStr ? icon('bell') + ' Reminder · ' : ''}${esc(e.category || { personal: 'For me', family: 'For my family', others: 'For others' }[e.scope] || 'Prayer')}</span></span><button class="btn sm ghost" type="button" data-ans="${e.id}">Answered</button></div>`).join('')}</div>` : '<p class="faint">No open requests yet.</p>';
     $('#tPrayList').querySelectorAll('[data-ans]').forEach((b) => b.onclick = () => answerSheet(b.dataset.ans, drawPrayers));
     paintIcons($('#tPrayList'));
   };

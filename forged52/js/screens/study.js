@@ -9,9 +9,9 @@ import { editor } from './journal.js';
 
 const SECTIONS = [
   ['books', 'book-open', 'Understand the Bible', 'Book intros, the big story, covenants, how to read'],
-  ['manhood', 'shield', 'Biblical manhood', '14 topics for the man of God'],
+  ['manhood', 'shield', 'Biblical manhood', '20 topics for the man of God'],
   ['questions', 'help-circle', 'Hard questions', 'Honest answers from Scripture'],
-  ['prayer', 'hand-heart', 'Prayer room', 'Guided prayer for every season'],
+  ['prayer', 'hand-heart', 'Prayer room', '24 guided prayers for every season'],
   ['library', 'library', 'Scripture library', 'Verses by topic, ready to save'],
   ['saved', 'bookmark', 'My library', 'Your saved verses and collections'],
 ];
@@ -34,8 +34,8 @@ function hub(S) {
   return `<div class="eyebrow">Study</div><h1 class="h1">Dig deeper</h1><p class="lead" style="margin-top:6px">Understand what you read, and let it shape the man you are.</p>
   <button class="searchbar section" type="button" data-search>${icon('search')}<span class="grow">Search the Bible: John 3:16, courage…</span></button>
   ${recs.length ? `<section class="section"><div class="section-h"><h2 class="h3">Recommended for you</h2><a class="faint" href="#profile">Edit focus</a></div><div class="list">${recs.map((t) => `<a class="li" href="#study-manhood-${t.id}"><span class="grow"><span class="t">${esc(t.title)}</span><br><span class="s">${esc(t.summary)}</span></span>${icon('chevron-right')}</a>`).join('')}</div></section>` : ''}
-  <div class="tiles section">${SECTIONS.map(([k, ic, t, d]) => `<a class="tile" href="#study-${k}">${icon(ic)}<b>${t}</b><span>${d}</span></a>`).join('')}
-  <a class="tile" href="#study-assistant">${icon('sparkles')}<b>Study assistant</b><span>Not set up yet</span></a></div>`;
+  <div class="tiles section">${SECTIONS.map(([k, ic, t, d]) => `<a class="tile" data-c="${{ books: 'word', manhood: 'lead', questions: 'pray', prayer: 'pray', library: 'ach', saved: 'bro' }[k]}" href="#study-${k}">${icon(ic)}<b>${t}</b><span>${d}</span></a>`).join('')}
+  <a class="tile" data-c="memory" href="#study-assistant">${icon('sparkles')}<b>Ask FORGED</b><span>Bible questions answered with Scripture</span></a></div>`;
 }
 
 function books(S) {
@@ -106,15 +106,61 @@ function saved() {
   ${sel !== 'All' && sel !== 'Favorites' ? `<button class="btn ghost" type="button" data-delcol="${esc(sel)}">Delete collection</button>` : ''}`;
 }
 
-function assistant(S) {
-  return `${back('#study', 'Study assistant')}<h1 class="h1">Study assistant</h1>
-  <div class="card section"><div class="badge">${icon('power-off')} Not configured</div><p class="muted" style="margin-top:12px">${esc(S.assistant.note)}</p>
-  <p class="muted" style="margin-top:10px">When it is set up, the assistant will help you understand passages, historical context and how to apply what you read. It will always point back to Scripture, cite references, encourage you to ask your pastor, avoid presenting itself as authoritative and never see your journal unless you choose to share an entry.</p></div>
-  <p class="faint">Until then, use the book introductions, chapter recaps in the reader and the topics here.</p>`;
+function assistant() {
+  return `${back('#study', 'Ask FORGED')}<div class="eyebrow" style="color:var(--c-memory)">Ask FORGED</div><h1 class="h1" style="margin-top:4px">Ask a Bible question</h1>
+  <p class="lead" style="margin-top:6px">Get Scripture, context and practical application. Answers show the exact Bible text from the World English Bible and say where Christians see things differently.</p>
+  <div id="askStatus" class="panel quiet" data-c="memory"><p class="faint">Checking whether Ask FORGED is available…</p></div>
+  <form class="panel" data-c="memory" id="askForm" hidden>
+    <label class="label" for="askQ">Your question</label><textarea class="textarea" id="askQ" maxlength="600" placeholder="Why did God harden Pharaoh’s heart?"></textarea>
+    <div class="chips" style="margin-top:10px">${['What does the Bible say about being a husband?', 'How should Christians handle financial struggles?', 'What does Revelation mean?', 'How can I become a better spiritual leader?'].map((q) => `<button class="chip" type="button" data-askq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <div class="acts"><button class="btn cc" type="submit">${icon('sparkles')} Ask</button></div>
+    <p class="faint" style="margin-top:8px">Your question is sent to the AI service to answer it. It is not saved, and nothing from your journal is ever included.</p>
+  </form>
+  <div id="askOut" aria-live="polite"></div>
+  <p class="faint" style="margin-top:var(--s5)">Ask FORGED is an AI study helper, not a pastor and not an authority. It can be wrong. Test every answer by Scripture and talk with your pastor and brothers. In a crisis, call or text 988 (US) or your local emergency number.</p>`;
+}
+
+async function wireAsk(main) {
+  const { ask } = await import('../core/cloud.js');
+  const { verseText } = await import('../core/bible.js');
+  const { CANON } = await import('../core/plan.js');
+  const st = main.querySelector('#askStatus'), form = main.querySelector('#askForm'), out = main.querySelector('#askOut');
+  const probe = await ask('');
+  if (probe.status === 404 || probe.status === 503 || probe.status === 0) {
+    st.innerHTML = `<div class="badge">${icon('power-off')} Not available yet</div><p class="muted" style="margin-top:10px">${probe.status === 0 && !navigator.onLine ? 'You appear to be offline.' : 'Ask FORGED is built, but an AI provider has not been connected to FORGED52’s server yet. No answers are simulated.'} Until then, use the book introductions, hard questions and the Scripture library in Study.</p><a class="btn" href="#study-questions" style="margin-top:12px">${icon('help-circle')} Hard questions</a>`;
+    paintIcons(st); return;
+  }
+  st.hidden = true; form.hidden = false;
+  form.querySelectorAll('[data-askq]').forEach((b) => b.onclick = () => { form.querySelector('#askQ').value = b.dataset.askq; });
+  const BOOK = Object.fromEntries(CANON.map(([u, n]) => [u, n]));
+  const refsHtml = async (refs) => (await Promise.all((refs || []).filter((r) => BOOK[r.book]).map(async (r) => { const t = await verseText(r.book, r.chapter, r.verse_start, Math.max(r.verse_start, r.verse_end)); if (!t) return ''; const label = `${BOOK[r.book]} ${r.chapter}:${r.verse_start}${r.verse_end > r.verse_start ? '–' + r.verse_end : ''}`; return `<div class="ublk"><p class="serif" style="color:var(--text)">${esc(t)}</p><div class="faint" style="margin-top:4px">${esc(label)} (WEB)${r.why ? ' · ' + esc(r.why) : ''}</div></div>`; }))).join('');
+  form.onsubmit = async (e) => {
+    e.preventDefault(); const q = form.querySelector('#askQ').value.trim(); if (q.length < 4) { toast('Ask a question first'); return; }
+    out.innerHTML = `<div class="panel quiet" data-c="memory"><p class="faint">Searching the Scriptures…</p></div>`;
+    const r = await ask(q);
+    if (r.status !== 200 || !r.body.answer) { out.innerHTML = `<div class="panel quiet" data-c="forge"><p class="muted">${esc(r.body.error || 'Something went wrong. Try again.')}</p></div>`; return; }
+    const a = r.body.answer;
+    if (a.out_of_scope) { out.innerHTML = `<div class="panel quiet" data-c="memory"><p class="muted">${esc(a.summary)}</p></div>`; return; }
+    out.innerHTML = `<section class="panel" data-c="memory"><div class="pk"><span class="ic">${icon('sparkles')}</span><span class="t">Answer</span></div><p style="font-size:1.05rem">${esc(a.summary)}</p></section>
+      <section class="panel quiet" data-c="word"><div class="pk"><span class="ic">${icon('book-open')}</span><span class="t">Scripture</span></div>${await refsHtml(a.scripture) || '<p class="faint">No passages could be verified for this answer.</p>'}</section>
+      <section class="panel quiet" data-c="memory">
+        ${a.historical_context ? `<div class="ublk"><h4>Historical context</h4><p>${esc(a.historical_context)}</p></div>` : ''}
+        <div class="ublk"><h4>Explanation</h4><p>${esc(a.explanation)}</p></div>
+        <div class="ublk"><h4>What the Bible directly teaches</h4><p>${esc(a.direct_teaching)}</p></div>
+        ${a.interpretation ? `<div class="ublk"><h4>Interpretation</h4><p>${esc(a.interpretation)}</p></div>` : ''}
+        ${(a.differing_views || []).length ? `<div class="ublk"><h4>Where Christians differ</h4>${a.differing_views.map((v) => `<p style="margin-top:6px"><b style="color:var(--text)">${esc(v.view)}</b> <span class="faint">(${esc(v.held_by)})</span><br>${esc(v.summary)}</p>`).join('')}</div>` : ''}
+        ${(a.application || []).length ? `<div class="ublk"><h4>Apply it</h4><ul class="checklist">${a.application.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      </section>
+      ${(a.related || []).length ? `<section class="panel quiet" data-c="word"><div class="pk"><span class="ic">${icon('link')}</span><span class="t">Related passages</span></div>${await refsHtml(a.related)}</section>` : ''}
+      <p class="faint" style="margin-top:8px">AI-generated study help. Scripture shown is the exact WEB text; explanations are not Scripture. Test everything.</p>`;
+    paintIcons(out);
+  };
+  paintIcons(main);
 }
 
 function wire(main, S, sec, id) {
   paintIcons(main);
+  if (sec === 'assistant') wireAsk(main);
   main.querySelectorAll('[data-search]').forEach((b) => b.onclick = searchSheet);
   main.querySelectorAll('[data-ref]').forEach((b) => b.onclick = () => { const [u, c, a] = b.dataset.ref.split('.'); const bk = S.books.find((x) => x.u === u); openReader({ chapters: [{ usfm: u, name: bk ? bk.name : u, ch: +c }], startV: +a, title: b.dataset.label }); });
   main.querySelector('[data-read]')?.addEventListener('click', (e) => { const u = e.currentTarget.dataset.read; const bk = S.books.find((x) => x.u === u); openReader({ chapters: [{ usfm: u, name: bk.name, ch: 1 }], title: bk.name + ' 1' }); });

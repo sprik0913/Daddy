@@ -17,6 +17,14 @@ export async function api(action, body = {}, headers = {}) {
   return j;
 }
 
+// Ask FORGED (edge function "ask"). Returns {status, body}. 404 = not deployed, 503 = no AI provider configured.
+export async function ask(question, passage = '') {
+  const h = { 'content-type': 'application/json', apikey: SUPABASE.anonKey };
+  const s = cloud.sb && (await cloud.sb.auth.getSession()).data.session; if (s) h.authorization = 'Bearer ' + s.access_token;
+  try { const r = await fetch(SUPABASE.url + '/functions/v1/ask', { method: 'POST', headers: h, body: JSON.stringify({ question, passage }) }); return { status: r.status, body: await r.json().catch(() => ({})) }; }
+  catch { return { status: 0, body: { error: 'You appear to be offline.' } }; }
+}
+
 let pushTimer = 0;
 export async function initCloud() {
   if (!window.supabase) { cloud.error = 'offline'; emit(); return; }

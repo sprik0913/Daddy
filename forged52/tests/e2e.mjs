@@ -9,10 +9,10 @@ const BASE = process.env.BASE || 'http://localhost:8765/';
 const OUT = process.argv[2] || 'test-results';
 mkdirSync(OUT, { recursive: true });
 const OFFLINE_HOSTS = /supabase\.co|api\.nlt\.to|ebible\.org/; // keep tests independent of live services
-const ROUTES = ['today', 'journey', 'week-28', 'study', 'study-books', 'study-book-ROM', 'study-bible-timeline', 'study-manhood', 'study-manhood-husband', 'study-questions-suffering', 'study-questions-endtimes', 'study-bible-geography', 'study-prayer', 'study-prayer-lords', 'study-library-courage', 'study-saved', 'study-assistant', 'crew', 'lead-28', 'profile', 'journal', 'memory', 'word'];
+const ROUTES = ['today', 'journey', 'week-28', 'study', 'study-books', 'study-book-ROM', 'study-bible-timeline', 'study-manhood', 'study-manhood-husband', 'study-questions-suffering', 'study-questions-endtimes', 'study-bible-geography', 'study-prayer', 'study-prayer-lords', 'study-library-courage', 'study-saved', 'study-assistant', 'crew', 'lead-28', 'profile', 'journal', 'memory', 'word', 'journey-catchup', 'journal-prayer', 'journal-sermon', 'journal-answered', 'forge', 'forge-prayer-life', 'forge-iron-sharpens-iron', 'achievements', 'declare', 'declare-courage', 'family', 'reflect', 'study-prayer-warfare'];
 const WIDTHS = [[390, 844, 'm'], [768, 1024, 't'], [1280, 860, 'd']];
 // A man on week 28 of the old app, with a journal line and a saved theme
-const LEGACY = { 'f52.plan': 'topical', 'f52.start': '', 'f52.done': '', 'f52.name': 'Josh', 'f52.joined': '1', 'f52.j.190': 'God kept me steady today.', 'f52.color': 'iron' };
+const LEGACY = { 'f52.plan': 'topical', 'f52.start': '', 'f52.done': '', 'f52.name': 'Josh', 'f52.joined': '1', 'f52.j.190': 'God kept me steady today.', 'f52.color': 'venom' };
 
 const problems = [];
 const b = await chromium.launch();
@@ -50,7 +50,7 @@ for (const vp of WIDTHS) {
   // migrated data: legacy journal line is in the journal, theme kept
   await p.goto(BASE + '#journal'); await p.waitForTimeout(400);
   if (!(await p.content()).includes('God kept me steady today.')) problems.push(`${vp[2]}: legacy journal entry missing`);
-  if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== 'iron') problems.push(`${vp[2]}: legacy theme not kept`);
+  if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== 'venom') problems.push(`${vp[2]}: legacy theme choice (venom) not kept`);
   if (p.errs.length) problems.push(...p.errs.map((e) => `${vp[2]} returning: ${e}`));
   await p.context().close();
 

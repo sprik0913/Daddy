@@ -1,5 +1,15 @@
 # Prayer room. Same format. "prompts:" are short guided lines (|| separated).
 
+
+## morning | Morning prayer
+refs: PSA.5.3 ; LAM.3.22-23 ; PSA.143.8
+summary: Give the day to God before it starts.
+prompts: Thank God for a new day and his mercies that are new this morning. || Offer him your plans: "Not my will, but yours." || Ask for wisdom for the hardest thing on today's schedule. || Pray for your wife and children by name. || Ask for one opportunity to serve someone today. || Sit in silence for one minute and listen.
+
+## evening | Evening prayer
+refs: PSA.4.8 ; PSA.139.23-24 ; 1PE.5.7
+summary: Look back on the day with God, and rest in him.
+prompts: Walk back through your day. Where did you see God at work? || Thank him for three specific things. || Confess where you fell short, and receive his forgiveness. || Hand him tomorrow's worries. || Pray for anyone who is hurting tonight. || Rest: you can sleep because he does not.
 ## acts | ACTS: A simple pattern
 refs: PSA.100.1-5 ; 1JN.1.9 ; PHP.4.6
 summary: Adoration, Confession, Thanksgiving, Supplication.
@@ -79,3 +89,35 @@ prompts: Ask to be filled with knowledge of his will. || Ask to grasp how wide a
 refs: ECC.4.12 ; COL.3.12-14 ; 1CO.13.4-7
 summary: A cord of three strands is not quickly broken.
 prompts: Thank God for your wife and your marriage. || Confess where you have been impatient or unkind. || Pray 1 Corinthians 13 over your marriage. || Ask for unity, joy and faithfulness.
+
+## warfare | Spiritual warfare
+refs: EPH.6.10-18 ; JAS.4.7 ; 1PE.5.8-9
+summary: Stand firm in the armor God provides. The victory is Christ's, not yours.
+views: Christians differ on how much to focus on the demonic. Scripture's emphasis is clear: stay alert, resist the devil, stand firm in faith and pray in the Spirit, trusting the finished work of Christ.
+prompts: Belt of truth: Ask God to expose any lie you have believed. || Breastplate of righteousness: Thank him that your standing is in Christ, not your performance. || Shoes of the gospel: Ask for readiness to share it. || Shield of faith: Name a fear and trust God with it. || Helmet of salvation: Thank him that you belong to him. || Sword of the Spirit: Speak a verse out loud. || Pray for your family and brothers to stand firm.
+
+## gratitude | Gratitude
+refs: PSA.103.1-5 ; 1TH.5.16-18 ; PSA.100.4-5
+summary: Remember what God has done. Gratitude changes the way you see everything.
+prompts: Thank God for who he is: name three of his attributes. || Thank him for three people in your life. || Thank him for something hard that he is using for good. || Thank him for your salvation in Christ. || Write one thing in your journal you never want to forget.
+
+## repentance | Repentance
+refs: PSA.51.1-12 ; 1JN.1.9 ; 2CO.7.10
+summary: Turn back to God honestly. He is faithful to forgive.
+prompts: Ask the Spirit to search your heart. || Name the sin plainly, without excuses. || Grieve it, not to earn forgiveness, but because it grieves God. || Receive forgiveness: read 1 John 1:9 out loud. || Ask what needs to change, and who you need to make things right with. || Thank God for the cross.
+
+## forgiveness | Forgiving others
+refs: MAT.6.14-15 ; EPH.4.31-32 ; COL.3.13
+summary: Release the debt someone owes you, as God released yours.
+views: Forgiveness is not pretending the hurt did not happen, and it does not always mean trust is restored right away or that you stay in danger. It means releasing the right to revenge and handing justice to God.
+prompts: Name the person and what they did. || Tell God honestly how it hurt. || Remember how much you have been forgiven. || Release the debt: "Lord, I forgive them. I hand this to you." || Pray a blessing over them. || Ask God whether there is a step to take toward peace.
+
+## wisdom | Wisdom and discernment
+refs: JAS.1.5-6 ; PRO.3.5-7 ; PHP.1.9-10
+summary: Ask God for wisdom. He gives generously.
+prompts: Name the decision or situation in front of you. || Ask God for wisdom, believing he will give it. || Ask what Scripture says about it. || Ask who you should seek counsel from. || Surrender the outcome. || Wait and listen before you act.
+
+## surrender | Surrendering to God
+refs: ROM.12.1-2 ; LUK.22.42 ; PRO.16.9
+summary: Open your hands. Give God the things you have been holding.
+prompts: Name what you are holding onto: a plan, a fear, a relationship, a habit. || Tell God why it is hard to let go. || Pray Jesus' prayer: "Not my will, but yours be done." || Offer your body and mind to him today. || Thank him that he is trustworthy with what you give him.
