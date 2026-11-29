@@ -30,7 +30,7 @@ export const FLAGS = {
   contentReviewed: false,
   // Tyndale's public NLT API ends January 1, 2027. After that the reader falls back to the bundled WEB.
   nltEnabled: Date.now() < Date.parse('2027-01-01T00:00:00Z'),
-  aiAssistant: false, // future: see README "AI study assistant" (server-side only, never client keys)
+  aiAssistant: false, // Ask FORGED: set true only after the "ask" edge function is deployed with its key (README). Never client keys.
 };
 
 export const SUPABASE = {

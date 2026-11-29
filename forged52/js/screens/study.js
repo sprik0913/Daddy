@@ -125,7 +125,8 @@ async function wireAsk(main) {
   const { verseText } = await import('../core/bible.js');
   const { CANON } = await import('../core/plan.js');
   const st = main.querySelector('#askStatus'), form = main.querySelector('#askForm'), out = main.querySelector('#askOut');
-  const probe = await ask('');
+  const { FLAGS: FL } = await import('../config.js');
+  const probe = FL.aiAssistant ? await ask('') : { status: 503 };
   if (probe.status === 404 || probe.status === 503 || probe.status === 0) {
     st.innerHTML = `<div class="badge">${icon('power-off')} Not available yet</div><p class="muted" style="margin-top:10px">${probe.status === 0 && !navigator.onLine ? 'You appear to be offline.' : 'Ask FORGED is built, but an AI provider has not been connected to FORGED52’s server yet. No answers are simulated.'} Until then, use the book introductions, hard questions and the Scripture library in Study.</p><a class="btn" href="#study-questions" style="margin-top:12px">${icon('help-circle')} Hard questions</a>`;
     paintIcons(st); return;

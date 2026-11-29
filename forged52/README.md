@@ -175,7 +175,7 @@ Built but **not live**: the app shows "Not available yet" until it is configured
 
 - Server: `supabase/functions/ask/index.ts` (official Anthropic SDK, Claude Opus 5.5, structured output). The model returns Scripture as references only; the app displays the exact WEB text for each reference and drops any that do not exist. Answers separate direct teaching from interpretation and name differing Christian views.
 - Limits: signed-in (anonymous) users, 20 questions a day, logged in `ask_log` without the question text.
-- To enable: (1) add `ANTHROPIC_API_KEY` as a Supabase function secret, (2) apply `supabase/migrations/003_ask_log.sql`, (3) deploy the `ask` function (same command as `api`, with `verify_jwt` false; it checks the user itself), (4) have a pastor review the system prompt.
+- To enable: (1) add `ANTHROPIC_API_KEY` as a Supabase function secret, (2) apply `supabase/migrations/003_ask_log.sql`, (3) deploy the `ask` function (same command as `api`, with `verify_jwt` false; it checks the user itself), (4) have a pastor review the system prompt, (5) set `FLAGS.aiAssistant = true` in `js/config.js` and redeploy.
 
 ## Known limitations
 
