@@ -18,25 +18,38 @@ export function openReader({ day = null, chapters = null, startCi = 0, startV = 
   el.innerHTML = `
     <div class="r-top">
       <button class="r-btn" type="button" id="rClose" aria-label="Close reader">${icon('x')}</button>
-      <div class="grow"><div class="rt" id="rTitle">${esc(R.title)}</div><div class="rs" id="rSub"></div></div>
+      <div class="grow">
+        <button class="r-pill" type="button" id="rTitle" aria-label="Choose chapter">${esc(R.title)}</button>
+        <button class="r-pill tr" type="button" id="rTr" aria-label="Translation">${esc((store.prefs.translation || 'nlt').toUpperCase())}</button>
+      </div>
+      <button class="r-btn" type="button" id="rAud" aria-label="Listen">${icon('headphones')}</button>
       <button class="r-btn" type="button" id="rSearch" aria-label="Search the Bible">${icon('search')}</button>
-      <button class="r-btn" type="button" id="rCtx" aria-label="Context">${icon('scroll')}</button>
-      <button class="r-btn" type="button" id="rSet" aria-label="Reading settings">${icon('type')}</button>
+      <button class="r-btn" type="button" id="rSet" aria-label="More options">${icon('ellipsis')}</button>
+      <span class="sr" id="rSub"></span>
     </div>
-    <div class="r-chaps" id="rChaps" ${chs.length < 2 ? 'hidden' : ''}></div>
+    <div class="r-chaps" id="rChaps" hidden></div>
     <div class="r-body" id="rBody"><div class="r-text" id="rText"><p class="faint">Loading…</p></div></div>
-    <div class="r-bar"><div class="r-audio">
+    <div class="r-bar" role="toolbar" aria-label="Reading controls">
+      <button class="r-btn" type="button" id="rPrev" aria-label="Previous chapter">${icon('chevron-left')}</button>
+      <div class="r-audio" id="rAudio" hidden><span class="t" id="rCur">0:00</span><input type="range" id="rSeek" min="0" max="1000" value="0" aria-label="Narration position"><span class="t" id="rDur">--:--</span><button class="r-rate" type="button" id="rRate" aria-label="Playback speed">1×</button></div>
       <button class="r-play" type="button" id="rPlay" aria-label="Play narration">${icon('play')}</button>
-      <span class="t" id="rCur">0:00</span><input type="range" id="rSeek" min="0" max="1000" value="0" aria-label="Narration position"><span class="t" id="rDur">--:--</span>
-      <button class="r-btn" type="button" id="rRate" aria-label="Playback speed" style="width:auto;padding:0 10px;font-weight:700;font-size:.85rem">1×</button>
-    </div><div class="faint" style="text-align:center;font-size:.72rem;margin-top:6px;color:var(--r-dim)" id="rNarr">Narration: World English Bible, read by Winfred W. Henson (public domain)</div></div>`;
+      <button class="r-btn" type="button" id="rNextCh" aria-label="Next chapter">${icon('chevron-right')}</button>
+    </div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden'; R.el = el;
   applyReaderPrefs();
   el.querySelector('#rClose').onclick = closeReader;
-  el.querySelector('#rSet').onclick = settingsSheet;
+  el.querySelector('#rSet').onclick = moreSheet;
   el.querySelector('#rSearch').onclick = searchSheet;
-  el.querySelector('#rCtx').onclick = contextSheet;
+  el.querySelector('#rTitle').onclick = chapterSheet;
+  el.querySelector('#rTr').onclick = () => { if (!FLAGS.nltEnabled) { toast('WEB is the available translation'); return; } store.prefs.translation = store.prefs.translation === 'nlt' ? 'web' : 'nlt'; store.write(); el.querySelector('#rTr').textContent = store.prefs.translation.toUpperCase(); loadChapter(R.ci); };
+  el.querySelector('#rAud').onclick = () => (R.audio && !R.audio.paused ? R.audio.pause() : playAudio());
+  el.querySelector('#rPrev').onclick = () => step(-1);
+  el.querySelector('#rNextCh').onclick = () => step(1);
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('.sheet')) closeReader(); });
+  // chrome collapses while scrolling down through the text, returns on scroll up or a tap on empty space
+  const body = el.querySelector('#rBody'); let lastY = 0;
+  body.addEventListener('scroll', () => { const y = body.scrollTop; if (Math.abs(y - lastY) < 8) return; el.classList.toggle('chrome-off', y > lastY && y > 80 && !R.sel.size); lastY = y; }, { passive: true });
+  body.addEventListener('click', (e) => { if (!e.target.closest('.v,button,a')) el.classList.remove('chrome-off'); });
   setupAudio();
   loadChapter(R.ci).then(() => { if (listen) playAudio(); });
   paintIcons(el); el.querySelector('#rClose').focus();
@@ -65,10 +78,13 @@ async function loadChapter(i) {
     R.verses = verses; R.translation = translation;
     R.el.querySelector('#rSub').textContent = `${label(c)} · ${translation}`;
     const isLast = i === R.chs.length - 1;
-    text.innerHTML = `<h2>${esc(label(c))}</h2>${verses.map((v) => { const k = vkey(c, v.n); const hl = store.st.highlights[k]; const bm = store.st.bookmarks.includes(k); const note = store.st.notes[k];
+    R.el.querySelector('#rTitle').textContent = label(c);
+    R.el.querySelector('#rTr').textContent = translation;
+    R.el.querySelector('#rPrev').disabled = !neighbor(-1); R.el.querySelector('#rNextCh').disabled = !neighbor(1);
+    text.innerHTML = `<h2>${R.day ? `<small>Day ${R.day}</small>` : ''}${esc(label(c))}</h2>${verses.map((v) => { const k = vkey(c, v.n); const hl = store.st.highlights[k]; const bm = store.st.bookmarks.includes(k); const note = store.st.notes[k];
       return `<span class="v${hl ? ' hl-' + hl : ''}" data-v="${v.n}" tabindex="0" role="button" aria-label="Verse ${v.n}"><sup>${v.n}</sup>${esc(v.t)}${bm ? `<span class="bm" aria-label="bookmarked"> ${icon('bookmark')}</span>` : ''}${note ? `<span class="note-ico" aria-label="has note">${icon('sticky-note')}</span>` : ''}</span> `; }).join('')}
-      ${translation === 'NLT' ? '<p style="font-size:.72rem;color:var(--r-dim);margin-top:24px;line-height:1.4">Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.</p>' : '<p style="font-size:.72rem;color:var(--r-dim);margin-top:24px">World English Bible (public domain).</p>'}
-      <div class="r-done">${isLast ? (R.day ? `<button class="btn primary" type="button" id="rFinish">${icon('check-circle-2')} ${store.done.has(R.day) ? 'Day ' + R.day + ' completed' : 'Finish Day ' + R.day}</button>` : '') : `<button class="btn" type="button" id="rNext">Next: ${esc(label(R.chs[i + 1]))} ${icon('arrow-right')}</button>`}</div>`;
+      ${translation === 'NLT' ? '<p class="r-copy">Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.</p>' : '<p class="r-copy">World English Bible (public domain).</p>'}
+      <p class="r-narr" id="rNarr"></p><div class="r-done">${isLast ? (R.day ? `<button class="btn primary" type="button" id="rFinish">${icon('check-circle-2')} ${store.done.has(R.day) ? 'Day ' + R.day + ' completed' : 'Finish Day ' + R.day}</button>` : '') : `<button class="btn" type="button" id="rNext">Next: ${esc(label(R.chs[i + 1]))} ${icon('arrow-right')}</button>`}</div>`;
     text.querySelectorAll('.v').forEach((v) => { v.onclick = () => toggleSel(+v.dataset.v); v.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSel(+v.dataset.v); } }; });
     text.querySelector('#rNext')?.addEventListener('click', () => { R.readCh.add(i); loadChapter(i + 1); });
     text.querySelector('#rFinish')?.addEventListener('click', () => { R.readCh.add(i); if (R.day && !store.done.has(R.day)) { store.setDone(R.day, true); toast('Day ' + R.day + ' complete. Well done.'); checkAchievements(); } store.st.readerPos = null; store.write(); closeReader(); });
@@ -103,11 +119,11 @@ function drawVbar() {
   $('.vbar')?.remove(); if (!R.sel.size) return;
   const bar = document.createElement('div'); bar.className = 'vbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Verse actions');
   bar.innerHTML = `${COLORS.map(([k, c]) => `<button type="button" data-hl="${k}" aria-label="Highlight ${k}"><span class="swatch" style="background:${c}"></span></button>`).join('')}
-    <button type="button" data-hl="" aria-label="Clear highlight">${icon('eraser')}</button>
+    <button type="button" data-hl="" aria-label="Clear highlight">${icon('eraser')}</button><span class="sep"></span>
     <button type="button" data-a="bm">${icon('bookmark')} Save</button><button type="button" data-a="note">${icon('sticky-note')} Note</button>
     <button type="button" data-a="copy">${icon('copy')} Copy</button><button type="button" data-a="share">${icon('share')} Share</button>
     <button type="button" data-a="img">${icon('image')} Image</button><button type="button" data-a="lib">${icon('library')} Library</button><button type="button" data-a="mem">${icon('brain')} Memorize</button>
-    <button type="button" data-a="x" aria-label="Done">${icon('x')}</button>`;
+    <span class="sep"></span><button type="button" data-a="x" aria-label="Done">${icon('x')}</button>`;
   R.el.appendChild(bar); paintIcons(bar);
   bar.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return; const s = selInfo();
@@ -145,20 +161,53 @@ export function librarySheet(s) {
 }
 async function verseImage(s) {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#1D211B'); grd.addColorStop(1, '#141613'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#161616'); grd.addColorStop(1, '#0C0C0C'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(197,155,97,.55)'; g.lineWidth = 3; g.strokeRect(54, 54, W - 108, H - 108);
   await document.fonts?.ready;
   g.fillStyle = '#F4F0E7'; g.textAlign = 'center'; let fs = 58; const maxW = W - 200;
   const wrap = (size) => { g.font = `400 ${size}px "Source Serif 4", Georgia, serif`; const words = `“${s.text}”`.split(' '); const lines = []; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t; } lines.push(line); return lines; };
   let lines = wrap(fs); while (lines.length * fs * 1.4 > H - 520 && fs > 30) { fs -= 4; lines = wrap(fs); }
   const top = (H - lines.length * fs * 1.4) / 2 - 40; lines.forEach((l, i) => g.fillText(l, W / 2, top + i * fs * 1.4));
-  g.fillStyle = '#C59B61'; g.font = '700 40px "Barlow Condensed", sans-serif'; g.fillText(s.ref.toUpperCase(), W / 2, top + lines.length * fs * 1.4 + 70);
-  g.fillStyle = 'rgba(244,240,231,.55)'; g.font = '700 30px "Barlow Condensed", sans-serif'; g.fillText(BRAND.program + ' · ' + BRAND.taglineLines[0].toUpperCase(), W / 2, H - 100);
+  g.fillStyle = '#C59B61'; g.font = '700 40px -apple-system, "Inter", sans-serif'; g.fillText(s.ref.toUpperCase(), W / 2, top + lines.length * fs * 1.4 + 70);
+  g.fillStyle = 'rgba(244,240,231,.55)'; g.font = '700 30px -apple-system, "Inter", sans-serif'; g.fillText(BRAND.program + ' · ' + BRAND.taglineLines[0].toUpperCase(), W / 2, H - 100);
   cv.toBlob(async (blob) => {
     const file = new File([blob], 'forged-verse.png', { type: 'image/png' });
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: s.ref }); return; } } catch (e) { if (e.name === 'AbortError') return; }
     download('forged-verse.png', blob, 'image/png'); toast('Image saved');
   }, 'image/png');
+}
+
+/* ----- chapter navigation ----- */
+// Within a day's reading: the reading's own chapters. Free reading: the next or previous chapter of the Bible.
+function neighbor(dir) {
+  const i = R.ci + dir; if (i >= 0 && i < R.chs.length) return { ci: i };
+  if (R.day) return null;
+  const c = R.chs[R.ci]; const bi = P.CANON.findIndex(([u]) => u === c.usfm); if (bi < 0) return null;
+  let [u, name, count] = P.CANON[bi]; let ch = c.ch + dir;
+  if (ch < 1) { if (bi === 0) return null; [u, name, count] = P.CANON[bi - 1]; ch = count; }
+  else if (ch > count) { if (bi === P.CANON.length - 1) return null; [u, name] = P.CANON[bi + 1]; ch = 1; }
+  return { ch: { usfm: u, name, ch } };
+}
+function step(dir) {
+  const nb = neighbor(dir); if (!nb) return; const playing = R.audio && !R.audio.paused;
+  if (nb.ci != null) { if (dir > 0) R.readCh.add(R.ci); loadChapter(nb.ci).then(() => playing && playAudio()); }
+  else { R.chs = [nb.ch]; R.el.querySelector('#rChaps').hidden = true; loadChapter(0).then(() => playing && playAudio()); }
+}
+function chapterSheet() {
+  const here = R.chs[R.ci];
+  const sh = sheet(`${sheetHead(R.day ? 'Day ' + R.day : here.name, R.day ? P.nice(reading(R.day).ref) : 'Chapters')}
+    ${R.chs.length > 1 ? `<div class="list">${R.chs.map((x, k) => `<button class="li" type="button" data-ci="${k}" style="width:100%;text-align:left"><span class="grow"><span class="t">${esc(label(x))}</span><br><span class="s">${esc(recapFor(x)).slice(0, 90)}</span></span>${k === R.ci ? icon('check') : R.readCh.has(k) ? '<span class="faint">Read</span>' : ''}</button>`).join('')}</div>` : ''}
+    <button class="btn block" type="button" id="cGo" style="margin-top:14px">${icon('search')} Go to a passage</button>`, { label: 'Chapters' });
+  sh.el.querySelectorAll('[data-ci]').forEach((b) => b.onclick = () => { sh.close(); loadChapter(+b.dataset.ci); });
+  sh.el.querySelector('#cGo').onclick = () => { sh.close(); searchSheet(); };
+}
+function moreSheet() {
+  const sh = sheet(`${sheetHead('Options')}<div class="list">
+    <button class="li" type="button" data-m="set" style="width:100%;text-align:left">${icon('type')}<span class="grow"><span class="t">Text and display</span><br><span class="s">Size, spacing, typeface, mode, translation</span></span>${icon('chevron-right')}</button>
+    <button class="li" type="button" data-m="ctx" style="width:100%;text-align:left">${icon('scroll')}<span class="grow"><span class="t">Context</span><br><span class="s">Background for ${esc(R.chs[R.ci].name)}</span></span>${icon('chevron-right')}</button>
+    ${R.audio ? `<button class="li" type="button" data-m="aud" style="width:100%;text-align:left">${icon('headphones')}<span class="grow"><span class="t">Listen</span><br><span class="s">World English Bible narration</span></span>${icon('chevron-right')}</button>` : ''}
+  </div>`, { label: 'Options' });
+  sh.el.querySelector('.list').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; sh.close(); ({ set: settingsSheet, ctx: contextSheet, aud: playAudio })[b.dataset.m](); };
 }
 
 /* ----- sheets ----- */
@@ -204,8 +253,8 @@ function setupAudio() {
   el.querySelector('#rRate').textContent = rates[ri] + '×';
   el.querySelector('#rRate').onclick = () => { ri = (ri + 1) % rates.length; a.playbackRate = rates[ri]; store.prefs.audioRate = rates[ri]; store.write(false); el.querySelector('#rRate').textContent = rates[ri] + '×'; };
   play.onclick = () => a.paused ? playAudio() : a.pause();
-  a.addEventListener('play', () => { play.innerHTML = icon('pause'); paintIcons(play); play.setAttribute('aria-label', 'Pause'); });
-  a.addEventListener('pause', () => { play.innerHTML = icon('play'); paintIcons(play); play.setAttribute('aria-label', 'Play narration'); });
+  a.addEventListener('play', () => { el.querySelector('#rAudio').hidden = false; el.classList.add('playing'); el.querySelector('#rAud').setAttribute('aria-pressed', 'true'); play.innerHTML = icon('pause'); paintIcons(play); play.setAttribute('aria-label', 'Pause'); });
+  a.addEventListener('pause', () => { el.querySelector('#rAud').setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play'); paintIcons(play); play.setAttribute('aria-label', 'Play narration'); });
   a.addEventListener('loadedmetadata', () => { el.querySelector('#rDur').textContent = mm(a.duration); const c = R.chs[R.ci]; if (c.v1 && a.dataset.fresh) { a.dataset.fresh = ''; a.currentTime = a.duration * ((c.v1 - 1) / (c.v2 + 40)); } });
   a.addEventListener('timeupdate', () => {
     if (!a.duration) return; seek.value = (a.currentTime / a.duration) * 1000; el.querySelector('#rCur').textContent = mm(a.currentTime);
@@ -215,12 +264,12 @@ function setupAudio() {
     }
   });
   a.addEventListener('ended', () => { R.readCh.add(R.ci); if (R.ci < R.chs.length - 1) loadChapter(R.ci + 1).then(playAudio); else if (R.day && !store.done.has(R.day)) { store.setDone(R.day, true); toast('Day ' + R.day + ' complete'); checkAchievements(); } });
-  a.addEventListener('error', () => { if (a.src) toast('Narration couldn’t load. Check your connection.'); });
+  a.addEventListener('error', () => { if (a.src && R && R.wantPlay) { R.wantPlay = false; toast('Narration couldn’t load. Check your connection.'); } });
   seek.oninput = () => { if (a.duration) a.currentTime = (seek.value / 1000) * a.duration; };
 }
-async function loadAudioSrc() { const c = R.chs[R.ci]; const url = await audioUrl(c.usfm, c.ch).catch(() => null); if (url && R.audio.dataset.src !== url) { R.audio.src = url; R.audio.dataset.src = url; R.audio.dataset.fresh = '1'; } R.el.querySelector('#rPlay').disabled = !url; }
+async function loadAudioSrc() { const c = R.chs[R.ci]; const url = await audioUrl(c.usfm, c.ch).catch(() => null); if (url && R.audio.dataset.src !== url) { R.audio.src = url; R.audio.dataset.src = url; R.audio.dataset.fresh = '1'; } R.el.querySelector('#rPlay').disabled = !url; R.el.querySelector('#rAud').disabled = !url; }
 async function playAudio() {
-  await loadAudioSrc(); try { await R.audio.play(); } catch { /* needs a tap */ }
+  R.wantPlay = true; await loadAudioSrc(); try { await R.audio.play(); } catch { /* needs a tap */ }
   if ('mediaSession' in navigator) {
     const c = R.chs[R.ci];
     navigator.mediaSession.metadata = new MediaMetadata({ title: label(c), artist: BRAND.program, album: 'World English Bible · Winfred W. Henson', artwork: [{ src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }] });

@@ -3,7 +3,7 @@ import { store, ls } from './core/store.js';
 import { loadCore } from './core/data.js';
 import { initCloud } from './core/cloud.js';
 import { $, $$, paintIcons, toast } from './core/ui.js';
-import { startFor, iso } from './core/plan.js';
+import { startFor, iso, msToMidnight } from './core/plan.js';
 
 const screens = {
   today: () => import('./screens/today.js'),
@@ -26,7 +26,7 @@ const TAB = { today: 'today', journey: 'journey', week: 'journey', study: 'study
 export function applyTheme() {
   document.documentElement.setAttribute('data-theme', store.prefs.theme || 'iron');
   document.documentElement.classList.toggle('big', !!store.prefs.big);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#141613';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0C0C0C';
 }
 
 function parseHash() {
@@ -88,6 +88,18 @@ async function boot() {
   initCloud();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   ls.set('forged.lastOpen', iso(new Date()));
+  watchDate();
+}
+
+// Roll over to the new day without a reload: at local midnight, and when an installed app comes back
+// from the background on a later date (iOS keeps PWAs suspended for days).
+function watchDate() {
+  let shown = iso(new Date());
+  const check = () => { const now = iso(new Date()); if (now !== shown) { shown = now; ls.set('forged.lastOpen', now); route(); } };
+  const arm = () => setTimeout(() => { check(); arm(); }, msToMidnight());
+  arm();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  addEventListener('pageshow', check); addEventListener('focus', check);
 }
 // wait for deferred Lucide so first paint has icons
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

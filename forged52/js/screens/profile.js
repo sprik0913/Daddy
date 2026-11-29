@@ -45,7 +45,7 @@ export async function render(main) {
   <section class="section"><h2 class="h2">Look</h2>
     <div class="card" style="margin-top:12px"><div class="label">Theme</div><div class="chips" id="pTheme">${THEMES.map((t) => `<button class="chip" type="button" data-th="${t.id}" aria-pressed="${p.theme === t.id}">${esc(t.name)}</button>`).join('')}</div>
       <label class="check" style="margin-top:14px"><input type="checkbox" id="pBig" ${p.big ? 'checked' : ''}><span>Larger text everywhere</span></label>
-      <p class="faint" style="margin-top:8px">Reader font, size, spacing and light/sepia modes are in the reader’s <b>Aa</b> menu.</p></div></section>
+      <p class="faint" style="margin-top:8px">Reader font, size, spacing and light/sepia modes are in the reader’s <b>More options</b> menu.</p></div></section>
 
   <section class="section"><h2 class="h2">Notifications</h2>
     <div class="card" style="margin-top:12px"><div class="field" style="margin-top:0"><label class="label" for="pTime">Daily reading time</label><input class="input" type="time" id="pTime" value="${esc(p.readTime)}"></div>
@@ -79,7 +79,7 @@ export async function render(main) {
   $('#pFocus').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; const set = new Set(store.prefs.focus); set.has(f) ? set.delete(f) : set.add(f); store.prefs.focus = [...set]; store.write(); b.setAttribute('aria-pressed', set.has(f)); };
   $('#pPlan').onclick = async (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === store.route) return; if (await confirmSheet('Switch reading plan?', 'Your completed days stay completed.', 'Switch')) { store.route = b.dataset.p; store.write(); re(); } };
   $('#pStart').onchange = (e) => { if (!e.target.value) return; store.start = e.target.value; store.write(); toast('Start date saved'); };
-  $('#pSync').onclick = () => { const w = +$('#pWeek').value, d = +$('#pDay').value, k = (w - 1) * 7 + d; store.start = P.startFor(k); if ($('#pMark').checked) for (let i = 1; i < k; i++) store.done.add(i); store.st.onboarded = true; store.write(); toast(`Today is now Day ${k}`); re(); };
+  $('#pSync').onclick = () => { const w = +$('#pWeek').value, d = +$('#pDay').value, k = (w - 1) * 7 + d; store.start = P.startFor(k); if ($('#pMark').checked) for (let i = 1; i < k; i++) store.done.add(i); store.st.onboarded = true; store.write(); toast(`Today is now Day ${P.scheduledDay(store.start)}`); re(); };
   $('#pTr').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b || b.disabled) return; store.prefs.translation = b.dataset.t; store.write(); re(); };
   $('#pTheme').onclick = (e) => { const b = e.target.closest('[data-th]'); if (!b) return; store.prefs.theme = b.dataset.th; store.write(); applyTheme(); re(); };
   $('#pBig').onchange = (e) => { store.prefs.big = e.target.checked; store.write(); applyTheme(); };

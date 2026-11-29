@@ -46,7 +46,7 @@ export function patchSVG(a) {
     ${SHAPE[a.shape](`fill="#1D211B" stroke="url(#bz-${a.id})" stroke-width="6"`)}
     <g transform="translate(0,-2)">${SHAPE[a.shape]('fill="none" stroke="#C59B61" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 3" transform="translate(60 64) scale(.84) translate(-60 -64)"')}</g>
     <g style="color:#C59B61" transform="translate(0,-4)">${GLYPH[a.glyph]}</g>
-    <text x="60" y="${a.shape === 'diamond' ? 100 : 106}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${a.name.length > 12 ? 9 : 11}" letter-spacing="1.2" fill="#F4F0E7">${esc(a.name.toUpperCase())}</text></svg>`;
+    <text x="60" y="${a.shape === 'diamond' ? 100 : 106}" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-weight="700" font-size="${a.name.length > 12 ? 9 : 11}" letter-spacing="1.2" fill="#F4F0E7">${esc(a.name.toUpperCase())}</text></svg>`;
 }
 export const earned = () => ACHIEVEMENTS.filter((a) => a.test());
 
@@ -60,17 +60,17 @@ export function checkAchievements() {
 
 export function certificate(name) {
   const W = 1600, H = 1100, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  g.fillStyle = '#141613'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0C0C0C'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#C59B61'; g.lineWidth = 6; g.strokeRect(50, 50, W - 100, H - 100); g.lineWidth = 2; g.strokeRect(70, 70, W - 140, H - 140);
-  g.textAlign = 'center'; g.fillStyle = '#C59B61'; g.font = '700 34px "Barlow Condensed", sans-serif'; g.fillText(BRAND.program + ' · CERTIFICATE OF COMPLETION', W / 2, 190);
+  g.textAlign = 'center'; g.fillStyle = '#C59B61'; g.font = '700 34px -apple-system, "Inter", sans-serif'; g.fillText(BRAND.program + ' · CERTIFICATE OF COMPLETION', W / 2, 190);
   g.fillStyle = '#B7B8AE'; g.font = '400 32px "Source Serif 4", serif'; g.fillText('This certifies that', W / 2, 300);
-  g.fillStyle = '#F4F0E7'; g.font = '700 120px "Barlow Condensed", sans-serif'; g.fillText((name || 'A faithful man').toUpperCase(), W / 2, 430);
+  g.fillStyle = '#F4F0E7'; g.font = '700 120px -apple-system, "Inter", sans-serif'; g.fillText((name || 'A faithful man').toUpperCase(), W / 2, 430);
   g.fillStyle = '#B7B8AE'; g.font = '400 34px "Source Serif 4", serif';
   g.fillText(store.done.size >= 364 ? 'has read the entire Bible over 52 weeks' : `has read ${store.done.size} of 364 daily readings`, W / 2, 520);
   g.fillText('in the FORGED52 discipleship journey.', W / 2, 570);
   g.fillStyle = '#C59B61'; g.font = 'italic 400 32px "Source Serif 4", serif'; g.fillText('“I have fought the good fight, I have finished the race, I have kept the faith.”', W / 2, 700);
   g.fillStyle = '#8C8E84'; g.font = '400 26px "Inter", sans-serif'; g.fillText('2 Timothy 4:7 (WEB)', W / 2, 745);
-  g.fillStyle = '#F4F0E7'; g.font = '700 30px "Barlow Condensed", sans-serif'; g.fillText(BRAND.tagline.toUpperCase(), W / 2, 880);
+  g.fillStyle = '#F4F0E7'; g.font = '700 30px -apple-system, "Inter", sans-serif'; g.fillText(BRAND.tagline.toUpperCase(), W / 2, 880);
   g.fillStyle = '#8C8E84'; g.font = '400 24px "Inter", sans-serif'; g.fillText(fmt(new Date(), { month: 'long', day: 'numeric', year: 'numeric' }), W / 2, 940);
   cv.toBlob((b) => download('forged52-certificate.png', b, 'image/png'), 'image/png');
 }

@@ -12,7 +12,9 @@ export const loadStudy = async () => (D.study ||= await json('data/study.json'))
 
 export const today = () => P.scheduledDay(store.start);
 export const started = () => P.dayIndex(store.start) >= 0;
-export const reading = (n) => P.reading(D.plans, store.route, n);
+// The weekday shown comes from the calendar date, so the label can never disagree with today's date
+export const reading = (n) => { const r = P.reading(D.plans, store.route, n); r.day = P.dateFor(store.start, n).toLocaleDateString(undefined, { weekday: 'long' }); return r; };
+export const dayFor = (date) => P.dayForDate(store.start, date);
 export const week = (w) => D.cur.weeks[w - 1];
 export const dateFor = (n) => P.dateFor(store.start, n);
 export const minutes = (ref) => P.minutesFor(D.wc, ref);

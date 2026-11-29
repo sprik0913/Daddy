@@ -71,8 +71,26 @@ export function catchup(done, start, now = new Date()) {
   let missed = 0; for (let n = 1; n < sched; n++) if (!done.has(n)) missed++;
   return { started: true, sched, next, missed, behind: Math.max(0, sched - next) };
 }
-// New start date so that `n` becomes today's reading (used by "resume where I left off")
-export function startFor(n, now = new Date()) { const d = today0(now); d.setDate(d.getDate() - (n - 1)); return iso(d); }
+// Plan weeks run Sunday to Saturday: day 1 is a Sunday reading, day 7 a Saturday reading. The start date
+// must therefore be a Sunday, or the calendar and the plan drift apart (e.g. on a Saturday the app shows
+// the "Friday" reading). This was the Saturday bug: a sync or resume set the start to a Monday.
+export const isAligned = (start) => parseDate(start).getDay() === 0;
+// Nearest Sunday to `start` (moves at most 3 days), so a mis-set start changes today's day number by as little as possible.
+export function alignStart(start) {
+  const d = parseDate(start), wd = d.getDay(); if (wd === 0) return start;
+  d.setDate(d.getDate() + (wd <= 3 ? -wd : 7 - wd)); return iso(d);
+}
+// Day number for any calendar date (null outside the plan)
+export const dayForDate = (start, date) => { const i = dayIndex(start, date); return i < 0 || i >= TOTAL_DAYS ? null : i + 1; };
+// New Sunday-aligned start date so that today lands in the same plan week as `n`, on today's real weekday,
+// and never before `n` (used by "resume where I left off" and old-app sync links).
+export function startFor(n, now = new Date()) {
+  const t = today0(now), wd = t.getDay();
+  let day = (weekOf(n) - 1) * 7 + wd + 1; if (day < n) day += 7; if (day > TOTAL_DAYS) day -= 7;
+  const d = new Date(t); d.setDate(d.getDate() - (day - 1)); return iso(d);
+}
+// Milliseconds until the next local midnight (for rolling Today over without a reload)
+export const msToMidnight = (now = new Date()) => { const m = new Date(now); m.setHours(24, 0, 0, 50); return m - now; };
 // Gradual catch-up: readings to do today when spreading `behind` extra readings over `days` days
 export function gradualToday(done, start, now = new Date(), perDay = 2) {
   const c = catchup(done, start, now); if (!c.started || c.behind <= 0) return [c.sched];

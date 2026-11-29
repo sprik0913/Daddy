@@ -1,6 +1,6 @@
 // Local persistence + migration. Legacy f52.* keys stay the source of truth for plan progress
 // (and keep being written), so nothing a user saved before the redesign is lost or moved.
-import { nextSunday, iso, dateFor } from './plan.js';
+import { nextSunday, iso, dateFor, alignStart, isAligned } from './plan.js';
 
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -69,6 +69,9 @@ class Store {
     this.st = st;
     this.route = ls.get('f52.plan') === 'chrono' ? 'chrono' : 'topical';
     this.start = ls.get('f52.start') || iso(nextSunday());
+    // Saturday-bug repair: plan weeks run Sunday-Saturday, so a start date on another weekday is moved to the
+    // nearest Sunday (at most 3 days). Completed readings are untouched; the old date is kept for rollback.
+    if (!isAligned(this.start)) { if (!ls.get('forged.backup.start')) ls.set('forged.backup.start', this.start); this.start = alignStart(this.start); }
     this.done = new Set(JSON.parse(ls.get('f52.done') || '[]'));
     this.missions = new Set(JSON.parse(ls.get('f52.missions') || '[]'));
     this.name = ls.get('f52.name') || '';
@@ -78,6 +81,7 @@ class Store {
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   write(notify = true) {
     this.st.updated = Date.now();
+    this.start = alignStart(this.start); // every path that sets a start date stays on a Sunday
     ls.set(STATE_KEY, JSON.stringify(this.st));
     ls.set('f52.plan', this.route); ls.set('f52.start', this.start);
     ls.set('f52.done', JSON.stringify([...this.done].sort((a, b) => a - b)));

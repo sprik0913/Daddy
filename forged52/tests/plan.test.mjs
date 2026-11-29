@@ -61,7 +61,9 @@ test('catch-up: behind count, resume and gradual', () => {
   const c = P.catchup(done, start, now);
   assert.equal(c.sched, 10); assert.equal(c.next, 6); assert.equal(c.behind, 4); assert.equal(c.missed, 4);
   assert.deepEqual(P.gradualToday(done, start, now, 2), [6, 7]);
-  assert.equal(P.scheduledDay(P.startFor(c.next, now), now), 6, 'resume makes the next unread day today');
+  // Resume keeps the plan on the real weekday: Saturday Nov 28 shows the week's Saturday reading (day 7), and day 6 waits in catch-up
+  assert.equal(P.scheduledDay(P.startFor(c.next, now), now), 7, 'resume lands in the same week on today\'s weekday');
+  assert.ok(P.isAligned(P.startFor(c.next, now)), 'resume start is a Sunday');
   assert.equal(P.catchup(new Set(), P.iso(new Date(2026, 11, 5)), now).started, false);
 });
 
@@ -83,4 +85,25 @@ test('curriculum: 52 complete weeks with valid memory verses', () => {
     assert.ok(w.reflect.length >= 3 && w.discuss.length >= 3, `week ${w.week} questions`);
     const m = w.memory; assert.equal(web[m.usfm][m.ch - 1].slice(m.v1 - 1, m.v2).join(' '), m.text, `week ${w.week} memory text is exact WEB`);
   }
+});
+
+test('calendar: every weekday shows the reading for that weekday, across DST, months and years', () => {
+  const start = '2026-03-01'; // a Sunday, the week of the US DST change (Mar 8)
+  for (let i = 0; i < 364; i++) {
+    const d = new Date(2026, 2, 1 + i, 0, 30); // just after midnight, the riskiest moment
+    const n = P.scheduledDay(start, d);
+    assert.equal(n, i + 1, `day for ${d.toDateString()}`);
+    assert.equal((n - 1) % 7, d.getDay(), `weekday for ${d.toDateString()}`);
+    const late = new Date(2026, 2, 1 + i, 23, 59);
+    assert.equal(P.scheduledDay(start, late), n, `late evening ${late.toDateString()}`);
+  }
+  assert.equal(P.scheduledDay(start, new Date(2027, 1, 28)), 364, 'after the plan ends it stays on the last day');
+  for (const s of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28']) assert.ok(P.isAligned(P.alignStart(s)), s);
+});
+
+test('calendar: completing or missing readings never moves today', () => {
+  const start = '2026-11-01', now = new Date(2026, 10, 28); // Saturday, day 28
+  const none = P.catchup(new Set(), start, now), all = P.catchup(new Set(Array.from({ length: 40 }, (_, i) => i + 1)), start, now);
+  assert.equal(none.sched, 28); assert.equal(all.sched, 28);
+  assert.equal(P.scheduledDay(start, now), 28);
 });

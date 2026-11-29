@@ -13,7 +13,7 @@ export async function render(root) {
   const returning = store.st.onboarded || store.done.size;
   const verses = [['PRO', 27, 17, 17, 'Proverbs 27:17'], ['1CO', 16, 13, 14, '1 Corinthians 16:13–14'], ['ROM', 12, 2, 2, 'Romans 12:2'], ['JAS', 1, 22, 22, 'James 1:22']];
   root.innerHTML = `<div class="landing">
-  <nav class="land-nav" aria-label="Site"><a class="brandmark" href="#welcome"><img src="${BRAND.logo}" alt="" width="50" height="34"><b>FORGED<span>52</span></b></a><a class="btn sm ${returning ? 'primary' : ''}" href="${returning ? '#today' : '#start'}">${returning ? 'Open app' : 'Get started'}</a></nav>
+  <nav class="land-nav" aria-label="Site"><a class="brandmark" href="#welcome"><b>FORGED<span>52</span></b></a><a class="btn sm ${returning ? 'primary' : ''}" href="${returning ? '#today' : '#start'}">${returning ? 'Open app' : 'Get started'}</a></nav>
   <header class="land-hero">
     <div>
       ${from ? `<div class="badge accent" style="margin-bottom:16px">${icon('flag')} ${esc(from)} invited you to take the challenge</div>` : ''}

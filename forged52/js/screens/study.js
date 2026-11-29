@@ -32,7 +32,7 @@ function hub(S) {
   const focus = store.prefs.focus || [];
   const recs = S.manhood.filter((t) => focus.includes(t.focus)).slice(0, 4);
   return `<div class="eyebrow">Study</div><h1 class="h1">Dig deeper</h1><p class="lead" style="margin-top:6px">Understand what you read, and let it shape the man you are.</p>
-  <button class="card section" type="button" data-search style="display:flex;gap:12px;align-items:center;width:100%;text-align:left">${icon('search')}<span class="grow"><b>Search the Bible</b><br><span class="faint">A passage like John 3:16 or a word like courage</span></span>${icon('chevron-right')}</button>
+  <button class="searchbar section" type="button" data-search>${icon('search')}<span class="grow">Search the Bible: John 3:16, courage…</span></button>
   ${recs.length ? `<section class="section"><div class="section-h"><h2 class="h3">Recommended for you</h2><a class="faint" href="#profile">Edit focus</a></div><div class="list">${recs.map((t) => `<a class="li" href="#study-manhood-${t.id}"><span class="grow"><span class="t">${esc(t.title)}</span><br><span class="s">${esc(t.summary)}</span></span>${icon('chevron-right')}</a>`).join('')}</div></section>` : ''}
   <div class="tiles section">${SECTIONS.map(([k, ic, t, d]) => `<a class="tile" href="#study-${k}">${icon(ic)}<b>${t}</b><span>${d}</span></a>`).join('')}
   <a class="tile" href="#study-assistant">${icon('sparkles')}<b>Study assistant</b><span>Not set up yet</span></a></div>`;
