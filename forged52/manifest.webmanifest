@@ -11,9 +11,9 @@
   "theme_color": "#101010",
   "categories": ["books", "education", "lifestyle"],
   "icons": [
-    { "src": "assets/icon.png?v=3", "sizes": "256x256", "type": "image/png" },
-    { "src": "assets/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "assets/icon.png?v=6", "sizes": "256x256", "type": "image/png" },
+    { "src": "assets/icon-512.png?v=6", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png?v=6", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     { "name": "Today", "url": "/#today" },
