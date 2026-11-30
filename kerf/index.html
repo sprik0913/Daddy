@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kerf Fab Calculator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Shop calculator for steel fabricators, welders, erectors and automation builders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky tool rail on the left, worksheet inputs beside a machine-style DRO readout; rail becomes a drawer on phones */
+:root{
+  --bg:#e7ebf0; --panel:#f8fafc; --sunk:#dde3ea; --ink:#121c28; --muted:#556375; --line:#c8d1db;
+  --accent:#2446c8; --accent-ink:#ffffff; --accent-soft:#dfe6ff; --hi:#a95a04;
+  --dro-bg:#0d1620; --dro-fg:#ffbe4d; --dro-dim:#8394a8; --dro-line:#1f2d3c;
+  --ok:#16794a; --warn:#9a6200; --bad:#c23a2b;
+  --f-disp:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --hdr:56px; --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1117; --panel:#121a23; --sunk:#0a0f15; --ink:#e2e8ef; --muted:#8a99ab; --line:#243140;
+  --accent:#7d96ff; --accent-ink:#0b1020; --accent-soft:#1a2547; --hi:#ffb547;
+  --dro-bg:#05090d; --dro-fg:#ffbe4d; --dro-dim:#7d8ea2; --dro-line:#18232f;
+  --ok:#3fbf7f; --warn:#e0a43a; --bad:#ff6b5b; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c1117; --panel:#121a23; --sunk:#0a0f15; --ink:#e2e8ef; --muted:#8a99ab; --line:#243140;
+  --accent:#7d96ff; --accent-ink:#0b1020; --accent-soft:#1a2547; --hi:#ffb547;
+  --dro-bg:#05090d; --dro-fg:#ffbe4d; --dro-dim:#7d8ea2; --dro-line:#18232f;
+  --ok:#3fbf7f; --warn:#e0a43a; --bad:#ff6b5b; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--panel)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mut{color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:var(--hdr);display:flex;align-items:center;gap:12px;
+  background:var(--panel);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.brand svg{flex:none}
+.brand b{font-family:var(--f-disp);font-weight:700;font-size:26px;letter-spacing:.06em;line-height:1}
+.brand span{font-family:var(--f-disp);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.top .sp{flex:1}
+.ctl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--f-disp);font-weight:600}
+.ctl select{text-transform:none;letter-spacing:0;font-family:var(--f-mono);font-size:13px;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:5px 6px;color:var(--ink)}
+.iconbtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r);border:1px solid var(--line);background:var(--sunk);cursor:pointer;color:var(--ink)}
+.iconbtn:hover{border-color:var(--accent)}
+#menuBtn{display:none}
+
+/* shell */
+.shell{display:grid;grid-template-columns:262px minmax(0,1fr);min-height:calc(100vh - var(--hdr))}
+.nav{position:sticky;top:calc(var(--hdr) + env(safe-area-inset-top,0px));align-self:start;height:calc(100vh - var(--hdr) - env(safe-area-inset-top,0px));overflow:auto;
+  border-right:1px solid var(--line);background:var(--panel);padding:14px 10px 28px max(10px,env(safe-area-inset-left,0px))}
+.search{position:relative;margin:0 4px 12px}
+.search input{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 32px;font-size:14px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--f-mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.grp{margin-top:10px}
+.grp h3{margin:0 8px 4px;font-family:var(--f-disp);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.nav a{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--r);color:var(--ink);text-decoration:none;font-size:14px}
+.nav a:hover{background:var(--sunk)}
+.nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.nav a .k{margin-left:auto;font-family:var(--f-mono);font-size:10px;opacity:.6}
+.nav .empty{padding:8px 10px;color:var(--muted);font-size:13px}
+
+/* tool page */
+main{min-width:0;padding-block:22px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tool{max-width:1180px;margin:0 auto}
+.th{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.th .tt{flex:1;min-width:0}
+.eyebrow{font-family:var(--f-disp);font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.th h1{margin:2px 0 4px;font-family:var(--f-disp);font-weight:700;font-size:clamp(30px,4vw,42px);line-height:1;letter-spacing:.01em;text-wrap:balance}
+.th p{margin:0;color:var(--muted);max-width:68ch}
+.btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:7px 12px;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.tb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 14px;align-content:start}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f label{font-family:var(--f-disp);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:baseline}
+.f label em{font-style:normal;font-family:var(--f-mono);font-size:11px;letter-spacing:0;text-transform:none;color:var(--muted);opacity:.85}
+.f input,.f select{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:9px 10px;font-family:var(--f-mono);font-size:15px;min-width:0}
+.f input:focus,.f select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.f .hint{font-size:12px;color:var(--muted);min-height:1em;font-family:var(--f-mono);overflow-wrap:anywhere}
+.f .hint.err{color:var(--bad);font-family:var(--f-body)}
+.formfoot{grid-column:1/-1;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
+.formfoot code{font-family:var(--f-mono);background:var(--sunk);padding:1px 5px;border-radius:4px;color:var(--ink)}
+
+/* readout */
+.out{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dros{display:flex;flex-wrap:wrap;gap:2px;background:var(--dro-line);border-radius:10px;overflow:hidden;border:1px solid var(--dro-line)}
+.dro{flex:1 1 200px;background:var(--dro-bg);padding:14px 16px 12px;min-width:0}
+.dro.wide{flex-basis:100%}
+.dro-l{font-family:var(--f-disp);font-weight:600;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dro-dim)}
+.dro-v{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;color:var(--dro-fg);font-size:clamp(22px,3vw,30px);line-height:1.15;margin-top:4px;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(255,190,77,.18)}
+.dro.wide .dro-v{font-size:clamp(28px,4.4vw,44px)}
+.dro-s{font-family:var(--f-mono);font-size:12.5px;color:var(--dro-dim);margin-top:4px;overflow-wrap:anywhere}
+.tk{font-size:.55em;color:var(--dro-dim);margin-left:1px;vertical-align:super}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kv dt,.kv dd{padding:8px 14px;border-top:1px solid var(--line);margin:0}
+.kv dt:first-of-type,.kv dd:first-of-type{border-top:0}
+.kv dt{color:var(--muted);font-size:13.5px}
+.kv dd{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;font-size:14px;overflow-wrap:anywhere}
+.kv dd .mut{font-size:12.5px}
+.note{font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--hi);border-radius:8px;padding:10px 12px}
+.note b{color:var(--ink)}
+.err-box{color:var(--bad);background:var(--panel);border:1px solid var(--bad);border-radius:8px;padding:12px 14px;font-size:14px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-family:var(--f-disp);font-weight:600;letter-spacing:.08em;font-size:13px;text-transform:uppercase;border:1px solid currentColor}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:100%}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px}
+table.t th{font-family:var(--f-disp);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--sunk);position:sticky;top:0}
+table.t td{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.hl td{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.t tbody tr:hover td{background:var(--sunk)}
+.tblwrap.tall{max-height:460px;overflow:auto}
+.ubar{display:grid;grid-template-columns:88px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13px}
+.ubar .tr{height:10px;background:var(--sunk);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.ubar .fl{height:100%;border-radius:99px}
+.ubar .pc{font-family:var(--f-mono);text-align:right}
+.ubars{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+figure.fig{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:hidden}
+figure.fig svg{display:block;width:100%;height:auto;max-height:340px}
+figure.fig figcaption{font-size:12px;color:var(--muted);padding:4px 4px 0}
+.svg-ink{stroke:var(--ink);fill:none}
+.svg-acc{stroke:var(--accent);fill:none}
+.svg-fill{fill:var(--accent-soft);stroke:var(--accent)}
+.svg-txt{fill:var(--ink);font-family:var(--f-mono);font-size:12px}
+.svg-mut{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.svg-hi{fill:var(--hi);font-family:var(--f-disp);font-size:13px;font-weight:600;letter-spacing:.05em}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toast{font-size:13px;color:var(--ok)}
+
+/* tape calculator */
+.screen{background:var(--dro-bg);border-radius:10px;padding:14px;border:1px solid var(--dro-line)}
+.screen input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--dro-line);color:var(--dro-fg);font-family:var(--f-mono);font-size:clamp(18px,2.6vw,24px);padding:4px 0 8px;outline:none}
+.screen .live{font-family:var(--f-mono);color:var(--dro-dim);font-size:13px;margin-top:8px;min-height:1.3em}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.keys button{height:52px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-family:var(--f-mono);font-size:19px;cursor:pointer;touch-action:manipulation}
+.keys button:hover{border-color:var(--accent)}
+.keys button:active{transform:translateY(1px)}
+.keys .op{background:var(--sunk);color:var(--accent);font-weight:600}
+.keys .fn{background:var(--sunk);font-family:var(--f-disp);font-size:16px;letter-spacing:.06em;font-weight:600}
+.keys .eq{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);grid-column:span 2;font-weight:600}
+.hist{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto}
+.hist li{border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 14px;cursor:pointer;font-family:var(--f-mono);font-size:13.5px}
+.hist button:hover{background:var(--sunk)}
+.hist .ex{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hist .rs{white-space:nowrap}
+.sect-h{font-family:var(--f-disp);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--muted);margin:4px 0 -6px;display:flex;justify-content:space-between;align-items:center}
+
+/* cut list */
+.parts{display:flex;flex-direction:column;gap:6px}
+.prow{display:grid;grid-template-columns:64px minmax(0,1.3fr) minmax(0,1fr) 34px;gap:6px;align-items:center}
+.prow input{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:8px;font-family:var(--f-mono);font-size:14px;min-width:0}
+.prow input.bad{border-color:var(--bad)}
+.prow.hd{font-family:var(--f-disp);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;color:var(--muted)}
+.xbtn{width:34px;height:34px;border-radius:var(--r);border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--muted)}
+.xbtn:hover{color:var(--bad);border-color:var(--bad)}
+.bars{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.barh{display:flex;justify-content:space-between;gap:10px;font-size:13px;flex-wrap:wrap}
+.barh b{font-family:var(--f-disp);letter-spacing:.06em;font-size:15px}
+.stock{display:flex;height:34px;border-radius:5px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--sunk) 0 6px,var(--panel) 6px 12px);border:1px solid var(--line);margin-top:4px}
+.seg{height:100%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-mono);font-size:11px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-right:2px solid var(--dro-fg);min-width:2px}
+.seg:nth-child(even){filter:brightness(.88)}
+.cutl{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+
+.chart16{columns:2 220px;column-gap:16px}
+.chart16 table{width:100%}
+
+@media (max-width:980px){.tb{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-grid}
+  .nav{position:fixed;z-index:35;top:calc(var(--hdr) + env(safe-area-inset-top,0px));left:0;bottom:0;height:auto;width:min(320px,86vw);transform:translateX(-102%);transition:transform .18s ease;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  body.navopen .nav{transform:none}
+  .scrim{position:fixed;inset:0;z-index:34;background:rgba(5,10,15,.45)}
+  .brand span{display:none}
+  .keys button{height:58px}
+}
+@media (max-width:520px){
+  .ctl .lbl{display:none}
+  .fields{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .prow{grid-template-columns:52px minmax(0,1.3fr) minmax(0,1fr) 34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <button class="iconbtn" id="menuBtn" aria-label="Open tool list" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="#tape" aria-label="Kerf home">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="5" rx="1" fill="var(--accent)"/><rect x="12.5" y="8" width="5" height="14" fill="var(--accent)"/><rect x="3" y="22" width="24" height="5" rx="1" fill="var(--accent)"/><path d="M20 15h8" stroke="var(--hi)" stroke-width="2"/></svg>
+    <b>KERF</b><span>Fab calculator</span>
+  </a>
+  <div class="sp"></div>
+  <label class="ctl" for="denom"><span class="lbl">Round to</span>
+    <select id="denom"><option value="8">1/8"</option><option value="16">1/16"</option><option value="32">1/32"</option><option value="64">1/64"</option></select>
+  </label>
+  <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 2a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+  </button>
+</header>
+
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Tools">
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 9.5L13 13" stroke="currentColor" stroke-width="1.6"/></svg>
+      <input id="q" type="search" placeholder="Find a tool" aria-label="Find a tool" autocomplete="off"><kbd>/</kbd>
+    </div>
+    <div id="navList"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- storage & state ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('kerf.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('kerf.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const S = { denom: store.get('denom', 16), vals: store.get('vals', {}), theme: store.get('theme', null) };
+let saveT; const saveVals = () => { clearTimeout(saveT); saveT = setTimeout(() => store.set('vals', S.vals), 250); };
+
+const PI = Math.PI, D2R = PI / 180, R2D = 180 / PI;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ok = x => typeof x === 'number' && isFinite(x);
+const pos = x => ok(x) && x > 0;
+
+/* ---------- number formatting ---------- */
+function gcd(a, b) { while (b) [a, b] = [b, a % b]; return a; }
+function fmt(x, d = 2) { return ok(x) ? x.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 }) : '—'; }
+function fmtF(x, d = 2) { return ok(x) ? x.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—'; }
+function fracStr(x, den = S.denom) {
+  if (!ok(x)) return '—';
+  const n = Math.round(Math.abs(x) * den), w = Math.floor(n / den), r = n % den;
+  let s;
+  if (r) { const g = gcd(r, den); s = (w ? w + '-' : '') + (r / g) + '/' + (den / g); } else s = String(w);
+  return (x < 0 && n ? '-' : '') + s;
+}
+function tick(x, den = S.denom) {
+  if (!ok(x)) return '';
+  const a = Math.abs(x) * den, d = a - Math.round(a);
+  if (Math.abs(d) < 1e-6) return '';
+  return d > 0 ? '<sup class="tk" title="A hair over">+</sup>' : '<sup class="tk" title="A hair under">−</sup>';
+}
+function ftin(x, den = S.denom) {
+  if (!ok(x)) return '—';
+  const n = Math.round(Math.abs(x) * den), per = 12 * den, ft = Math.floor(n / per), rem = n - ft * per;
+  const s = ft ? `${ft}' ${fracStr(rem / den, den)}"` : `${fracStr(rem / den, den)}"`;
+  return (x < 0 && n ? '-' : '') + s;
+}
+const inch = (x, den) => ok(x) ? fracStr(x, den) + '"' : '—';
+const FT = x => ftin(x) + tick(x);                       // ft-in with tape tick
+const IN = x => inch(x) + tick(x);                       // inches with tape tick
+const dim = x => { if (!ok(x)) return '—'; const n = x * 64; return Math.abs(n - Math.round(n)) < 1e-6 ? fracStr(x, 64) + '"' : fmt(x, 3) + '"'; };
+const lenFull = x => ok(x) ? `${FT(x)} <span class="mut">· ${fmt(x, 3)}" · ${fmt(x * 25.4, 1)} mm</span>` : '—';
+const money = x => ok(x) ? '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+
+/* ---------- shop-notation parser: 12' 3-1/2", 3 1/2, 40mm, 2ft + 6in, (10' - 3-1/4") / 4 ---------- */
+const NUM = '(\\d*\\.?\\d+|\\([^()]*\\))';
+const NUMI = '(\\d*\\.?\\d+(?:\\/\\d+)?|\\([^()]*\\))';
+const reMixed = /(\d+)(?:-| +)(\d+)\/(\d+)/g;
+const rePair = new RegExp(NUM + "\\s*'(?:-|\\s*)" + NUMI + '\\s*"?', 'g');
+const reFeet = new RegExp(NUM + "\\s*'", 'g');
+function parseExpr(raw) {
+  if (raw == null) return NaN;
+  let s = String(raw).trim().toLowerCase();
+  if (!s) return NaN;
+  s = s.replace(/[″”“]/g, '"').replace(/[′’‘]/g, "'").replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-').replace(/,/g, '');
+  s = s.replace(/(\d*\.?\d+)\s*mm(?![a-z])/g, '($1/25.4)')
+       .replace(/(\d*\.?\d+)\s*cm(?![a-z])/g, '($1/2.54)')
+       .replace(/(\d*\.?\d+)\s*m(?![a-z])/g, '($1*39.37007874)');
+  s = s.replace(/(?<![a-z])(feet|foot|ft)(?![a-z])/g, "'").replace(/(?<![a-z])(inches|inch|in)(?![a-z])/g, '"');
+  s = s.replace(/x(?=\s*[\d(.])/g, '*');
+  s = s.replace(reMixed, '($1+$2/$3)');
+  s = s.replace(rePair, '(($1)*12+($2))');
+  s = s.replace(reFeet, '(($1)*12)');
+  s = s.replace(/"/g, '');
+  if (!/^[\d.+\-*/()\s]+$/.test(s)) return NaN;
+  try { const v = Function('"use strict";return (' + s + ')')(); return ok(v) ? v : NaN; } catch (e) { return NaN; }
+}
+
+/* ---------- small render helpers ---------- */
+const dro = (label, value, sub, wide) => `<div class="dro${wide ? ' wide' : ''}"><div class="dro-l">${label}</div><div class="dro-v">${value}</div>${sub ? `<div class="dro-s">${sub}</div>` : ''}</div>`;
+const dros = (...d) => `<div class="dros">${d.join('')}</div>`;
+const kv = rows => `<dl class="kv">${rows.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const note = h => `<div class="note">${h}</div>`;
+const errBox = h => `<div class="err-box">${h}</div>`;
+const pill = (cls, t) => `<span class="pill ${cls}">${t}</span>`;
+const table = (heads, rows, opt = {}) => `<div class="tblwrap${opt.tall ? ' tall' : ''}"><table class="t"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${r.hl ? ' class="hl"' : ''}>${(r.cells || r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const sectH = (t, extra = '') => `<div class="sect-h"><span>${t}</span>${extra}</div>`;
+function ubar(label, r) {
+  const p = Math.max(0, r * 100), col = r <= 0.9 ? 'var(--ok)' : r <= 1 ? 'var(--warn)' : 'var(--bad)';
+  return `<div class="ubar"><span>${label}</span><div class="tr"><div class="fl" style="width:${Math.min(100, p)}%;background:${col}"></div></div><span class="pc">${fmt(p, 0)}%</span></div>`;
+}
+const need = msg => note(msg || 'Fill in the fields to see results.');
+
+/* ---------- reference data ---------- */
+const MAT = { steel: ['Carbon steel', 0.2836], ss: ['Stainless 304/316', 0.289], al: ['Aluminum 6061', 0.0975], brass: ['Brass', 0.307], cu: ['Copper', 0.323] };
+// [name, lb/ft, A in², d, tw, bf, tf, Ix in⁴, Zx in³, Sx in³]
+const WSH = [
+  ['W4x13',13,3.83,4.16,.280,4.06,.345,11.3,6.28,5.46], ['W6x9',9,2.68,5.90,.170,3.94,.215,16.4,6.23,5.56],
+  ['W6x12',12,3.55,6.03,.230,4.00,.280,22.1,8.30,7.31], ['W6x15',15,4.43,5.99,.230,5.99,.260,29.1,10.8,9.72],
+  ['W8x10',10,2.96,7.89,.170,3.94,.205,30.8,8.87,7.81], ['W8x18',18,5.26,8.14,.230,5.25,.330,61.9,17.0,15.2],
+  ['W8x24',24,7.08,7.93,.245,6.50,.400,82.7,23.1,20.9], ['W8x31',31,9.13,8.00,.285,8.00,.435,110,30.4,27.5],
+  ['W10x12',12,3.54,9.87,.190,3.96,.210,53.8,12.6,10.9], ['W10x19',19,5.62,10.2,.250,4.02,.395,96.3,21.6,18.8],
+  ['W10x22',22,6.49,10.2,.240,5.75,.360,118,26.0,23.2], ['W10x33',33,9.71,9.73,.290,7.96,.435,171,38.8,35.0],
+  ['W12x14',14,4.16,11.9,.200,3.97,.225,88.6,17.4,14.9], ['W12x19',19,5.57,12.2,.235,4.01,.350,130,24.7,21.3],
+  ['W12x26',26,7.65,12.2,.230,6.49,.380,204,37.2,33.4], ['W12x40',40,11.7,11.9,.295,8.01,.515,307,57.0,51.5],
+  ['W14x22',22,6.49,13.7,.230,5.00,.335,199,33.2,29.0], ['W14x30',30,8.85,13.8,.270,6.73,.385,291,47.3,42.0],
+  ['W16x26',26,7.68,15.7,.250,5.50,.345,301,44.2,38.4], ['W16x31',31,9.13,15.9,.275,5.53,.440,375,54.0,47.2],
+  ['W16x40',40,11.8,16.0,.305,7.00,.505,518,73.0,64.7], ['W18x35',35,10.3,17.7,.300,6.00,.425,510,66.5,57.6],
+  ['W18x50',50,14.7,18.0,.355,7.50,.570,800,101,88.9], ['W21x44',44,13.0,20.7,.350,6.50,.450,843,95.4,81.6],
+  ['W24x55',55,16.2,23.6,.395,7.01,.505,1350,134,114]
+];
+const WMAP = Object.fromEntries(WSH.map(r => [r[0], r]));
+const CSH = ['C3x4.1','C3x5','C3x6','C4x5.4','C4x7.25','C5x6.7','C5x9','C6x8.2','C6x10.5','C6x13','C7x9.8','C7x12.25','C8x11.5','C8x13.75','C8x18.75','C9x13.4','C10x15.3','C10x20','C10x25','C10x30','C12x20.7','C12x25','C12x30','C15x33.9','C15x40','C15x50'];
+// [NPS, OD, Sch40 wall, Sch80 wall]
+const PIPE = [['1/2',.840,.109,.147],['3/4',1.050,.113,.154],['1',1.315,.133,.179],['1-1/4',1.660,.140,.191],['1-1/2',1.900,.145,.200],['2',2.375,.154,.218],['2-1/2',2.875,.203,.276],['3',3.500,.216,.300],['3-1/2',4.000,.226,.318],['4',4.500,.237,.337],['5',5.563,.258,.375],['6',6.625,.280,.432],['8',8.625,.322,.500],['10',10.750,.365,.594],['12',12.750,.406,.688]];
+const GAUGES = {
+  steel: ['Steel (Manufacturers Std)', 0.2836, [[3,.2391],[4,.2242],[5,.2092],[6,.1943],[7,.1793],[8,.1644],[9,.1495],[10,.1345],[11,.1196],[12,.1046],[13,.0897],[14,.0747],[15,.0673],[16,.0598],[17,.0538],[18,.0478],[19,.0418],[20,.0359],[21,.0329],[22,.0299],[23,.0269],[24,.0239],[25,.0209],[26,.0179],[28,.0149],[30,.0120]]],
+  galv: ['Galvanized steel', 0.2836, [[8,.1681],[9,.1532],[10,.1382],[11,.1233],[12,.1084],[13,.0934],[14,.0785],[16,.0635],[18,.0516],[20,.0396],[22,.0336],[24,.0276],[26,.0217],[28,.0187],[30,.0157]]],
+  ss: ['Stainless steel', 0.289, [[7,.1875],[8,.1719],[10,.1406],[11,.1250],[12,.1094],[14,.0781],[16,.0625],[18,.0500],[20,.0375],[22,.0313],[24,.0250],[26,.0187],[28,.0156]]],
+  al: ['Aluminum', 0.0975, [[6,.1620],[8,.1285],[10,.1019],[11,.0907],[12,.0808],[14,.0641],[16,.0508],[18,.0403],[20,.0320],[22,.0253],[24,.0201],[26,.0159]]]
+};
+// [label, d, UNC tpi, tap drill, std hex wrench, heavy hex wrench, Group A pretension kips, Group B]
+const BOLTS = [
+  ['1/4',.25,20,'#7 (.201)','7/16','—',null,null], ['5/16',.3125,18,'F (.257)','1/2','—',null,null],
+  ['3/8',.375,16,'5/16','9/16','—',null,null], ['7/16',.4375,14,'U (.368)','5/8','—',null,null],
+  ['1/2',.5,13,'27/64','3/4','7/8',12,15], ['5/8',.625,11,'17/32','15/16','1-1/16',19,24],
+  ['3/4',.75,10,'21/32','1-1/8','1-1/4',28,35], ['7/8',.875,9,'49/64','1-5/16','1-7/16',39,49],
+  ['1',1,8,'7/8','1-1/2','1-5/8',51,64], ['1-1/8',1.125,7,'63/64','1-11/16','1-13/16',64,80],
+  ['1-1/4',1.25,7,'1-7/64','1-7/8','2',81,102], ['1-3/8',1.375,6,'1-7/32','2-1/16','2-3/16',97,121],
+  ['1-1/2',1.5,6,'1-11/32','2-1/4','2-3/8',118,148]
+];
+const stdHole = d => d < 1 ? d + 1 / 16 : d + 1 / 8;
+const tensArea = (d, n) => 0.7854 * Math.pow(d - 0.9743 / n, 2);
+
+/* ---------- tool registry ---------- */
+const GROUPS = ['Layout', 'Material', 'Structural', 'Weld & Bolt', 'Sheet Metal', 'Automation', 'Shop'];
+const TOOLS = [];
+const tool = t => TOOLS.push(t);
+const f = (k, label, type, def, o = {}) => ({ k, label, type, def, ...o });
+const opts = a => a.map(x => Array.isArray(x) ? x : [x, x]);
+
+/* ===== LAYOUT ===== */
+tool({ id: 'tape', group: 'Layout', name: 'Tape Calculator', kw: 'feet inch fraction add subtract divide tape measure construction master',
+  blurb: 'Add, subtract, multiply and divide feet, inches and fractions the way they read off a tape. Hit = to keep a running tape.', custom: renderTape });
+
+tool({ id: 'fraction', group: 'Layout', name: 'Fraction ⇄ Decimal', kw: 'decimal fraction mm metric convert 64ths chart',
+  blurb: 'Snap any decimal or metric size to the nearest fraction and see how far off each tape resolution is.',
+  fields: [f('x', 'Value', 'len', '0.4375', { hint: 'Try 11.1mm, .6875 or 7/16', wide: true })],
+  calc(v) {
+    if (!ok(v.x)) return need('Type a size. Decimals, fractions and mm all work.');
+    const x = v.x;
+    const rows = [8, 16, 32, 64].map(d => { const r = Math.round(x * d) / d, e = x - r; return { hl: d === S.denom, cells: [`1/${d}`, inch(r, d), (e >= 0 ? '+' : '−') + fmtF(Math.abs(e), 4) + '"', (e >= 0 ? '+' : '−') + fmtF(Math.abs(e * 25.4), 3)] }; });
+    const chart = [];
+    for (let i = 1; i <= 32; i++) { const d = i / 32; chart.push({ hl: Math.abs(d - (x % 1)) < 1 / 64, cells: [inch(d, 32), fmtF(d, 5), fmtF(d * 25.4, 3)] }); }
+    return dros(dro('Nearest fraction', IN(x), `${fmt(x, 5)} in`, true), dro('Feet-inches', FT(x)), dro('Metric', fmt(x * 25.4, 3) + ' mm', fmt(x * 2.54, 4) + ' cm')) +
+      table(['Resolution', 'Fraction', 'Error in', 'Error mm'], rows) + sectH('Decimal equivalents · 1/32"') +
+      `<div class="chart16">${table(['Fraction', 'Decimal', 'mm'], chart)}</div>`;
+  } });
+
+tool({ id: 'triangle', group: 'Layout', name: 'Right Triangle', kw: 'rise run hypotenuse diagonal angle pitch slope degrees brace rafter',
+  blurb: 'Give any two of rise, run, diagonal or angle. Gets you brace lengths, cut angles and pitch.',
+  fields: [f('rise', 'Rise', 'len', `3' 6"`), f('run', 'Run', 'len', `8'`), f('hyp', 'Diagonal', 'len', ''), f('ang', 'Angle', 'num', '', { unit: '° from run' })],
+  foot: 'Leave the other two blank. If more than two are filled, rise and run win.',
+  calc(v) {
+    let a = v.rise, b = v.run, c = v.hyp, A = ok(v.ang) ? v.ang * D2R : NaN;
+    if (pos(a) && pos(b)) { c = Math.hypot(a, b); A = Math.atan2(a, b); }
+    else if (pos(a) && pos(c)) { if (a >= c) return errBox('Rise must be shorter than the diagonal.'); b = Math.sqrt(c * c - a * a); A = Math.asin(a / c); }
+    else if (pos(b) && pos(c)) { if (b >= c) return errBox('Run must be shorter than the diagonal.'); a = Math.sqrt(c * c - b * b); A = Math.acos(b / c); }
+    else if (pos(A) && A < PI / 2 && pos(a)) { b = a / Math.tan(A); c = a / Math.sin(A); }
+    else if (pos(A) && A < PI / 2 && pos(b)) { a = b * Math.tan(A); c = b / Math.cos(A); }
+    else if (pos(A) && A < PI / 2 && pos(c)) { a = c * Math.sin(A); b = c * Math.cos(A); }
+    else return need('Enter two values: rise & run, a side & the diagonal, or a side & the angle.');
+    const deg = A * R2D;
+    return dros(dro('Diagonal', FT(c), `${fmt(c, 4)}" · ${fmt(c * 25.4, 1)} mm`, true), dro('Angle off run', fmt(deg, 2) + '°', `Off rise ${fmt(90 - deg, 2)}°`), dro('Pitch', `${fracStr(12 * a / b, 16)} : 12`, `Grade ${fmt(100 * a / b, 2)}%`)) +
+      kv([['Rise', lenFull(a)], ['Run', lenFull(b)], ['Diagonal', lenFull(c)], ['Miter / cut angle each end', `${fmt(deg, 2)}° & ${fmt(90 - deg, 2)}°`]]) +
+      figTriangle(a, b, c, deg);
+  } });
+function figTriangle(a, b, c, deg) {
+  const W = 420, H = 230, p = 46, sx = (W - 2 * p) / b, sy = (H - 2 * p) / a, s = Math.min(sx, sy);
+  const w = b * s, h = a * s, x0 = (W - w) / 2, y0 = (H + h) / 2;
+  return `<figure class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Triangle sketch">
+    <polygon points="${x0},${y0} ${x0 + w},${y0} ${x0 + w},${y0 - h}" class="svg-fill" stroke-width="2"/>
+    <path d="M${x0 + w - 12},${y0}v-12h12" class="svg-ink" stroke-width="1"/>
+    <path d="M${x0 + 34},${y0} A34 34 0 0 0 ${x0 + 34 * Math.cos(deg * D2R)},${y0 - 34 * Math.sin(deg * D2R)}" class="svg-ink" stroke-width="1"/>
+    <text x="${x0 + 40}" y="${y0 - 8}" class="svg-hi">${fmt(deg, 1)}°</text>
+    <text x="${x0 + w / 2}" y="${y0 + 20}" text-anchor="middle" class="svg-txt">run ${ftin(b)}</text>
+    <text x="${x0 + w + 8}" y="${y0 - h / 2}" class="svg-txt">rise</text><text x="${x0 + w + 8}" y="${y0 - h / 2 + 14}" class="svg-mut">${ftin(a)}</text>
+    <text x="${x0 + w / 2 - 10}" y="${y0 - h / 2 - 10}" text-anchor="end" class="svg-txt">${ftin(c)}</text>
+  </svg></figure>`;
+}
+
+tool({ id: 'square', group: 'Layout', name: 'Square Check', kw: 'diagonal frame square rack out of square 3-4-5 layout',
+  blurb: 'Theoretical diagonal for a frame, and how far it is out when you pull both diagonals.',
+  fields: [f('L', 'Length', 'len', `10'`), f('W', 'Width', 'len', `6' 4"`), f('d1', 'Measured diag 1', 'len', `11' 10-1/4"`), f('d2', 'Measured diag 2', 'len', `11' 9-7/8"`)],
+  calc(v) {
+    if (!pos(v.L) || !pos(v.W)) return need();
+    const d = Math.hypot(v.L, v.W);
+    let out = dros(dro('Diagonal should be', FT(d), `${fmt(d, 4)}" · ${fmt(d * 25.4, 1)} mm`, true));
+    const rows = [['Frame', `${ftin(v.L)} × ${ftin(v.W)}`], ['Corner angle check', `${fmt(Math.atan2(v.W, v.L) * R2D, 2)}° off the long side`]];
+    if (pos(v.d1) && pos(v.d2)) {
+      const diff = Math.abs(v.d1 - v.d2), tol = 1 / 16;
+      const status = diff <= tol ? pill('ok', 'Square') : diff <= 1 / 8 ? pill('warn', 'Close') : pill('bad', 'Out of square');
+      out += `<div class="pillrow">${status}<span class="mut">Diagonals differ by ${IN(diff)}</span></div>`;
+      rows.push(['Diagonal 1 vs theory', `${v.d1 - d >= 0 ? '+' : '−'}${IN(Math.abs(v.d1 - d))}`], ['Diagonal 2 vs theory', `${v.d2 - d >= 0 ? '+' : '−'}${IN(Math.abs(v.d2 - d))}`]);
+      if (diff > 1e-9) rows.push(['To square up', `Push the long diagonal (${v.d1 > v.d2 ? '1' : '2'}) in about ${IN(diff / 2)}`]);
+    }
+    return out + kv(rows);
+  } });
+
+tool({ id: 'spacing', group: 'Layout', name: 'Even Spacing', kw: 'picket baluster spacing railing 4 inch sphere layout marks on center stud',
+  blurb: 'Lay out pickets, balusters, studs or holes evenly. Gives the gap, on-center and every mark from the left end.',
+  fields: [
+    f('L', 'Overall opening', 'len', `7' 10-1/2"`), f('w', 'Piece width', 'len', '3/4'),
+    f('mode', 'Solve by', 'sel', 'max', { opts: opts([['max', 'Max clear gap'], ['count', 'Number of pieces']]) }),
+    f('g', 'Max clear gap', 'len', '3-7/8', { show: v => v.mode === 'max', hint: 'Guard code: 4" sphere' }),
+    f('n', 'Pieces', 'num', '22', { show: v => v.mode === 'count' }),
+    f('ends', 'Ends', 'sel', 'gap', { opts: opts([['gap', 'Gap at both ends'], ['piece', 'Piece flush at both ends']]) })
+  ],
+  calc(v) {
+    const L = v.L, w = ok(v.w) ? v.w : 0; if (!pos(L) || w < 0) return need();
+    let n;
+    if (v.mode === 'max') { if (!pos(v.g)) return need('Enter the max clear gap.'); n = v.ends === 'gap' ? Math.ceil((L - v.g) / (w + v.g)) : Math.ceil((L - w) / (w + v.g)) + 1; n = Math.max(n, v.ends === 'gap' ? 1 : 2); }
+    else { n = Math.round(v.n); if (!(n >= (v.ends === 'gap' ? 1 : 2))) return need('Enter how many pieces.'); }
+    const gaps = v.ends === 'gap' ? n + 1 : n - 1, gap = (L - n * w) / gaps;
+    if (!(gap > 0)) return errBox('The pieces don’t fit in that opening.');
+    const oc = w + gap, start = v.ends === 'gap' ? gap : 0;
+    const marks = []; for (let i = 0; i < n && i < 200; i++) { const x = start + i * oc; marks.push([i + 1, FT(x), FT(x + w / 2), fmt(x, 3)]); }
+    const W = 600, H = 70, s = (W - 20) / L;
+    let bars = ''; for (let i = 0; i < n && i < 200; i++) bars += `<rect x="${10 + (start + i * oc) * s}" y="14" width="${Math.max(1, w * s)}" height="40" class="svg-fill"/>`;
+    return dros(dro('Pieces', String(n), `${gaps} gaps`), dro('Clear gap', IN(gap), `${fmt(gap, 4)}"`), dro('On center', IN(oc), `${fmt(oc, 4)}"`)) +
+      `<figure class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spacing sketch"><rect x="10" y="14" width="${W - 20}" height="40" class="svg-ink" stroke-width="1.5"/>${bars}</svg><figcaption>Marks are measured from the left end of the opening.</figcaption></figure>` +
+      table(['#', 'Mark to edge', 'Mark to center', 'Decimal in'], marks, { tall: true });
+  } });
+
+tool({ id: 'boltcircle', group: 'Layout', name: 'Bolt Circle', kw: 'bolt circle pcd hole pattern flange coordinates xy',
+  blurb: 'X/Y coordinates for evenly spaced holes on a bolt circle. Angle 0° is 3 o’clock, counting counter-clockwise.',
+  fields: [f('bcd', 'Bolt circle dia', 'len', '6'), f('n', 'Holes', 'num', '6'), f('a0', 'Start angle', 'num', '0', { unit: '°' }), f('hole', 'Hole dia', 'len', '13/16'), f('cx', 'Center X', 'len', '0'), f('cy', 'Center Y', 'len', '0')],
+  calc(v) {
+    const n = Math.round(v.n); if (!pos(v.bcd) || !(n >= 2 && n <= 360)) return need();
+    const R = v.bcd / 2, a0 = ok(v.a0) ? v.a0 : 0, cx = ok(v.cx) ? v.cx : 0, cy = ok(v.cy) ? v.cy : 0;
+    const rows = [], pts = [];
+    for (let i = 0; i < n; i++) { const a = (a0 + 360 * i / n) * D2R, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a); pts.push([x - cx, y - cy]); rows.push([i + 1, fmt(a0 + 360 * i / n, 2) + '°', fmtF(x, 4), fmtF(y, 4), `${IN(x)} , ${IN(y)}`]); }
+    const chord = v.bcd * Math.sin(PI / n), S2 = 120 / R, hr = pos(v.hole) ? v.hole / 2 * S2 : 6;
+    const svg = `<figure class="fig"><svg viewBox="-170 -170 340 340" role="img" aria-label="Bolt circle sketch" style="max-height:300px">
+      <path d="M-160 0H160M0 -160V160" class="svg-ink" stroke-width=".5" stroke-dasharray="4 4" opacity=".5"/>
+      <circle r="120" class="svg-acc" stroke-width="1" stroke-dasharray="6 4"/>
+      ${pts.map(([x, y], i) => `<circle cx="${x * S2}" cy="${-y * S2}" r="${Math.max(3, hr)}" class="svg-fill" stroke-width="1.5"/><text x="${x * S2 * 1.27}" y="${-y * S2 * 1.27 + 4}" text-anchor="middle" class="svg-txt">${i + 1}</text>`).join('')}
+    </svg></figure>`;
+    return dros(dro('Hole to hole (chord)', IN(chord), `${fmt(chord, 4)}"`), dro('Angle between', fmt(360 / n, 3) + '°'), dro('Radius', IN(R), `${fmt(R, 4)}"`)) + svg +
+      table(['Hole', 'Angle', 'X', 'Y', 'Fraction X , Y'], rows, { tall: true });
+  } });
+
+const STAIR = { ibc: ['IBC commercial', 7, 4, 11], irc: ['IRC residential', 7.75, 0, 10], osha: ['OSHA 1910.25 industrial', 9.5, 0, 9.5], custom: ['Custom', null, 0, 0] };
+tool({ id: 'stairs', group: 'Layout', name: 'Stair Stringer', kw: 'stairs stringer riser tread rise run osha ibc irc',
+  blurb: 'Riser count, actual riser height, total run and stringer length, checked against the code you pick.',
+  fields: [f('rise', 'Total rise', 'len', `9' 6"`, { hint: 'Finished floor to finished floor' }), f('code', 'Code', 'sel', 'ibc', { opts: Object.entries(STAIR).map(([k, x]) => [k, x[0]]) }),
+    f('maxr', 'Max riser', 'len', '7', { show: v => v.code === 'custom' }), f('tread', 'Tread depth', 'len', '11', { hint: 'Nosing to nosing' })],
+  calc(v) {
+    const c = STAIR[v.code], maxR = v.code === 'custom' ? v.maxr : c[1];
+    if (!pos(v.rise) || !pos(maxR) || !pos(v.tread)) return need();
+    const n = Math.ceil(v.rise / maxR - 1e-9), r = v.rise / n, t = v.tread, treads = n - 1, run = treads * t, ang = Math.atan2(r, t) * R2D;
+    const str = Math.hypot(v.rise, run), warn = [];
+    if (v.code !== 'custom') {
+      if (r > c[1] + 1e-9) warn.push(`Riser over ${fmt(c[1], 2)}"`);
+      if (c[2] && r < c[2]) warn.push(`Riser under ${c[2]}"`);
+      if (t < c[3] - 1e-9) warn.push(`Tread under ${fmt(c[3], 2)}" min`);
+      if (v.code === 'osha' && (ang < 30 || ang > 50)) warn.push('OSHA wants 30°–50°');
+    }
+    const comfort = 2 * r + t;
+    const W = 420, H = 230, sc = Math.min((W - 40) / Math.max(run + t, 1), (H - 40) / v.rise);
+    let d = `M20 ${H - 20}`; let x = 20, y = H - 20;
+    for (let i = 0; i < n; i++) { y -= r * sc; d += `V${y}`; if (i < n - 1) { x += t * sc; d += `H${x}`; } }
+    d += `H${x + t * sc}`;
+    return `<div class="pillrow">${warn.length ? warn.map(w => pill('bad', w)).join('') : pill('ok', c[0] + ' ✓')}</div>` +
+      dros(dro('Risers', `${n} @ ${IN(r)}`, `${fmt(r, 4)}" each`, true), dro('Treads', `${treads} @ ${IN(t)}`), dro('Total run', FT(run), `${fmt(ang, 1)}° slope`)) +
+      kv([['Stringer length (nosing line)', lenFull(str)], ['Angle', `${fmt(ang, 2)}° · plumb cut ${fmt(90 - ang, 2)}°`], ['2R + T comfort rule', `${fmt(comfort, 2)}" ${comfort >= 24 && comfort <= 25.5 ? pill('ok', 'good') : pill('warn', 'aim 24–25"')}`], ['Headroom', 'Keep 6’8" (IBC/IRC) or 7’ (OSHA) clear above the nosing line']]) +
+      `<figure class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stair profile"><path d="${d}" class="svg-acc" stroke-width="2"/><path d="M20 ${H - 20}L${x} ${y + r * sc}" class="svg-ink" stroke-width="1" stroke-dasharray="4 4"/></svg></figure>`;
+  } });
+
+tool({ id: 'arc', group: 'Layout', name: 'Arc & Radius', kw: 'arc radius chord rise sagitta curve rolled bend layout ordinates',
+  blurb: 'Find a radius from a chord and rise, or the rise and arc length from a radius. Includes layout offsets for marking the curve.',
+  fields: [f('mode', 'Known', 'sel', 'cr', { opts: opts([['cr', 'Chord + rise'], ['rc', 'Radius + chord'], ['ra', 'Radius + angle']]) }),
+    f('c', 'Chord', 'len', `8'`, { show: v => v.mode !== 'ra' }), f('h', 'Rise (sagitta)', 'len', '9', { show: v => v.mode === 'cr' }),
+    f('R', 'Radius', 'len', `10'`, { show: v => v.mode !== 'cr' }), f('A', 'Included angle', 'num', '45', { unit: '°', show: v => v.mode === 'ra' })],
+  calc(v) {
+    let R, c, h, th;
+    if (v.mode === 'cr') { if (!pos(v.c) || !pos(v.h)) return need(); c = v.c; h = v.h; R = (c * c / 4 + h * h) / (2 * h); th = 2 * Math.asin(Math.min(1, c / (2 * R))); if (h > R) th = 2 * PI - th; }
+    else if (v.mode === 'rc') { if (!pos(v.R) || !pos(v.c)) return need(); if (v.c > 2 * v.R) return errBox('Chord can’t be longer than the diameter.'); R = v.R; c = v.c; h = R - Math.sqrt(R * R - c * c / 4); th = 2 * Math.asin(c / (2 * R)); }
+    else { if (!pos(v.R) || !pos(v.A) || v.A >= 360) return need(); R = v.R; th = v.A * D2R; c = 2 * R * Math.sin(th / 2); h = R * (1 - Math.cos(th / 2)); }
+    const arc = R * th, st = [];
+    if (th <= PI) for (let i = 0; i <= 8; i++) { const xx = -c / 2 + c * i / 8, y = Math.sqrt(R * R - xx * xx) - (R - h); st.push([i, FT(xx + c / 2), IN(y)]); }
+    return dros(dro('Radius', FT(R), `Ø ${ftin(2 * R)} · ${fmt(R, 3)}"`, true), dro('Arc length', FT(arc), `${fmt(arc, 3)}"`), dro('Included angle', fmt(th * R2D, 3) + '°')) +
+      kv([['Chord', lenFull(c)], ['Rise', lenFull(h)]]) +
+      (st.length ? sectH('Layout offsets up from the chord') + table(['Station', 'From left end', 'Offset up'], st) : '');
+  } });
+
+tool({ id: 'cone', group: 'Layout', name: 'Cylinder & Cone Blank', kw: 'cone flat pattern layout transition roll cylinder blank length development hopper',
+  blurb: 'Flat pattern for rolled cylinders and concentric cones. Uses the mean diameter so the finished part comes out right.',
+  fields: [f('shape', 'Shape', 'sel', 'cone', { opts: opts([['cone', 'Cone / reducer'], ['cyl', 'Cylinder']]) }),
+    f('ref', 'Diameters are', 'sel', 'od', { opts: opts([['od', 'Outside'], ['id', 'Inside'], ['mean', 'Mean / centerline']]) }),
+    f('D', 'Large dia', 'len', '36', { label2: 'Diameter' }), f('d', 'Small dia', 'len', '12', { show: v => v.shape === 'cone', hint: '0 = full point' }),
+    f('h', 'Height', 'len', '18'), f('t', 'Plate thickness', 'len', '1/4')],
+  calc(v) {
+    const t = ok(v.t) ? v.t : 0, adj = v.ref === 'od' ? -t : v.ref === 'id' ? t : 0;
+    if (!pos(v.D) || !pos(v.h)) return need();
+    const Dm = v.D + adj; if (!(Dm > 0)) return errBox('Diameter too small for that thickness.');
+    if (v.shape === 'cyl') {
+      const L = PI * Dm, wt = L * v.h * t * MAT.steel[1];
+      return dros(dro('Blank length', FT(L), `${fmt(L, 3)}" · ${fmt(L * 25.4, 1)} mm`, true), dro('Blank width', FT(v.h)), dro('Mean dia', IN(Dm))) +
+        kv([['Blank size', `${ftin(L)} × ${ftin(v.h)}`], ['Steel weight', t ? fmt(wt, 1) + ' lb' : '—']]) + note('Add your own allowance for the flat ends that don’t roll, then trim after rolling.');
+    }
+    const dm = Math.max(0, (ok(v.d) ? v.d : 0) + (v.d > 0 ? adj : 0));
+    if (dm >= Dm) return errBox('Small diameter has to be smaller than the large one.');
+    const s = Math.hypot(v.h, (Dm - dm) / 2), R = s * Dm / (Dm - dm), r = R - s, th = 180 * Dm / R;
+    const chord = 2 * R * Math.sin(Math.min(th, 359.99) * D2R / 2);
+    const area = (th / 360) * PI * (R * R - r * r), wt = area * t * MAT.steel[1];
+    // sketch
+    const sc = 140 / R, a = th * D2R, x1 = sc * R * Math.sin(a / 2), y1 = sc * R * Math.cos(a / 2), x2 = sc * r * Math.sin(a / 2), y2 = sc * r * Math.cos(a / 2), lg = th > 180 ? 1 : 0;
+    const svg = `<figure class="fig"><svg viewBox="-160 -160 320 ${th > 180 ? 320 : 180}" role="img" aria-label="Cone flat pattern" style="max-height:300px">
+      <path d="M${-x1} ${-y1} A${sc * R} ${sc * R} 0 ${lg} 1 ${x1} ${-y1} L${x2} ${-y2} ${r > 0 ? `A${sc * r} ${sc * r} 0 ${lg} 0 ${-x2} ${-y2}` : ''} Z" class="svg-fill" stroke-width="2"/>
+      <circle r="2.5" fill="var(--hi)"/><text x="6" y="14" class="svg-mut">center</text>
+      <text x="0" y="${-sc * (R + r) / 2}" text-anchor="middle" class="svg-hi">${fmt(th, 2)}°</text></svg><figcaption>Swing both arcs from one center point.</figcaption></figure>`;
+    return dros(dro('Outer radius', FT(R), `${fmt(R, 3)}"`), dro('Inner radius', FT(r), `${fmt(r, 3)}"`), dro('Sector angle', fmt(th, 3) + '°', `${fmt(360 - th, 2)}° cut out`)) + svg +
+      kv([['Slant height', lenFull(s)], ['Outer arc chord', lenFull(chord)], ['Outer arc length', lenFull(PI * Dm)], ['Mean diameters', `${IN(Dm)} → ${IN(dm)}`], ['Steel weight', t ? fmt(wt, 1) + ' lb' : '—']]);
+  } });
+
+/* ===== MATERIAL ===== */
+const SHAPES = [['plate', 'Plate'], ['flat', 'Flat bar'], ['round', 'Round bar'], ['square', 'Square bar'], ['hex', 'Hex bar'], ['pipe', 'Pipe (NPS)'], ['rtube', 'Round tube'], ['rect', 'Square / rect tube'], ['angle', 'Angle'], ['channel', 'Channel (C)'], ['wbeam', 'Wide flange (W)'], ['lbft', 'Custom lb/ft']];
+const has = (...ks) => v => ks.includes(v.shape);
+tool({ id: 'weight', group: 'Material', name: 'Steel Weight', kw: 'weight lbs plate bar pipe tube angle channel beam cost price takeoff estimate',
+  blurb: 'Weight and cost for any shape. Add pieces to the takeoff to build a material list for the job.',
+  fields: [
+    f('shape', 'Shape', 'sel', 'plate', { opts: SHAPES }), f('mat', 'Material', 'sel', 'steel', { opts: Object.entries(MAT).map(([k, x]) => [k, x[0]]) }),
+    f('t', 'Thickness', 'len', '1/2', { show: has('plate', 'flat', 'rect', 'angle') }),
+    f('w', 'Width', 'len', '12', { show: has('plate', 'flat') }),
+    f('d', 'Diameter / size', 'len', '1', { show: has('round', 'square', 'hex'), hint: 'Hex: across flats' }),
+    f('nps', 'Pipe size', 'sel', '2', { show: has('pipe'), opts: PIPE.map(p => [p[0], `${p[0]}" NPS · ${p[1]}" OD`]) }),
+    f('sch', 'Schedule', 'sel', '40', { show: has('pipe'), opts: opts([['40', 'Sch 40 (STD)'], ['80', 'Sch 80 (XS)']]) }),
+    f('od', 'Outside dia', 'len', '1.5', { show: has('rtube') }), f('wall', 'Wall', 'len', '.120', { show: has('rtube'), hint: '11 ga = .120  14 ga = .083' }),
+    f('H', 'Height', 'len', '4', { show: has('rect') }), f('W', 'Width', 'len', '4', { show: has('rect') }),
+    f('a', 'Leg A', 'len', '3', { show: has('angle') }), f('b', 'Leg B', 'len', '3', { show: has('angle') }),
+    f('cs', 'Section', 'sel', 'C6x8.2', { show: has('channel'), opts: CSH.map(x => [x, x]) }),
+    f('ws', 'Section', 'sel', 'W8x18', { show: has('wbeam'), opts: WSH.map(x => [x[0], x[0]]) }),
+    f('lbft', 'Weight', 'num', '10', { unit: 'lb/ft', show: has('lbft') }),
+    f('L', 'Length', 'len', `4'`), f('q', 'Quantity', 'num', '2'), f('price', 'Price', 'num', '0.62', { unit: '$/lb', hint: 'Example price. Use your supplier’s.' })
+  ],
+  calc(v) {
+    const rho = MAT[v.mat][1], ratio = rho / MAT.steel[1];
+    let A = NaN, desc = '', lbft = NaN;
+    switch (v.shape) {
+      case 'plate': A = v.t * v.w; desc = `PL ${dim(v.t)} × ${dim(v.w)}`; break;
+      case 'flat': A = v.t * v.w; desc = `FB ${dim(v.w)} × ${dim(v.t)}`; break;
+      case 'round': A = PI / 4 * v.d * v.d; desc = `RD ${dim(v.d)}`; break;
+      case 'square': A = v.d * v.d; desc = `SQ ${dim(v.d)}`; break;
+      case 'hex': A = 0.8660254 * v.d * v.d; desc = `HEX ${dim(v.d)}`; break;
+      case 'pipe': { const p = PIPE.find(x => x[0] === v.nps), t = v.sch === '80' ? p[3] : p[2]; A = PI * (p[1] - t) * t; desc = `PIPE ${p[0]}" SCH ${v.sch}`; break; }
+      case 'rtube': if (v.wall * 2 >= v.od) return errBox('Wall is too thick for that OD.'); A = PI * (v.od - v.wall) * v.wall; desc = `TUBE ${dim(v.od)} OD × ${dim(v.wall)}`; break;
+      case 'rect': if (v.t * 2 >= Math.min(v.H, v.W)) return errBox('Wall is too thick for that tube.'); A = 2 * v.t * (v.H + v.W) - 4 * v.t * v.t; desc = `HSS ${dim(v.H)} × ${dim(v.W)} × ${dim(v.t)}`; break;
+      case 'angle': A = v.t * (v.a + v.b - v.t); desc = `L ${dim(v.a)} × ${dim(v.b)} × ${dim(v.t)}`; break;
+      case 'channel': lbft = parseFloat(v.cs.split('x')[1]) * ratio; desc = v.cs; break;
+      case 'wbeam': lbft = WMAP[v.ws][1] * ratio; desc = v.ws; break;
+      case 'lbft': lbft = v.lbft; desc = `${fmt(v.lbft, 2)} lb/ft`; break;
+    }
+    if (!ok(lbft)) lbft = A * rho * 12;
+    if (!pos(lbft)) return need();
+    if (!pos(v.L)) return need('Enter a length.');
+    const q = pos(v.q) ? Math.round(v.q) : 1, each = lbft * v.L / 12, tot = each * q, cost = pos(v.price) ? tot * v.price : NaN;
+    if (v.mat !== 'steel') desc += ` ${v.mat.toUpperCase()}`;
+    const res = dros(dro('Total weight', `${fmt(tot, 1)} lb`, `${fmt(tot * 0.45359237, 1)} kg · ${q} pc`, true), dro('Each', `${fmt(each, 2)} lb`, `${ftin(v.L)} long`), dro('Per foot', `${fmt(lbft, 3)} lb/ft`, `${fmt(lbft * 1.48816, 2)} kg/m`)) +
+      kv([['Description', esc(desc)], ['Total length', `${FT(v.L * q)} <span class="mut">· ${fmt(v.L * q / 12, 2)} ft</span>`], ['Material cost', money(cost)],
+        v.shape === 'plate' ? ['Area', `${fmt(v.t ? v.L * v.w / 144 : NaN, 2)} ft² each`] : null,
+        ['Paint / surface area', surf(v) ? `${fmt(surf(v) * v.L * q / 144, 1)} ft² total` : '—']]) +
+      (v.shape === 'rect' ? note('Square-corner math. Real HSS with radiused corners runs about 2–4% lighter.') : '');
+    return { html: res, item: { desc, L: v.L, q, each, price: pos(v.price) ? v.price : 0 } };
+  } });
+function surf(v) { // perimeter in inches for paint area
+  switch (v.shape) {
+    case 'plate': case 'flat': return 2 * (v.w + v.t);
+    case 'round': return PI * v.d; case 'square': return 4 * v.d; case 'hex': return 6 * v.d / Math.sqrt(3);
+    case 'pipe': { const p = PIPE.find(x => x[0] === v.nps); return PI * p[1]; }
+    case 'rtube': return PI * v.od; case 'rect': return 2 * (v.H + v.W); case 'angle': return 2 * (v.a + v.b);
+    case 'wbeam': { const r = WMAP[v.ws]; return 2 * r[3] + 4 * r[5] - 2 * r[4]; }
+    default: return 0;
+  }
+}
+
+tool({ id: 'takeoff', group: 'Material', name: 'Job Takeoff', kw: 'material list takeoff bill of materials bom estimate total weight cost',
+  blurb: 'Running material list. Add pieces from Steel Weight. Saved on this device.', custom: renderTakeoff });
+tool({ id: 'cutlist', group: 'Material', name: 'Cut List Optimizer', kw: 'cut list nesting optimize stock length kerf drop saw 20 24 40 foot',
+  blurb: 'Nest your parts into stock lengths with saw kerf. Shows every bar, the cut order and what’s left as drop.', custom: renderCutlist });
+
+tool({ id: 'gauge', group: 'Sheet Metal', name: 'Sheet Gauge Chart', kw: 'gauge sheet thickness 10 11 12 14 16 18 ga weight per square foot',
+  blurb: 'Gauge to thickness and weight per square foot. Type a thickness to find the closest gauge.',
+  fields: [f('m', 'Material', 'sel', 'steel', { opts: Object.entries(GAUGES).map(([k, x]) => [k, x[0]]) }), f('find', 'Find thickness', 'len', '.120', { hint: 'Optional' })],
+  calc(v) {
+    const G = GAUGES[v.m]; let best = -1;
+    if (pos(v.find)) { let e = 1e9; G[2].forEach(([, t], i) => { if (Math.abs(t - v.find) < e) { e = Math.abs(t - v.find); best = i; } }); }
+    const rows = G[2].map(([g, t], i) => ({ hl: i === best, cells: [g + ' ga', fmtF(t, 4) + '"', fmtF(t * 25.4, 2), inch(t, 64), fmtF(t * G[1] * 144, 3)] }));
+    const top = best >= 0 ? dros(dro('Closest gauge', G[2][best][0] + ' ga', `${fmtF(G[2][best][1], 4)}" · ${fmt(G[2][best][1] * 25.4, 2)} mm`), dro('Weight', fmt(G[2][best][1] * G[1] * 144, 3) + ' lb/ft²', `4×8 sheet ${fmt(G[2][best][1] * G[1] * 144 * 32, 1)} lb`)) : '';
+    return top + table(['Gauge', 'Inches', 'mm', 'Nearest 64th', 'lb/ft²'], rows) + note('Gauge numbers mean different thicknesses for each material. Order by decimal thickness when it matters.');
+  } });
+
+/* ===== STRUCTURAL ===== */
+tool({ id: 'beam', group: 'Structural', name: 'Beam Sizer', kw: 'beam size w shape span load moment deflection simple span header lintel aisc',
+  blurb: 'Simple-span wide flange check for uniform and center point loads. Pick a section or let it find the lightest one that works.',
+  fields: [f('L', 'Span', 'len', `18'`), f('w', 'Uniform load', 'num', '600', { unit: 'lb/ft', hint: 'Self weight is added for you' }), f('P', 'Center point load', 'num', '2000', { unit: 'lb' }),
+    f('Fy', 'Fy', 'num', '50', { unit: 'ksi', hint: 'A992 = 50' }), f('lim', 'Deflection limit', 'sel', '360', { opts: opts([['240', 'L/240'], ['360', 'L/360'], ['480', 'L/480'], ['600', 'L/600']]) }),
+    f('sec', 'Section', 'sel', 'auto', { opts: [['auto', 'Find lightest']].concat(WSH.map(x => [x[0], x[0]])) })],
+  foot: 'ASD per AISC 360, compression flange braced its full length, flange local buckling included. Not lateral-torsional buckling. Have an engineer of record check anything that holds people up.',
+  calc(v) {
+    if (!pos(v.L) || !pos(v.Fy)) return need();
+    const w0 = ok(v.w) ? v.w : 0, P = ok(v.P) ? v.P : 0, lim = +v.lim, E = 29000;
+    if (w0 <= 0 && P <= 0) return need('Enter a uniform load, a point load, or both.');
+    const check = s => {
+      const [nm, wt, A, d, tw, bf, tf, I, Z, Sx] = s;
+      const w = (w0 + wt) / 12000, Pk = P / 1000, L = v.L;
+      const M = w * L * L / 8 + Pk * L / 4, V = w * L / 2 + Pk / 2;
+      const lam = bf / (2 * tf), lp = 0.38 * Math.sqrt(E / v.Fy), lr = Math.sqrt(E / v.Fy), Mp = v.Fy * Z;
+      const Mn = lam <= lp ? Mp : Math.max(0.7 * v.Fy * Sx, Mp - (Mp - 0.7 * v.Fy * Sx) * (lam - lp) / (lr - lp));
+      const Ma = Mn / 1.67, hw = (d - 2 * tf) / tw, Om = hw <= 2.24 * Math.sqrt(E / v.Fy) ? 1.5 : 1.67, Va = 0.6 * v.Fy * d * tw / Om;
+      const dl = 5 * (w0 / 12000) * L ** 4 / (384 * E * I) + Pk * L ** 3 / (48 * E * I), dAll = L / lim;
+      return { s, nm, wt, M, V, Ma, Va, dl, dAll, rm: M / Ma, rv: V / Va, rd: dl / dAll, compact: lam <= lp, pass: M <= Ma && V <= Va && dl <= dAll };
+    };
+    const all = WSH.map(check).sort((a, b) => a.wt - b.wt || a.s[3] - b.s[3]);
+    let r;
+    if (v.sec === 'auto') { r = all.find(x => x.pass); if (!r) return errBox('Nothing in the built-in list carries this. Shorten the span, add a post, or go to a heavier section from the AISC Manual.'); }
+    else r = check(WMAP[v.sec]);
+    const alt = all.filter(x => x.pass && x.nm !== r.nm).slice(0, 5);
+    const Rk = (((w0 + r.wt) * v.L / 12) + P) / 2;
+    return `<div class="pillrow">${r.pass ? pill('ok', 'Works') : pill('bad', 'Overstressed')}${r.compact ? '' : pill('warn', 'Noncompact flange')}<span class="mut">${r.nm} over ${ftin(v.L)}</span></div>` +
+      dros(dro(v.sec === 'auto' ? 'Lightest that works' : 'Section', r.nm, `${r.wt} lb/ft · ${fmt(r.wt * v.L / 12, 0)} lb per beam`, true),
+        dro('Max moment', fmt(r.M / 12, 1) + ' k-ft', `Allowable ${fmt(r.Ma / 12, 1)} k-ft`), dro('Deflection', IN(r.dl), `Limit L/${lim} = ${IN(r.dAll)}`)) +
+      `<div class="ubars">${ubar('Bending', r.rm)}${ubar('Shear', r.rv)}${ubar('Deflection', r.rd)}</div>` +
+      kv([['End reactions', `${fmt(Rk, 0)} lb each`], ['Max shear', `${fmt(r.V, 2)} k · allow ${fmt(r.Va, 1)} k`], ['Actual span ratio', `L/${fmt(v.L / r.dl, 0)}`], ['Self weight included', `${r.wt} lb/ft`]]) +
+      (alt.length ? sectH('Other sections that work') + table(['Section', 'lb/ft', 'Bending', 'Deflection'], alt.map(x => [x.nm, x.wt, fmt(x.rm * 100, 0) + '%', fmt(x.rd * 100, 0) + '%'])) : '');
+  } });
+
+tool({ id: 'shapes', group: 'Structural', name: 'Shape Tables', kw: 'aisc w shape properties pipe schedule dimensions ix sx zx',
+  blurb: 'Common W-shape and pipe properties at your fingertips. Check the AISC Manual for design values.',
+  fields: [f('tab', 'Table', 'sel', 'w', { opts: opts([['w', 'Wide flange (W)'], ['pipe', 'Pipe schedule'], ['c', 'Channel (C)']]) }), f('q', 'Filter', 'text', '', { hint: 'e.g. W12 or 2-1/2' })],
+  calc(v) {
+    const q = (v.raw.q || '').trim().toLowerCase();
+    if (v.tab === 'w') return table(['Shape', 'lb/ft', 'A in²', 'd', 'bf', 'tw', 'tf', 'Ix in⁴', 'Sx in³', 'Zx in³'],
+      WSH.filter(r => r[0].toLowerCase().includes(q)).map(r => [r[0], r[1], fmtF(r[2], 2), fmtF(r[3], 2), fmtF(r[5], 2), fmtF(r[4], 3), fmtF(r[6], 3), fmt(r[7], 1), fmt(r[9], 1), fmt(r[8], 1)]), { tall: true });
+    if (v.tab === 'c') return table(['Channel', 'Depth', 'lb/ft'], CSH.filter(c => c.toLowerCase().includes(q)).map(c => [c, c.slice(1).split('x')[0] + '"', c.split('x')[1]]), { tall: true });
+    return table(['NPS', 'OD', 'Sch 40 wall', 'Sch 40 ID', 'Sch 40 lb/ft', 'Sch 80 wall', 'Sch 80 ID', 'Sch 80 lb/ft'],
+      PIPE.filter(p => p[0].includes(q)).map(p => [p[0] + '"', fmtF(p[1], 3), fmtF(p[2], 3), fmtF(p[1] - 2 * p[2], 3), fmtF(10.69 * (p[1] - p[2]) * p[2], 2), fmtF(p[3], 3), fmtF(p[1] - 2 * p[3], 3), fmtF(10.69 * (p[1] - p[3]) * p[3], 2)]), { tall: true });
+  } });
+
+/* ===== WELD & BOLT ===== */
+tool({ id: 'fillet', group: 'Weld & Bolt', name: 'Fillet Weld Strength', kw: 'fillet weld strength capacity e70 kips per inch aisc minimum size',
+  blurb: 'Fillet weld capacity per AISC J2, with the minimum and maximum size for the plate you’re welding.',
+  fields: [f('w', 'Leg size', 'len', '1/4'), f('L', 'Weld length', 'len', '6', { hint: 'Per line of weld' }), f('n', 'Lines of weld', 'num', '2'),
+    f('E', 'Electrode', 'sel', '70', { opts: opts([['60', 'E60XX'], ['70', 'E70XX'], ['80', 'E80XX']]) }), f('m', 'Method', 'sel', 'asd', { opts: opts([['asd', 'ASD (Ω = 2.00)'], ['lrfd', 'LRFD (φ = 0.75)']]) }),
+    f('t', 'Thinner part', 'len', '3/8', { hint: 'For min/max size check' })],
+  calc(v) {
+    if (!pos(v.w) || !pos(v.L)) return need();
+    const n = pos(v.n) ? v.n : 1, Rn = 0.6 * v.E * 0.7071 * v.w, k = v.m === 'asd' ? 1 / 2 : 0.75, per = Rn * k, cap = per * v.L * n;
+    let rows = [['Strength per inch', `${fmt(per, 2)} kips/in`], ['Per 1/16" of leg', `${fmt(per / (v.w * 16), 3)} kips/in`], ['Throat', IN(0.7071 * v.w)], ['Total weld', `${FT(v.L * n)}`]], chk = '';
+    if (pos(v.t)) {
+      const t = v.t, mn = t <= 0.25 ? 1 / 8 : t <= 0.5 ? 3 / 16 : t <= 0.75 ? 1 / 4 : 5 / 16, mx = t < 0.25 ? t : t - 1 / 16;
+      rows.push(['Min size (Table J2.4)', inch(mn)], ['Max along edge', inch(mx)]);
+      chk = `<div class="pillrow">${v.w < mn - 1e-9 ? pill('bad', 'Under minimum') : v.w > mx + 1e-9 ? pill('warn', 'Over edge max') : pill('ok', 'Size OK')}</div>`;
+    }
+    return chk + dros(dro(v.m === 'asd' ? 'Allowable load' : 'Design strength', `${fmt(cap, 1)} kips`, `${fmt(cap * 1000, 0)} lb · ${fmt(cap * 4.44822, 0)} kN`, true)) + kv(rows) +
+      note('Weld metal only. Check base metal shear and the connected parts too. Loads at an angle to the weld can use the 1 + 0.5 sin<sup>1.5</sup>θ increase.');
+  } });
+
+const PROC = { smaw: ['Stick (SMAW)', 0.60, 3], gmaw: ['MIG solid (GMAW)', 0.93, 8], fcaw: ['Flux core (FCAW)', 0.83, 10], gtaw: ['TIG (GTAW)', 0.98, 1.5], saw: ['Sub arc (SAW)', 0.99, 15] };
+tool({ id: 'weldmetal', group: 'Weld & Bolt', name: 'Weld Wire & Time', kw: 'weld metal filler wire rod pounds deposition arc time labor estimate groove fillet',
+  blurb: 'Pounds of weld metal, how much wire or rod to buy, and arc time for a run of welds.',
+  fields: [f('type', 'Joint', 'sel', 'fillet', { opts: opts([['fillet', 'Fillet'], ['vgroove', 'Single-V groove'], ['bevel', 'Single bevel groove']]) }),
+    f('w', 'Leg size', 'len', '5/16', { show: v => v.type === 'fillet' }), f('t', 'Plate thickness', 'len', '1/2', { show: v => v.type !== 'fillet' }),
+    f('ang', 'Groove angle', 'num', '60', { unit: '° incl', show: v => v.type !== 'fillet' }), f('g', 'Root opening', 'len', '1/8', { show: v => v.type !== 'fillet' }),
+    f('L', 'Length per weld', 'len', '12'), f('n', 'Number of welds', 'num', '40'), f('reinf', 'Reinforcement', 'num', '10', { unit: '%' }),
+    f('p', 'Process', 'sel', 'fcaw', { opts: Object.entries(PROC).map(([k, x]) => [k, x[0]]) }), f('rate', 'Deposition rate', 'num', '', { unit: 'lb/hr', ph: 'process default' }),
+    f('of', 'Arc-on time', 'num', '35', { unit: '%', hint: 'Operator factor' })],
+  calc(v) {
+    if (!pos(v.L)) return need();
+    let A;
+    if (v.type === 'fillet') { if (!pos(v.w)) return need(); A = v.w * v.w / 2; }
+    else { if (!pos(v.t)) return need(); const g = ok(v.g) ? v.g : 0, th = (ok(v.ang) ? v.ang : 60) * D2R; A = v.t * g + v.t * v.t * Math.tan(v.type === 'vgroove' ? th / 2 : th); }
+    A *= 1 + (ok(v.reinf) ? v.reinf : 0) / 100;
+    const n = pos(v.n) ? v.n : 1, len = v.L * n, wt = A * len * 0.2836, P = PROC[v.p], buy = wt / P[1], rate = pos(v.rate) ? v.rate : P[2], arc = wt / rate, of = pos(v.of) ? v.of / 100 : 0.35;
+    return dros(dro('Weld metal deposited', `${fmt(wt, 2)} lb`, `${fmt(wt * 0.4536, 2)} kg`, true), dro('Filler to buy', `${fmt(buy, 1)} lb`, `${Math.round(P[1] * 100)}% deposition efficiency`), dro('Labor', `${fmt(arc / of, 1)} hr`, `${fmt(arc, 2)} hr arc time`)) +
+      kv([['Cross-section', `${fmt(A, 4)} in²`], ['Total weld length', `${FT(len)} <span class="mut">· ${fmt(len / 12, 1)} ft</span>`], ['Metal per foot', `${fmt(A * 12 * 0.2836, 3)} lb/ft`], ['Deposition rate used', `${fmt(rate, 1)} lb/hr`]]) +
+      note('Deposition rates vary a lot with wire size, amperage and position. Out-of-position work can run half the flat rate.');
+  } });
+
+tool({ id: 'bolts', group: 'Weld & Bolt', name: 'Bolts & Torque', kw: 'bolt torque tension a325 a490 grade 5 grade 8 turn of nut tap drill wrench hole size pretension',
+  blurb: 'Torque from clamp load, turn-of-nut rotation, and a quick table of tap drills, wrench sizes, holes and pretension.',
+  fields: [f('sz', 'Bolt size', 'sel', '3/4', { opts: BOLTS.map(b => [b[0], `${b[0]}-${b[2]} UNC`]) }),
+    f('gr', 'Grade', 'sel', 'a325', { opts: opts([['g2', 'SAE Grade 2'], ['g5', 'SAE Grade 5'], ['g8', 'SAE Grade 8'], ['a325', 'F3125 A325 (Group A)'], ['a490', 'F3125 A490 (Group B)']]) }),
+    f('K', 'Nut factor K', 'sel', '0.20', { opts: opts([['0.20', '0.20 dry / plain'], ['0.15', '0.15 lightly oiled'], ['0.12', '0.12 waxed / lubed'], ['0.25', '0.25 galvanized dry']]) }),
+    f('blen', 'Bolt length', 'len', '2-1/2', { hint: 'For turn-of-nut' })],
+  calc(v) {
+    const b = BOLTS.find(x => x[0] === v.sz), d = b[1], At = tensArea(d, b[2]);
+    const proof = { g2: d <= .75 ? 55 : 33, g5: d <= 1 ? 85 : 74, g8: 120, a325: d <= 1 ? 85 : 74, a490: 120 }[v.gr];
+    const structural = v.gr === 'a325' || v.gr === 'a490';
+    const F = structural && b[6] ? (v.gr === 'a325' ? b[6] : b[7]) * 1000 * 1.05 : 0.75 * proof * At * 1000;
+    const T = (+v.K) * d * F / 12;
+    let ton = '—';
+    if (pos(v.blen)) { const r = v.blen / d; ton = r <= 4 ? '1/3 turn (120°)' : r <= 8 ? '1/2 turn (180°)' : r <= 12 ? '2/3 turn (240°)' : 'Over 12d: set by testing'; }
+    const tbl = table(['Size', 'TPI', 'Tap drill', 'Std hole', 'Wrench', 'Heavy hex', 'A325 kips', 'A490 kips'],
+      BOLTS.map(x => ({ hl: x[0] === v.sz, cells: [x[0] + '"', x[2], x[3], inch(stdHole(x[1]), 16), x[4], x[5], x[6] ?? '—', x[7] ?? '—'] })));
+    return dros(dro('Target torque', `${fmt(T, 0)} ft-lb`, `${fmt(T * 1.35582, 0)} N·m · ${fmt(T * 12, 0)} in-lb`, true), dro('Clamp load', `${fmt(F, 0)} lb`, structural ? 'RCSC min pretension + 5%' : '75% of proof load'), dro('Turn-of-nut', ton, 'From snug tight, both faces square')) +
+      kv([['Tensile stress area', `${fmt(At, 4)} in²`], ['Standard hole (AISC)', inch(stdHole(d), 16)], ['Oversize / short slot', `${inch(d < 1 ? d + 3 / 16 : d < 1.125 ? d + 1 / 4 : d + 5 / 16, 16)} / ${inch(stdHole(d), 16)} × ${inch(d + (d < 1 ? 1 / 4 : d < 1.125 ? 5 / 16 : 3 / 8), 16)}`], ['Tap drill', b[3]], ['Wrench', `${b[4]}" std · ${b[5]}${b[5] === '—' ? '' : '"'} heavy hex`]]) +
+      (structural ? note('<b>Torque is not an approved way to pretension structural bolts.</b> Use turn-of-nut, DTI washers, twist-off bolts or calibrated wrench per RCSC. Torque here is for a rough check only.') : '') + tbl;
+  } });
+
+/* ===== SHEET METAL ===== */
+tool({ id: 'bend', group: 'Sheet Metal', name: 'Bend Allowance', kw: 'bend allowance deduction k factor flat blank press brake setback',
+  blurb: 'Bend allowance, bend deduction and flat blank length for brake work.',
+  fields: [f('t', 'Thickness', 'len', '.1345', { hint: '10 ga' }), f('r', 'Inside radius', 'len', '3/16'), f('A', 'Bend angle', 'num', '90', { unit: '°' }), f('K', 'K-factor', 'num', '0.42', { hint: 'Air bend steel ≈ 0.42–0.45' }),
+    f('a', 'Flange A (outside)', 'len', '2'), f('b', 'Flange B (outside)', 'len', '3')],
+  calc(v) {
+    if (!pos(v.t) || !(v.r >= 0) || !pos(v.A) || !(v.K >= 0)) return need();
+    const ang = v.A * D2R, BA = ang * (v.r + v.K * v.t), OSSB = Math.tan(ang / 2) * (v.r + v.t), BD = 2 * OSSB - BA;
+    const flat = pos(v.a) && pos(v.b) ? v.a + v.b - BD : NaN;
+    return dros(dro('Flat blank', ok(flat) ? IN(flat) : '—', ok(flat) ? `${fmt(flat, 4)}" · ${fmt(flat * 25.4, 2)} mm` : 'Enter both flanges', true), dro('Bend deduction', fmtF(BD, 4) + '"', IN(BD)), dro('Bend allowance', fmtF(BA, 4) + '"', IN(BA))) +
+      kv([['Outside setback', `${fmtF(OSSB, 4)}"`], ['Neutral axis from inside', `${fmtF(v.K * v.t, 4)}"`], ['Bend line from edge A', ok(flat) ? `${IN(v.a - OSSB + BA / 2)} <span class="mut">center of bend</span>` : '—']]) +
+      note('Flanges are outside dimensions to the virtual sharp. Run a test bend and adjust K for your tooling.');
+  } });
+
+const TMAT = { mild: ['Mild steel (60 ksi UTS)', 1], a36: ['A36 / A572-50', 1.15], ss: ['Stainless 304', 1.6], al: ['Aluminum 5052-H32', 0.5], al6: ['Aluminum 6061-T6', 0.75], ar: ['AR400 plate', 3] };
+tool({ id: 'tonnage', group: 'Sheet Metal', name: 'Press Brake Tonnage', kw: 'press brake tonnage air bend v die opening inside radius minimum flange',
+  blurb: 'Air-bend tonnage, die opening and the radius and minimum flange you’ll get from it.',
+  fields: [f('t', 'Thickness', 'len', '3/16'), f('L', 'Bend length', 'len', `8'`), f('V', 'V-die opening', 'len', '', { ph: 'auto: 8 × T' }), f('m', 'Material', 'sel', 'mild', { opts: Object.entries(TMAT).map(([k, x]) => [k, x[0]]) }), f('cap', 'Machine capacity', 'num', '', { unit: 'tons', ph: 'optional' })],
+  calc(v) {
+    if (!pos(v.t) || !pos(v.L)) return need();
+    const ratio = v.t <= 0.125 ? 6 : v.t <= 0.375 ? 8 : v.t <= 0.75 ? 10 : 12;
+    const V = pos(v.V) ? v.V : Math.round(v.t * ratio * 16) / 16, k = TMAT[v.m][1];
+    const tpf = 575 * v.t * v.t / V * k, tons = tpf * v.L / 12;
+    const st = pos(v.cap) ? (tons > v.cap ? pill('bad', `Over ${fmt(v.cap, 0)} t machine`) : tons > 0.8 * v.cap ? pill('warn', '80%+ of machine') : pill('ok', 'Within capacity')) : '';
+    return (st ? `<div class="pillrow">${st}</div>` : '') + dros(dro('Tonnage', `${fmt(tons, 1)} tons`, `${fmt(tpf, 2)} tons/ft · ${fmt(tons * 8.896, 0)} kN`, true), dro('V-die', IN(V), `${fmt(V / v.t, 1)} × T`), dro('Inside radius', IN(V * 0.156), 'About 16% of V in mild steel')) +
+      kv([['Min flange', `${IN(V * 0.7)} <span class="mut">≈ 0.7 × V</span>`], ['Recommended V', `${IN(v.t * ratio)} (${ratio} × T)`], ['Center-load limit', 'Keep short parts centered and under the tooling rating']]) +
+      note('Rule-of-thumb air bending: 575 × T² ÷ V for 60 ksi steel. Bottoming takes 3–5× more; coining 5–10× more.');
+  } });
+
+/* ===== AUTOMATION ===== */
+tool({ id: 'aircyl', group: 'Automation', name: 'Air Cylinder', kw: 'pneumatic cylinder force bore rod psi air consumption scfm cfm clamp',
+  blurb: 'Push and pull force, and how much air it eats. Size so the load is 50–70% of theoretical for decent speed.',
+  fields: [f('B', 'Bore', 'len', '2'), f('r', 'Rod', 'len', '5/8'), f('p', 'Pressure', 'num', '80', { unit: 'psi' }), f('s', 'Stroke', 'len', '6'), f('cpm', 'Cycles', 'num', '12', { unit: '/min' }), f('load', 'Load to move', 'num', '', { unit: 'lb', ph: 'optional' })],
+  calc(v) {
+    if (!pos(v.B) || !pos(v.p)) return need();
+    const r = ok(v.r) ? v.r : 0; if (r >= v.B) return errBox('Rod must be smaller than the bore.');
+    const Ae = PI / 4 * v.B * v.B, Ar = Ae - PI / 4 * r * r, Fe = Ae * v.p, Fr = Ar * v.p;
+    let rows = [['Bore area', `${fmt(Ae, 3)} in²`], ['Annulus area', `${fmt(Ar, 3)} in²`]], st = '';
+    if (pos(v.s) && pos(v.cpm)) { const vol = v.s * (Ae + Ar), free = vol * (v.p + 14.7) / 14.7, scfm = free * v.cpm / 1728; rows.push(['Air per cycle', `${fmt(free, 1)} in³ free air`], ['Air use', `${fmt(scfm, 2)} SCFM`]); }
+    if (pos(v.load)) { const lf = v.load / Fe; st = `<div class="pillrow">${lf <= 0.7 ? pill('ok', `${fmt(lf * 100, 0)}% load`) : lf <= 0.9 ? pill('warn', `${fmt(lf * 100, 0)}% load, slow`) : pill('bad', `${fmt(lf * 100, 0)}% load, too small`)}</div>`; const need2 = Math.sqrt(v.load / 0.6 / v.p * 4 / PI); rows.push(['Bore for 60% load', `${fmt(need2, 2)}" min`]); }
+    return st + dros(dro('Extend (push)', `${fmt(Fe, 0)} lb`, `${fmt(Fe * 4.448, 0)} N`), dro('Retract (pull)', `${fmt(Fr, 0)} lb`, `${fmt(Fr * 4.448, 0)} N`)) + kv(rows);
+  } });
+
+tool({ id: 'hydcyl', group: 'Automation', name: 'Hydraulic Cylinder', kw: 'hydraulic cylinder force speed gpm psi horsepower pump tons press',
+  blurb: 'Force, speed and pump horsepower for a hydraulic cylinder.',
+  fields: [f('B', 'Bore', 'len', '3'), f('r', 'Rod', 'len', '1-1/2'), f('p', 'Pressure', 'num', '2500', { unit: 'psi' }), f('q', 'Pump flow', 'num', '6', { unit: 'GPM' }), f('s', 'Stroke', 'len', '12'), f('eff', 'Overall efficiency', 'num', '85', { unit: '%' })],
+  calc(v) {
+    if (!pos(v.B) || !pos(v.p)) return need();
+    const r = ok(v.r) ? v.r : 0; if (r >= v.B) return errBox('Rod must be smaller than the bore.');
+    const Ae = PI / 4 * v.B * v.B, Ar = Ae - PI / 4 * r * r, Fe = Ae * v.p, Fr = Ar * v.p;
+    const ve = pos(v.q) ? v.q * 231 / Ae / 60 : NaN, vr = pos(v.q) ? v.q * 231 / Ar / 60 : NaN, hp = pos(v.q) ? v.p * v.q / 1714 / ((pos(v.eff) ? v.eff : 85) / 100) : NaN;
+    const ct = pos(v.s) && ok(ve) ? v.s / ve + v.s / vr : NaN;
+    return dros(dro('Extend force', `${fmt(Fe / 2000, 2)} tons`, `${fmt(Fe, 0)} lb`), dro('Retract force', `${fmt(Fr / 2000, 2)} tons`, `${fmt(Fr, 0)} lb`), dro('Motor needed', ok(hp) ? `${fmt(hp, 1)} hp` : '—', ok(hp) ? `${fmt(hp * 0.7457, 1)} kW` : '')) +
+      kv([['Extend speed', ok(ve) ? `${fmt(ve, 2)} in/s · ${fmt(ve * 60, 0)} in/min` : '—'], ['Retract speed', ok(vr) ? `${fmt(vr, 2)} in/s` : '—'], ['Cycle time', ok(ct) ? `${fmt(ct, 1)} s` : '—'], ['Oil per extend', pos(v.s) ? `${fmt(Ae * v.s / 231, 3)} gal` : '—'], ['Regen extend (if plumbed)', pos(v.q) && r ? `${fmt(v.q * 231 / (PI / 4 * r * r) / 60, 2)} in/s at ${fmt(PI / 4 * r * r * v.p, 0)} lb` : '—']]);
+  } });
+
+tool({ id: 'motor', group: 'Automation', name: 'Motor & Gearbox', kw: 'motor horsepower torque rpm gearbox reducer ratio kw nm',
+  blurb: 'Horsepower, RPM and torque, through a gearbox to the output shaft.',
+  fields: [f('hp', 'Motor', 'num', '1', { unit: 'hp' }), f('rpm', 'Motor speed', 'num', '1750', { unit: 'rpm' }), f('ratio', 'Reduction', 'num', '30', { unit: ': 1' }), f('eff', 'Gearbox efficiency', 'num', '85', { unit: '%', hint: 'Helical ≈ 95, worm 30:1 ≈ 70–85' })],
+  calc(v) {
+    if (!pos(v.hp) || !pos(v.rpm)) return need();
+    const T = 5252 * v.hp / v.rpm, ratio = pos(v.ratio) ? v.ratio : 1, eff = pos(v.eff) ? v.eff / 100 : 1, rpm2 = v.rpm / ratio, T2 = T * ratio * eff;
+    return dros(dro('Output torque', `${fmt(T2, 1)} ft-lb`, `${fmt(T2 * 12, 0)} in-lb · ${fmt(T2 * 1.3558, 1)} N·m`, true), dro('Output speed', `${fmt(rpm2, 1)} rpm`), dro('Motor torque', `${fmt(T, 2)} ft-lb`, `${fmt(T * 1.3558, 2)} N·m`)) +
+      kv([['Motor power', `${fmt(v.hp * 0.7457, 3)} kW`], ['Output power', `${fmt(v.hp * eff, 3)} hp`], ['Speed from a 1750 rpm motor', `${fmt(1750 / ratio, 1)} rpm`]]);
+  } });
+
+const CHAIN = { '25': .25, '35': .375, '40': .5, '50': .625, '60': .75, '80': 1, '100': 1.25 };
+tool({ id: 'pulleys', group: 'Automation', name: 'Pulleys & Sprockets', kw: 'pulley sprocket belt chain length ratio rpm center distance v-belt roller chain',
+  blurb: 'Speed ratio, output RPM, belt length or chain links for a two-shaft drive.',
+  fields: [f('kind', 'Drive', 'sel', 'chain', { opts: opts([['belt', 'Belt (pitch dia)'], ['chain', 'Roller chain (teeth)']]) }),
+    f('d1', 'Driver', 'num', '12', { unit: 'in or teeth' }), f('d2', 'Driven', 'num', '36', { unit: 'in or teeth' }), f('rpm', 'Driver speed', 'num', '58', { unit: 'rpm' }),
+    f('C', 'Center distance', 'len', '18'), f('pitch', 'Chain', 'sel', '40', { show: v => v.kind === 'chain', opts: Object.entries(CHAIN).map(([k, p]) => [k, `#${k} · ${dim(p)} pitch`]) })],
+  calc(v) {
+    if (!pos(v.d1) || !pos(v.d2)) return need();
+    const ratio = v.d2 / v.d1, out = pos(v.rpm) ? v.rpm / ratio : NaN, rows = [];
+    let big = '';
+    if (v.kind === 'belt') {
+      const D = Math.max(v.d1, v.d2), d = Math.min(v.d1, v.d2);
+      if (pos(v.C)) { const Lb = 2 * v.C + PI * (D + d) / 2 + (D - d) ** 2 / (4 * v.C), wrap = 180 - 2 * Math.asin((D - d) / (2 * v.C)) * R2D; big = dro('Belt pitch length', IN(Lb), `${fmt(Lb, 2)}"`); rows.push(['Wrap on small pulley', `${fmt(wrap, 1)}° ${wrap < 120 ? pill('warn', 'low') : ''}`]); }
+      if (pos(v.rpm)) rows.push(['Belt speed', `${fmt(PI * v.d1 * v.rpm / 12, 0)} ft/min`]);
+    } else {
+      const p = CHAIN[v.pitch], N1 = v.d1, N2 = v.d2;
+      const pd = N => p / Math.sin(PI / N);
+      if (pos(v.C)) { const Cp = v.C / p, Lp = 2 * Cp + (N1 + N2) / 2 + (N2 - N1) ** 2 / (4 * PI * PI * Cp), links = Math.ceil(Lp / 2) * 2; big = dro('Chain length', `${links} links`, `${fmt(Lp, 1)} pitches calc · ${FT(links * p)}`); }
+      rows.push(['Pitch dia driver / driven', `${fmt(pd(N1), 3)}" / ${fmt(pd(N2), 3)}"`]);
+      if (pos(v.rpm)) rows.push(['Chain speed', `${fmt(N1 * p * v.rpm / 12, 0)} ft/min`]);
+    }
+    return dros(dro('Output speed', ok(out) ? `${fmt(out, 2)} rpm` : '—', `Ratio ${fmt(ratio, 3)} : 1`, true), big || dro('Ratio', `${fmt(ratio, 3)} : 1`)) + kv([['Torque multiplier', `× ${fmt(ratio, 3)} (less losses)`], ...rows]);
+  } });
+
+tool({ id: 'linear', group: 'Automation', name: 'Screw & Stepper', kw: 'lead screw ball screw acme stepper steps per inch microstep linear speed thrust belt gt2',
+  blurb: 'Linear speed, steps per inch and thrust for lead screws, ball screws and belt drives.',
+  fields: [f('mode', 'Drive', 'sel', 'tpi', { opts: opts([['tpi', 'Screw by TPI'], ['lead', 'Screw by lead'], ['belt', 'Timing belt pulley']]) }),
+    f('tpi', 'Threads per inch', 'num', '5', { show: v => v.mode === 'tpi', hint: '× starts if multi-start' }), f('lead', 'Lead', 'len', '.2', { unit: 'in/rev', show: v => v.mode === 'lead' }),
+    f('teeth', 'Pulley teeth', 'num', '20', { show: v => v.mode === 'belt' }), f('bp', 'Belt pitch', 'num', '5', { unit: 'mm', show: v => v.mode === 'belt', hint: 'GT2 = 2, HTD5M = 5' }),
+    f('rpm', 'Motor speed', 'num', '600', { unit: 'rpm' }), f('spr', 'Steps / rev', 'num', '200'), f('ms', 'Microstep', 'num', '8'),
+    f('T', 'Motor torque', 'num', '150', { unit: 'oz-in' }), f('eff', 'Efficiency', 'num', '', { unit: '%', ph: 'Acme 35, ball 90' })],
+  calc(v) {
+    const lead = v.mode === 'tpi' ? (pos(v.tpi) ? 1 / v.tpi : NaN) : v.mode === 'lead' ? v.lead : (pos(v.teeth) && pos(v.bp) ? v.teeth * v.bp / 25.4 : NaN);
+    if (!pos(lead)) return need();
+    const steps = (pos(v.spr) ? v.spr : 200) * (pos(v.ms) ? v.ms : 1), spi = steps / lead, eff = pos(v.eff) ? v.eff / 100 : v.mode === 'belt' ? 0.95 : v.mode === 'tpi' ? 0.35 : 0.9;
+    const ips = pos(v.rpm) ? lead * v.rpm / 60 : NaN, thrust = pos(v.T) ? 2 * PI * (v.T / 16) * eff / lead : NaN;
+    return dros(dro('Linear speed', ok(ips) ? `${fmt(ips * 60, 1)} in/min` : '—', ok(ips) ? `${fmt(ips, 3)} in/s · ${fmt(ips * 25.4, 1)} mm/s` : '', true), dro('Steps per inch', fmt(spi, 2), `${fmt(spi / 25.4, 3)} steps/mm`), dro('Thrust', ok(thrust) ? `${fmt(thrust, 0)} lbf` : '—', `at ${fmt(eff * 100, 0)}% eff`)) +
+      kv([['Travel per rev', `${fmt(lead, 4)}" · ${fmt(lead * 25.4, 3)} mm`], ['Resolution', `${fmt(1 / spi, 6)}" per step`], ['Step rate at speed', ok(ips) ? `${fmt(spi * ips, 0)} Hz` : '—'], ['Back-drives?', v.mode === 'tpi' && eff < 0.5 ? 'Acme usually holds load' : 'Likely, plan a brake for vertical axes']]) +
+      note('Stepper torque falls off with speed. Use the torque at your running rpm from the pull-out curve, and keep a 2× margin.');
+  } });
+
+tool({ id: 'conveyor', group: 'Automation', name: 'Conveyor Speed', kw: 'conveyor belt speed fpm pulley rpm gearmotor roller',
+  blurb: 'Belt speed from drive pulley size and RPM, and the gear ratio you need to hit a target speed.',
+  fields: [f('D', 'Drive pulley dia', 'len', '4', { hint: 'Include lagging' }), f('rpm', 'Motor speed', 'num', '1750', { unit: 'rpm' }), f('ratio', 'Reducer ratio', 'num', '20', { unit: ': 1' }), f('target', 'Target belt speed', 'num', '60', { unit: 'ft/min' }), f('len', 'Conveyor length', 'len', `20'`)],
+  calc(v) {
+    if (!pos(v.D)) return need();
+    const ratio = pos(v.ratio) ? v.ratio : 1, prpm = pos(v.rpm) ? v.rpm / ratio : NaN, fpm = PI * v.D * prpm / 12;
+    const rows = [['Pulley speed', `${fmt(prpm, 1)} rpm`], ['Belt speed metric', `${fmt(fpm * 0.3048, 2)} m/min`]];
+    if (pos(v.target)) { const rr = v.target * 12 / (PI * v.D), need2 = pos(v.rpm) ? v.rpm / rr : NaN; rows.push(['Pulley rpm for target', `${fmt(rr, 1)} rpm`], ['Ratio for target', ok(need2) ? `${fmt(need2, 1)} : 1` : '—'], ['VFD Hz for target', ok(fpm) ? `${fmt(60 * v.target / fpm, 1)} Hz` : '—']); }
+    if (pos(v.len) && ok(fpm)) rows.push(['Time end to end', `${fmt(v.len / 12 / fpm * 60, 1)} s`]);
+    return dros(dro('Belt speed', `${fmt(fpm, 1)} ft/min`, `${fmt(fpm / 5, 2)} in/s`, true)) + kv(rows);
+  } });
+
+/* ===== SHOP ===== */
+const DMAT = { mild: ['Mild steel / A36', 90, 300], alloy: ['4140 / alloy', 60, 200], ss: ['Stainless 304', 40, 150], ar: ['AR plate', 25, 120], al: ['Aluminum', 250, 600], ci: ['Cast iron', 70, 250], brass: ['Brass / bronze', 150, 400] };
+tool({ id: 'drill', group: 'Shop', name: 'Drill & Cutter Speeds', kw: 'drill rpm sfm feed speed annular cutter mag drill hole saw tap',
+  blurb: 'Spindle RPM and feed for drills, annular cutters and hole saws.',
+  fields: [f('D', 'Tool diameter', 'len', '13/16'), f('m', 'Material', 'sel', 'mild', { opts: Object.entries(DMAT).map(([k, x]) => [k, x[0]]) }),
+    f('tool', 'Tool', 'sel', 'hss', { opts: opts([['hss', 'HSS twist drill'], ['co', 'Cobalt'], ['carb', 'Solid carbide'], ['ann', 'Annular cutter (HSS)'], ['annc', 'Annular cutter (TCT)'], ['hole', 'Bi-metal hole saw']]) })],
+  calc(v) {
+    if (!pos(v.D)) return need();
+    const m = DMAT[v.m], sfm = { hss: m[1], co: m[1] * 1.2, carb: m[2], ann: m[1] * 1.1, annc: m[2] * 0.7, hole: m[1] * 0.6 }[v.tool];
+    const rpm = 3.82 * sfm / v.D, D = v.D;
+    let ipr = D <= 0.125 ? 0.002 : D <= 0.25 ? 0.004 : D <= 0.5 ? 0.006 : D <= 1 ? 0.009 : 0.012;
+    if (v.tool === 'ann' || v.tool === 'annc') ipr = 0.003; if (v.tool === 'hole') ipr = 0.002; if (v.m === 'ss' || v.m === 'ar') ipr *= 0.7; if (v.m === 'al') ipr *= 1.4;
+    return dros(dro('Spindle speed', `${fmt(rpm, 0)} rpm`, `${fmt(sfm, 0)} SFM`, true), dro('Feed', `${fmtF(ipr, 4)} in/rev`, `${fmt(ipr * rpm, 1)} in/min`)) +
+      kv([['Cutting fluid', v.m === 'ci' ? 'Run dry or air blast' : v.m === 'al' ? 'Kerosene / WD-type or mist' : 'Cutting oil'], ['Peck', v.tool === 'hss' || v.tool === 'co' || v.tool === 'carb' ? 'Clear chips every 3–4 diameters deep' : 'Not needed. Keep feed steady.']]) +
+      note('Starting numbers. Slow down if you see blue chips or squealing; speed up if chips come off long and stringy with no color.');
+  } });
+
+const UNITS = {
+  length: ['Length', { in: 1, ft: 12, yd: 36, mm: 1 / 25.4, cm: 1 / 2.54, m: 39.3700787 }],
+  weight: ['Weight', { lb: 1, kg: 2.20462262, oz: 1 / 16, 'short ton': 2000, tonne: 2204.62262 }],
+  force: ['Force', { lbf: 1, kip: 1000, N: 0.224808943, kN: 224.808943, 'ton-f': 2000 }],
+  pressure: ['Pressure / stress', { psi: 1, ksi: 1000, bar: 14.5037738, MPa: 145.037738, kPa: 0.145037738, atm: 14.6959488 }],
+  torque: ['Torque', { 'ft-lb': 1, 'in-lb': 1 / 12, 'N·m': 0.737562149, 'in-oz': 1 / 192 }],
+  area: ['Area', { 'in²': 1, 'ft²': 144, 'mm²': 1 / 645.16, 'cm²': 1 / 6.4516, 'm²': 1550.0031 }],
+  speed: ['Speed', { 'ft/min': 1, 'in/min': 1 / 12, 'in/s': 5, 'm/min': 3.2808399, 'mm/s': 0.19685039, 'm/s': 196.850394 }],
+  power: ['Power', { hp: 1, kW: 1.34102209, W: 0.00134102209 }],
+  flow: ['Flow', { GPM: 1, 'L/min': 0.264172052, CFM: 7.48051948 }],
+  density: ['Linear weight', { 'lb/ft': 1, 'kg/m': 0.671968975, 'lb/in': 12 }],
+  temp: ['Temperature', { '°F': 1, '°C': 1 }]
+};
+tool({ id: 'convert', group: 'Shop', name: 'Unit Converter', kw: 'convert metric imperial mm inch kg lb psi mpa bar nm ft-lb torque temperature kn kip',
+  blurb: 'Imperial and metric for everything that comes off a drawing.',
+  fields: [f('cat', 'Quantity', 'sel', 'pressure', { opts: Object.entries(UNITS).map(([k, x]) => [k, x[0]]) }), f('x', 'Value', 'num', '50'), f('u', 'From', 'sel', 'ksi', { optsFn: v => Object.keys(UNITS[v.cat][1]).map(u => [u, u]) })],
+  calc(v) {
+    if (!ok(v.x)) return need();
+    const U = UNITS[v.cat][1], u = U[v.u] != null ? v.u : Object.keys(U)[0];
+    if (v.cat === 'temp') { const F = u === '°F' ? v.x : v.x * 9 / 5 + 32, C = (F - 32) * 5 / 9; return dros(dro('°F', fmt(F, 2)), dro('°C', fmt(C, 2))) + kv([['Preheat note', 'AWS D1.1 Table 5.8 sets minimum preheat by steel and thickness']]); }
+    const base = v.x * U[u];
+    return dros(...Object.keys(U).map(k => dro(k, fmt(base / U[k], 5)))) + (v.cat === 'length' ? kv([['Tape reading', lenFull(base)]]) : '');
+  } });
+
+/* ---------- generic tool renderer ---------- */
+const main = $('#main');
+let current = null;
+function readVals(t) {
+  const raw = S.vals[t.id] || {}, v = { raw: {} };
+  for (const fd of t.fields) { const r = raw[fd.k] !== undefined ? raw[fd.k] : fd.def; v.raw[fd.k] = r; v[fd.k] = (fd.type === 'sel' || fd.type === 'text') ? r : parseExpr(r); }
+  return v;
+}
+function optList(fd, v) { return fd.optsFn ? fd.optsFn(v) : fd.opts; }
+function fieldHTML(t, fd, val, v) {
+  const id = `f-${t.id}-${fd.k}`, unit = fd.unit ? `<em>${fd.unit}</em>` : '';
+  const lab = `<label for="${id}">${fd.label}${unit}</label>`;
+  if (fd.type === 'sel') return `<div class="f" data-f="${fd.k}">${lab}<select id="${id}" data-k="${fd.k}">${optList(fd, v).map(([a, b]) => `<option value="${esc(a)}"${a === val ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select><small class="hint" id="${id}-h">${fd.hint || ''}</small></div>`;
+  return `<div class="f${fd.wide ? ' wide' : ''}" data-f="${fd.k}">${lab}<input id="${id}" data-k="${fd.k}" type="text" inputmode="${fd.type === 'num' ? 'decimal' : 'text'}" value="${esc(val)}" placeholder="${esc(fd.ph || '')}" spellcheck="false" autocomplete="off"><small class="hint" id="${id}-h">${fd.hint || ''}</small></div>`;
+}
+function headHTML(t, extra = '') {
+  return `<div class="th"><div class="tt"><div class="eyebrow">${t.group}</div><h1>${t.name}</h1><p>${t.blurb}</p></div>${extra}</div>`;
+}
+function renderTool(t) {
+  current = t;
+  if (t.custom) { t.custom(t); return; }
+  const v = readVals(t);
+  main.innerHTML = `<section class="tool">${headHTML(t, `<button class="btn" id="resetBtn" type="button">Reset to example</button>`)}
+    <div class="tb"><form class="card fields" id="form" autocomplete="off" onsubmit="return false">${t.fields.map(fd => fieldHTML(t, fd, v.raw[fd.k], v)).join('')}
+    <div class="formfoot">${t.foot ? t.foot + '<br>' : ''}Lengths take shop notation: <code>12' 3-1/2"</code> <code>3 1/2</code> <code>40mm</code> <code>10'/3</code></div></form>
+    <div class="out" id="out" aria-live="polite"></div></div></section>`;
+  const form = $('#form');
+  form.addEventListener('input', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    (S.vals[t.id] ||= {})[k] = e.target.value; saveVals();
+    if (t.fields.some(fd => fd.optsFn)) { const fd = t.fields.find(x => x.optsFn); if (k !== fd.k) { const vv = readVals(t), sel = $(`#f-${t.id}-${fd.k}`), list = optList(fd, vv); if (!list.some(o => o[0] === sel.value)) { S.vals[t.id][fd.k] = list[0][0]; } sel.innerHTML = list.map(([a, b]) => `<option value="${esc(a)}"${a === S.vals[t.id][fd.k] ? ' selected' : ''}>${esc(b)}</option>`).join(''); } }
+    update(t);
+  });
+  $('#resetBtn').onclick = () => { delete S.vals[t.id]; saveVals(); renderTool(t); };
+  update(t);
+}
+function update(t) {
+  const v = readVals(t);
+  for (const fd of t.fields) {
+    const box = main.querySelector(`[data-f="${fd.k}"]`); if (!box) continue;
+    box.hidden = fd.show ? !fd.show(v) : false;
+    if (fd.type === 'len' || fd.type === 'num') {
+      const h = $(`#f-${t.id}-${fd.k}-h`), raw = String(v.raw[fd.k] ?? '').trim();
+      if (raw && !ok(v[fd.k])) { h.className = 'hint err'; h.textContent = fd.type === 'len' ? 'Can’t read that. Try 3\' 6-1/2" or 42.5' : 'Enter a number'; }
+      else if (fd.type === 'len' && raw && ok(v[fd.k]) && !/^\s*\d*\.?\d+\s*$/.test(raw.replace(/"$/, '')) ) { h.className = 'hint'; h.innerHTML = `= ${FT(v[fd.k])} · ${fmt(v[fd.k], 4)}"`; }
+      else if (fd.type === 'len' && raw && ok(v[fd.k])) { h.className = 'hint'; h.innerHTML = fd.hint ? fd.hint : `= ${FT(v[fd.k])}`; }
+      else { h.className = 'hint'; h.textContent = fd.hint || ''; }
+    }
+  }
+  const out = $('#out');
+  let res;
+  try { res = t.calc(v); } catch (e) { res = errBox('Check the inputs. Something doesn’t add up.'); console.error(e); }
+  if (res && typeof res === 'object') {
+    out.innerHTML = res.html + `<div class="addrow"><button class="btn pri" id="addTk" type="button">Add to takeoff</button><a class="btn" href="#takeoff">Open takeoff</a><span class="toast" id="tkMsg" role="status"></span></div>`;
+    $('#addTk').onclick = () => { const list = store.get('takeoff', []); list.push(res.item); store.set('takeoff', list); S.takeoffMem = list; $('#tkMsg').textContent = `Added. ${list.length} line${list.length > 1 ? 's' : ''} on the takeoff.`; };
+  } else out.innerHTML = res || '';
+}
+
+/* ---------- tape calculator ---------- */
+function renderTape(t) {
+  const st = S.vals.tape || (S.vals.tape = { expr: `12' 3-1/2" + 4' 8-3/8" - 7/16`, hist: [] });
+  if (!st.hist || !st.hist.length) st.hist = st.hist || [];
+  const K = [['C', 'fn'], ['(', 'op'], [')', 'op'], ['⌫', 'fn'], ['÷', 'op'], ['7'], ['8'], ['9'], ["'", 'op', 'Feet'], ['×', 'op'], ['4'], ['5'], ['6'], ['"', 'op', 'Inches'], ['−', 'op'], ['1'], ['2'], ['3'], ['/', 'op', 'Fraction bar'], ['+', 'op'], ['0'], ['.'], ['␣', 'fn', 'Space, for 3 1/2'], ['=', 'eq']];
+  main.innerHTML = `<section class="tool">${headHTML(t)}<div class="tb">
+    <div><div class="screen"><label class="dro-l" for="tapeIn">Expression</label><input id="tapeIn" value="${esc(st.expr)}" spellcheck="false" autocomplete="off" aria-describedby="tapeLive"><div class="live" id="tapeLive"></div></div>
+    <div class="keys">${K.map(([k, c, lab]) => `<button type="button" class="${c || ''}" data-key="${esc(k)}"${lab ? ` aria-label="${lab}"` : ''}>${k === '␣' ? 'SPACE' : esc(k)}</button>`).join('')}</div>
+    <p class="mut" style="font-size:12.5px;margin:10px 2px 0">Mixed fractions: <span class="mono">3-1/2</span> or <span class="mono">3 1/2</span>. Feet-inches: <span class="mono">5'6-1/4"</span>. Metric works too: <span class="mono">+ 25mm</span>. Spaces around − mean subtract.</p></div>
+    <div class="out" id="out"></div></div></section>`;
+  const inp = $('#tapeIn');
+  const calc = () => {
+    st.expr = inp.value; saveVals();
+    const x = parseExpr(inp.value);
+    $('#tapeLive').textContent = !inp.value.trim() ? '' : ok(x) ? `= ${ftin(x)}` : 'Keep typing…';
+    $('#out').innerHTML = (ok(x) ? dros(dro('Result', FT(x), `${IN(x)} · ${fmt(x, 4)} in`, true), dro('Decimal feet', fmt(x / 12, 4) + "'"), dro('Metric', fmt(x * 25.4, 2) + ' mm', fmt(x / 39.3700787, 4) + ' m')) +
+      kv([['Half', FT(x / 2)], ['Third', FT(x / 3)], ['Quarter', FT(x / 4)]]) : need('Type a measurement. Example: 10\' 4-1/2" ÷ 3')) +
+      sectH('Tape', st.hist.length ? '<button class="btn" type="button" id="clrH">Clear</button>' : '') +
+      (st.hist.length ? `<ul class="hist">${st.hist.map((h, i) => `<li><button type="button" data-h="${i}"><span class="ex">${esc(h.e)}</span><span class="rs">${ftin(h.r)}</span></button></li>`).join('')}</ul>` : note('Press = to save a line here. Tap a line to bring it back.'));
+    const c = $('#clrH'); if (c) c.onclick = () => { st.hist = []; saveVals(); calc(); };
+    main.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { inp.value = st.hist[+b.dataset.h].e; calc(); inp.focus(); });
+  };
+  const equals = () => {
+    const x = parseExpr(inp.value); if (!ok(x)) return;
+    st.hist.unshift({ e: inp.value, r: x }); st.hist = st.hist.slice(0, 40);
+    const exact = Math.abs(x * S.denom - Math.round(x * S.denom)) < 1e-9;
+    inp.value = exact ? ftin(x) : String(+x.toFixed(4)); calc();
+  };
+  const ins = s => { const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + s + inp.value.slice(b); const p = a + s.length; inp.setSelectionRange(p, p); calc(); };
+  main.querySelector('.keys').addEventListener('click', e => {
+    const k = e.target.closest('button')?.dataset.key; if (!k) return;
+    if (k === 'C') { inp.value = ''; calc(); }
+    else if (k === '⌫') { const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a; if (a !== b) { inp.value = inp.value.slice(0, a) + inp.value.slice(b); inp.setSelectionRange(a, a); } else if (a > 0) { inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); inp.setSelectionRange(a - 1, a - 1); } calc(); }
+    else if (k === '=') equals();
+    else if (k === '␣') ins(' ');
+    else if (['+', '−', '×', '÷'].includes(k)) ins(` ${k} `);
+    else ins(k);
+  });
+  inp.addEventListener('input', calc);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); equals(); } });
+  calc();
+}
+
+/* ---------- takeoff ---------- */
+function renderTakeoff(t) {
+  let list = store.get('takeoff', null) ?? S.takeoffMem;
+  let sample = false;
+  if (!list || !list.length) { sample = true; list = [
+    { desc: 'W8x18', L: 216, q: 2, each: 18 * 18, price: 0.62 },
+    { desc: 'HSS 4" × 4" × 1/4"', L: 120, q: 4, each: 12.21 * 10, price: 0.62 },
+    { desc: 'PL 1/2" × 10"', L: 10, q: 8, each: 0.5 * 10 * 10 * 0.2836, price: 0.62 },
+    { desc: 'L 2" × 2" × 1/4"', L: 240, q: 3, each: 3.19 * 20, price: 0.62 }]; }
+  const tot = list.reduce((a, x) => a + x.each * x.q, 0), cost = list.reduce((a, x) => a + x.each * x.q * (x.price || 0), 0), len = list.reduce((a, x) => a + x.L * x.q, 0);
+  const rows = list.map((x, i) => `<tr><td>${esc(x.desc)}</td><td>${x.q}</td><td>${ftin(x.L)}</td><td>${fmt(x.each, 1)}</td><td>${fmt(x.each * x.q, 1)}</td><td>${money(x.each * x.q * (x.price || 0))}</td><td>${sample ? '' : `<button class="xbtn" type="button" data-del="${i}" aria-label="Remove line">×</button>`}</td></tr>`).join('');
+  main.innerHTML = `<section class="tool">${headHTML(t, `<div class="addrow"><a class="btn pri" href="#weight">Add pieces</a>${sample ? '' : '<button class="btn" type="button" id="copyTk">Copy as text</button><button class="btn danger" type="button" id="clrTk">Clear list</button>'}</div>`)}
+    <div class="out">${sample ? note('<b>Example list.</b> Add pieces from Steel Weight and your own lines replace these.') : ''}
+    ${dros(dro('Total weight', `${fmt(tot, 0)} lb`, `${fmt(tot / 2000, 2)} tons · ${fmt(tot * 0.4536, 0)} kg`, true), dro('Material cost', money(cost)), dro('Lines', `${list.length}`, `${fmt(len / 12, 1)} ft of material`))}
+    <div class="tblwrap"><table class="t"><thead><tr><th>Description</th><th>Qty</th><th>Length</th><th>lb each</th><th>lb total</th><th>Cost</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <span class="toast" id="tkMsg" role="status"></span></div></section>`;
+  main.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { list.splice(+b.dataset.del, 1); store.set('takeoff', list); S.takeoffMem = list; renderTakeoff(t); });
+  const clr = $('#clrTk'); if (clr) clr.onclick = () => { if (clr.dataset.arm) { store.set('takeoff', []); S.takeoffMem = []; renderTakeoff(t); } else { clr.dataset.arm = 1; clr.textContent = 'Tap again to clear'; setTimeout(() => { if (clr.isConnected) { delete clr.dataset.arm; clr.textContent = 'Clear list'; } }, 3000); } };
+  const cp = $('#copyTk'); if (cp) cp.onclick = () => {
+    const txt = ['QTY\tDESCRIPTION\tLENGTH\tLB EACH\tLB TOTAL', ...list.map(x => `${x.q}\t${x.desc}\t${ftin(x.L)}\t${x.each.toFixed(1)}\t${(x.each * x.q).toFixed(1)}`), `\tTOTAL\t\t\t${tot.toFixed(0)} lb`].join('\n');
+    const done = m => { $('#tkMsg').textContent = m; };
+    try { navigator.clipboard.writeText(txt).then(() => done('Copied. Paste into a spreadsheet or email.'), () => done('Copy blocked. Select the table and copy it by hand.')); } catch (e) { done('Copy blocked. Select the table and copy it by hand.'); }
+  };
+}
+
+/* ---------- cut list ---------- */
+function renderCutlist(t) {
+  const st = S.vals.cutlist || (S.vals.cutlist = { stock: `20'`, kerf: '1/8', trim: '1/2', rows: [{ q: '4', len: `3' 6-1/2"`, label: 'Post' }, { q: '6', len: `7' 11"`, label: 'Rail' }, { q: '10', len: `2' 4"`, label: 'Brace' }, { q: '3', len: `5' 9-3/4"`, label: 'Header' }] });
+  main.innerHTML = `<section class="tool">${headHTML(t, '<button class="btn" id="resetBtn" type="button">Reset to example</button>')}<div class="tb">
+    <form class="card fields" id="form" onsubmit="return false" autocomplete="off">
+      ${['stock|Stock length|20\' bar', 'kerf|Saw kerf|Blade width', 'trim|End trim|Squaring cut off each bar'].map(s => { const [k, l, h] = s.split('|'); return `<div class="f"><label for="cl-${k}">${l}</label><input id="cl-${k}" data-g="${k}" value="${esc(st[k])}" spellcheck="false"><small class="hint">${h}</small></div>`; }).join('')}
+      <div class="f wide"><div class="parts" id="parts"></div><div class="addrow" style="margin-top:8px"><button class="btn" type="button" id="addP">Add part</button></div></div>
+      <div class="formfoot">Best-fit decreasing nesting. Lengths take shop notation like <code>7' 11-3/8"</code>.</div>
+    </form><div class="out" id="out" aria-live="polite"></div></div></section>`;
+  const parts = $('#parts');
+  const drawRows = () => {
+    parts.innerHTML = `<div class="prow hd"><span>Qty</span><span>Length</span><span>Mark</span><span></span></div>` + st.rows.map((r, i) =>
+      `<div class="prow"><input aria-label="Quantity" inputmode="numeric" data-i="${i}" data-c="q" value="${esc(r.q)}"><input aria-label="Length" data-i="${i}" data-c="len" value="${esc(r.len)}" spellcheck="false"><input aria-label="Mark" data-i="${i}" data-c="label" value="${esc(r.label)}"><button class="xbtn" type="button" data-rm="${i}" aria-label="Remove part">×</button></div>`).join('');
+  };
+  const run = () => {
+    saveVals();
+    const stock = parseExpr(st.stock), kerf = parseExpr(st.kerf) || 0, trim = parseExpr(st.trim) || 0, use = stock - trim;
+    parts.querySelectorAll('input[data-c="len"]').forEach(el => el.classList.toggle('bad', !!el.value.trim() && !pos(parseExpr(el.value))));
+    if (!pos(stock) || !(use > 0)) { $('#out').innerHTML = need('Enter a stock length.'); return; }
+    const pcs = [];
+    for (const r of st.rows) { const L = parseExpr(r.len), q = Math.round(parseExpr(r.q)); if (pos(L) && q > 0) for (let i = 0; i < Math.min(q, 2000); i++) pcs.push({ L, label: r.label || ftin(L) }); }
+    if (!pcs.length) { $('#out').innerHTML = need('Add parts with a quantity and length.'); return; }
+    const tooLong = pcs.filter(p => p.L > use + 1e-9);
+    if (tooLong.length) { $('#out').innerHTML = errBox(`${tooLong.length} piece(s) are longer than the usable stock (${ftin(use)}). Splice them or order longer stock.`); return; }
+    pcs.sort((a, b) => b.L - a.L);
+    const bars = [];
+    for (const p of pcs) {
+      let best = null, bestRem = Infinity;
+      for (const b of bars) { const need = p.L + (b.cuts.length ? kerf : 0), rem = use - b.used - need; if (rem >= -1e-9 && rem < bestRem) { best = b; bestRem = rem; } }
+      if (!best) { best = { cuts: [], used: 0 }; bars.push(best); }
+      best.used += p.L + (best.cuts.length ? kerf : 0); best.cuts.push(p);
+    }
+    const groups = new Map();
+    for (const b of bars) { const key = b.cuts.map(c => c.L.toFixed(4) + c.label).join('|'); if (!groups.has(key)) groups.set(key, { b, n: 0 }); groups.get(key).n++; }
+    const partLen = pcs.reduce((a, p) => a + p.L, 0), totStock = bars.length * stock, util = partLen / totStock;
+    const drops = bars.map(b => use - b.used - kerf).filter(d => d > 0);
+    let html = dros(dro('Bars needed', `${bars.length} × ${ftin(stock)}`, `${fmt(totStock / 12, 1)} ft of stock`, true), dro('Yield', `${fmt(util * 100, 1)}%`, `${pcs.length} pieces`), dro('Longest drop', drops.length ? FT(Math.max(...drops)) : '—', `Scrap + kerf ${fmt((totStock - partLen) / 12, 1)} ft`));
+    html += `<div class="bars">${[...groups.values()].map(({ b, n }, gi) => {
+      const drop = use - b.used - kerf;
+      return `<div><div class="barh"><b>Pattern ${String.fromCharCode(65 + (gi % 26))} · cut ${n} bar${n > 1 ? 's' : ''}</b><span class="mut">Drop ${drop > 0 ? ftin(drop) : 'none'}</span></div>
+        <div class="stock" role="img" aria-label="Bar layout">${trim ? `<div class="seg" style="width:${trim / stock * 100}%;background:var(--muted)"></div>` : ''}${b.cuts.map(c => `<div class="seg" style="width:${c.L / stock * 100}%" title="${esc(c.label)} ${ftin(c.L)}">${esc(c.label)}</div>`).join('')}</div>
+        <div class="cutl">${b.cuts.map(c => `${esc(c.label)} ${ftin(c.L)}`).join('  ·  ')}</div></div>`;
+    }).join('')}</div>`;
+    html += note('Cut the longest pieces first and keep usable drops tagged with their length.');
+    $('#out').innerHTML = html;
+  };
+  $('#form').addEventListener('input', e => {
+    const g = e.target.dataset.g, i = e.target.dataset.i;
+    if (g) st[g] = e.target.value; else if (i != null) st.rows[+i][e.target.dataset.c] = e.target.value;
+    run();
+  });
+  parts.addEventListener('click', e => { const rm = e.target.closest('[data-rm]'); if (rm) { st.rows.splice(+rm.dataset.rm, 1); drawRows(); run(); } });
+  $('#addP').onclick = () => { st.rows.push({ q: '1', len: '', label: '' }); drawRows(); run(); parts.querySelector('.prow:last-child input[data-c="len"]').focus(); };
+  $('#resetBtn').onclick = () => { delete S.vals.cutlist; renderCutlist(t); };
+  drawRows(); run();
+}
+
+/* ---------- nav, routing, settings ---------- */
+const navList = $('#navList'), q = $('#q');
+function drawNav() {
+  const s = q.value.trim().toLowerCase();
+  const html = GROUPS.map(g => {
+    const items = TOOLS.filter(t => t.group === g && (!s || (t.name + ' ' + t.kw + ' ' + g).toLowerCase().includes(s)));
+    return items.length ? `<div class="grp"><h3>${g}</h3>${items.map(t => `<a href="#${t.id}"${current === t ? ' aria-current="page"' : ''}>${t.name}</a>`).join('')}</div>` : '';
+  }).join('');
+  navList.innerHTML = html || '<div class="empty">No tool matches that.</div>';
+}
+function route() {
+  const id = location.hash.slice(1), t = TOOLS.find(x => x.id === id) || TOOLS[0];
+  if (t !== current || !main.firstChild) { renderTool(t); window.scrollTo(0, 0); }
+  drawNav(); closeNav();
+  document.title = t === TOOLS[0] ? 'Kerf Fab Calculator' : `${t.name} · Kerf`;
+}
+q.addEventListener('input', drawNav);
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = navList.querySelector('a'); if (a) { location.hash = a.getAttribute('href'); q.value = ''; } } });
+document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openNav(); q.focus(); } });
+window.addEventListener('hashchange', route);
+
+let scrim;
+function openNav() { if (matchMedia('(max-width:860px)').matches) { document.body.classList.add('navopen'); $('#menuBtn').setAttribute('aria-expanded', 'true'); if (!scrim) { scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.onclick = closeNav; document.body.appendChild(scrim); } } }
+function closeNav() { document.body.classList.remove('navopen'); $('#menuBtn').setAttribute('aria-expanded', 'false'); if (scrim) { scrim.remove(); scrim = null; } }
+$('#menuBtn').onclick = () => document.body.classList.contains('navopen') ? closeNav() : openNav();
+
+const den = $('#denom'); den.value = String(S.denom);
+den.onchange = () => { S.denom = +den.value; store.set('denom', S.denom); const t = current; current = null; renderTool(t); drawNav(); };
+const applyTheme = () => { if (S.theme) document.documentElement.setAttribute('data-theme', S.theme); else document.documentElement.removeAttribute('data-theme'); };
+applyTheme();
+$('#themeBtn').onclick = () => {
+  const dark = S.theme ? S.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  S.theme = dark ? 'light' : 'dark'; store.set('theme', S.theme); applyTheme();
+};
+
+window.Kerf = { parseExpr, ftin, TOOLS };
+route();
+})();
+</script>
+
+</html>
