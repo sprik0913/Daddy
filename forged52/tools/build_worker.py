@@ -3,7 +3,7 @@
 # Only the deployable files are included (see INCLUDE); content sources, tools, tests and supabase are skipped.
 import base64, json, os, sys
 src, out = sys.argv[1], sys.argv[2]
-TYPES = {'.webmanifest':'application/manifest+json','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.txt':'text/plain; charset=utf-8'}
+TYPES = {'.webmanifest':'application/manifest+json','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon','.txt':'text/plain; charset=utf-8'}
 INCLUDE_DIRS = ('assets', 'css', 'js', 'data')
 EXCLUDE = {'assets/icon-1024.png', 'assets/topo.png'}  # source art, unused at runtime
 INCLUDE_ROOT = ('index.html', 'sw.js', 'manifest.webmanifest', 'robots.txt')
