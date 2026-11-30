@@ -4,10 +4,10 @@
 
 FORGED52 is the flagship program of FORGED, a free discipleship app for men. It covers the whole Bible in 52 weeks, with a weekly theme, devotional, mission, prayer, Scripture memory and private crews. There are no ads and no subscriptions, and no account is needed to begin.
 
-- **Live (production):** https://forged52.pages.dev, a Cloudflare Pages project (`forged52`). The redesign went live on 2026-11-28 as deployment `3259f1e8`.
+- **Live (production):** https://forged52.pages.dev, a Cloudflare Pages project (`forged52`). The redesign went live on 2026-11-28 as deployment `3259f1e8`; the athletic Carbon design went live on 2026-11-30 as deployment `dcdd4dcb`.
 - **Preview branch:** https://preview.forged52.pages.dev (Pages branch `preview`).
 - **Live code in git:** on 2026-11-29 production (deployment `aa7dc891`) was found to have been deployed from a working copy that was never committed. Its files (a black restyle and the Saturday calendar fix) were pulled from the live site into this branch before the color redesign, so nothing live was lost.
-- **Rollback:** the last pre-redesign production deployment is `658f8cc1` (https://658f8cc1.forged52.pages.dev). Roll back in the Cloudflare dashboard under Pages → forged52 → Deployments.
+- **Rollback:** the previous production deployment (black restyle) is `aa7dc891`; the last pre-redesign one is `658f8cc1` (https://658f8cc1.forged52.pages.dev). Roll back in the Cloudflare dashboard under Pages → forged52 → Deployments.
 
 ## Architecture
 
