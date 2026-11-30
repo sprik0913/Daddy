@@ -370,7 +370,7 @@ details.more[open] summary{color:var(--text)}
 @media (min-width:760px){.feat{grid-template-columns:repeat(3,1fr)}}
 .feat .card{padding-top:var(--s4)}
 .shots{display:flex;gap:var(--s4);overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.shots img{width:210px;flex:none;border-radius:24px;scroll-snap-align:start}
+.shots img{width:210px;height:auto;aspect-ratio:440/952;flex:none;border-radius:24px;scroll-snap-align:start;object-fit:cover}
 .faq details{border-top:1px solid var(--line);padding:var(--s4) 0}
 .faq summary{cursor:pointer;font-weight:500;font-size:1rem;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .faq summary::after{content:"+";color:var(--text-3);font-size:1.25rem;line-height:1}
