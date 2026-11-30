@@ -23,7 +23,7 @@ export function openReader({ day = null, chapters = null, startCi = 0, startV = 
         <button class="r-pill" type="button" id="rTitle" aria-label="Choose chapter">${esc(R.title)}</button>
         <button class="r-pill tr" type="button" id="rTr" aria-label="Translation">${esc((store.prefs.translation || 'nlt').toUpperCase())}</button>
       </div>
-      <button class="r-btn" type="button" id="rAud" aria-label="Listen">${icon('headphones')}</button>
+      ${FLAGS.audioEnabled ? `<button class="r-btn" type="button" id="rAud" aria-label="Listen">${icon('headphones')}</button>` : ''}
       <button class="r-btn" type="button" id="rSearch" aria-label="Search the Bible">${icon('search')}</button>
       <button class="r-btn" type="button" id="rSet" aria-label="More options">${icon('ellipsis')}</button>
       <span class="sr" id="rSub"></span>
@@ -32,8 +32,8 @@ export function openReader({ day = null, chapters = null, startCi = 0, startV = 
     <div class="r-body" id="rBody"><div class="r-text" id="rText"><p class="faint">Loading…</p></div></div>
     <div class="r-bar" role="toolbar" aria-label="Reading controls">
       <button class="r-btn" type="button" id="rPrev" aria-label="Previous chapter">${icon('chevron-left')}</button>
-      <div class="r-audio" id="rAudio" hidden><span class="t" id="rCur">0:00</span><input type="range" id="rSeek" min="0" max="1000" value="0" aria-label="Narration position"><span class="t" id="rDur">--:--</span><button class="r-rate" type="button" id="rRate" aria-label="Playback speed">1×</button></div>
-      <button class="r-play" type="button" id="rPlay" aria-label="Play narration">${icon('play')}</button>
+      ${FLAGS.audioEnabled ? `      <div class="r-audio" id="rAudio" hidden><span class="t" id="rCur">0:00</span><input type="range" id="rSeek" min="0" max="1000" value="0" aria-label="Narration position"><span class="t" id="rDur">--:--</span><button class="r-rate" type="button" id="rRate" aria-label="Playback speed">1×</button></div>
+      <button class="r-play" type="button" id="rPlay" aria-label="Play narration">${icon('play')}</button>` : ''}
       <button class="r-btn" type="button" id="rNextCh" aria-label="Next chapter">${icon('chevron-right')}</button>
     </div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden'; R.el = el;
@@ -43,7 +43,7 @@ export function openReader({ day = null, chapters = null, startCi = 0, startV = 
   el.querySelector('#rSearch').onclick = searchSheet;
   el.querySelector('#rTitle').onclick = chapterSheet;
   el.querySelector('#rTr').onclick = () => { if (!FLAGS.nltEnabled) { toast('WEB is the available translation'); return; } store.prefs.translation = store.prefs.translation === 'nlt' ? 'web' : 'nlt'; store.write(); el.querySelector('#rTr').textContent = store.prefs.translation.toUpperCase(); loadChapter(R.ci); };
-  el.querySelector('#rAud').onclick = () => (R.audio && !R.audio.paused ? R.audio.pause() : playAudio());
+  if (FLAGS.audioEnabled) el.querySelector('#rAud').onclick = () => (R.audio && !R.audio.paused ? R.audio.pause() : playAudio());
   el.querySelector('#rPrev').onclick = () => step(-1);
   el.querySelector('#rNextCh').onclick = () => step(1);
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('.sheet')) closeReader(); });
@@ -51,8 +51,8 @@ export function openReader({ day = null, chapters = null, startCi = 0, startV = 
   const body = el.querySelector('#rBody'); let lastY = 0;
   body.addEventListener('scroll', () => { const y = body.scrollTop; if (Math.abs(y - lastY) < 8) return; el.classList.toggle('chrome-off', y > lastY && y > 80 && !R.sel.size); lastY = y; }, { passive: true });
   body.addEventListener('click', (e) => { if (!e.target.closest('.v,button,a')) el.classList.remove('chrome-off'); });
-  setupAudio();
-  loadChapter(R.ci).then(() => { if (listen) playAudio(); });
+  if (FLAGS.audioEnabled) setupAudio();
+  loadChapter(R.ci).then(() => { if (listen && FLAGS.audioEnabled) playAudio(); });
   paintIcons(el); el.querySelector('#rClose').focus();
 }
 export function closeReader() {
@@ -93,7 +93,7 @@ async function loadChapter(i) {
     const body = R.el.querySelector('#rBody');
     if (R.startV) { const t = text.querySelector(`[data-v="${R.startV}"]`); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('sel'); setTimeout(() => t.classList.remove('sel'), 1600); } R.startV = null; } else body.scrollTop = 0;
     body.onscroll = throttle(savePos, 800);
-    R.el.querySelector('#rNarr').textContent = translation === 'WEB' ? 'Narration: World English Bible, read by Winfred W. Henson (public domain)' : 'Narration is the World English Bible (public domain); text shown is the NLT.';
+    if (FLAGS.audioEnabled) R.el.querySelector('#rNarr').textContent = translation === 'WEB' ? 'Narration: World English Bible, read by Winfred W. Henson (public domain)' : 'Narration is the World English Bible (public domain); text shown is the NLT.';
     loadAudioSrc();
   } catch (e) { text.innerHTML = `<p style="color:var(--r-dim)">Couldn't load ${esc(label(c))}. Check your connection and try again.</p>`; }
 }
@@ -268,8 +268,9 @@ function setupAudio() {
   a.addEventListener('error', () => { if (a.src && R && R.wantPlay) { R.wantPlay = false; toast('Narration couldn’t load. Check your connection.'); } });
   seek.oninput = () => { if (a.duration) a.currentTime = (seek.value / 1000) * a.duration; };
 }
-async function loadAudioSrc() { const c = R.chs[R.ci]; const url = await audioUrl(c.usfm, c.ch).catch(() => null); if (url && R.audio.dataset.src !== url) { R.audio.src = url; R.audio.dataset.src = url; R.audio.dataset.fresh = '1'; } R.el.querySelector('#rPlay').disabled = !url; R.el.querySelector('#rAud').disabled = !url; }
+async function loadAudioSrc() { if (!R.audio) return; const c = R.chs[R.ci]; const url = await audioUrl(c.usfm, c.ch).catch(() => null); if (url && R.audio.dataset.src !== url) { R.audio.src = url; R.audio.dataset.src = url; R.audio.dataset.fresh = '1'; } R.el.querySelector('#rPlay').disabled = !url; R.el.querySelector('#rAud').disabled = !url; }
 async function playAudio() {
+  if (!R.audio) return;
   R.wantPlay = true; await loadAudioSrc(); try { await R.audio.play(); } catch { /* needs a tap */ }
   if ('mediaSession' in navigator) {
     const c = R.chs[R.ci];

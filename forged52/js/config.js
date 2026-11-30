@@ -32,6 +32,9 @@ export const FLAGS = {
   contentReviewed: false,
   // Tyndale's public NLT API ends January 1, 2027. After that the reader falls back to the bundled WEB.
   nltEnabled: Date.now() < Date.parse('2027-01-01T00:00:00Z'),
+  // Audio Bible: off until a licensed NLT recording is available. The WEB narration code stays in place
+  // (reader.js, bible.js audioUrl) and returns when this is true.
+  audioEnabled: false,
   aiAssistant: false, // Ask FORGED: set true only after the "ask" edge function is deployed with its key (README). Never client keys.
 };
 

@@ -31,7 +31,7 @@ export async function render(root) {
 
   <section class="land-sec"><div class="eyebrow">More than a reading plan</div><h2 class="h1" style="margin-top:8px">Everything a man needs to grow</h2>
     <div class="feat" style="margin-top:24px">${[
-      ['book-open', 'The whole Bible', 'Read or listen to every book in 52 weeks, topical or chronological, with context for every chapter.'],
+      ['book-open', 'The whole Bible', 'Read every book in 52 weeks, topical or chronological, with context for every chapter.'],
       ['flame', 'Practical discipleship', 'A weekly theme, devotional, reflection and a mission that turns reading into obedience.'],
       ['users', 'Brotherhood', 'Private crews of 2–12 men. Opt-in check-ins, shared prayer, encouragement. No rankings.'],
       ['hand-heart', 'Prayer and journaling', 'Guided prayers, a private journal, prayer requests and a record of answered prayer.'],
@@ -55,7 +55,7 @@ export async function render(root) {
   <section class="land-sec faq"><div class="eyebrow">Questions</div><h2 class="h2" style="margin:8px 0 12px">Frequently asked</h2>${[
     ['Does it cost anything?', 'No. FORGED52 is free, with no ads and no subscriptions.'],
     ['Do I need an account?', 'No. Start reading right away. Your progress is backed up privately in the background, and you can move it to another device with a code. Crews use the same private account.'],
-    ['Which Bible translation?', 'The NLT is used where Tyndale’s public NLT service allows (until January 1, 2027). The World English Bible, a public-domain modern translation, is built in, works offline and is used for audio narration.'],
+    ['Which Bible translation?', 'The NLT is used where Tyndale’s public NLT service allows (until January 1, 2027). The World English Bible, a public-domain modern translation, is built in and works offline. An audio Bible will be added once a licensed NLT recording is available.'],
     ['How long does it take each day?', 'About 15 minutes of Scripture, or about 25 minutes for the full routine of prayer, reading, reflection and application. Everything beyond Scripture is optional.'],
     ['What if I miss days?', 'Nothing is lost. Resume where you left off, catch up gradually, or pick a new start date. Grace, not guilt.'],
     ['Who sees my journal and prayers?', 'Only you. Your crew can see whether you read today, and only if you choose to share that. Shared prayer requests are only the ones you post to your crew.'],

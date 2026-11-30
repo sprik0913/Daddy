@@ -139,7 +139,7 @@ export async function render(main) {
     ${pos ? `<div class="prog" aria-label="Reading progress"><i style="width:${Math.round(((pos.ci || 0) / chs.length) * 100)}%"></i></div><div class="faint" style="margin-top:4px">Chapter ${(pos.ci || 0) + 1} of ${chs.length}</div>` : ''}
     <div class="acts">
       <button class="btn cc" type="button" id="tRead">${icon(done ? 'rotate-ccw' : pos ? 'book-open-check' : 'book-open')} ${done ? 'Read again' : pos ? 'Continue reading' : 'Start reading'}</button>
-      <button class="circ soft" type="button" id="tListen" aria-label="Listen to this reading">${icon('headphones')}</button>
+      ${FLAGS.audioEnabled ? `<button class="circ soft" type="button" id="tListen" aria-label="Listen to this reading">${icon('headphones')}</button>` : ''}
       <button class="circ soft" type="button" id="tBm" aria-pressed="${!!bookmarked}" aria-label="${bookmarked ? 'Remove bookmark' : 'Bookmark this reading'}">${icon(bookmarked ? 'bookmark-check' : 'bookmark')}</button>
       <span class="grow"></span>
       <button class="btn ${done ? 'done' : 'soft'}" type="button" id="tDone" aria-pressed="${done}">${done ? icon('check-circle-2') + ' Read' : icon('circle') + ' Mark complete'}</button>
@@ -248,7 +248,7 @@ export async function render(main) {
   $('#tBack')?.addEventListener('click', () => { viewDay = null; rerender(); });
   $('#tBm').onclick = () => { if (!bmKey) return; const i = store.st.bookmarks.indexOf(bmKey); if (i >= 0) store.st.bookmarks.splice(i, 1); else store.st.bookmarks.push(bmKey); store.write(); toast(i >= 0 ? 'Bookmark removed' : `Bookmarked ${first.name} ${first.ch}`); rerender(); };
   $('#tRead').onclick = () => openDay(n);
-  $('#tListen').onclick = () => openDay(n, true);
+  $('#tListen')?.addEventListener('click', () => openDay(n, true));
   main.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openDay(+b.dataset.open));
   $('#tDone').onclick = () => {
     store.setDone(n);
