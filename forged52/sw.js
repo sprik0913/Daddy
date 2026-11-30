@@ -1,6 +1,6 @@
 // FORGED service worker: offline app shell + data, and reminder/crew notifications.
 // Bump VERSION on every deploy so clients pick up new files.
-const VERSION = 'forged-v6-2';
+const VERSION = 'forged-v6-3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/tokens.css', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/core/plan.js', 'js/core/store.js', 'js/core/bible.js', 'js/core/ui.js', 'js/core/cloud.js', 'js/core/data.js',
   'js/screens/today.js', 'js/screens/reader.js', 'js/screens/journey.js', 'js/screens/memory.js', 'js/screens/achievements.js', 'js/screens/journal.js',
@@ -29,6 +29,12 @@ self.addEventListener('fetch', (e) => {
     if (u.pathname.endsWith('.mp3')) return;
     // network first for the page itself so updates land; cache first for everything else
     if (r.mode === 'navigate') { e.respondWith(fetch(r).then((res) => { caches.open(VERSION).then((c) => c.put('index.html', res.clone())); return res; }).catch(() => caches.match('index.html'))); return; }
+    // Code and data: network first (so a new deploy shows on the next open), cache as the offline fallback.
+    // Images and audio: cache first.
+    if (/\.(js|css|json|webmanifest)$/.test(u.pathname)) {
+      e.respondWith(fetch(r, { cache: 'no-cache' }).then((res) => { if (res.ok) { const cl = res.clone(); caches.open(VERSION).then((c) => c.put(r, cl)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true })));
+      return;
+    }
     e.respondWith(caches.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cl = res.clone(); caches.open(VERSION).then((c) => c.put(r, cl)); } return res; })));
     return;
   }

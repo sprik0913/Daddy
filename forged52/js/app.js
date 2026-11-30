@@ -96,7 +96,12 @@ async function boot() {
   await route();
   paintIcons(document);
   initCloud();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // When an update takes over, reload once so the new version shows immediately (not on the next visit)
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !sessionStorage.getItem('forged.swReloaded')) { sessionStorage.setItem('forged.swReloaded', '1'); location.reload(); } });
+    navigator.serviceWorker.register('sw.js').then((reg) => reg.update()).catch(() => {});
+  }
   ls.set('forged.lastOpen', iso(new Date()));
   watchDate();
 }
