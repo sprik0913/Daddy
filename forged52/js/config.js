@@ -5,8 +5,10 @@ export const BRAND = {
   parent: 'FORGED',
   program: 'FORGED52',
   programShort: '52',
-  tagline: 'Forged by the Word. Strengthened by brothers. Transformed by Christ.',
-  taglineLines: ['Forged by the Word.', 'Strengthened by brothers.', 'Transformed by Christ.'],
+  tagline: 'Faith. Discipline. Brotherhood.',
+  taglineLines: ['Faith.', 'Discipline.', 'Brotherhood.'],
+  promise: 'Forged by the Word. Strengthened by brothers. Transformed by Christ.',
+  messages: ['Faith is built daily.', 'Built through Christ.', 'Enter the Forge.', 'Strength through Scripture.', 'Never walk alone.', 'Forged by the Word.', 'Show up. Stay disciplined. Walk with Christ.'],
   secondary: 'Don’t just spend a year reading the Bible. Spend a year letting God change the man you are.',
   heroHeadline: 'God’s Word. Your life. A deeper faith.',
   heroSupport: 'Become a man rooted in Scripture, devoted to Christ, intentional with his family and surrounded by brothers who sharpen him.',
@@ -59,8 +61,8 @@ export const phaseOf = (w) => PHASES.find((p) => w >= p.weeks[0] && w <= p.weeks
 export const FOCUS_AREAS = ['Marriage', 'Fatherhood', 'Prayer', 'Biblical understanding', 'Leadership', 'Financial stewardship', 'Business and work', 'Spiritual discipline', 'Overcoming temptation', 'Brotherhood'];
 
 export const THEMES = [
-  { id: 'forest', name: 'Forest', note: 'Dark' },
-  { id: 'linen', name: 'Linen', note: 'Light' },
+  { id: 'carbon', name: 'Carbon', note: 'Dark' },
+  { id: 'daylight', name: 'Daylight', note: 'Light' },
   { id: 'venom', name: 'Venom', note: 'Green' },
   { id: 'contrast', name: 'High contrast', note: 'Accessible' },
 ];

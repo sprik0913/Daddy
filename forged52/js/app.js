@@ -29,9 +29,9 @@ const ALIAS = { challenge: 'welcome', why: 'welcome', plan: 'journey', join: 'pr
 const TAB = { today: 'today', journey: 'journey', week: 'journey', study: 'study', crew: 'crew', lead: 'crew', profile: 'profile', journal: 'profile', memory: 'today', word: 'profile', forge: 'today', achievements: 'profile', declare: 'today', family: 'today', reflect: 'today' };
 
 export function applyTheme() {
-  document.documentElement.setAttribute('data-theme', ({ iron: 'forest', bone: 'linen' })[store.prefs.theme] || store.prefs.theme || 'forest');
+  document.documentElement.setAttribute('data-theme', ({ iron: 'carbon', forest: 'carbon', bone: 'daylight', linen: 'daylight' })[store.prefs.theme] || store.prefs.theme || 'carbon');
   document.documentElement.classList.toggle('big', !!store.prefs.big);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#101915';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#101010';
 }
 
 function parseHash() {

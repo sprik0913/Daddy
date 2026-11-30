@@ -40,7 +40,7 @@ export const ACHIEVEMENTS = [
   { id: 'the-word', name: 'The Word', desc: 'The entire Bible reading plan completed.', shape: 'round', glyph: 'book', metal: 'emerald', test: () => store.done.size >= 364, prog: () => [store.done.size, 364] },
   { id: 'finisher', name: 'FORGED52', desc: 'All 52 weeks of the journey completed.', shape: 'shield', glyph: 'crown', metal: 'gold', test: () => weeksComplete() >= 52, prog: () => [weeksComplete(), 52] },
 ];
-const METAL = { bronze: ['#E2C08A', '#C59B61', '#8A6532'], gold: ['#F3DC9A', '#D8B66B', '#9C7A2E'], copper: ['#F2A86E', '#D4793C', '#8E4419'], emerald: ['#8FD6AE', '#32865B', '#1C4D35'], slate: ['#B3C6DB', '#6F8BA8', '#3A4F66'] };
+const METAL = { bronze: ['#F4F4F5', '#D4D4D8', '#71717A'], gold: ['#E4FF9A', '#C5F83D', '#6E9A12'], copper: ['#FFB399', '#FF7043', '#B33A12'], emerald: ['#E4FF9A', '#C5F83D', '#6E9A12'], slate: ['#F4F4F5', '#A1A1AA', '#52525B'] };
 
 const GLYPH = {
   flame: '<path d="M60 38c8 10 14 16 14 26a14 14 0 0 1-28 0c0-6 3-10 6-13 0 6 3 9 6 9-2-8 0-14 2-22z" fill="currentColor"/>',
@@ -65,11 +65,11 @@ const SHAPE = {
 };
 export function patchSVG(a) {
   const m = METAL[a.metal] || METAL.bronze;
-  return `<svg viewBox="0 0 120 128" role="img" aria-label="${esc(a.name)} patch"><defs><linearGradient id="bz-${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".5" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient><radialGradient id="bg-${a.id}" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#22362B"/><stop offset="1" stop-color="#101915"/></radialGradient></defs>
+  return `<svg viewBox="0 0 120 128" role="img" aria-label="${esc(a.name)} patch"><defs><linearGradient id="bz-${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".5" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient><radialGradient id="bg-${a.id}" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#2D2D2D"/><stop offset="1" stop-color="#101010"/></radialGradient></defs>
     ${SHAPE[a.shape](`fill="url(#bg-${a.id})" stroke="url(#bz-${a.id})" stroke-width="6"`)}
     <g transform="translate(0,-2)">${SHAPE[a.shape](`fill="none" stroke="${m[1]}" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 3" transform="translate(60 64) scale(.84) translate(-60 -64)"`)}</g>
     <g style="color:${m[1]}" transform="translate(0,-4)">${GLYPH[a.glyph]}</g>
-    <text x="60" y="${a.shape === 'diamond' ? 100 : 106}" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-weight="700" font-size="${a.name.length > 12 ? 9 : 11}" letter-spacing="1.2" fill="#F4F0E7">${esc(a.name.toUpperCase())}</text></svg>`;
+    <text x="60" y="${a.shape === 'diamond' ? 100 : 106}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="${a.name.length > 12 ? 11 : 13}" letter-spacing=".6" fill="#FFFFFF">${esc(a.name.toUpperCase())}</text></svg>`;
 }
 export const earned = () => ACHIEVEMENTS.filter((a) => a.test());
 
@@ -83,17 +83,17 @@ export function checkAchievements() {
 
 export function certificate(name) {
   const W = 1600, H = 1100, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  g.fillStyle = '#0C0C0C'; g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#C59B61'; g.lineWidth = 6; g.strokeRect(50, 50, W - 100, H - 100); g.lineWidth = 2; g.strokeRect(70, 70, W - 140, H - 140);
-  g.textAlign = 'center'; g.fillStyle = '#C59B61'; g.font = '700 34px -apple-system, "Inter", sans-serif'; g.fillText(BRAND.program + ' · CERTIFICATE OF COMPLETION', W / 2, 190);
+  g.fillStyle = '#101010'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#C5F83D'; g.lineWidth = 6; g.strokeRect(50, 50, W - 100, H - 100); g.lineWidth = 2; g.strokeRect(70, 70, W - 140, H - 140);
+  g.textAlign = 'center'; g.fillStyle = '#C5F83D'; g.font = '800 38px "Barlow Condensed", sans-serif'; g.fillText(BRAND.program + ' · CERTIFICATE OF COMPLETION', W / 2, 190);
   g.fillStyle = '#B7B8AE'; g.font = '400 32px "Source Serif 4", serif'; g.fillText('This certifies that', W / 2, 300);
-  g.fillStyle = '#F4F0E7'; g.font = '700 120px -apple-system, "Inter", sans-serif'; g.fillText((name || 'A faithful man').toUpperCase(), W / 2, 430);
+  g.fillStyle = '#F4F0E7'; g.font = '800 150px "Barlow Condensed", sans-serif'; g.fillText((name || 'A faithful man').toUpperCase(), W / 2, 430);
   g.fillStyle = '#B7B8AE'; g.font = '400 34px "Source Serif 4", serif';
   g.fillText(store.done.size >= 364 ? 'has read the entire Bible over 52 weeks' : `has read ${store.done.size} of 364 daily readings`, W / 2, 520);
   g.fillText('in the FORGED52 discipleship journey.', W / 2, 570);
-  g.fillStyle = '#C59B61'; g.font = 'italic 400 32px "Source Serif 4", serif'; g.fillText('“I have fought the good fight, I have finished the race, I have kept the faith.”', W / 2, 700);
+  g.fillStyle = '#C5F83D'; g.font = 'italic 500 30px "Inter", sans-serif'; g.fillText('“I have fought the good fight, I have finished the race, I have kept the faith.”', W / 2, 700);
   g.fillStyle = '#8C8E84'; g.font = '400 26px "Inter", sans-serif'; g.fillText('2 Timothy 4:7 (WEB)', W / 2, 745);
-  g.fillStyle = '#F4F0E7'; g.font = '700 30px -apple-system, "Inter", sans-serif'; g.fillText(BRAND.tagline.toUpperCase(), W / 2, 880);
+  g.fillStyle = '#F4F0E7'; g.font = '800 34px "Barlow Condensed", sans-serif'; g.fillText(BRAND.tagline.toUpperCase(), W / 2, 880);
   g.fillStyle = '#8C8E84'; g.font = '400 24px "Inter", sans-serif'; g.fillText(fmt(new Date(), { month: 'long', day: 'numeric', year: 'numeric' }), W / 2, 940);
   cv.toBlob((b) => download('forged52-certificate.png', b, 'image/png'), 'image/png');
 }

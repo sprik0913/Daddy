@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101915",
-  "theme_color": "#101915",
+  "background_color": "#101010",
+  "theme_color": "#101010",
   "categories": ["books", "education", "lifestyle"],
   "icons": [
     { "src": "assets/icon.png?v=3", "sizes": "256x256", "type": "image/png" },

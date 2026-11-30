@@ -63,7 +63,7 @@ function applyReaderPrefs() {
   const p = store.prefs; const t = R.el.querySelector('#rText');
   R.el.dataset.mode = p.readerMode || 'dark';
   t.style.setProperty('--r-size', (p.size || 1.2) + 'rem'); t.style.setProperty('--r-lh', p.lh || 1.75);
-  t.style.setProperty('--r-font', p.font === 'sans' ? 'var(--font-ui)' : 'var(--font-serif)');
+  t.style.setProperty('--r-font', p.font === 'serif' ? 'var(--font-serif)' : 'var(--font-ui)');
 }
 const vkey = (c, n) => `${c.usfm}.${c.ch}.${n}`;
 
@@ -165,12 +165,12 @@ async function verseImage(s) {
   const grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, '#161616'); grd.addColorStop(1, '#0C0C0C'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(197,155,97,.55)'; g.lineWidth = 3; g.strokeRect(54, 54, W - 108, H - 108);
   await document.fonts?.ready;
-  g.fillStyle = '#F4F0E7'; g.textAlign = 'center'; let fs = 58; const maxW = W - 200;
-  const wrap = (size) => { g.font = `400 ${size}px "Source Serif 4", Georgia, serif`; const words = `“${s.text}”`.split(' '); const lines = []; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t; } lines.push(line); return lines; };
+  g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; let fs = 58; const maxW = W - 200;
+  const wrap = (size) => { g.font = `500 ${size}px "Inter", -apple-system, sans-serif`; const words = `“${s.text}”`.split(' '); const lines = []; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t; } lines.push(line); return lines; };
   let lines = wrap(fs); while (lines.length * fs * 1.4 > H - 520 && fs > 30) { fs -= 4; lines = wrap(fs); }
   const top = (H - lines.length * fs * 1.4) / 2 - 40; lines.forEach((l, i) => g.fillText(l, W / 2, top + i * fs * 1.4));
-  g.fillStyle = '#C59B61'; g.font = '700 40px -apple-system, "Inter", sans-serif'; g.fillText(s.ref.toUpperCase(), W / 2, top + lines.length * fs * 1.4 + 70);
-  g.fillStyle = 'rgba(244,240,231,.55)'; g.font = '700 30px -apple-system, "Inter", sans-serif'; g.fillText(BRAND.program + ' · ' + BRAND.taglineLines[0].toUpperCase(), W / 2, H - 100);
+  g.fillStyle = '#C5F83D'; g.font = '800 44px "Barlow Condensed", sans-serif'; g.fillText(s.ref.toUpperCase(), W / 2, top + lines.length * fs * 1.4 + 70);
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '800 32px "Barlow Condensed", sans-serif'; g.fillText(BRAND.program + ' · ' + BRAND.tagline.toUpperCase(), W / 2, H - 100);
   cv.toBlob(async (blob) => {
     const file = new File([blob], 'forged-verse.png', { type: 'image/png' });
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: s.ref }); return; } } catch (e) { if (e.name === 'AbortError') return; }
@@ -216,7 +216,7 @@ function settingsSheet() {
   const p = store.prefs;
   const sh = sheet(`${sheetHead('Reading settings')}
     <div class="label">Mode</div><div class="seg" id="sMode">${['dark', 'light', 'sepia'].map((m) => `<button type="button" data-m="${m}" aria-pressed="${p.readerMode === m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>
-    <div class="label" style="margin-top:16px">Typeface</div><div class="seg" id="sFont"><button type="button" data-f="serif" aria-pressed="${p.font !== 'sans'}">Serif</button><button type="button" data-f="sans" aria-pressed="${p.font === 'sans'}">Sans</button></div>
+    <div class="label" style="margin-top:16px">Typeface</div><div class="seg" id="sFont"><button type="button" data-f="sans" aria-pressed="${p.font !== 'serif'}">Sans</button><button type="button" data-f="serif" aria-pressed="${p.font === 'serif'}">Serif</button></div>
     <label class="label" style="margin-top:16px" for="sSize">Text size</label><input type="range" id="sSize" min="0.95" max="2" step="0.05" value="${p.size || 1.2}" style="width:100%;accent-color:var(--accent)">
     <label class="label" style="margin-top:12px" for="sLh">Line spacing</label><input type="range" id="sLh" min="1.4" max="2.2" step="0.05" value="${p.lh || 1.75}" style="width:100%;accent-color:var(--accent)">
     <div class="label" style="margin-top:16px">Translation</div><div class="seg" id="sTr"><button type="button" data-t="nlt" aria-pressed="${p.translation === 'nlt'}" ${FLAGS.nltEnabled ? '' : 'disabled'}>NLT</button><button type="button" data-t="web" aria-pressed="${p.translation !== 'nlt'}">WEB</button></div>

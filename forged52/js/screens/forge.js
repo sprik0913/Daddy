@@ -17,12 +17,14 @@ const ART = {
   users: '<path d="M6 40c0-7 5-12 12-12s12 5 12 12M30 28c6 0 12 5 12 12" fill="none" stroke="#fff" stroke-width="3"/><circle cx="18" cy="17" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="15" r="5" fill="none" stroke="#fff" stroke-width="3"/>',
   sparkles: '<path d="M24 6l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#fff"/><path d="M38 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff" opacity=".8"/>',
 };
+const PHOTO = { 'prayer-life': 'summit', 'love-your-wife': 'sunrise', 'intentional-father': 'valley', 'conquering-temptation': 'forge', 'unto-the-lord': 'word', 'iron-sharpens-iron': 'lake', 'understanding-grace': 'sunrise' };
+const img = (x) => `--img:url(/assets/hero/${PHOTO[x.id] || 'summit'}.webp)`;
 const prog = (x, p) => { const k = p ? Object.keys(p.days || {}).length : 0; return { k, of: x.length, pct: Math.round((k / x.length) * 100) }; };
 
 // a challenge card (used on Today and in the library)
 export function cover(x, p) {
   const g = prog(x, p);
-  return `<a class="chal" data-c="${x.color}" href="#forge-${x.id}"><div class="cov"><svg viewBox="0 0 48 48" aria-hidden="true">${ART[x.icon] || ART.sparkles}</svg><b>${esc(x.title)}</b></div>
+  return `<a class="chal" data-c="${x.color}" href="#forge-${x.id}"><div class="cov" style="${img(x)}"><svg viewBox="0 0 48 48" aria-hidden="true">${ART[x.icon] || ART.sparkles}</svg><b>${esc(x.title)}</b></div>
     <div class="meta">${esc(x.category)} · ${x.length} days${p ? `<div class="prog"><i style="width:${g.pct}%"></i></div><div style="margin-top:4px">${p.done ? 'Completed' : `Day ${Math.min(g.k + 1, x.length)} of ${x.length}`}</div>` : ''}</div></a>`;
 }
 
@@ -35,7 +37,7 @@ async function renderForge(main, param = '') {
   const cats = [...new Set(F.challenges.map((x) => x.category))];
   main.innerHTML = `
   <header class="topbar"><a class="iconbtn" href="#today" aria-label="Back">${icon('chevron-left')}</a></header>
-  <div class="eyebrow" style="color:var(--c-forge)">The Forge</div>
+  <div class="eyebrow" style="color:var(--flame)">Enter the Forge</div>
   <h1 class="h1" style="margin-top:4px">Guided challenges</h1>
   <p class="lead" style="margin-top:6px">Short, focused journeys with daily Scripture, a devotional, a question, an action and a prayer. A few minutes a day.</p>
   ${mine.length ? `<div class="section-title"><h2>Your challenges</h2></div><div class="chal-grid">${mine.map((x) => cover(x, store.st.challenges[x.id])).join('')}</div>` : ''}
@@ -53,7 +55,7 @@ function renderChallenge(main, x) {
     const pp = store.st.challenges[x.id], gg = prog(x, pp);
     main.innerHTML = `
     <header class="topbar"><a class="iconbtn" href="#forge" aria-label="All challenges">${icon('chevron-left')}</a></header>
-    <div class="chal" data-c="${x.color}" style="width:auto;border-radius:var(--r-lg)"><div class="cov" style="height:170px;padding:20px"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:64px;height:64px">${ART[x.icon] || ART.sparkles}</svg><div><div style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85">${esc(x.category)} · ${x.length} days</div><b style="font-size:1.45rem;display:block;margin-top:4px">${esc(x.title)}</b></div></div></div>
+    <div class="chal" data-c="${x.color}" style="width:auto;border-radius:var(--r-lg)"><div class="cov" style="height:240px;padding:20px;${img(x)}"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:64px;height:64px">${ART[x.icon] || ART.sparkles}</svg><div><div style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85">${esc(x.category)} · ${x.length} days</div><b style="font-size:2.4rem;display:block;margin-top:4px">${esc(x.title)}</b></div></div></div>
     <section class="panel" data-c="${x.color}">
       <p class="muted">${esc(x.summary)}</p>
       ${pp ? `<div class="prog" style="margin-top:14px"><i style="width:${gg.pct}%"></i></div><div class="faint" style="margin-top:6px">${gg.k} of ${x.length} days complete${pp.done ? ' · Completed ' + esc(fmt(new Date(pp.done), { month: 'short', day: 'numeric' })) : ''}</div>`

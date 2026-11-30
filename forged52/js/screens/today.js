@@ -72,44 +72,41 @@ export async function render(main) {
   const earnedCount = earned().length;
   const showThemeTip = ['venom', 'contrast'].includes(store.prefs.theme) && !ls.get('forged.themeTip');
 
+  const flameSVG = `<svg class="flame" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1.6 5.3 7.7 8.6 7.7 16.4A7.7 7.7 0 0 1 4.3 17.4c0-3.6 1.8-5.9 3.7-7.6.2 3.3 1.6 5 3.3 5.6-.9-4.4.2-9.1.7-14.4z" fill="currentColor"/><path d="M12 31a4.8 4.8 0 0 1-4.8-4.8c0-2.8 2.4-4.4 3.3-7 .8 1.6 1.8 2.3 2.8 2.6.3-1 .1-2.3-.2-3.6 2.3 1.8 3.7 4.5 3.7 8A4.8 4.8 0 0 1 12 31z" fill="#FFD3C2" opacity=".9"/></svg>`;
   main.innerHTML = `
-  <header class="topbar">
-    <a class="brandmark" href="#today" aria-label="FORGED52 home"><b>FORGED<span>52</span></b></a>
-    <div class="row-btns">
-      <button class="iconbtn" type="button" id="tBell" aria-label="Updates">${icon('bell')}<span class="dot" id="tBellDot" hidden></span></button>
-      <a class="avatar" href="#profile" aria-label="Profile" ${store.prefs.photo ? `style="background-image:url(${store.prefs.photo})"` : ''}>${store.prefs.photo ? '' : esc((store.name || 'F')[0].toUpperCase())}</a>
-    </div>
-  </header>
-
-  <section class="hello rise">
-    <div class="eyebrow">${fmt(now, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
-    <h1 class="h1">${greeting()}, ${nameStr}.</h1>
-    <p class="lead">${ENCOURAGE[(cal + now.getDate()) % ENCOURAGE.length]}</p>
-  </section>
-
-  ${showThemeTip ? `<section class="panel rise" data-c="lead" id="tTheme">${pk('palette', 'New colors')}<p class="muted">FORGED52 has a new look with rich forest and copper tones. You are using the ${store.prefs.theme === 'venom' ? 'Venom' : 'High contrast'} theme. Want to try the new one?</p><div class="acts"><button class="btn cc" type="button" data-tt="forest">Try Forest</button><button class="btn ghost" type="button" data-tt="keep">Keep my theme</button></div></section>` : ''}
-
-  <section class="hero rise" aria-label="Today's encouragement">
+  <section class="stage-hero" aria-label="Today">
     <img src="assets/hero/${hero.file}" alt="${esc(hero.alt)}" width="960" height="600" fetchpriority="high" decoding="async">
+    <header class="topbar over">
+      <a class="brandmark" href="#today" aria-label="FORGED52 home"><b>FORGED<span>52</span></b></a>
+      <div class="row-btns">
+        <button class="iconbtn" type="button" id="tBell" aria-label="Updates">${icon('bell')}<span class="dot" id="tBellDot" hidden></span></button>
+        <a class="avatar" href="#profile" aria-label="Profile" ${store.prefs.photo ? `style="background-image:url(${store.prefs.photo})"` : ''}>${store.prefs.photo ? '' : esc((store.name || 'F')[0].toUpperCase())}</a>
+      </div>
+    </header>
+    <div class="sh-in rise">
+      <div class="eyebrow">${fmt(now, { weekday: 'long', month: 'long', day: 'numeric' })} · Week ${curW}</div>
+      <h1 class="display">${greeting()},<br>${nameStr}.</h1>
+      <p class="sh-lead">${ENCOURAGE[(cal + now.getDate()) % ENCOURAGE.length]}</p>
+      <figure class="sh-verse"><blockquote id="tHeroV">&nbsp;</blockquote><figcaption>${esc(hv[4])} · WEB</figcaption></figure>
+    </div>
     <button class="credit" type="button" id="tCredit" aria-label="Photo credit">${icon('camera')}</button>
-    <div class="in"><span class="tag">${icon('sunrise')} Week ${curW} · ${esc(week(curW).theme)}</span><blockquote id="tHeroV">&nbsp;</blockquote><cite>${esc(hv[4])} (WEB)</cite></div>
   </section>
+
+  ${showThemeTip ? `<section class="panel rise" id="tTheme">${pk('zap', 'New look')}<p class="muted">FORGED52 has a new bold design. You are using the ${store.prefs.theme === 'venom' ? 'Venom' : 'High contrast'} theme. Want to try the new Carbon theme?</p><div class="acts"><button class="btn cc" type="button" data-tt="carbon">Try Carbon</button><button class="btn ghost" type="button" data-tt="keep">Keep my theme</button></div></section>` : ''}
 
   <div id="tWord"></div>
 
-  <section aria-label="Your progress">
-    <div class="rings">
-      ${ring('forge', best ? streak / Math.max(best, 7) : 0, `${icon('flame')}<b class="num">${streak}</b>`, 'Day streak', `Best ${best}`)}
-      ${ring('word', pct / 100, `${icon('book-open')}<b class="num">${pct}%</b>`, 'Bible read', `${chDone} chapters`)}
-      ${ring('pray', pray.of ? pray.k / pray.of : 0, `${icon('hand-heart')}<b class="num">${pray.k}/${pray.of || 7}</b>`, 'Prayer', 'Last 7 days')}
-    </div>
-    <div class="minis">
-      <a class="mini" data-c="bro" href="#journey" style="text-decoration:none"><b class="num">${curW}</b><span>Week of 52</span></a>
-      <div class="mini" data-c="word"><b class="num">${store.done.size}</b><span>Days read</span></div>
-      <div class="mini" data-c="forge"><b class="num">${store.missions.size}</b><span>Missions</span></div>
-      <a class="mini" data-c="ach" href="#achievements" style="text-decoration:none"><b class="num">${earnedCount}</b><span>Milestones</span></a>
-    </div>
+  <section class="statline rise" aria-label="Your progress">
+    <div class="bigstat streak ${streak ? 'lit' : ''}">${flameSVG}<b class="num">${streak}</b><span>Day streak</span><small>Best ${best}</small></div>
+    <div class="bigstat ringstat"><div class="rsvg big" data-c="word"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="31" fill="none" stroke-width="6"/><circle class="val" cx="36" cy="36" r="31" fill="none" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - pct}"/></svg><div class="mid"><b class="num">${pct}<small>%</small></b></div></div><span>Bible</span><small>${chDone} chapters</small></div>
+    <a class="bigstat" href="#journey"><b class="num">${curW}<small>/52</small></b><span>Week</span><small>${esc(week(curW).theme)}</small></a>
   </section>
+  <div class="statrow" aria-label="Totals">
+    <div><b class="num">${store.done.size}</b><span>Days read</span></div>
+    <div><b class="num">${pray.k}<small>/${pray.of || 7}</small></b><span>Prayer, 7 days</span></div>
+    <div><b class="num">${store.missions.size}</b><span>Missions</span></div>
+    <a href="#achievements"><b class="num">${earnedCount}</b><span>Milestones</span></a>
+  </div>
 
   <nav class="tracker" aria-label="Week ${w}">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const dn = wkStart + i, d = dateFor(dn), isDone = store.done.has(dn);
@@ -117,7 +114,7 @@ export async function render(main) {
     const cls = [st, dn === cal && isStarted ? 'today' : '', dn === n ? 'sel' : ''].join(' ');
     return `<button type="button" class="${cls}" data-day="${dn}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${isDone ? 'read' : st === 'missed' ? 'not read yet' : st === 'today' ? 'today' : 'upcoming'}"${dn === n ? ' aria-current="date"' : ''}>${DOW[d.getDay()]}<span class="dd">${isDone ? icon('check') : d.getDate()}</span></button>`;
   }).join('')}</nav>
-  <div class="tracker-key" aria-hidden="true"><span><i style="background:var(--good)"></i>Read</span><span><i style="background:var(--accent)"></i>Today</span><span><i style="border:1.5px dashed var(--c-forge)"></i>To catch up</span></div>
+  <div class="tracker-key" aria-hidden="true"><span><i style="background:var(--accent)"></i>Read</span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Today</span><span><i style="border:1.5px dashed var(--flame)"></i>To catch up</span></div>
 
   ${!isStarted ? `<section class="panel rise" data-c="lead">${pk('calendar', 'Getting ready')}<p class="muted">Your journey begins ${fmt(dateFor(1), { weekday: 'long', month: 'long', day: 'numeric' })}. You can read ahead, or start today.</p><div class="acts"><button class="btn cc" type="button" id="tStartNow">Start today</button><a class="btn ghost" href="#profile">Change start date</a></div></section>` : ''}
 
@@ -166,7 +163,7 @@ export async function render(main) {
     </details>
   </section>
 
-  <section class="panel rise" data-c="ach" aria-labelledby="tVotdRef">
+  <section class="panel quiet open-verse rise" data-c="ach" aria-labelledby="tVotdRef">
     ${pk('sparkles', 'Verse of the day')}
     <p class="verse" id="tVotd">&nbsp;</p>
     <div class="verse-ref" id="tVotdRef">${esc(votd[4])} · WEB</div>
@@ -187,7 +184,7 @@ export async function render(main) {
     <div class="acts"><button class="btn ${dmDone ? 'done' : 'cc'}" type="button" id="tDmDone">${dmDone ? icon('check-circle-2') + ' Done today' : icon('circle') + ' I did this'}</button></div>
   </section>
 
-  <section class="panel rise" data-c="pray" aria-labelledby="tPrayH">
+  <section class="panel quiet rise" data-c="pray" aria-labelledby="tPrayH">
     ${pk('hand-heart', 'Prayer', parts.prayer ? ok('Prayed') : '')}
     <p class="serif" id="tPrayH" style="font-size:1.06rem;line-height:1.6">${esc(prayerText)}</p>
     <div class="section-h" style="margin:var(--s5) 0 8px"><div class="eyebrow c">My prayer requests</div><a class="link" href="#journal-prayer" style="font-size:.84rem">All prayers</a></div>
@@ -197,7 +194,7 @@ export async function render(main) {
     <div class="acts"><button class="btn ${parts.prayer ? 'done' : 'cc'}" type="button" id="tPrayed">${parts.prayer ? icon('check') + ' Prayed today' : icon('hand-heart') + ' I prayed'}</button><a class="btn ghost" href="#study-prayer">${icon('compass')} Guided prayer</a></div>
   </section>
 
-  <div class="section-title"><h2>The Forge</h2><a href="#forge">All challenges</a></div>
+  <div class="section-title"><h2>Enter the Forge</h2><a href="#forge">All challenges</a></div>
   <div id="tForge" class="chal-row" aria-label="Guided challenges"><p class="faint">Loading challenges…</p></div>
 
   <div class="shortcuts" aria-label="Shortcuts">
@@ -211,14 +208,14 @@ export async function render(main) {
     <a class="sc" data-c="forge" href="#journal"><span class="ic">${icon('book-marked')}</span>Journal</a>
   </div>
 
-  <section class="panel rise" data-c="${mood ? 'pray' : 'father'}" aria-labelledby="tMoodH">
+  <section class="panel quiet rise" data-c="pray" aria-labelledby="tMoodH">
     ${pk('heart-pulse', 'Check in', '<span class="r">' + icon('lock') + ' Private</span>')}
     <p class="h3" id="tMoodH">How is your heart today?</p>
     <div class="moods" style="margin-top:12px" role="group" aria-label="How are you today">${MOODS.map((m) => `<button class="mood" type="button" data-mood="${m.id}" aria-pressed="${mood === m.id}">${icon(m.icon)} ${esc(m.name)}</button>`).join('')}</div>
     <div id="tMoodOut"></div>
   </section>
 
-  <section class="panel rise" data-c="memory" aria-labelledby="tMemH">
+  <section class="panel quiet rise" data-c="memory" aria-labelledby="tMemH">
     ${pk('brain', 'Scripture memory', parts.memory ? ok('Practiced') : `<span class="r">Level ${memCard.box}/5</span>`)}
     <p class="h3" id="tMemH">${esc(memWk.memory.ref)}</p>
     <details class="understand"><summary>${icon('play')} Practice this week's verse ${icon('chevron-right').replace('aria-hidden', 'class="chev" aria-hidden')}</summary>
@@ -227,7 +224,7 @@ export async function render(main) {
     </details>
   </section>
 
-  <section class="panel rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
+  <section class="panel quiet rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
     ${pk('users', 'Brotherhood')}
     <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
   </section>
@@ -235,7 +232,7 @@ export async function render(main) {
   <p class="faint" style="text-align:center;margin:var(--s7) 0 0">${esc(BRAND.grace)}</p>`;
 
   // ----- animate rings -----
-  requestAnimationFrame(() => requestAnimationFrame(() => main.querySelectorAll('.rsvg .val').forEach((v) => { v.style.strokeDashoffset = v.dataset.to; })));
+  requestAnimationFrame(() => requestAnimationFrame(() => main.querySelectorAll('.rsvg .val[data-to]').forEach((v) => { v.style.strokeDashoffset = v.dataset.to; })));
 
   // ----- Scripture text (exact WEB) -----
   verseText(hv[0], hv[1], hv[2], hv[3]).then((t) => { const el = $('#tHeroV'); if (el) el.textContent = t; }).catch(() => {});
@@ -246,7 +243,7 @@ export async function render(main) {
   const rerender = () => render(main).then(() => paintIcons(main));
   const openDay = (day, listen = false) => openReader({ day, listen, onDone: rerender });
   $('#tCredit').onclick = () => sheet(`${sheetHead('Photo')}<p class="muted">${esc(hero.alt)}.</p><p class="faint" style="margin-top:8px">Photo by ${esc(hero.credit)}, ${esc(hero.license)}, via <a class="link" href="${esc(hero.src)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Cropped and color graded for FORGED52.</p>`, { label: 'Photo credit' });
-  main.querySelectorAll('[data-tt]').forEach((b) => b.onclick = () => { ls.set('forged.themeTip', '1'); if (b.dataset.tt === 'forest') { store.prefs.theme = 'forest'; store.write(); import('../app.js').then((m) => m.applyTheme && m.applyTheme()); } rerender(); });
+  main.querySelectorAll('[data-tt]').forEach((b) => b.onclick = () => { ls.set('forged.themeTip', '1'); if (b.dataset.tt === 'carbon') { store.prefs.theme = 'carbon'; store.write(); import('../app.js').then((m) => m.applyTheme && m.applyTheme()); } rerender(); });
   main.querySelectorAll('.tracker [data-day]').forEach((b) => b.onclick = () => { const d = +b.dataset.day; viewDay = d === cal ? null : d; rerender().then(() => $('#tReading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); });
   $('#tBack')?.addEventListener('click', () => { viewDay = null; rerender(); });
   $('#tBm').onclick = () => { if (!bmKey) return; const i = store.st.bookmarks.indexOf(bmKey); if (i >= 0) store.st.bookmarks.splice(i, 1); else store.st.bookmarks.push(bmKey); store.write(); toast(i >= 0 ? 'Bookmark removed' : `Bookmarked ${first.name} ${first.ch}`); rerender(); };

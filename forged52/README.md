@@ -55,29 +55,26 @@ The old app's links still work. `#challenge`, `#plan`, `#join` and `#why` redire
 
 Every product name, tagline and hero line lives in `BRAND` in `js/config.js`. To rename the app, change it there. Programs are listed in `PROGRAMS`, and FORGED52 is the flagship. A future program reuses the same week, phase and curriculum shape.
 
-## Design system: Forest and Linen
+## Design system: Carbon (athletic)
 
-Colors live in `css/tokens.css`; components in `css/app.css` (the "color layer" section holds panels, rings, hero, tracker and trail).
+Bold and athletic: near-black surfaces, condensed uppercase headlines, huge numbers, black-and-white photography, electric lime for actions and progress, flame orange for streaks and discipline. Colors live in `css/tokens.css`; the "athletic layer" at the end of `css/app.css` holds the components.
 
-| Token | Forest (dark) | Linen (light) | Use |
+| Token | Carbon (dark, default) | Daylight (light) | Use |
 |---|---|---|---|
-| `--bg` | `#101915` | `#F1EDE3` | Background (with a soft green and copper glow and a fine texture) |
-| `--card` | `#1A2921` | `#FBF8F1` | Surfaces |
-| `--accent` | `#D4793C` | `#B05A22` | Forged copper: primary actions |
-| `--c-word` | `#43A872` | `#23784D` | Bible reading (emerald) |
-| `--c-pray` | `#7F9EC0` | `#45607D` | Prayer (slate blue) |
-| `--c-forge` | `#E2734A` | `#B04E25` | Challenges (burnt orange) |
-| `--c-bro` | `#D8B66B` | `#8C6A1E` | Brotherhood (antique gold) |
-| `--c-marriage` | `#C07686` | `#713D49` | Marriage (burgundy) |
-| `--c-father` | `#9DB391` | `#55704A` | Fatherhood (sage) |
-| `--c-lead` | `#D4793C` | `#B05A22` | Leadership (copper) |
-| `--c-ach` | `#D8B66B` | `#8C6A1E` | Milestones (gold) |
-| `--c-memory` | `#B49ADB` | `#6A4FA0` | Scripture memory |
+| `--bg` | `#101010` | `#F4F4F5` | Background |
+| `--card` | `#242424` | `#FFFFFF` | Secondary surfaces |
+| `--card-2` | `#2D2D2D` | `#E4E4E7` | Elevated surfaces |
+| `--accent` | `#C5F83D` electric lime | `#0A0A0A` (lime ink) | Primary actions, progress, completed |
+| `--flame` | `#FF7043` flame orange | `#E0461A` | Streaks, challenges, consistency |
+| `--text` / `--text-2` | `#FFFFFF` / `#A1A1AA` | `#0A0A0A` / `#52525B` | Text |
+| `--neutral` | `#D4D4D8` | `#3F3F46` | Neutral accent (prayer, brotherhood, family icons) |
 
-- Any element with `data-c="word|pray|forge|bro|marriage|father|lead|ach|memory"` gets `--cc` / `--cc-rgb`; `.panel`, `.pk`, `.btn.cc`, `.mini`, `.sc`, `.chal` use them.
-- **Themes:** Forest (default), Linen, Venom and High contrast. The older ids `iron` and `bone` map to Forest and Linen. A user who chose Venom keeps it and is offered (once) to try Forest.
-- **Hero photos** (`assets/hero/`, via Wikimedia Commons, credited in Profile and in `js/core/daily.js`): Renee Grayson (CC BY 2.0), Vyacheslav Argenberg (CC BY 4.0, two photos), Jorge Royan (CC BY-SA 3.0), Yellowstone National Park (public domain), Ryk Neethling (CC BY 2.0).
-- **Icons:** Lucide. **Type:** system UI font with Inter fallback; Source Serif 4 for Scripture.
+- **Type:** Barlow Condensed (800, uppercase) for headlines and numbers; Inter for body and Scripture. The reader defaults to sans and still offers serif.
+- **Branding:** FORGED in white, 52 in lime. Tagline "Faith. Discipline. Brotherhood." Messages live in `BRAND.messages`.
+- **Themes:** Carbon (default), Daylight, Venom, High contrast. Older ids map automatically: `iron`/`forest` → Carbon, `bone`/`linen` → Daylight. A user who chose Venom keeps it and is offered (once) to try Carbon.
+- **Lime is used sparingly** on dark only for actions and progress. In Daylight, lime on white is unreadable, so buttons are black with lime text.
+- **Photography:** high-contrast black and white (`assets/hero/`, `assets/hero-forge.webp`); the forge photo keeps its glowing metal in flame orange. Credits: Renee Grayson (CC BY 2.0), Vyacheslav Argenberg (CC BY 4.0, two photos), Jorge Royan (CC BY-SA 3.0), Yellowstone National Park (public domain), Ryk Neethling (CC BY 2.0), via Wikimedia Commons, converted to black and white.
+- `data-c` category hooks still exist but map to lime, orange or neutral grey only.
 
 ## Data and migration (nothing is lost)
 

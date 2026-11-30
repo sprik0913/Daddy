@@ -32,7 +32,7 @@ const defaults = () => ({
   dailyMissions: {},    // {"2026-11-29": true}
   reflections: {},      // weekly reflection answers by plan week: {"29": {taught, struggle, ..., at}}
   prefs: {
-    theme: 'forest', translation: 'nlt', readerMode: 'dark', font: 'serif', size: 1.2, lh: 1.75,
+    theme: 'carbon', translation: 'nlt', readerMode: 'dark', font: 'sans', size: 1.2, lh: 1.75,
     readTime: '06:00', focus: [], season: { married: true, kids: true },
     notify: { reading: true, memory: true, prayer: false, mission: true, encourage: true, meeting: true, discussion: true, prayers: true },
     shareCheckins: true, big: false, photo: '',
@@ -54,7 +54,7 @@ function migrateLegacy() {
     if (m && v) { const n = +m[1]; const d = iso(dateFor(start, n)); st.journal.push({ id: 'legacy-' + n, type: 'reflection', title: 'Where I saw God', body: v, tags: [], day: n, date: d, created: d, updated: Date.now() }); }
   }
   // 3) preferences
-  const col = snap['f52.color']; st.prefs.theme = col === 'venom' ? 'venom' : 'forest';
+  const col = snap['f52.color']; st.prefs.theme = col === 'venom' ? 'venom' : 'carbon';
   if (snap['f52.big'] === '1') st.prefs.big = true;
   if (snap['f52.tr2'] === 'web' || snap['f52.tr2'] === 'kjv') st.prefs.translation = 'web';
   if (snap['f52.remHour']) st.prefs.readTime = String(snap['f52.remHour']).padStart(2, '0') + ':00';
@@ -71,7 +71,7 @@ class Store {
     if (!st) st = migrateLegacy();
     const d = defaults();
     st = { ...d, ...st, prefs: { ...d.prefs, ...(st.prefs || {}), notify: { ...d.prefs.notify, ...((st.prefs || {}).notify || {}) }, season: { ...d.prefs.season, ...((st.prefs || {}).season || {}) } }, memory: { ...d.memory, ...(st.memory || {}) } };
-    st.prefs.theme = ({ iron: 'forest', bone: 'linen' })[st.prefs.theme] || st.prefs.theme; // same themes, new names
+    st.prefs.theme = ({ iron: 'carbon', forest: 'carbon', bone: 'daylight', linen: 'daylight' })[st.prefs.theme] || st.prefs.theme; // same themes, new names
     this.st = st;
     this.route = ls.get('f52.plan') === 'chrono' ? 'chrono' : 'topical';
     this.start = ls.get('f52.start') || iso(nextSunday());

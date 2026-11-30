@@ -18,9 +18,9 @@ export async function render(root) {
     <div>
       ${from ? `<div class="badge accent" style="margin-bottom:16px">${icon('flag')} ${esc(from)} invited you to take the challenge</div>` : ''}
       <div class="eyebrow">${esc(BRAND.parent)} · A 52-week discipleship journey for men</div>
-      <h1 style="margin-top:12px">God’s Word. Your life. <em>A deeper faith.</em></h1>
-      <p class="lead" style="margin-top:16px;font-size:1.15rem">${esc(BRAND.heroSupport)}</p>
-      <div class="row-btns" style="margin-top:26px"><a class="btn primary" href="#start">${icon('flame')} Accept the challenge</a><button class="btn" type="button" id="lInvite">${icon('user-plus')} Invite a brother</button></div>
+      <h1 style="margin-top:12px">Faith.<br>Discipline.<br><em>Brotherhood.</em></h1>
+      <p class="lead" style="margin-top:16px;font-size:1.15rem">Show up. Stay disciplined. Walk with Christ. ${esc(BRAND.heroSupport)}</p>
+      <div class="row-btns" style="margin-top:26px"><a class="btn primary" href="#start">${icon('flame')} Enter the Forge</a><button class="btn" type="button" id="lInvite">${icon('user-plus')} Invite a brother</button></div>
       <p class="faint" style="margin-top:14px">Free. No ads. No account needed to begin.</p>
     </div>
     <div class="forge-art">${HERO}</div>
@@ -46,7 +46,7 @@ export async function render(root) {
 
   <section class="land-sec"><div class="eyebrow">Our foundation</div><div class="feat" style="margin-top:18px" id="lVerses">${verses.map(([, , , , r]) => `<div class="card flat"><p class="serif muted" data-v="${r}">…</p><div class="faint" style="margin-top:8px">${r} (WEB)</div></div>`).join('')}</div></section>
 
-  <section class="land-sec"><div class="eyebrow">The mission</div><h2 class="h1" style="margin-top:8px">${BRAND.taglineLines.map(esc).join('<br>')}</h2>
+  <section class="land-sec"><div class="eyebrow">The mission</div><h2 class="h1" style="margin-top:8px">Forged by the Word.<br>Strengthened by brothers.<br>Transformed by Christ.</h2>
     <p class="lead" style="margin-top:14px">We exist to develop men who are rooted in Scripture, devoted to Jesus Christ, faithful husbands, intentional fathers, humble leaders, responsible stewards, men of integrity, strong in prayer, connected to brothers and committed to sharing the gospel.</p>
     <p class="muted" style="margin-top:12px">${esc(BRAND.grace)} ${BRAND.philosophy.map(esc).join(' ')}</p></section>
 
