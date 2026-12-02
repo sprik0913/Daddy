@@ -1,11 +1,11 @@
 // FORGED service worker: offline app shell + data, and reminder/crew notifications.
 // Bump VERSION on every deploy so clients pick up new files.
-const VERSION = 'forged-v6-6';
+const VERSION = 'forged-v6-7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/tokens.css', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/core/plan.js', 'js/core/store.js', 'js/core/bible.js', 'js/core/ui.js', 'js/core/cloud.js', 'js/core/data.js',
   'js/screens/today.js', 'js/screens/reader.js', 'js/screens/journey.js', 'js/screens/memory.js', 'js/screens/achievements.js', 'js/screens/journal.js',
   'js/screens/study.js', 'js/screens/brotherhood.js', 'js/screens/profile.js', 'js/screens/word.js', 'js/screens/landing.js', 'js/screens/onboarding.js',
-  'js/core/daily.js', 'js/core/stats.js', 'js/core/growthdata.js', 'js/screens/forge.js', 'js/screens/growth.js', 'js/screens/studio.js', 'data/forge.json',
+  'js/core/daily.js', 'js/core/stats.js', 'js/core/growthdata.js', 'js/screens/forge.js', 'js/screens/growth.js', 'js/screens/studio.js', 'js/screens/verse.js', 'data/forge.json',
   'assets/hero/sunrise.webp', 'assets/hero/lake.webp', 'assets/hero/forge.webp', 'assets/hero/summit.webp', 'assets/hero/valley.webp', 'assets/hero/word.webp',
   'data/plans.json', 'data/curriculum.json', 'data/recap.json', 'data/wordcount.json', 'data/study.json', 'data/audio.json',
   'assets/logo.webp', 'assets/icon.png', 'assets/icon-512.png'];

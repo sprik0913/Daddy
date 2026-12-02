@@ -35,6 +35,7 @@ function hub(S) {
   <button class="searchbar section" type="button" data-search>${icon('search')}<span class="grow">Search the Bible: John 3:16, courage…</span></button>
   ${recs.length ? `<section class="section"><div class="section-h"><h2 class="h3">Recommended for you</h2><a class="faint" href="#profile">Edit focus</a></div><div class="list">${recs.map((t) => `<a class="li" href="#study-manhood-${t.id}"><span class="grow"><span class="t">${esc(t.title)}</span><br><span class="s">${esc(t.summary)}</span></span>${icon('chevron-right')}</a>`).join('')}</div></section>` : ''}
   <div class="tiles section">${SECTIONS.map(([k, ic, t, d]) => `<a class="tile" data-c="${{ books: 'word', manhood: 'lead', questions: 'pray', prayer: 'pray', library: 'ach', saved: 'bro' }[k]}" href="#study-${k}">${icon(ic)}<b>${t}</b><span>${d}</span></a>`).join('')}
+  <a class="tile" data-c="word" href="#verse">${icon('shuffle')}<b>Random verse</b><span>Tap for a new verse, by topic or from anywhere in the Bible</span></a>
   <a class="tile" data-c="memory" href="#study-assistant">${icon('sparkles')}<b>Ask FORGED</b><span>Bible questions answered with Scripture</span></a></div>`;
 }
 

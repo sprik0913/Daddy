@@ -866,3 +866,18 @@ body{letter-spacing:-.005em}
 .bigstat .flame path + path{fill:var(--bg);opacity:.5}
 .bigstat.streak.lit .flame path + path{fill:#FFD3C2;opacity:.9}
 .nav .side-foot b{color:var(--text);font-family:var(--font-display);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.95rem}
+
+/* random verse */
+.rv-card{margin-top:24px;min-height:300px;display:flex;flex-direction:column;justify-content:center;padding:32px 24px;border-radius:32px;background:radial-gradient(120% 90% at 0% 0%,rgba(var(--accent-rgb),.14),transparent 55%),var(--card);cursor:pointer;-webkit-user-select:text;user-select:text}
+.rv-text{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(1.9rem,8vw,2.8rem);line-height:1.02;letter-spacing:.005em;color:var(--text);text-wrap:balance}
+.rv-ref{margin-top:18px;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+:root[data-theme="daylight"] .rv-ref{color:var(--good)}
+.rv-card.in .rv-text,.rv-card.in .rv-ref{animation:rvIn .5s var(--ease) both}
+.rv-card.in .rv-ref{animation-delay:.08s}
+@keyframes rvIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rv-go{min-width:200px;font-size:1rem}
+.rv-go .lucide{transition:transform .4s var(--spring)}
+.rv-go:active .lucide{transform:rotate(180deg)}
+#vTopics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(-1 * var(--gutter));margin-right:calc(-1 * var(--gutter));padding:0 var(--gutter) 4px}
+#vTopics::-webkit-scrollbar{display:none}
+#vTopics .chip{flex:none}

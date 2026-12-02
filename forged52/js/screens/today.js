@@ -175,6 +175,7 @@ export async function render(main) {
       <button class="tool" type="button" data-vt="img">${icon('image')}Image</button>
       <button class="tool" type="button" data-vt="mem" aria-pressed="${votdMem}">${icon('brain')}Memorize</button>
     </div>
+    <a class="link" href="#verse" style="display:inline-flex;align-items:center;gap:6px;margin-top:14px">${icon('shuffle')} Another verse</a>
   </section>
 
   <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
@@ -203,7 +204,7 @@ export async function render(main) {
     <a class="sc" data-c="father" href="#family"><span class="ic">${icon('home')}</span>Family</a>
     <a class="sc" data-c="memory" href="#memory"><span class="ic">${icon('brain')}</span>Memory</a>
     <a class="sc" data-c="word" href="#journal-sermon"><span class="ic">${icon('notebook-pen')}</span>Sermon notes</a>
-    <a class="sc" data-c="ach" href="#achievements"><span class="ic">${icon('award')}</span>Milestones</a>
+    <a class="sc" data-c="word" href="#verse"><span class="ic">${icon('shuffle')}</span>Random verse</a>
     <a class="sc" data-c="bro" href="#reflect"><span class="ic">${icon('calendar-check')}</span>Weekly reflection</a>
     <a class="sc" data-c="forge" href="#journal"><span class="ic">${icon('book-marked')}</span>Journal</a>
   </div>
