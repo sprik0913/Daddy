@@ -881,3 +881,11 @@ body{letter-spacing:-.005em}
 #vTopics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(-1 * var(--gutter));margin-right:calc(-1 * var(--gutter));padding:0 var(--gutter) 4px}
 #vTopics::-webkit-scrollbar{display:none}
 #vTopics .chip{flex:none}
+/* week tracker: today is always a lime ring with a black center (check inside once read);
+   a day you tapped to view gets a white outline */
+.tracker .today .dd,.tracker .today.done .dd{background:var(--bg);box-shadow:inset 0 0 0 3px var(--accent);color:var(--accent)}
+.tracker .today.done .dd .lucide{color:var(--accent)}
+.tracker .sel:not(.today) .dd{outline:2.5px solid var(--text);outline-offset:3px;transform:none}
+.tracker .sel{color:var(--text)}
+.tracker .today{color:var(--accent)}
+:root[data-theme="daylight"] .tracker .today .dd{background:#0A0A0A;box-shadow:inset 0 0 0 3px #C5F83D;color:#C5F83D}
