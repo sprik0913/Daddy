@@ -110,11 +110,11 @@ export async function render(main) {
 
   <nav class="tracker" aria-label="Week ${w}">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const dn = wkStart + i, d = dateFor(dn), isDone = store.done.has(dn);
-    const st = isDone ? 'done' : !isStarted ? 'up' : dn === cal ? 'today' : dn < cal ? 'missed' : 'up';
+    const st = !isStarted ? (isDone ? 'ahead' : 'up') : dn === cal ? (isDone ? 'done' : 'today') : dn > cal ? (isDone ? 'ahead' : 'up') : isDone ? 'done' : 'missed';
     const cls = [st, dn === cal && isStarted ? 'today' : '', dn === n ? 'sel' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-day="${dn}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${isDone ? 'read' : st === 'missed' ? 'not read yet' : st === 'today' ? 'today' : 'upcoming'}"${dn === n ? ' aria-current="date"' : ''}>${DOW[d.getDay()]}<span class="dd">${isDone ? icon('check') : d.getDate()}</span></button>`;
+    return `<button type="button" class="${cls}" data-day="${dn}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dn === cal ? (isDone ? 'today, read' : 'today') : st === 'done' ? 'read' : st === 'ahead' ? 'upcoming, read ahead' : st === 'missed' ? 'not read yet' : 'upcoming'}"${dn === n ? ' aria-current="date"' : ''}>${DOW[d.getDay()]}<span class="dd">${isDone ? icon('check') : d.getDate()}</span><i class="seldot"></i></button>`;
   }).join('')}</nav>
-  <div class="tracker-key" aria-hidden="true"><span><i style="background:var(--accent)"></i>Read</span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Today</span><span><i style="border:1.5px dashed var(--flame)"></i>To catch up</span></div>
+  <div class="tracker-key" aria-hidden="true"><span><i style="background:var(--accent)"></i>Read</span><span><i style="background:#101010;box-shadow:inset 0 0 0 2px var(--accent)"></i>Today</span><span><i style="background:var(--card-2)"></i>Coming up</span><span><i style="border:1.5px dashed var(--flame)"></i>To catch up</span></div>
 
   ${!isStarted ? `<section class="panel rise" data-c="lead">${pk('calendar', 'Getting ready')}<p class="muted">Your journey begins ${fmt(dateFor(1), { weekday: 'long', month: 'long', day: 'numeric' })}. You can read ahead, or start today.</p><div class="acts"><button class="btn cc" type="button" id="tStartNow">Start today</button><a class="btn ghost" href="#profile">Change start date</a></div></section>` : ''}
 

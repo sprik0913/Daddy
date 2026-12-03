@@ -889,3 +889,21 @@ body{letter-spacing:-.005em}
 .tracker .sel{color:var(--text)}
 .tracker .today{color:var(--accent)}
 :root[data-theme="daylight"] .tracker .today .dd{background:#0A0A0A;box-shadow:inset 0 0 0 3px #C5F83D;color:#C5F83D}
+/* week tracker v3: read = solid lime; today = black center + lime ring; coming up = grey; read ahead = grey with lime check; missed = orange dashes */
+.tracker .dd{background:var(--card-2);color:var(--text-2);box-shadow:none;outline:none}
+.tracker .done .dd{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.tracker .done .dd .lucide{color:var(--accent-ink)}
+.tracker .ahead .dd{background:var(--card);color:var(--accent);box-shadow:none}
+.tracker .ahead .dd .lucide{color:var(--accent)}
+.tracker .up .dd{background:var(--card);color:var(--text-3)}
+.tracker .missed .dd{background:transparent;box-shadow:inset 0 0 0 2px rgba(var(--flame-rgb),.75);color:var(--text-2)}
+.tracker .today .dd,.tracker button.today .dd{background:#0A0A0A!important;box-shadow:inset 0 0 0 3px var(--accent),0 0 18px -4px rgba(var(--accent-rgb),.6)!important;color:var(--accent)!important}
+.tracker .today .dd .lucide{color:var(--accent)!important}
+.tracker .sel:not(.today) .dd{outline:none}
+.tracker .seldot{display:block;width:6px;height:6px;border-radius:50%;background:transparent;margin-top:2px}
+.tracker .sel .seldot{background:var(--accent)}
+.tracker button{color:var(--text-3)}
+.tracker button.today{color:var(--accent)}
+:root[data-theme="daylight"] .tracker .done .dd{background:#0A0A0A;color:#C5F83D}
+:root[data-theme="daylight"] .tracker .done .dd .lucide{color:#C5F83D}
+:root[data-theme="daylight"] .tracker .ahead .dd,:root[data-theme="daylight"] .tracker .ahead .dd .lucide{color:var(--good)}
