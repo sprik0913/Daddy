@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junk Shield</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, blunt and practical: get off the lists, stop the calls
+   IDEA a mail room "return to sender" desk: every company gets stamped REMOVED
+   PICTURE a big stamp-ring meter of companies removed, with the next three to hit beside it
+   COLOUR white ground, near-black ink, postal blue support, rubber-stamp red accent
+   TYPE Rubik 800 for stamps and titles + Inter for text
+   LAYOUT laptop: meter left, next-up list right, tabs below; phone: title, meter, next-up, tabs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#14171c,#eef1f5);--mute:light-dark(#5b6470,#a3acb8);--line:light-dark(#dfe3e8,#2a3038);--panel:light-dark(#f3f5f8,#181c22);--blue:light-dark(#1d3fbb,#7d97ff);--red:light-dark(#d62828,#ff5a5a);--ok:light-dark(#1b7a3a,#5ed38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800;text-wrap:balance}
+h2{font-size:26px;font-weight:800;margin-bottom:6px}
+h3{font-size:18px;font-weight:500}
+a{color:var(--blue)}
+p{margin:.4em 0 .8em;max-width:70ch}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+.top p{color:#dfe6ff}
+.hero{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:20px}
+.ring{position:relative;aspect-ratio:1;max-width:340px;width:100%}
+.ring svg{width:100%;height:100%}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:Rubik,sans-serif}
+.ring .num b{font-size:clamp(48px,9vw,76px);font-weight:800;line-height:1}
+.ring .num span{font-size:15px;color:#dfe6ff}
+.next{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:18px}
+.next ol{margin:8px 0 0;padding-left:22px}
+.next li{margin:8px 0}
+.next a{color:#fff;font-weight:600}
+.next small{display:block;color:#dfe6ff;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}
+nav .wrap{display:flex;gap:4px;padding:0 max(5vw,16px)}
+nav a{flex:none;padding:14px 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--red)}
+section{display:none}section.on{display:block}
+.grp{margin:28px 0 8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.grp p{color:var(--mute);margin:0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row input{width:26px;height:26px;accent-color:var(--red);margin:0 auto;cursor:pointer}
+.row .why{color:var(--mute);font-size:15px}
+.row .meta{text-align:right;font-size:14px;white-space:nowrap}
+.row .meta a{display:inline-block;padding:8px 12px;border:1px solid var(--blue);border-radius:6px;text-decoration:none;font-weight:600}
+.stamp{display:inline-block;font-family:Rubik,sans-serif;font-weight:800;color:var(--red);border:2px solid var(--red);border-radius:4px;padding:0 6px;font-size:13px;transform:rotate(-4deg);margin-left:8px}
+.due{color:var(--red);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card ol,.card ul{padding-left:20px;margin:6px 0}
+.card li{margin:6px 0}
+.script{border-left:4px solid var(--red);padding:10px 14px;background:var(--bg);border-radius:0 6px 6px 0;font-size:17px;margin:10px 0}
+pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=tel],input[type=email],textarea,select{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rep{color:var(--red);font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.ring{margin:0 auto;max-width:260px}}
+@media(max-width:600px){.row{grid-template-columns:36px minmax(0,1fr)}.row .meta{grid-column:2;text-align:left}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.ring circle{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>Junk Shield: get off the lender lists</h1>
+  <p>Opt out of the companies that sell your name, phone and email, then shut down the calls and inbox spam that are already coming in. Check each one off as you go; re-checks come due every 90 days because brokers re-list people.</p>
+  <div class="hero">
+   <div class="ring" aria-label="Removal progress">
+    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="18"/><circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="#ff5a5a" stroke-width="18" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540.4" stroke-dashoffset="540.4" style="transition:stroke-dashoffset .6s ease"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="3 5"/></svg>
+    <div class="num"><b id="pct">0</b><span id="cnt">of 0 companies removed</span></div>
+   </div>
+   <div class="next"><h3>Do these next</h3><ol id="nextList"></ol></div>
+  </div>
+ </div>
+</header>
+
+<nav><div class="wrap" id="tabs">
+ <a href="#lists">Opt-out checklist</a><a href="#calls">Stop the calls</a><a href="#email">Kill the email</a><a href="#letter">Removal letter</a><a href="#log">Call log</a><a href="#why">Why it happens</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+
+<section id="lists"><div id="listBody"></div>
+ <p class="note" style="margin-top:20px">Most opt-outs ask you to find your own listing, then confirm by email. Use the email you want removed. Some sites block automated checks but open fine in a normal browser. Paid services (Cloaked, DeleteMe, Incogni) do these same requests for you on a subscription.</p>
+ <button class="ghost" id="reset" type="button">Clear all checkmarks</button>
+</section>
+
+<section id="calls">
+ <h2>Stop the calls</h2>
+ <div class="cols">
+  <div class="card"><h3>When a lender calls, say this</h3>
+   <div class="script">"Put this number on your company's internal do-not-call list. What is your company's legal name and a callback number?"</div>
+   <p>Write it in the <a href="#log">call log</a>. Telemarketers must keep and honor an internal do-not-call list (FCC rule 47 CFR 64.1200(d)). On personal and cell lines, a company that calls again after you asked can owe up to $500 per call under the TCPA, so the log is your evidence.</p>
+   <p>Never press "1 to speak to someone" or "2 to be removed". It only confirms a live number and you get more calls.</p></div>
+  <div class="card"><h3>Set your phone to screen them</h3><ul>
+   <li><b>iPhone:</b> Settings, Apps, Phone, then Screen Unknown Callers (older iOS: Silence Unknown Callers). Contacts still ring.</li>
+   <li><b>Android:</b> Phone app, Settings, Caller ID and spam, turn on Filter spam calls; Pixels also have Call Screen.</li>
+   <li><b>Carrier blockers (free tier):</b> Verizon Call Filter, AT&amp;T ActiveArmor, T-Mobile Scam Shield.</li>
+   <li><b>Business line:</b> put a menu in front of it ("press 1 for the shop") so robodialers hang up.</li></ul></div>
+  <div class="card"><h3>Register and report</h3><ul>
+   <li><a href="https://www.donotcall.gov">donotcall.gov</a>: register every cell and home number. Calls to business lines are mostly exempt, so the script above matters more there.</li>
+   <li>Report repeat callers at <a href="https://www.donotcall.gov/report.html">donotcall.gov/report</a> and <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a>.</li>
+   <li>FCC complaint for robocalls and spoofed numbers: <a href="https://consumercomplaints.fcc.gov">consumercomplaints.fcc.gov</a>.</li></ul></div>
+ </div>
+</section>
+
+<section id="email">
+ <h2>Kill the lender email</h2>
+ <p>This Gmail filter catches the usual funding-offer wording and sends it straight to trash. Add your real bank and lenders below so they never get caught.</p>
+ <label for="safe">Never block these senders (domains or addresses, comma separated)</label>
+ <input type="text" id="safe" placeholder="mybank.com, accountant@example.com">
+ <pre id="query"></pre>
+ <button type="button" id="copyQ">Copy filter search</button>
+ <div class="cols">
+  <div class="card"><h3>Set it up in Gmail (computer)</h3><ol>
+   <li>Paste the text above into the Gmail search bar and press Enter. Check nothing real got caught.</li>
+   <li>Click the sliders icon at the right of the search bar, then Create filter.</li>
+   <li>Tick Delete it and Also apply filter to matching conversations, then Create filter.</li></ol></div>
+  <div class="card"><h3>Outlook / Microsoft 365</h3><ol>
+   <li>Settings, Mail, Rules, Add new rule.</li>
+   <li>Condition: Subject or body includes, and add the phrases in quotes from the filter one at a time.</li>
+   <li>Action: Delete. Add an exception for your bank's address.</li></ol></div>
+  <div class="card"><h3>Stop new ones at the source</h3><ul>
+   <li>Don't click "unsubscribe" in obvious spam from unknown senders; it confirms the address. Mark it as spam instead.</li>
+   <li>Use a separate address (a free Gmail or an alias) for loan applications, quote forms and state filings, so the main inbox never gets sold.</li></ul></div>
+ </div>
+</section>
+
+<section id="letter">
+ <h2>Removal and do-not-contact letter</h2>
+ <p>Fill this once. It builds a letter you can email to any lender, broker or data company that has your info. Nothing you type leaves this page.</p>
+ <div class="form2">
+  <div><label for="fName">Your full name</label><input type="text" id="fName"></div>
+  <div><label for="fBiz">Business name (if any)</label><input type="text" id="fBiz"></div>
+  <div><label for="fEmail">Email addresses to remove</label><input type="text" id="fEmail"></div>
+  <div><label for="fPhone">Phone numbers to remove</label><input type="text" id="fPhone"></div>
+  <div><label for="fAddr">Mailing address</label><input type="text" id="fAddr"></div>
+  <div><label for="fTo">Company you're sending it to</label><input type="text" id="fTo" placeholder="e.g. Fast Capital Funding LLC"></div>
+ </div>
+ <pre id="letterOut"></pre>
+ <button type="button" id="copyL">Copy letter</button>
+ <p class="note">Send it to the company's privacy or support address (usually in their privacy policy). Keep a copy with the date. California, Colorado, Virginia, Texas and many other states give a legal right to deletion; where that doesn't apply, the do-not-contact part still triggers their federal obligations.</p>
+</section>
+
+<section id="log">
+ <h2>Call log</h2>
+ <p>Every time a lender calls, log it and use the script. A company showing up twice after you asked to be removed is marked in red.</p>
+ <div class="form2">
+  <div><label for="lCo">Company name they gave</label><input type="text" id="lCo"></div>
+  <div><label for="lNum">Number that called</label><input type="tel" id="lNum"></div>
+  <div><label for="lLine">Line called</label><select id="lLine"><option>Cell</option><option>Business line</option><option>Home</option></select></div>
+ </div>
+ <p style="margin-top:12px"><button type="button" id="addLog">Log call and removal request</button></p>
+ <div style="overflow-x:auto"><table class="stack"><thead><tr><th>When</th><th>Company</th><th>Number</th><th>Line</th><th>Calls</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+ <p class="note">Saved in this browser only.</p>
+</section>
+
+<section id="why">
+ <h2>Why the lender calls never stop</h2>
+ <div class="cols">
+  <div class="card"><h3>UCC filings</h3><p>Any time you finance equipment, a truck or take a business loan, the lender files a public UCC-1 with the state. Cash-advance brokers buy those lists daily. They can't be removed, but they lapse after five years.</p></div>
+  <div class="card"><h3>State business records</h3><p>Your LLC or corporation filing lists a name and address, and annual reports often add a phone. Use a registered agent or a separate phone and email on public filings.</p></div>
+  <div class="card"><h3>"Compare lenders" forms</h3><p>Any quote or pre-qualify form on a loan marketplace sells your info to dozens of brokers at once. One form can mean years of calls. Apply directly with a bank instead.</p></div>
+  <div class="card"><h3>B2B lead databases</h3><p>ZoomInfo, Apollo, D&amp;B and similar build contact profiles from websites and filings and sell them to sales teams, lenders included. Their opt-outs are in the checklist.</p></div>
+ </div>
+</section>
+
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const groups=[
+ {t:"Start here: the biggest wins",d:"Credit-bureau mailing lists and the national registries.",items:[
+  ["optoutprescreen","OptOutPrescreen","Stops 'pre-approved' credit and loan offers sold by the credit bureaus. Online is 5 years; mail the form for permanent.","5 min","https://www.optoutprescreen.com"],
+  ["dnc","National Do Not Call Registry","Register every cell and home number.","2 min","https://www.donotcall.gov"],
+  ["dma","DMAchoice","Junk mail and catalog lists used by direct marketers.","5 min","https://www.dmachoice.org"]]},
+ {t:"Big data brokers",d:"The wholesalers that feed everyone else.",items:[
+  ["acxiom","Acxiom","One of the largest marketing data brokers.","5 min","https://isapps.acxiom.com/optout/optout.aspx"],
+  ["lexis","LexisNexis","Public-records data sold to businesses.","10 min","https://optout.lexisnexis.com/"],
+  ["epsilon","Epsilon","Marketing data broker; use the data request form.","5 min","https://legal.epsilon.com/dsr"]]},
+ {t:"Business lead lists",d:"Where loan brokers buy business owner contacts.",items:[
+  ["zoominfo","ZoomInfo","Largest B2B contact database.","5 min","https://www.zoominfo.com/privacy-center"],
+  ["apollo","Apollo.io","Sales contact database with direct phone numbers.","3 min","https://www.apollo.io/privacy-policy/remove"],
+  ["lusha","Lusha","Sells business cell phone numbers.","3 min","https://www.lusha.com/privacy-center/"],
+  ["rocketreach","RocketReach","Email and phone lookup tool.","3 min","https://rocketreach.co/claim-profile"],
+  ["signalhire","SignalHire","Contact finder used by sales teams.","3 min","https://www.signalhire.com/optout"],
+  ["datanyze","Datanyze","Contact finder owned by ZoomInfo.","3 min","https://www.datanyze.com/opt-out"]]},
+ {t:"People-search sites",d:"Public profiles with your phone, address and relatives.",items:[
+  ["spokeo","Spokeo","Search yourself, paste the profile link, confirm by email.","5 min","https://www.spokeo.com/optout"],
+  ["whitepages","Whitepages","Needs a phone verification call.","5 min","https://www.whitepages.com/suppression-requests"],
+  ["peopleconnect","PeopleConnect group","One opt-out covers Intelius, TruthFinder, Instant Checkmate, US Search and ZabaSearch.","10 min","https://suppression.peopleconnect.us/login"],
+  ["beenverified","BeenVerified","Also covers PeopleLooker and related sites.","5 min","https://www.beenverified.com/app/optout/search"],
+  ["radaris","Radaris","Needs a free account to claim, then hide.","10 min","https://radaris.com/control/privacy"],
+  ["fastpeople","FastPeopleSearch","","3 min","https://www.fastpeoplesearch.com/removal"],
+  ["truepeople","TruePeopleSearch","","3 min","https://www.truepeoplesearch.com/removal"],
+  ["peoplefinders","PeopleFinders","","5 min","https://www.peoplefinders.com/opt-out"],
+  ["thatsthem","ThatsThem","","3 min","https://thatsthem.com/optout"],
+  ["usphonebook","USPhoneBook","Reverse phone lookup.","3 min","https://www.usphonebook.com/opt-out"],
+  ["nuwber","Nuwber","","3 min","https://nuwber.com/removal/link"],
+  ["smartbg","SmartBackgroundChecks","","3 min","https://www.smartbackgroundchecks.com/optout"],
+  ["cyberbg","CyberBackgroundChecks","","3 min","https://www.cyberbackgroundchecks.com/removal"],
+  ["searchpeoplefree","SearchPeopleFree","","3 min","https://www.searchpeoplefree.com/opt-out"],
+  ["familytree","FamilyTreeNow","","3 min","https://www.familytreenow.com/optout"],
+  ["anywho","AnyWho","","3 min","https://www.anywho.com/optout"],
+  ["idcrawl","IDCrawl","","3 min","https://www.idcrawl.com/opt-out"]]}
+];
+const all=groups.flatMap(g=>g.items);
+const DAY=864e5,RECHECK=90;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem("js_"+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("js_"+k,JSON.stringify(v))}catch(e){}};
+let done=load("done",{}),calls=load("calls",[]),form=load("form",{});
+const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)};
+const copy=(txt,msg)=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(msg),()=>toast("Select the text and copy it manually"))};
+const fmt=ts=>new Date(ts).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+const isDue=id=>done[id]&&Date.now()-done[id]>RECHECK*DAY;
+
+function renderList(){
+ document.getElementById("listBody").innerHTML=groups.map(g=>{
+  const n=g.items.filter(i=>done[i[0]]&&!isDue(i[0])).length;
+  return `<div class="grp"><div><h2>${g.t}</h2><p>${g.d}</p></div><b>${n} of ${g.items.length}</b></div>`+g.items.map(([id,name,why,time,url])=>{
+   const d=done[id],due=isDue(id);
+   return `<div class="row"><input type="checkbox" id="c_${id}" data-id="${id}" ${d&&!due?"checked":""} aria-label="${esc(name)} done"><div><label for="c_${id}" style="margin:0;font-size:16px">${esc(name)}${d&&!due?'<span class="stamp">REMOVED</span>':""}</label>${why?`<div class="why">${esc(why)}</div>`:""}${due?`<div class="due">Re-check due: done ${fmt(d)}</div>`:d?`<div class="why">Done ${fmt(d)}, re-check ${fmt(d+RECHECK*DAY)}</div>`:""}</div><div class="meta">${time} &nbsp;<a href="${url}" target="_blank" rel="noopener">Open opt-out</a></div></div>`}).join("")}).join("");
+ const n=all.filter(i=>done[i[0]]&&!isDue(i[0])).length;
+ document.getElementById("pct").textContent=n;
+ document.getElementById("cnt").textContent=`of ${all.length} companies removed`;
+ document.getElementById("arc").style.strokeDashoffset=540.4*(1-n/all.length);
+ const next=all.filter(i=>!done[i[0]]||isDue(i[0])).slice(0,3);
+ document.getElementById("nextList").innerHTML=next.length?next.map(([id,name,why,time,url])=>`<li><a href="${url}" target="_blank" rel="noopener">${esc(name)}</a><small>${esc(why||"People-search listing")} (${time})</small></li>`).join(""):"<li>All done. Come back in 90 days for re-checks.</li>";
+}
+document.getElementById("listBody").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=Date.now();else delete done[id];save("done",done);renderList()});
+document.getElementById("reset").addEventListener("click",()=>{done={};save("done",done);renderList();toast("Checklist cleared")});
+
+const phrases=["merchant cash advance","working capital","business funding","funding offer","funding approved","get funded","pre-approved","preapproved","line of credit","revenue based","same day funding","SBA loan","capital offer","approved for up to","business loan","term sheet ready","funds available","equipment financing"];
+function renderQuery(){
+ const safe=document.getElementById("safe").value.split(",").map(s=>s.trim()).filter(Boolean);
+ document.getElementById("query").textContent="{"+phrases.map(p=>`"${p}"`).join(" ")+"}"+(safe.length?" -from:("+safe.join(" OR ")+")":"");
+ form.safe=document.getElementById("safe").value;save("form",form);
+}
+document.getElementById("safe").addEventListener("input",renderQuery);
+document.getElementById("copyQ").addEventListener("click",()=>copy(document.getElementById("query").textContent,"Filter copied"));
+
+const F=["fName","fBiz","fEmail","fPhone","fAddr","fTo"];
+function renderLetter(){
+ const v={};F.forEach(k=>{v[k]=document.getElementById(k).value.trim();form[k]=v[k]});save("form",form);
+ const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+ document.getElementById("letterOut").textContent=
+`${today}
+
+To: ${v.fTo||"Privacy / Compliance Department"}
+Subject: Delete my information and stop all contact
+
+To whom it may concern,
+
+I am requesting that you:
+
+1. Stop all calls, texts, emails and mail to me${v.fBiz?" and to "+v.fBiz:""}, and add the phone numbers and email addresses below to your internal do-not-call and do-not-email lists (47 CFR 64.1200(d); CAN-SPAM Act).
+2. Delete all personal information you hold about me, including any copies held by your affiliates, service providers and lead partners, under any state privacy law that applies.
+3. Stop selling or sharing my information, and tell me in writing who you obtained it from and who you have sold or shared it with.
+
+Name: ${v.fName||"________"}
+${v.fBiz?"Business: "+v.fBiz+"\n":""}Email: ${v.fEmail||"________"}
+Phone: ${v.fPhone||"________"}
+Address: ${v.fAddr||"________"}
+
+Use this information only to process this request. Please confirm completion in writing within 30 days. Any contact after this notice will be documented and reported to the FTC and FCC.
+
+${v.fName||""}`;
+}
+F.forEach(k=>{const el=document.getElementById(k);el.value=form[k]||"";el.addEventListener("input",renderLetter)});
+document.getElementById("copyL").addEventListener("click",()=>copy(document.getElementById("letterOut").textContent,"Letter copied"));
+
+function renderLog(){
+ const counts={};calls.forEach(c=>{const k=(c.co||c.num).toLowerCase();counts[k]=(counts[k]||0)+1});
+ document.getElementById("logBody").innerHTML=calls.length?calls.slice().reverse().map(c=>{const n=counts[(c.co||c.num).toLowerCase()];return `<tr><td data-l="When">${esc(new Date(c.t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</td><td data-l="Company">${esc(c.co||"Unknown")}</td><td data-l="Number">${esc(c.num||"")}</td><td data-l="Line">${esc(c.line)}</td><td data-l="Calls" class="${n>1?"rep":""}">${n}${n>1?" (called after removal request)":""}</td><td><button class="ghost" type="button" data-del="${c.t}">Delete</button></td></tr>`}).join(""):`<tr><td colspan="6">No calls logged yet.</td></tr>`;
+}
+document.getElementById("addLog").addEventListener("click",()=>{const co=document.getElementById("lCo").value.trim(),num=document.getElementById("lNum").value.trim();if(!co&&!num){toast("Add a company or number");return}calls.push({t:Date.now(),co,num,line:document.getElementById("lLine").value});save("calls",calls);document.getElementById("lCo").value="";document.getElementById("lNum").value="";renderLog();toast("Call logged")});
+document.getElementById("logBody").addEventListener("click",e=>{const t=e.target.dataset.del;if(!t)return;calls=calls.filter(c=>String(c.t)!==t);save("calls",calls);renderLog()});
+
+const tabs=["lists","calls","email","letter","log","why"];
+function route(){const h=location.hash.slice(1),cur=tabs.includes(h)?h:"lists";tabs.forEach(t=>document.getElementById(t).classList.toggle("on",t===cur));document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))}
+window.addEventListener("hashchange",route);
+
+document.getElementById("safe").value=form.safe||"";
+renderList();renderQuery();renderLetter();renderLog();route();
+}
+</script>
+</body>
+</html>

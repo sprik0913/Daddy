@@ -105,3 +105,7 @@ cp app/build/outputs/apk/release/app-release.apk ../dist/SprikHome.apk
 ```
 Needs JDK 17+ and the Android SDK (platform 34). A build signed with a different key than
 the one on the TV won't install over it; uninstall Sprik Home first (you'll lose favorites).
+
+## Junk Shield
+
+`junkshield/index.html` is a one-page tool for cutting lender and business-loan spam: an opt-out checklist for data brokers, people-search sites and B2B lead lists (with 90-day re-checks), phone scripts and call blocking steps, a Gmail filter that trashes funding-offer email, a removal and do-not-contact letter builder, and a call log that flags repeat callers. Progress is saved in the browser.
