@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ironbox Mail</title>
+<title>Ghost Mail</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -24,7 +24,7 @@ button{cursor:pointer;border:0;background:none}
 .app{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%}
 .top{display:flex;align-items:center;gap:14px;padding:12px max(16px,2vw);background:var(--panel);border-bottom:1px solid var(--line)}
 .logo{font:800 26px/1 "Saira Condensed",Impact,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex:none}
-.logo i{width:22px;height:22px;background:var(--hot);clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);display:block}
+.logo svg{width:28px;height:30px;flex:none;color:var(--hot)}
 .srch{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:0 6px 0 12px;height:48px;max-width:820px}
 .srch:focus-within{border-color:var(--hot)}
 .srch input{flex:1;border:0;background:none;font-size:16px;outline:none;height:100%}
@@ -86,6 +86,7 @@ h1{font:800 clamp(26px,3vw,38px)/1.05 "Saira Condensed",sans-serif;letter-spacin
 .brow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .brow .sp{flex:1}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;font-weight:500;z-index:9;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
 .toast button{color:var(--hot);font-weight:700}
 .banner{padding:8px max(16px,2vw);background:var(--hot);color:#fff;font-size:14px;font-weight:600}
 .banner button{color:#fff;text-decoration:underline;font-weight:700}
@@ -104,10 +105,10 @@ dialog h2{font:800 26px "Saira Condensed",sans-serif;margin:4px 4px 6px}
 <body>
 <div class="app" id="app">
   <header class="top">
-    <div class="logo"><i></i><span>IRONBOX</span></div>
+    <div class="logo"><svg viewBox="0 0 28 30" aria-hidden="true"><path fill="currentColor" d="M14 1C6.8 1 2 6.6 2 13.5V29l4-3 4 3 4-3 4 3 4-3 4 3V13.5C26 6.6 21.2 1 14 1Z"/><circle cx="9.5" cy="13" r="2.6" fill="#fff"/><circle cx="18.5" cy="13" r="2.6" fill="#fff"/></svg><span>GHOST MAIL</span></div>
     <form class="srch" id="sf">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Search like you talk: drawings from Jackson last week">
+      <input id="q" type="search" autocomplete="off" placeholder="Search like you talk: the invoice from Mike last week">
       <span class="kbd hide-s">/</span>
     </form>
     <button class="btn hot" id="newb" type="button">Write</button>
@@ -161,7 +162,7 @@ function errText(e){switch(e?.code){
  case"needs_reauth":return"Your Gmail connection expired. Reconnect Gmail in claude.ai Settings, Connectors.";
  case"server_not_connected":return"Gmail isn't connected. Add it in claude.ai Settings, Connectors.";
  case"selection_required":return"You have more than one Gmail connected. Pick one when Claude asks, then reload.";
- case"not_in_manifest":case"approval_required":return"Ironbox needs your OK to use Gmail.";
+ case"not_in_manifest":case"approval_required":return"Ghost Mail needs your OK to use Gmail.";
  case"blocked_by_policy":return"Your organization blocks this Gmail action.";
  case"server_unavailable":return"Gmail didn't answer. Try again in a moment.";
  default:return e?.message?"Gmail said: "+e.message:"Something went wrong talking to Gmail."}}
@@ -255,11 +256,11 @@ async function act(a){
  }catch(e){toast(errText(e))}}
 
 async function summarize(){const box=$("aisum");if(!box||!st.sample)return;box.innerHTML='<div class="ai"><b>The short version</b><span class="spin"></span></div>';const out=box.querySelector(".ai");
- try{const r=await st.sample(`Summarize this email thread for a busy fab shop owner. 2 to 4 short bullet lines with "•", plain words, include any dates, quantities, job numbers, money. Then one line starting "Next:" saying what (if anything) they need to do. No intro.\n\n${threadText()}`,{modelTier:"quick",onText:({text})=>{out.innerHTML="<b>The short version</b>";out.append(text)}});out.innerHTML="<b>The short version</b>";out.append(r.text)}
+ try{const r=await st.sample(`Summarize this email thread for a busy person. 2 to 4 short bullet lines with "•", plain words, include any dates, numbers, places, money. Then one line starting "Next:" saying what (if anything) they need to do. No intro.\n\n${threadText()}`,{modelTier:"quick",onText:({text})=>{out.innerHTML="<b>The short version</b>";out.append(text)}});out.innerHTML="<b>The short version</b>";out.append(r.text)}
  catch(e){out.textContent=e?.code==="not_granted"?"Claude isn't available here.":"Couldn't summarize right now."}}
 
 async function aiWrite(ta,ctx,kind){if(!st.sample)return;const note=ta.value.trim();const old=ta.value;ta.value="Writing…";ta.disabled=true;
- try{const sub=kind==="new"?$("csub").value:"";const r=await st.sample(`${kind==="reply"?"Write a reply to the last message in this email thread.":"Write a new email."} Sound like a straight-talking small business owner: friendly, short, no fluff, no corporate phrases. Plain text only, no subject line, no markdown. Sign off with just a first name if one is clear from the thread, otherwise no name.${sub?`\nSubject: ${sub}`:""}\nWhat they want to say: ${note||"(nothing given, write a sensible short reply)"}${ctx?`\n\nThread:\n${ctx}`:""}`,{onText:({text})=>{ta.value=text}});ta.value=r.text.trim()}
+ try{const sub=kind==="new"?$("csub").value:"";const r=await st.sample(`${kind==="reply"?"Write a reply to the last message in this email thread.":"Write a new email."} Sound like a real person: friendly, short, no fluff, no corporate phrases. Plain text only, no subject line, no markdown. Sign off with just a first name if one is clear from the thread, otherwise no name.${sub?`\nSubject: ${sub}`:""}\nWhat they want to say: ${note||"(nothing given, write a sensible short reply)"}${ctx?`\n\nThread:\n${ctx}`:""}`,{onText:({text})=>{ta.value=text}});ta.value=r.text.trim()}
  catch(e){ta.value=old;toast("Couldn't write that right now")}finally{ta.disabled=false;ta.focus()}}
 
 async function sendReply(draft){const body=$("rbody").value.trim();if(!body){$("rbody").focus();return}const ms=st.open?.messages||[];const last=ms[ms.length-1];if(!last)return;
@@ -285,7 +286,7 @@ $("cf").onsubmit=e=>{e.preventDefault();compose(false)};
 $("cdraft").onclick=()=>compose(true);
 
 /* ---------- chrome ---------- */
-$("rail").insertAdjacentHTML("beforeend",FOLDERS.map(f=>`<button class="fold" data-f="${f[0]}">${f[1]}</button>`).join("")+`<small>Search tip: type it how you'd say it. "Quote from Current Steel with a PDF" works.</small>`);
+$("rail").insertAdjacentHTML("beforeend",FOLDERS.map(f=>`<button class="fold" data-f="${f[0]}">${f[1]}</button>`).join("")+`<small>Search tip: type it how you'd say it. "pics mom sent in March" works.</small>`);
 const setFolder=f=>{st.folder=f;st.gq="";$("q").value="";try{localStorage.setItem("ib.folder",f)}catch(e){}load()};
 $("rail").addEventListener("click",e=>{const b=e.target.closest(".fold");if(b)setFolder(b.dataset.f)});
 $("qbar").addEventListener("click",e=>{const c=e.target.closest("[data-x]");if(c){st.chips.has(c.dataset.x)?st.chips.delete(c.dataset.x):st.chips.add(c.dataset.x);load()}const f=e.target.closest("[data-f]");if(f){const i=FOLDERS.findIndex(x=>x[0]===st.folder);setFolder(FOLDERS[(i+1)%FOLDERS.length][0]);f.textContent=FOLDERS.find(x=>x[0]===st.folder)[1]}});
@@ -304,18 +305,18 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,dial
 /* ---------- demo mode (only when Gmail can't be reached from this view) ---------- */
 const D=Date.now(),H=36e5;
 const DEMO=[
- ["t1","jackson@currentsteel.com","Jackson Reed","South Haven Yacht Club (Job 26.03) - IFA Material List","Attached is the IFA material list for the canopy steel. Let me know if the W8 sizes work or if you want to sub HSS.",2,["INBOX","UNREAD"],["26.03_IFA_Material_List.pdf"]],
- ["t2","dana@lakeshorebuilders.com","Dana Kuiper","Re: Stair stringers for Holland job","Can you get us pricing on the two exterior stairs by Friday? GC wants galvanized.",5,["INBOX","UNREAD","STARRED"],[]],
- ["t3","orders@metalsupplyco.com","Metal Supply Co","Order 44817 shipped","Your order of 40 pcs 2x2x1/4 angle and 12 sheets 3/16 plate ships tomorrow AM.",20,["INBOX"],[]],
- ["t4","mike@vdbconstruction.com","Mike Vanden Bosch","Shop drawings approved","Approved as noted. Watch the embed plate spacing on sheet S-3, otherwise good to go.",30,["INBOX"],["S-3_approved.pdf"]],
- ["t5","newsletter@toolbarn.com","Tool Barn","Black Friday is back: 30% off grinders","Deals on cutoff wheels, flap discs and more.",50,["INBOX","CATEGORY_PROMOTIONS"],[]],
- ["t6","lex@currentsteel.com","Lex Hoffman","Invoice 2291","Invoice for October fabrication attached. Net 30.",80,["INBOX"],["INV-2291.pdf"]]];
+ ["t1","sam@brightlabs.co","Sam Ortiz","Q1 kickoff deck, final version","Here is the final deck for Monday. Slide 7 has the new numbers, shout if anything looks off.",2,["INBOX","UNREAD"],["Q1_kickoff.pdf"]],
+ ["t2","maya.chen@gmail.com","Maya Chen","Re: Saturday BBQ","Count us in! We'll bring the burgers and a cooler. What time should we show up?",5,["INBOX","UNREAD","STARRED"],[]],
+ ["t3","orders@northpeakoutdoor.com","North Peak Outdoor","Your order has shipped","Good news: your trail jacket and headlamp are on the way. Arrives Thursday.",20,["INBOX"],[]],
+ ["t4","jordan@landlordpro.com","Jordan Blake","Lease renewal","Your renewal is attached. Same rate as last year, just sign page 3 and send it back.",30,["INBOX"],["Lease_2027.pdf"]],
+ ["t5","deals@gadgetvault.com","Gadget Vault","Black Friday is back: 40% off headphones","Our biggest sale of the year starts now.",50,["INBOX","CATEGORY_PROMOTIONS"],[]],
+ ["t6","billing@cloudhost.io","CloudHost Billing","Invoice for November","Your November invoice is ready. Total due: $24.00.",80,["INBOX"],["Invoice_Nov.pdf"]]];
 const demoT=DEMO.map(([id,from,name,subj,body,ago,labels,att])=>({id,from,name,subj,body,date:new Date(D-ago*H).toISOString(),labels:new Set(labels),att}));
 function demoCall(tool,inp){const find=()=>demoT.find(t=>t.id===inp.threadId);
  if(tool==="search_threads"){const q=(inp.query||"").toLowerCase();const words=q.split(/\s+/).filter(w=>w&&!w.includes(":")&&!w.startsWith("-")&&!/[{}()]/.test(w));
   const list=demoT.filter(t=>(!q.includes("in:inbox")||t.labels.has("INBOX"))&&(!q.includes("is:unread")||t.labels.has("UNREAD"))&&(!q.includes("is:starred")||t.labels.has("STARRED"))&&(!q.includes("has:attachment")||t.att.length)&&(!q.includes("-category:promotions")||!t.labels.has("CATEGORY_PROMOTIONS"))&&(!q.includes("in:trash")||t.labels.has("TRASH"))&&(q.includes("in:trash")||!t.labels.has("TRASH"))&&(!q.includes("in:sent"))&&words.every(w=>(t.subj+t.body+t.name+t.from).toLowerCase().includes(w)));
   return Promise.resolve({threads:list.map(t=>({id:t.id,messageCount:1,messages:[{sender:t.from,addressDisplayNames:[{displayName:t.name,emailAddress:t.from}],subject:t.subj,snippet:t.body.slice(0,90),date:t.date,labelIds:[...t.labels]}]}))})}
- if(tool==="get_thread"){const t=find();return Promise.resolve({id:t.id,messages:[{id:t.id+"m",sender:t.from,addressDisplayNames:[{displayName:t.name,emailAddress:t.from}],toRecipients:["you@yourshop.com"],subject:t.subj,snippet:t.body,plaintextBody:t.body+"\n\nThanks,\n"+t.name.split(" ")[0],date:t.date,labelIds:[...t.labels],attachments:t.att.map(f=>({filename:f}))}]})}
+ if(tool==="get_thread"){const t=find();return Promise.resolve({id:t.id,messages:[{id:t.id+"m",sender:t.from,addressDisplayNames:[{displayName:t.name,emailAddress:t.from}],toRecipients:["you@example.com"],subject:t.subj,snippet:t.body,plaintextBody:t.body+"\n\nThanks,\n"+t.name.split(" ")[0],date:t.date,labelIds:[...t.labels],attachments:t.att.map(f=>({filename:f}))}]})}
  const t=find();if(t){if(tool==="label_thread")inp.labelIds.forEach(l=>t.labels.add(l));if(tool==="unlabel_thread")inp.labelIds.forEach(l=>t.labels.delete(l));if(tool==="trash_thread")t.labels.add("TRASH");if(tool==="untrash_thread")t.labels.delete("TRASH")}
  return Promise.resolve({})}
 
@@ -328,11 +329,11 @@ $("list").innerHTML='<div class="empty"><span class="spin"></span><p>Connecting 
  const c=window.claude;
  const [m,s]=await Promise.all([c?.use?c.use("mcp").catch(()=>null):null,c?.use?c.use("sample").catch(()=>null):null]);
  st.sample=s;st.mcp=m;
- if(!m){demo("Open Ironbox inside Claude to see your real Gmail.");return load()}
+ if(!m){demo("Open Ghost Mail inside Claude to see your real Gmail.");return load()}
  try{const l=await m.listTools(G);const srv=l.servers?.find(x=>x.server===G);if(!srv||!srv.tools?.length){demo("Gmail isn't connected. Add it in claude.ai Settings, Connectors.");return load()}
   if(srv.authStatus==="needs_reauth"){demo("Your Gmail connection expired. Reconnect it in claude.ai Settings, Connectors.");return load()}}catch(e){}
  await load();
- if($("retry")&&!st.threads.length){const b=$("banner");b.hidden=false;b.innerHTML="";b.append("Ironbox needs your OK to read your Gmail. ");const k=document.createElement("button");k.textContent="Connect";k.onclick=()=>{b.hidden=true;load()};b.append(k)}
+ if($("retry")&&!st.threads.length){const b=$("banner");b.hidden=false;b.innerHTML="";b.append("Ghost Mail needs your OK to read your Gmail. ");const k=document.createElement("button");k.textContent="Connect";k.onclick=()=>{b.hidden=true;load()};b.append(k)}
 })();
 }
 </script>
