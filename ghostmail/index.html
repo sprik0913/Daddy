@@ -93,6 +93,24 @@ h1{font:700 clamp(26px,3vw,38px)/1.1 "Chakra Petch",sans-serif;letter-spacing:-.
 .brow .sp{flex:1}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;font-weight:500;z-index:9;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
+.sweep{grid-column:2/-1;overflow:auto;padding:0 max(16px,3vw) 40px}
+.sweep[hidden],.main.sweeping .list,.main.sweeping .read{display:none}
+.swhead{position:sticky;top:0;background:var(--bg);padding:18px 0 14px;border-bottom:1px solid var(--line);z-index:2}
+.swhead p{margin:4px 0 12px;color:var(--mute);max-width:70ch}
+.swstats{display:flex;flex-wrap:wrap;gap:22px;margin:6px 0 12px}
+.swstats div{font:700 34px/1 "Chakra Petch",sans-serif;color:var(--hot);text-shadow:var(--glow)}
+.swstats small{display:block;font:500 13px Manrope,sans-serif;color:var(--mute);text-shadow:none;margin-top:4px}
+.jrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.jrow.done{opacity:.45}
+.jrow .av{grid-row:auto}
+.jn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ja{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.jc{font:700 22px "Chakra Petch",sans-serif;text-align:right;white-space:nowrap}
+.jc small{font:500 12px Manrope,sans-serif;color:var(--mute);display:block}
+.jb{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
+.jb .btn{height:36px;font-size:14px;padding:0 12px}
+.jb .ok{color:#2bd576;font-weight:700;font-size:14px;align-self:center}
+.fold.sw{color:var(--hot2)}
 .toast button{color:var(--hot);font-weight:700}
 .banner{padding:8px max(16px,2vw);background:var(--hot);color:#fff;font-size:14px;font-weight:600}
 .banner button{color:#fff;text-decoration:underline;font-weight:700}
@@ -103,7 +121,7 @@ dialog{border:0;padding:0;background:transparent;width:min(640px,calc(100% - 24p
 dialog::backdrop{background:#000a}
 dialog .box{margin:0}
 dialog h2{font:800 26px "Chakra Petch",sans-serif;margin:4px 4px 6px}
-@media(max-width:1000px){.main{grid-template-columns:minmax(280px,380px) minmax(0,1fr)}.rail{display:none}.qbar .fsel{display:inline-flex}}
+@media(max-width:1000px){.sweep{grid-column:1/-1}.main{grid-template-columns:minmax(280px,380px) minmax(0,1fr)}.rail{display:none}.qbar .fsel{display:inline-flex}}
 @media(min-width:1001px){.qbar .fsel{display:none}}
 @media(max-width:700px){.acct span{display:none}.acct{padding:0 14px}.main{grid-template-columns:minmax(0,1fr)}.read{display:none}.app.reading .list{display:none}.app.reading .read{display:block}.tools .back{display:inline-flex}.logo span{display:none}.top .hide-s{display:none}.qtext{margin-left:0;width:100%}}
 </style>
@@ -129,6 +147,7 @@ dialog h2{font:800 26px "Chakra Petch",sans-serif;margin:4px 4px 6px}
       <button class="chip" data-x="is:starred">Starred</button>
       <button class="chip" data-x="newer_than:7d">This week</button>
       <button class="chip" data-x="-category:promotions -category:social">No junk</button>
+      <button class="chip fsel" data-sweep="1">Junk sweep</button>
       <span class="qtext" id="qtext"></span>
     </div>
   </div>
@@ -137,6 +156,7 @@ dialog h2{font:800 26px "Chakra Petch",sans-serif;margin:4px 4px 6px}
       <button class="btn hot" id="newb2" type="button">Write email</button>
     </nav>
     <section class="list" id="list" aria-label="Mail"></section>
+    <section class="sweep" id="sweep" hidden></section>
     <article class="read" id="read"><div class="empty"><h3>Pick a message</h3>Keys: <span class="kbd">j</span> <span class="kbd">k</span> move, <span class="kbd">e</span> archive, <span class="kbd">r</span> reply, <span class="kbd">s</span> star, <span class="kbd">#</span> trash</div></article>
   </div>
 </div>
@@ -300,8 +320,8 @@ $("cf").onsubmit=e=>{e.preventDefault();compose(false)};
 $("cdraft").onclick=()=>compose(true);
 
 /* ---------- chrome ---------- */
-$("rail").insertAdjacentHTML("beforeend",FOLDERS.map(f=>`<button class="fold" data-f="${f[0]}">${f[1]}</button>`).join("")+`<small>Search tip: type it how you'd say it. "pics mom sent in March" works.</small>`);
-const setFolder=f=>{st.folder=f;st.gq="";$("q").value="";try{localStorage.setItem("ib.folder",f)}catch(e){}load()};
+$("rail").insertAdjacentHTML("beforeend",FOLDERS.map(f=>`<button class="fold" data-f="${f[0]}">${f[1]}</button>`).join("")+`<button class="fold sw" data-sweep="1">Junk sweep</button><small>Search tip: type it how you'd say it. "pics mom sent in March" works.</small>`);
+const setFolder=f=>{closeSweep();st.folder=f;st.gq="";$("q").value="";try{localStorage.setItem("ib.folder",f)}catch(e){}load()};
 $("rail").addEventListener("click",e=>{const b=e.target.closest(".fold");if(b)setFolder(b.dataset.f)});
 $("qbar").addEventListener("click",e=>{const c=e.target.closest("[data-x]");if(c){st.chips.has(c.dataset.x)?st.chips.delete(c.dataset.x):st.chips.add(c.dataset.x);load()}const f=e.target.closest("[data-f]");if(f){const i=FOLDERS.findIndex(x=>x[0]===st.folder);setFolder(FOLDERS[(i+1)%FOLDERS.length][0]);f.textContent=FOLDERS.find(x=>x[0]===st.folder)[1]}});
 $("sf").onsubmit=e=>{e.preventDefault();$("q").blur();smart($("q").value)};
@@ -325,16 +345,82 @@ const DEMO=[
  ["t4","jordan@landlordpro.com","Jordan Blake","Lease renewal","Your renewal is attached. Same rate as last year, just sign page 3 and send it back.",30,["INBOX"],["Lease_2027.pdf"]],
  ["t5","deals@gadgetvault.com","Gadget Vault","Black Friday is back: 40% off headphones","Our biggest sale of the year starts now.",50,["INBOX","CATEGORY_PROMOTIONS"],[]],
  ["t6","billing@cloudhost.io","CloudHost Billing","Invoice for November","Your November invoice is ready. Total due: $24.00.",80,["INBOX"],["Invoice_Nov.pdf"]]];
-const demoT=DEMO.map(([id,from,name,subj,body,ago,labels,att])=>({id,from,name,subj,body,date:new Date(D-ago*H).toISOString(),labels:new Set(labels),att}));
+DEMO.push(["t7","news@shoeshack.com","Shoe Shack","Last chance: buy one get one","Ends tonight.",60,["INBOX","CATEGORY_PROMOTIONS"],[],"mailto:leave@shoeshack.com?subject=unsubscribe"],["t8","deals@gadgetvault.com","Gadget Vault","New arrivals","Fresh gear just dropped.",90,["INBOX","CATEGORY_PROMOTIONS"],[]]);
+DEMO[4][8]="https://example.com/unsubscribe";DEMO[7][8]="https://example.com/unsubscribe";
+const demoT=DEMO.map(([id,from,name,subj,body,ago,labels,att,unsub])=>({id,from,name,subj,body,unsub,date:new Date(D-ago*H).toISOString(),labels:new Set(labels),att}));
 function demoCall(tool,inp){const find=()=>demoT.find(t=>t.id===inp.threadId);
  if(tool==="search_threads"){const q=(inp.query||"").toLowerCase();const words=q.split(/\s+/).filter(w=>w&&!w.includes(":")&&!w.startsWith("-")&&!/[{}()]/.test(w));
-  const list=demoT.filter(t=>(!q.includes("in:inbox")||t.labels.has("INBOX"))&&(!q.includes("is:unread")||t.labels.has("UNREAD"))&&(!q.includes("is:starred")||t.labels.has("STARRED"))&&(!q.includes("has:attachment")||t.att.length)&&(!q.includes("-category:promotions")||!t.labels.has("CATEGORY_PROMOTIONS"))&&(!q.includes("in:trash")||t.labels.has("TRASH"))&&(q.includes("in:trash")||!t.labels.has("TRASH"))&&(!q.includes("in:sent"))&&words.every(w=>(t.subj+t.body+t.name+t.from).toLowerCase().includes(w)));
+  const list=demoT.filter(t=>(!q.includes("in:inbox")||t.labels.has("INBOX"))&&(!q.includes("is:unread")||t.labels.has("UNREAD"))&&(!q.includes("is:starred")||t.labels.has("STARRED"))&&(!q.includes("has:attachment")||t.att.length)&&(!q.includes("-category:promotions")||!t.labels.has("CATEGORY_PROMOTIONS"))&&(!/(^|\s)category:promotions/.test(q)||t.labels.has("CATEGORY_PROMOTIONS"))&&(!q.includes("from:")||q.includes("from:"+t.from))&&(!q.includes("in:trash")||t.labels.has("TRASH"))&&(q.includes("in:trash")||!t.labels.has("TRASH"))&&(!q.includes("in:sent"))&&words.every(w=>(t.subj+t.body+t.name+t.from).toLowerCase().includes(w)));
   return Promise.resolve({threads:list.map(t=>({id:t.id,messageCount:1,messages:[{sender:t.from,addressDisplayNames:[{displayName:t.name,emailAddress:t.from}],subject:t.subj,snippet:t.body.slice(0,90),date:t.date,labelIds:[...t.labels]}]}))})}
- if(tool==="get_thread"){const t=find();return Promise.resolve({id:t.id,messages:[{id:t.id+"m",sender:t.from,addressDisplayNames:[{displayName:t.name,emailAddress:t.from}],toRecipients:["you@example.com"],subject:t.subj,snippet:t.body,plaintextBody:t.body+"\n\nThanks,\n"+t.name.split(" ")[0],date:t.date,labelIds:[...t.labels],attachments:t.att.map(f=>({filename:f}))}]})}
+ if(tool==="get_thread"){const t=find();return Promise.resolve({id:t.id,messages:[{id:t.id+"m",sender:t.from,addressDisplayNames:[{displayName:t.name,emailAddress:t.from}],toRecipients:["you@example.com"],subject:t.subj,snippet:t.body,plaintextBody:t.body+"\n\nThanks,\n"+t.name.split(" ")[0],htmlBody:t.unsub?`<p>${t.body}</p><a href="${t.unsub}">Unsubscribe</a>`:"",date:t.date,labelIds:[...t.labels],attachments:t.att.map(f=>({filename:f}))}]})}
  const t=find();if(t){if(tool==="label_thread")inp.labelIds.forEach(l=>t.labels.add(l));if(tool==="unlabel_thread")inp.labelIds.forEach(l=>t.labels.delete(l));if(tool==="trash_thread")t.labels.add("TRASH");if(tool==="untrash_thread")t.labels.delete("TRASH")}
  return Promise.resolve({})}
 
 function demo(why){st.demo=true;const b=$("banner");b.hidden=false;b.textContent=why+" Showing sample mail so you can try it out."}
+
+/* ---------- junk sweep ---------- */
+const KEEP=(()=>{try{return new Set(JSON.parse(localStorage.getItem("gm.keep")||"[]"))}catch(e){return new Set()}})();
+const saveKeep=()=>{try{localStorage.setItem("gm.keep",JSON.stringify([...KEEP]))}catch(e){}};
+const sw={list:[],tok:0};
+function closeSweep(){document.querySelector(".main").classList.remove("sweeping");$("sweep").hidden=true;sw.tok++}
+document.addEventListener("click",e=>{if(e.target.closest("[data-sweep]"))openSweep()});
+async function openSweep(){
+ const tok=++sw.tok;document.querySelector(".main").classList.add("sweeping");$("app").classList.remove("reading");const S=$("sweep");S.hidden=false;
+ S.innerHTML='<div class="swhead"><h1>Junk sweep</h1><p><span class="spin"></span> Digging through your promo mail…</p></div>';
+ const by=new Map();let tok2=null,pages=0;
+ try{do{const p=await call("search_threads",{query:"category:promotions newer_than:1y",pageSize:50,view:"THREAD_VIEW_METADATA_ONLY",...(tok2?{pageToken:tok2}:{})});if(tok!==sw.tok)return;
+   for(const t of p.threads||[]){const m=(t.messages||[])[0];const a=String(m?.sender||"").toLowerCase();if(!a||KEEP.has(a))continue;const r=by.get(a)||{addr:a,name:nameOf(m),n:0,tid:t.id};r.n++;by.set(a,r)}
+   tok2=p.nextPageToken;pages++;S.querySelector("p").lastChild.textContent=` Digging through your promo mail… ${by.size} senders so far`}while(tok2&&pages<4)}
+ catch(e){S.innerHTML=`<div class="swhead"><h1>Junk sweep</h1><p>${esc(errText(e))}</p></div>`;return}
+ sw.list=[...by.values()].sort((a,b)=>b.n-a.n);drawSweep();
+ let i=0;const worker=async()=>{while(i<sw.list.length&&tok===sw.tok){const r=sw.list[i++];await findUnsub(r);if(tok===sw.tok)drawJ(r)}};
+ await Promise.all(Array.from({length:4},worker));if(tok===sw.tok)drawSweepHead()}
+
+async function findUnsub(r){if(r.how)return;r.how="looking";
+ try{const th=await call("get_thread",{threadId:r.tid,messageFormat:"FULL_CONTENT"});const m=(th.messages||[]).slice(-1)[0]||{};if(m.addressDisplayNames)r.name=nameOf(m);
+  const doc=new DOMParser().parseFromString(m.htmlBody||"","text/html");let best=null;
+  for(const a of doc.querySelectorAll("a[href]")){const h=a.getAttribute("href").trim(),t=(a.textContent+" "+h).toLowerCase();
+   if(/unsub|opt.?out|optout|remove me|email.?preferences|manage.{0,20}(email|subscription|preferences)/.test(t)){if(/^mailto:/i.test(h)&&!best)best=h;else if(/^https:\/\//i.test(h)){best=h;if(/unsub|opt.?out/.test(t))break}}}
+  if(!best){const mt=(m.plaintextBody||"").match(/https:\/\/\S*unsub\S*/i);if(mt)best=mt[0]}
+  if(best&&/^mailto:/i.test(best)){const u=new URL(best);r.how="mail";r.to=decodeURIComponent(u.pathname);r.subj=u.searchParams.get("subject")||"unsubscribe";r.body=u.searchParams.get("body")||"Please unsubscribe me."}
+  else if(best){r.how="link";r.url=best}else r.how="none"}catch(e){r.how="none"}}
+
+function drawSweepHead(){const L=sw.list,total=L.reduce((s,r)=>s+r.n,0),mails=L.filter(r=>r.how==="mail"&&!r.unsubbed).length,left=L.filter(r=>!r.trashed).length;
+ const H=$("sweep").querySelector(".swhead");if(!H)return;
+ H.innerHTML=`<h1>Junk sweep</h1><div class="swstats"><div>${L.length}<small>junk senders</small></div><div>${total}<small>promo emails, last year</small></div><div>${L.filter(r=>r.unsubbed).length}<small>unsubscribed</small></div></div>
+ <p>Hit <b>Unsubscribe</b> on each. Link ones open the sender's page (usually one more click there). Email ones get sent for you. <b>Trash all</b> moves everything from that sender to Trash (you can get it back for 30 days). <b>Keep</b> hides a sender you actually like.</p>
+ <div class="brow"><button class="btn hot" id="allmail" ${mails?"":"disabled"}>Send all email unsubscribes (${mails})</button><button class="btn" id="alltrash" ${left?"":"disabled"}>Trash everything from all ${left}</button></div>`;
+ $("allmail").onclick=async()=>{for(const r of sw.list)if(r.how==="mail"&&!r.unsubbed)await unsub(r)};
+ $("alltrash").onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){b.disabled=true;(async()=>{for(const r of sw.list)if(!r.trashed)await trashAll(r)})();return}b.dataset.arm=1;b.textContent=`Sure? Trash mail from ${left} senders`;b.classList.add("hot")}}
+
+function drawSweep(){const S=$("sweep");
+ if(!sw.list.length){S.innerHTML='<div class="swhead"><h1>Junk sweep</h1></div><div class="empty"><h3>Squeaky clean</h3>No promo senders found in the last year.</div>';return}
+ S.innerHTML='<div class="swhead"></div>'+sw.list.map((r,i)=>`<div class="jrow" data-j="${i}"></div>`).join("");
+ sw.list.forEach(drawJ);drawSweepHead()}
+
+function drawJ(r){const i=sw.list.indexOf(r),el=$("sweep").querySelector(`[data-j="${i}"]`);if(!el)return;
+ el.className="jrow"+(r.trashed?" done":"");
+ let u="";if(r.unsubbed)u='<span class="ok">Unsubscribed ✓</span>';
+ else if(r.how==="link")u=`<a class="btn hot" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" data-un>Unsubscribe ↗</a>`;
+ else if(r.how==="mail")u=`<button class="btn hot" data-u="mail">Unsubscribe (sends email)</button>`;
+ else if(r.how==="none")u='<span class="ja" style="align-self:center">No unsubscribe link found</span>';
+ else u='<span class="ja" style="align-self:center"><span class="spin"></span> finding link…</span>';
+ el.innerHTML=`<div class="av" style="background:${color(r.addr)}">${esc(initials(r.name))}</div><div><div class="jn">${esc(r.name)}</div><div class="ja">${esc(r.addr)}</div></div><div class="jc">${r.n}<small>emails</small></div>
+ <div class="jb">${u}${r.trashed?'<span class="ok">Trashed ✓</span>':`<button class="btn" data-u="trash">${r.busy?'<span class="spin"></span>':"Trash all"}</button>`}<button class="btn" data-u="keep">Keep</button></div>`}
+
+$("sweep").addEventListener("click",e=>{const row=e.target.closest("[data-j]");if(!row)return;const r=sw.list[+row.dataset.j];
+ if(e.target.closest("[data-un]")){setTimeout(()=>{r.unsubbed=true;drawJ(r);drawSweepHead()},400);return}
+ const b=e.target.closest("[data-u]");if(!b)return;const a=b.dataset.u;
+ if(a==="mail")unsub(r);if(a==="trash")trashAll(r);
+ if(a==="keep"){KEEP.add(r.addr);saveKeep();row.remove();sw.list[sw.list.indexOf(r)]={...r,trashed:true,n:0};drawSweepHead();toast("Kept "+r.name)}});
+
+async function unsub(r){if(r.unsubbed||r.how!=="mail")return;try{await call("send_message",{to:[r.to],subject:r.subj,body:r.body});r.unsubbed=true}catch(e){toast("Couldn't unsubscribe from "+r.name+". "+errText(e))}drawJ(r);drawSweepHead()}
+
+async function trashAll(r){if(r.trashed||r.busy)return;r.busy=true;drawJ(r);let n=0;
+ try{for(let pg=0;pg<6;pg++){const p=await call("search_threads",{query:"from:"+r.addr,pageSize:50,view:"THREAD_VIEW_IDS_ONLY"});const ids=(p.threads||[]).map(t=>t.id);if(!ids.length)break;
+   for(const id of ids){await call("trash_thread",{threadId:id});n++}if(st.demo)break}
+  r.trashed=true;toast(`Trashed ${n} from ${r.name}`)}catch(e){toast(`Stopped after ${n}. `+errText(e))}
+ r.busy=false;drawJ(r);drawSweepHead()}
 
 /* ---------- account ---------- */
 $("acct").onclick=()=>{$("acctfull").textContent=st.me||(st.demo?"sample mail (not connected)":"unknown");$("adlg").showModal()};
