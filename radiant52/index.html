@@ -293,10 +293,9 @@ body.on-landing .tool{border-color:rgba(255,255,255,.25)}
 .pl-text{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .pl-text .in{max-width:700px;margin:0 auto;padding:10px max(20px,env(safe-area-inset-left)) 30px}
 .pl-text h3{font-size:1rem;font-family:var(--sans);font-weight:700;color:var(--faint);margin:12px 0 16px}
-.pl-text p{font-family:var(--head);font-size:var(--pl-size,1.4rem);line-height:1.62;color:var(--faint);margin-bottom:.55em;transition:color .25s;cursor:pointer}
+.pl-text p{font-family:var(--head);font-size:var(--pl-size,1.4rem);line-height:1.62;color:var(--ink);margin-bottom:.55em}
 .pl-text p sup{font-family:var(--sans);font-size:.5em;font-weight:700;color:var(--faint);margin-right:.35em}
-.pl-text p.now{color:var(--ink)}
-.pl-text p.now sup{color:var(--rose)}
+.pl-end{display:flex;justify-content:center;margin:24px 0 10px}
 .pl-msg{font-family:var(--sans)!important;font-size:1.05rem!important;color:var(--muted)!important;cursor:default!important}
 .pl-msg a{color:var(--rose)}
 .pl-foot{border-top:1px solid var(--line);background:var(--paper);padding:14px max(18px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
@@ -305,7 +304,7 @@ body.on-landing .tool{border-color:rgba(255,255,255,.25)}
 .pl-ctl button svg{width:22px;height:22px}
 .pl-ctl #plPlay{width:76px;height:76px;background:var(--rose);border-color:var(--rose);color:#fff}
 .pl-ctl #plPlay svg{width:30px;height:30px}
-.pl-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin-top:14px}
+.pl-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px}
 .pl-opts .g{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .pl-opts .g button{min-width:48px;height:40px;padding:0 10px;font-weight:700;font-size:.92rem;color:var(--muted)}
 .pl-opts .g button[aria-pressed=true]{background:var(--wine);color:#fff}
@@ -398,7 +397,7 @@ body.on-landing .tool{border-color:rgba(255,255,255,.25)}
           <div class="bar"><span class="lbl">Your phone</span><i id="barPhone"></i><b id="phoneYear">1,095 hrs/yr</b></div>
           <div class="bar"><span class="lbl">Radiant52</span><i id="barF52" class="hot"></i><b>91 hrs/yr</b></div>
         </div>
-        <p class="ld-p small">About 15 minutes a day. That's <b id="pctPhone">8%</b> of your screen time. Listen while you fold laundry or drive to pickup, and it's even easier.</p>
+        <p class="ld-p small">About 15 minutes a day. That's <b id="pctPhone">8%</b> of your screen time. Less time than one scroll through your feed.</p>
       </div>
     </div>
   </div>
@@ -418,7 +417,7 @@ body.on-landing .tool{border-color:rgba(255,255,255,.25)}
     <div class="ld-wrap">
       <h2 class="ld-h">What it takes</h2>
       <div class="rules3"><div><b>15</b><span>minutes a day</span></div><div><b>364</b><span>readings</span></div><div><b>52</b><span>women of faith</span></div></div>
-      <p class="ld-p">Hard to sit and read? Every day has a Listen button that reads it to you, verse by verse. Put in one earbud and let the Word fill the kitchen.</p>
+      <p class="ld-p">Every reading opens right here on your phone, in the NLT, KJV or WEB, with big easy text. No app to download, no account.</p>
     </div>
   </div>
 
@@ -490,7 +489,7 @@ body.on-landing .tool{border-color:rgba(255,255,255,.25)}
       <div class="ref" id="tRef"></div>
       <div class="cat" id="tCat"></div>
       <div class="acts">
-        <button class="btn primary" type="button" id="tListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z"/></svg>Listen</button>
+        <button class="btn primary" type="button" id="tListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>Read</button>
         <button class="btn" type="button" id="tDone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg><span>Mark complete</span></button>
       </div>
       <div class="note" id="tNote"></div>
@@ -574,18 +573,11 @@ body.on-landing .tool{border-color:rgba(255,255,255,.25)}
   <div class="pl-chaps" id="plChaps"></div>
   <div class="pl-text" id="plText"><div class="in" id="plIn"></div></div>
   <div class="pl-foot">
-    <div class="pl-ctl">
-      <button type="button" id="plPrev" aria-label="Previous verse"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-      <button type="button" id="plPlay" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="plIcon" d="M7 4v16l13-8z"/></svg></button>
-      <button type="button" id="plNext" aria-label="Next verse"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-    </div>
     <div class="pl-opts">
-      <div class="g" role="group" aria-label="Speed"><button type="button" data-rate="0.85">0.85×</button><button type="button" data-rate="1">1×</button><button type="button" data-rate="1.2">1.2×</button></div>
-      <div class="g" role="group" aria-label="Text size"><button type="button" id="plSmaller" aria-label="Smaller text">A−</button><button type="button" id="plBigger" aria-label="Bigger text">A+</button></div>
+            <div class="g" role="group" aria-label="Text size"><button type="button" id="plSmaller" aria-label="Smaller text">A−</button><button type="button" id="plBigger" aria-label="Bigger text">A+</button></div>
       <div class="g" role="group" aria-label="Translation"><button type="button" data-tr="nlt">NLT</button><button type="button" data-tr="web">WEB</button><button type="button" data-tr="kjv">KJV</button></div>
-      <select id="plVoice" aria-label="Voice" hidden></select>
     </div>
-    <div class="pl-small">Want a human narrator? <a id="plNarr" href="https://www.bible.com/audio-bible/116/ROM.1.NLT" target="_blank" rel="noopener">Play this chapter in the Bible app</a></div>
+    <div class="pl-small">Prefer your Bible app? <a id="plNarr" href="https://www.bible.com/bible/116/ROM.1.NLT" target="_blank" rel="noopener">Open this chapter there</a></div>
     <div class="pl-copy" id="plCopy" hidden>Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.</div>
   </div>
 </div>

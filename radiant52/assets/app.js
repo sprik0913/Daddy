@@ -18,7 +18,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M4 12l5 5L20 6"/></svg>';
-const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+const PLAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
 const inPreview=/claude\.ai$|claudeusercontent|claude\.site/.test(location.hostname)||!location.protocol.startsWith('http');
 
 /* ---------- state ---------- */
@@ -46,7 +46,7 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);toas
 function rowHTML(n,isNow){const r=reading(n),on=done.has(n);
   return `<div class="row${isNow?' now':''}"><button type="button" class="check" data-done="${n}" aria-pressed="${on}" aria-label="Mark day ${n} complete">${CHECK}</button>
   <div><div class="d">${isNow?'Today · ':''}${fmt(dateFor(n),{weekday:'short',month:'short',day:'numeric'})} · Day ${n}</div><div class="r">${nice(r.ref)}</div><div class="c">${r.cat?r.cat+' · ':''}${moment(n).name}</div></div>
-  <button type="button" class="play" data-play="${n}" aria-label="Listen to day ${n}">${PLAY}</button></div>`}
+  <button type="button" class="play" data-play="${n}" aria-label="Read day ${n}">${PLAY}</button></div>`}
 
 /* ---------- TODAY ---------- */
 function renderToday(){
@@ -216,8 +216,7 @@ addEventListener('hashchange',show);renderAll();
 }
 show();
 
-/* ---------- PLAYER: read the passage aloud, verse by verse ---------- */
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- READER: the passage as text, chapter by chapter ---------- */
 function parse(ref){
   const out=[];let book=null;
   ref.split(',').map(x=>x.trim()).forEach(part=>{
@@ -230,10 +229,9 @@ function parse(ref){
   });
   return out;
 }
-const P={el:$('#player'),chaps:$('#plChaps'),inn:$('#plIn'),text:$('#plText'),play:$('#plPlay'),icon:$('#plIcon'),voice:$('#plVoice'),narr:$('#plNarr')};
-const synth=window.speechSynthesis;
-let day=0,chs=[],ci=0,verses=[],vi=0,playing=false,token=0,lock=null,lastFocus=null,usedTr='nlt';
-let tr=store.get('r52.tr')||'nlt',rate=+(store.get('r52.rate')||1),size=+(store.get('r52.size')||1.4);
+const P={el:$('#player'),chaps:$('#plChaps'),inn:$('#plIn'),text:$('#plText'),narr:$('#plNarr')};
+let day=0,chs=[],ci=0,token=0,lastFocus=null,usedTr='nlt';
+let tr=store.get('r52.tr')||'nlt',size=+(store.get('r52.size')||1.4);
 const cache={};
 P.el.style.setProperty('--pl-size',size+'rem');
 const label=c=>`${c.name} ${c.ch}${c.v1?`:${c.v1}–${c.v2}`:''}`;
@@ -265,53 +263,33 @@ async function fetchCh(c){
   if(!v){v=await localWEB(c);v.tr='web'}
   usedTr=v.tr;return cache[key]=v;
 }
-function marks(){$$('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rate===rate));$$('[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tr===tr))}
-function setIcon(){P.icon.setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');P.play.setAttribute('aria-label',playing?'Pause':'Play')}
-function loadVoices(){if(!synth)return;const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
-  const score=v=>(/premium|enhanced|natural|neural/i.test(v.name)?3:0)+(/samantha|ava|allison|susan|zira|jenny|aria|google us/i.test(v.name)?1:0)+(/en-US/i.test(v.lang)?.5:0);
-  const s=vs.slice().sort((a,b)=>score(b)-score(a));const saved=store.get('r52.voice');
-  P.voice.innerHTML=s.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/\s*\(.*\)/,''))}</option>`).join('');P.voice.value=saved&&vs.some(v=>v.name===saved)?saved:s[0].name;P.voice.hidden=false}
-if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
-P.voice.onchange=()=>{store.set('r52.voice',P.voice.value);if(playing){stop();speak()}};
-function renderChaps(){P.chaps.innerHTML=chs.map((c,i)=>`<button type="button" data-ci="${i}" class="${i===ci?'cur':''}">${label(c)}</button>`).join('');const c=chs[ci];P.narr.href=`https://www.bible.com/audio-bible/116/${c.usfm}.${c.ch}.NLT`}
-async function openCh(i,auto){
-  const my=++token;ci=i;vi=0;renderChaps();const c=chs[ci];
+function marks(){$$('[data-tr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tr===tr))}
+function renderChaps(){P.chaps.innerHTML=chs.map((c,i)=>`<button type="button" data-ci="${i}" class="${i===ci?'cur':''}">${label(c)}</button>`).join('');const c=chs[ci];P.narr.href=`https://www.bible.com/bible/116/${c.usfm}.${c.ch}.NLT`}
+async function openCh(i){
+  const my=++token;ci=i;renderChaps();const c=chs[ci];
   P.inn.innerHTML='<p class="pl-msg">Loading…</p>';
-  try{verses=await fetchCh(c)}catch(e){if(my!==token)return;playing=false;setIcon();verses=[];
-    P.inn.innerHTML=`<p class="pl-msg">Couldn't load ${label(c)}. Check your connection and press play to try again, or <a href="${P.narr.href}" target="_blank" rel="noopener">play it in the Bible app</a>.</p>`;return}
+  let verses;
+  try{verses=await fetchCh(c)}catch(e){if(my!==token)return;
+    P.inn.innerHTML=`<p class="pl-msg">Couldn't load ${label(c)}. Check your connection and try again, or <a href="${P.narr.href}" target="_blank" rel="noopener">open it in the Bible app</a>.</p>`;return}
   if(my!==token)return;
   $('#plCopy').hidden=usedTr!=='nlt';
-  P.inn.innerHTML=(tr!==usedTr?`<p class="pl-msg">${tr.toUpperCase()} couldn't be loaded here, so this is the World English Bible (WEB). The Bible app link below plays the NLT with a narrator.</p>`:'')+`<h3>${label(c)}</h3>`+verses.map((v,k)=>`<p data-vi="${k}"><sup>${v.n}</sup>${esc(v.t)}</p>`).join('');
-  P.text.scrollTop=0;hl();if(auto)speak(true);
+  const last=ci===chs.length-1,isDone=done.has(day);
+  const end=last?`<button class="btn primary" type="button" id="plFinish">${isDone?'Done today ✓':'Finished, mark complete'}</button>`:`<button class="btn primary" type="button" id="plNextCh">Next: ${label(chs[ci+1])}</button>`;
+  P.inn.innerHTML=(tr!==usedTr?`<p class="pl-msg">${tr.toUpperCase()} couldn't be loaded here, so this is the World English Bible (WEB).</p>`:'')+`<h3>${label(c)}</h3>`+verses.map(v=>`<p><sup>${v.n}</sup>${esc(v.t)}</p>`).join('')+`<div class="pl-end">${end}</div>`;
+  P.text.scrollTop=0;
+  const nx=$('#plNextCh');if(nx)nx.onclick=()=>openCh(ci+1);
+  const fi=$('#plFinish');if(fi)fi.onclick=()=>{setDone(day,true);toast('Beautiful. See you tomorrow.');closeP()};
 }
-function hl(){$$('#plIn p.now').forEach(p=>p.classList.remove('now'));const p=P.inn.querySelector(`p[data-vi="${vi}"]`);if(p){p.classList.add('now');p.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})}}
-function utter(text,end){const u=new SpeechSynthesisUtterance(text);u.rate=rate;u.lang='en-US';const v=synth.getVoices().find(v=>v.name===P.voice.value);if(v)u.voice=v;u.onend=end;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')end()};synth.speak(u)}
-function speak(announce){
-  if(!synth){toast("This browser can't read aloud. Use the Bible app link.");return}
-  if(!verses.length){openCh(ci,true);return}
-  playing=true;setIcon();wake(true);const my=token;
-  const go=()=>{if(!playing||my!==token)return;
-    if(vi>=verses.length){if(ci<chs.length-1)openCh(ci+1,true);else{playing=false;setIcon();wake(false);setDone(day,true);P.inn.insertAdjacentHTML('beforeend','<p class="pl-msg" style="color:var(--rose)!important;margin-top:1em">Finished. Marked complete. ✨</p>');P.text.scrollTop=P.text.scrollHeight}return}
-    hl();utter(verses[vi].t,()=>{if(!playing||my!==token)return;vi++;go()})};
-  if(announce){const c=chs[ci];utter(`${c.name}, chapter ${c.ch}.`,go)}else go();
-}
-function stop(){playing=false;token++;synth&&synth.cancel();setIcon();wake(false)}
-async function wake(on){try{if(on&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){lock.release();lock=null}}catch(e){}}
 function openPlayer(n){
   day=n;const r=reading(n);chs=parse(r.ref);if(!chs.length)return;lastFocus=document.activeElement;
   $('#plDay').textContent=`Day ${n}${r.cat?' · '+r.cat:''}`;$('#plRef').textContent=nice(r.ref);
-  marks();P.el.hidden=false;document.body.style.overflow='hidden';P.play.focus();stop();openCh(0,false);
+  marks();P.el.hidden=false;document.body.style.overflow='hidden';$('#plClose').focus();openCh(0);
 }
-function closeP(){stop();P.el.hidden=true;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
-P.play.onclick=()=>{if(playing){stop();return}if(synth){try{synth.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}}token++;speak(vi===0)};
-$('#plPrev').onclick=()=>{const w=playing;stop();if(vi>0)vi--;else if(ci>0){openCh(ci-1,false);return}hl();if(w)speak()};
-$('#plNext').onclick=()=>{const w=playing;stop();if(vi<verses.length-1){vi++;hl();if(w)speak()}else if(ci<chs.length-1)openCh(ci+1,w)};
+function closeP(){token++;P.el.hidden=true;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('#plClose').onclick=closeP;
 P.el.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
-P.chaps.onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;const w=playing;stop();openCh(+b.dataset.ci,w)};
-P.inn.onclick=e=>{const p=e.target.closest('p[data-vi]');if(!p)return;const w=playing;stop();vi=+p.dataset.vi;hl();if(w)speak()};
-$$('[data-rate]').forEach(b=>b.onclick=()=>{rate=+b.dataset.rate;store.set('r52.rate',rate);marks();if(playing){stop();speak()}});
-$$('[data-tr]').forEach(b=>b.onclick=()=>{tr=b.dataset.tr;store.set('r52.tr',tr);marks();const w=playing;stop();openCh(ci,w)});
-const sz=d=>{size=Math.max(1.1,Math.min(2.6,+(size+d).toFixed(2)));store.set('r52.size',size);P.el.style.setProperty('--pl-size',size+'rem');hl()};
+P.chaps.onclick=e=>{const b=e.target.closest('[data-ci]');if(b)openCh(+b.dataset.ci)};
+$$('[data-tr]').forEach(b=>b.onclick=()=>{tr=b.dataset.tr;store.set('r52.tr',tr);marks();openCh(ci)});
+const sz=d=>{size=Math.max(1.1,Math.min(2.6,+(size+d).toFixed(2)));store.set('r52.size',size);P.el.style.setProperty('--pl-size',size+'rem')};
 $('#plBigger').onclick=()=>sz(.15);$('#plSmaller').onclick=()=>sz(-.15);
 }
