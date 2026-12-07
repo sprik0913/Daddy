@@ -166,7 +166,7 @@ addEventListener('hashchange',show);renderAll();
   // petals drifting up through the dawn
   const c=$('#petals'),g=c.getContext('2d');let W,H,dpr,ps=[],on=false,raf=0;
   const reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLS=['255,176,198','255,208,138','240,138,166','255,226,234'];
+  const COLS=['242,207,126','255,240,200','168,201,182','230,183,101'];
   function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
   function spawn(init){return{x:Math.random()*W,y:init?Math.random()*H:H+20,vx:(Math.random()-.5)*.4,vy:-(Math.random()*.7+.35),r:Math.random()*5+3,rot:Math.random()*6.28,vr:(Math.random()-.5)*.03,ph:Math.random()*6.28,col:COLS[Math.random()*COLS.length|0],a:Math.random()*.5+.35}}
   function frame(){raf=requestAnimationFrame(frame);g.clearRect(0,0,W,H);
@@ -198,7 +198,7 @@ addEventListener('hashchange',show);renderAll();
   $('#lockIn').onclick=()=>{
     route=pickRoute;start=pickStart==='today'?iso(new Date()):iso(nextSunday());save();store.set('r52.joined','1');
     const bu=$('#burst');bu.classList.remove('go');void bu.offsetWidth;bu.classList.add('go');if(navigator.vibrate)navigator.vibrate(40);
-    setTimeout(()=>{close($('#acceptSheet'));renderAll(true);location.hash='today';toast(pickStart==='today'?'Day 1 starts now 🌸':'See you Sunday 🌸')},1200);
+    setTimeout(()=>{close($('#acceptSheet'));renderAll(true);location.hash='today';toast(pickStart==='today'?'Day 1 starts now ✨':'See you Sunday ✨')},1200);
   };
 
   const nm=$('#coName');nm.value=store.get('r52.name')||'';
@@ -291,7 +291,7 @@ function speak(announce){
   if(!verses.length){openCh(ci,true);return}
   playing=true;setIcon();wake(true);const my=token;
   const go=()=>{if(!playing||my!==token)return;
-    if(vi>=verses.length){if(ci<chs.length-1)openCh(ci+1,true);else{playing=false;setIcon();wake(false);setDone(day,true);P.inn.insertAdjacentHTML('beforeend','<p class="pl-msg" style="color:var(--rose)!important;margin-top:1em">Finished. Marked complete. 🌸</p>');P.text.scrollTop=P.text.scrollHeight}return}
+    if(vi>=verses.length){if(ci<chs.length-1)openCh(ci+1,true);else{playing=false;setIcon();wake(false);setDone(day,true);P.inn.insertAdjacentHTML('beforeend','<p class="pl-msg" style="color:var(--rose)!important;margin-top:1em">Finished. Marked complete. ✨</p>');P.text.scrollTop=P.text.scrollHeight}return}
     hl();utter(verses[vi].t,()=>{if(!playing||my!==token)return;vi++;go()})};
   if(announce){const c=chs[ci];utter(`${c.name}, chapter ${c.ch}.`,go)}else go();
 }
