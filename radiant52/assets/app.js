@@ -141,6 +141,12 @@ document.addEventListener('click',e=>{
   const fn=e.target.closest('[data-fnote]');if(fn){copy(FRIEND_NOTES[+fn.dataset.fnote],'Copied. Send it to her!');return}
 });
 
+
+/* ---------- colour theme ---------- */
+{const TC={mauve:'#1d1418',lavender:'#16121f',sunset:'#1c1220',berry:'#1a0a14',rosegold:'#121012',blush:'#fbf2ef',lilac:'#f6f2fb'};
+ const setPal=k=>{if(!TC[k])k='mauve';document.documentElement.dataset.pal=k;store.set('r52.pal',k);$$('[data-pal]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.pal===k));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[k]};
+ setPal(store.get('r52.pal')||'mauve');
+ document.addEventListener('click',e=>{const b=e.target.closest('button[data-pal]');if(b){setPal(b.dataset.pal);toast('Looks good on you')}});}
 /* ---------- large text ---------- */
 {const b=$('#bigBtn');const set=on=>{document.documentElement.classList.toggle('big',on);b.setAttribute('aria-pressed',on);store.set('r52.big',on?'1':'0')};set(store.get('r52.big')==='1');b.onclick=()=>set(!document.documentElement.classList.contains('big'))}
 

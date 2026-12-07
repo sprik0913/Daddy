@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radiant52</title>
 <meta name="description" content="Read the whole Bible in 52 weeks. One reading a day, made for women.">
-<meta name="theme-color" content="#0d1513">
+<meta name="theme-color" content="#1d1418">
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Roboto+Slab:wght@400;500&family=Fraunces:ital,opsz,wght@1,9..144,400&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<script>try{var p=localStorage.getItem("r52.pal");if(p)document.documentElement.dataset.pal=p}catch(e){}</script>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="logo" viewBox="0 0 48 48">
-      <circle cx="24" cy="24" r="23" fill="#1f3d3a"/>
+      <circle cx="24" cy="24" r="23" style="fill:var(--sage)"/>
       <g stroke="#ffd08a" stroke-width="2.2" stroke-linecap="round"><path d="M24 9v5M12.5 13.5l3.4 3.4M35.5 13.5l-3.4 3.4M8 25h5M35 25h5"/></g>
       <path d="M14 30a10 10 0 0 1 20 0z" fill="#ffd08a"/>
-      <path d="M6 32c6-3 11-3 18 0s12 3 18 0v6a19 19 0 0 1-36 0z" fill="#8fb5a0"/>
+      <path d="M6 32c6-3 11-3 18 0s12 3 18 0v6a19 19 0 0 1-36 0z" style="fill:var(--sage-2)"/>
     </symbol>
     <symbol id="bloom" viewBox="0 0 48 48">
       <g fill="#d9a441"><ellipse cx="24" cy="13" rx="7" ry="10"/><ellipse cx="24" cy="35" rx="7" ry="10"/><ellipse cx="13" cy="24" rx="10" ry="7"/><ellipse cx="35" cy="24" rx="10" ry="7"/></g>
@@ -58,9 +59,9 @@
     <svg class="ld-scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <radialGradient id="glow" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#fff3c9"/><stop offset=".35" stop-color="#ffd08a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9a85"/><stop offset="1" stop-color="#4d7a68"/></linearGradient>
-        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6657"/><stop offset="1" stop-color="#28483f"/></linearGradient>
-        <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a34"/><stop offset="1" stop-color="#0f1f1d"/></linearGradient>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--k0)"/><stop offset="1" style="stop-color:var(--k1)"/></linearGradient>
+        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--k2)"/><stop offset="1" style="stop-color:var(--k3)"/></linearGradient>
+        <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--k4)"/><stop offset="1" style="stop-color:var(--k5)"/></linearGradient>
       </defs>
       <ellipse cx="920" cy="300" rx="520" ry="300" fill="url(#glow)"/>
       <g stroke="#fff1c4" stroke-opacity=".35" stroke-width="3" stroke-linecap="round">
@@ -70,8 +71,8 @@
       <path d="M0 280C160 230 300 250 430 270S700 230 840 250 1080 220 1200 240V420H0z" fill="url(#h1)"/>
       <path d="M0 330C140 300 260 300 400 320S640 290 800 310 1060 300 1200 290V420H0z" fill="url(#h2)"/>
       <path d="M0 370C200 350 360 360 520 372S860 352 1200 362V420H0z" fill="url(#h3)"/>
-      <g transform="translate(150 300)"><path d="M0 70C4 40 2 20 -6 0" stroke="#0f1f1d" stroke-width="3" fill="none"/><use href="#bloom" x="-26" y="-22" width="40" height="40"/><use href="#bloom" x="8" y="18" width="26" height="26"/></g>
-      <g transform="translate(1040 310)"><path d="M0 60C-2 36 4 18 10 0" stroke="#0f1f1d" stroke-width="3" fill="none"/><use href="#bloom" x="-6" y="-22" width="34" height="34"/></g>
+      <g transform="translate(150 300)"><path d="M0 70C4 40 2 20 -6 0" style="stroke:var(--k5)" stroke-width="3" fill="none"/><use href="#bloom" x="-26" y="-22" width="40" height="40"/><use href="#bloom" x="8" y="18" width="26" height="26"/></g>
+      <g transform="translate(1040 310)"><path d="M0 60C-2 36 4 18 10 0" style="stroke:var(--k5)" stroke-width="3" fill="none"/><use href="#bloom" x="-6" y="-22" width="34" height="34"/></g>
     </svg>
     <div class="txt"><a class="ld-down" href="#" data-scroll="#ld-stat" aria-label="Scroll down">Why this, why now <span>↓</span></a></div>
   </div>
@@ -231,16 +232,16 @@
   <!-- SETUP -->
   <section class="page" data-page="join" hidden>
     <svg class="patch" viewBox="0 0 300 170" role="img" aria-label="Radiant52 patch">
-  <rect x="3" y="3" width="294" height="164" rx="22" fill="#2f4a42" stroke="#1a2a25" stroke-width="4"/>
-  <rect x="13" y="13" width="274" height="144" rx="15" fill="none" stroke="#d8b36c" stroke-width="2.4" stroke-dasharray="7 5"/>
-  <text x="150" y="50" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="16" letter-spacing="5" fill="#d8b36c">ROOTED IN THE WORD</text>
+  <rect x="3" y="3" width="294" height="164" rx="22" style="fill:var(--sage);stroke:var(--line-2)" stroke-width="4"/>
+  <rect x="13" y="13" width="274" height="144" rx="15" fill="none" style="stroke:var(--accent)" stroke-width="2.4" stroke-dasharray="7 5"/>
+  <text x="150" y="50" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="16" letter-spacing="5" style="fill:var(--accent)">ROOTED IN THE WORD</text>
   <use href="#bloom" x="22" y="76" width="24" height="24"/><use href="#bloom" x="254" y="76" width="24" height="24"/>
-  <text x="150" y="104" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="42" letter-spacing="2" fill="#eef0e8">RADIANT52</text>
-  <text x="150" y="138" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="16" letter-spacing="5" fill="#d8b36c">RADIANT IN HER HOME</text>
+  <text x="150" y="104" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="42" letter-spacing="2" style="fill:var(--text)">RADIANT52</text>
+  <text x="150" y="138" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="16" letter-spacing="5" style="fill:var(--accent)">RADIANT IN HER HOME</text>
 </svg>
     <div class="kicker">Setup</div>
     <h1>Make it <em>yours</em></h1>
-    <p class="lead">Four quick steps. No account needed. Everything is saved on this phone.</p>
+    <p class="lead">Five quick steps. No account needed. Everything is saved on this phone.</p>
     <div class="steps">
       <div class="step"><h3><span>1</span>Pick your start date</h3><p>Sundays work well. The mixed plan starts with the letters of the New Testament on Sunday.</p>
         <div class="field"><input type="date" id="jStart" aria-label="Start date"><button class="btn sm" type="button" id="jToday">Start today</button></div></div>
@@ -251,6 +252,8 @@
       <div class="step"><h3><span>4</span>Set a daily reminder</h3><p>Adds all 364 readings to your phone's calendar, each with the passage in the title.</p>
         <div class="field"><input type="time" id="jTime" value="06:00" aria-label="Reminder time"><button class="btn primary sm" type="button" id="jIcs">Get calendar file</button></div>
         <p id="jIcsNote" style="margin:10px 0 0;font-size:.9rem" hidden></p></div>
+      <div class="step"><h3><span>5</span>Pick your color</h3><p>Make it feel like yours. You can change it anytime.</p>
+        <div class="swatches"><button class="sw" type="button" data-pal="mauve" aria-pressed="false"><i></i>Mauve</button><button class="sw" type="button" data-pal="lavender" aria-pressed="false"><i></i>Lavender</button><button class="sw" type="button" data-pal="sunset" aria-pressed="false"><i></i>Sunset</button><button class="sw" type="button" data-pal="berry" aria-pressed="false"><i></i>Berry</button><button class="sw" type="button" data-pal="rosegold" aria-pressed="false"><i></i>Rose gold</button><button class="sw" type="button" data-pal="blush" aria-pressed="false"><i></i>Light blush</button><button class="sw" type="button" data-pal="lilac" aria-pressed="false"><i></i>Light lavender</button></div></div>
     </div>
     <div class="section">
       <div class="section-head"><h2>Bring a friend with you</h2></div>
