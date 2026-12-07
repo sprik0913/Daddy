@@ -1,6 +1,6 @@
 {
 const {PLANS,DAYS,M,THEME_FOR,NOTES,FRIEND_NOTES,BLESSINGS,WOMEN,VERSES}=window.R52;
-const SHARE_URL='https://claude.ai/artifact/G5YQfG7wHbRgGtSKjhXT3M';  // set to the public link once shared
+const SHARE_URL='https://claude.ai/artifact/G5YQfG7wHbRgGtSKjhXT3M';  // switch to the website address once it's live
 const CATS={sunday:"Letters",monday:"Law",tuesday:"History",wednesday:"Psalms",thursday:"Wisdom",friday:"Prophets",saturday:"Gospels & Acts"};
 const BOOKS={Gen:['Genesis','GEN'],Exo:['Exodus','EXO'],Lev:['Leviticus','LEV'],Num:['Numbers','NUM'],Deut:['Deuteronomy','DEU'],Joshua:['Joshua','JOS'],Judges:['Judges','JDG'],Ruth:['Ruth','RUT'],
  'I Sam':['1 Samuel','1SA'],'II Sam':['2 Samuel','2SA'],'I Kings':['1 Kings','1KI'],'II Kings':['2 Kings','2KI'],'I Chron':['1 Chronicles','1CH'],'II Chron':['2 Chronicles','2CH'],Ezra:['Ezra','EZR'],Neh:['Nehemiah','NEH'],Esther:['Esther','EST'],
