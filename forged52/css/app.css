@@ -995,3 +995,33 @@ body{letter-spacing:-.005em}
 .fx-go{position:relative;z-index:5;min-width:240px}
 .fx-launch{margin-top:18px}
 .fx-note{font-size:.95rem;line-height:1.5;color:rgba(255,255,255,.8);margin-bottom:22px;padding-left:12px;border-left:3px solid #FF7043;max-width:46ch}
+
+/* FORGE Track */
+.trk-next{display:grid;gap:4px;margin-top:20px;padding:22px;border-radius:28px;text-decoration:none;color:var(--text);background:radial-gradient(130% 90% at 0% 0%,rgba(var(--accent-rgb),.18),transparent 55%),var(--card)}
+.trk-nt{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(2rem,9vw,2.6rem);line-height:.95}
+.trk-ph{margin-top:30px}
+.trk-phh{display:flex;gap:14px;align-items:flex-start}
+.trk-pn{font-family:var(--font-display);font-weight:800;font-size:2.2rem;line-height:1;color:var(--accent);min-width:40px}
+.trk-ph.soon .trk-pn{color:var(--text-3)}
+.trk-ph.soon .h3{color:var(--text-2)}
+.trk-wk{margin:16px 0 0 54px}
+@media (max-width:420px){.trk-wk{margin-left:0}}
+.forge-step{display:flex;gap:14px;margin-top:28px}
+.fs-l{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-family:var(--font-display);font-weight:800;font-size:1.6rem}
+.fs-b{flex:1;min-width:0}
+.fs-b > p{color:var(--text-2);margin-top:6px;line-height:1.6}
+.fs-k{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text);padding-top:12px}
+.fs-pass{margin-top:10px;font-size:1.06rem;line-height:1.65}
+.fs-pass p{margin-top:6px}
+.fs-pass sup{font-size:.62em;font-weight:700;color:var(--text-3);margin-right:2px}
+.fs-q{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:1.3rem;line-height:1.1;color:var(--text)!important;margin:10px 0 12px}
+.fs-do{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:1.55rem;line-height:1.05;color:var(--text)!important}
+:root[data-theme="daylight"] .fs-l{background:#0A0A0A;color:#C5F83D}
+.trk-today{display:flex;align-items:center;gap:14px;margin-top:16px;padding:18px;border-radius:24px;background:var(--card);text-decoration:none;color:var(--text)}
+.trk-today .grow{flex:1;min-width:0;display:grid;gap:2px}
+.trk-today .mf-k{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.trk-today .mf-t{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:1.5rem;line-height:1}
+.trk-today > .lucide:last-child{color:var(--text-3)}
+.trk-today .fs-l .lucide{width:22px;height:22px;stroke-width:3}
+.trk-today.done{opacity:.85}
+.stage-hero{min-height:min(64vh,560px)}

@@ -1,0 +1,291 @@
+# FORGE Track, Phase 1: The Foundation (weeks 1-4). Draft awaiting pastoral review.
+# "## id | Title" then fields. focus/xrefs are USFM refs validated against the WEB by tools/build_track.py.
+# FORGE: Focus (the passage), Observe (context + explanation), Reflect (questions), Go deeper (teaching, Jesus, cross-references), Execute (mission + prayer).
+
+=== week | 1 | Who Is Jesus? | Everything in the Christian life rises or falls on who Jesus really is.
+
+## w1d1 | The Word Became Flesh
+focus: JHN.1.1-14
+observe: John writes to a world full of philosophies about "the Word" (logos), the reason behind the universe. He takes that idea and makes a shocking claim: the Word is a person, he is God, he made everything, and he moved into the neighborhood as a man. Verse 14 literally says he "pitched his tent" among us, echoing the tabernacle where God lived among Israel.
+teach: Jesus is fully God (verse 1) and fully man (verse 14). He did not stop being God when he became human. This is the foundation of the gospel: only God can save, and only a man can stand in our place.
+jesus: Genesis 1 begins "In the beginning, God created." John 1 begins the same way, telling us that the Creator stepped into his creation to rescue it.
+xrefs: GEN.1.1-3 ; COL.1.15-17 ; HEB.1.1-3 ; PHP.2.5-8
+reflect: Is Jesus a teacher you respect or God you worship? What is the difference in how you live? || Verse 12 says those who receive him become children of God. Have you received him, or only heard about him?
+execute: Read John 1:1-14 out loud this morning. Then tell one person today, in one sentence, who you believe Jesus is.
+pray: Jesus, you are the Word, God in the flesh. You made me and you came for me. I receive you today, not as a good idea but as my Lord and my God.
+
+## w1d2 | He Calls Ordinary Men
+focus: MRK.1.14-20
+observe: Jesus begins his public ministry in Galilee, a working-class region. His first followers are fishermen with businesses, boats and families. He does not recruit scholars or priests. He walks up to men at work and says, "Come after me."
+teach: The kingdom of God has arrived in Jesus, and the right response is to repent and believe (verse 15). Following Jesus is not adding him to your life; it is leaving your old direction to walk behind him.
+jesus: God has always called ordinary people: Abraham, Moses, David the shepherd. Jesus continues the pattern and builds his church on men like you.
+xrefs: 1CO.1.26-29 ; MAT.4.18-22 ; LUK.5.1-11
+reflect: What "nets" are hardest for you to leave: work, comfort, reputation, control? || Jesus said he would make them fishers of men. Who is one person God has put around you to reach?
+execute: Name one thing you will put down today to make room to follow Jesus (an app, a habit, an hour of time). Put it down.
+pray: Lord Jesus, you called fishermen and you are calling me. I do not want to follow you from a distance. Show me what to leave behind, and give me courage to come after you.
+
+## w1d3 | He Has Authority to Forgive
+focus: MRK.2.1-12
+observe: Four friends cannot get through the crowd, so they dig through a roof to lower their paralyzed friend to Jesus. Jesus first says, "Your sins are forgiven." The religious leaders are right that only God can forgive sins, which is exactly the point. Jesus heals the man to prove he has that authority.
+teach: Jesus' greatest gift is not fixing our circumstances but forgiving our sin. He claims the authority of God and backs it up.
+jesus: The "Son of Man" (verse 10) is a title from Daniel 7, a divine figure given everlasting authority. Jesus is telling them exactly who he is.
+xrefs: DAN.7.13-14 ; PSA.103.2-3 ; 1JN.1.9
+reflect: Do you come to Jesus mostly for help with your problems, or for forgiveness of your sin? || Who are the four friends in your life who would carry you to Jesus? Whose friend are you?
+execute: Bring one specific sin to Jesus today and receive his forgiveness. Then text one brother: "How can I pray for you this week?"
+pray: Jesus, you have authority to forgive. I bring you my sin, not my excuses. Thank you that I can walk out of here forgiven. Make me the kind of friend who carries others to you.
+
+## w1d4 | Lord of the Storm
+focus: MRK.4.35-41
+observe: Several of these men were professional fishermen who knew the Sea of Galilee, and they were terrified. Sudden storms come down from the surrounding hills. Jesus is asleep, and when he wakes, he speaks to the wind like a master to a dog: "Be still." The disciples end up more afraid of him than of the storm.
+teach: Jesus has power over creation because he is the Creator. Faith is not the absence of storms; it is trusting the One who is in the boat with you.
+jesus: Psalm 107 describes God calming the sea for sailors in trouble. The disciples ask, "Who is this?" and the Old Testament has already answered: only God commands the sea.
+xrefs: PSA.107.23-30 ; PSA.89.8-9 ; ISA.43.2
+reflect: What storm are you in right now? Do you believe Jesus cares (verse 38)? || Where are you acting like everything depends on you?
+execute: Write down the biggest storm you are facing. Pray over it, then do the next faithful thing in front of you without worrying past today.
+pray: Lord, you speak and the wind obeys. You are in my boat. I give you this storm by name. Calm my fear, and grow my faith so I fear you more than my circumstances.
+
+## w1d5 | Who Do You Say I Am?
+focus: MAT.16.13-20
+observe: Caesarea Philippi was a center of pagan worship, full of shrines to Greek gods and to Caesar. In that setting Jesus asks the most important question in history. People had opinions: a prophet, a great man. Peter answers, "You are the Christ, the Son of the living God."
+teach: Christianity is not built on Jesus as a moral teacher but on Jesus as the Messiah and Son of God. That confession, revealed by the Father, is the rock the church stands on.
+jesus: "Christ" means Messiah, the anointed King God promised to David, the one the whole Old Testament had been waiting for.
+xrefs: 2SA.7.12-16 ; JHN.20.30-31 ; ROM.10.9-10
+reflect: If someone asked you today, "Who is Jesus to you?", what would you honestly say? || What competing "gods" in your world (money, success, comfort) ask for your allegiance?
+execute: Write your answer to Jesus' question in one sentence and keep it where you will see it today.
+pray: Jesus, you are the Christ, the Son of the living God. Not a prophet, not just a good man. My King. Build your church in me and through me.
+
+## w1d6 | The Cross
+focus: MRK.15.33-39
+observe: Darkness covers the land at noon. Jesus cries out the opening words of Psalm 22, "My God, my God, why have you forsaken me?" The temple curtain that separated people from God's presence is torn from top to bottom, from God's side. A hardened Roman soldier who has seen many men die says, "Truly this man was the Son of God."
+teach: On the cross Jesus took the full weight of our sin and its judgment, so we could be brought near to God. The torn curtain means the way to God is open through him.
+jesus: Psalm 22 and Isaiah 53 described this death centuries before it happened: pierced, mocked, and suffering for the sins of others.
+xrefs: PSA.22.1 ; ISA.53.4-6 ; HEB.10.19-22 ; 2CO.5.21
+reflect: What does it tell you about your sin that it took the cross to deal with it? || What does it tell you about God's love?
+execute: Take five minutes in silence today to think about the cross. Then thank Jesus specifically for what he carried for you.
+pray: Jesus, you were forsaken so I could be welcomed. You took what I deserved. Thank you. I will not treat your cross lightly. Let it make me humble and grateful today.
+
+## w1d7 | He Is Risen
+focus: 1CO.15.1-8
+observe: Paul writes about 20 years after the resurrection and passes on an early statement of faith that he received. He lists eyewitnesses: Peter, the Twelve, more than five hundred people at once (most still alive and able to be questioned), James and finally Paul himself.
+teach: The resurrection is the center of the gospel. Christ died for our sins, was buried and was raised. If he did not rise, our faith is worthless (verse 17); because he did, sin and death are defeated.
+jesus: Jesus predicted his death and resurrection repeatedly. The empty tomb is God's public verdict that Jesus' sacrifice was accepted and that he is who he said he was.
+xrefs: 1CO.15.17-20 ; MRK.8.31 ; ROM.4.25 ; ACT.2.32
+reflect: How would you live differently this week if you fully believed Jesus is alive right now? || What fear loses its grip when you remember that death has been defeated?
+execute: Write out 1 Corinthians 15:3-4 and memorize it this week. It is the gospel in two verses.
+pray: Risen Lord, you are alive. Death could not hold you, and it will not hold me. Let your resurrection power show up in how I live, love and lead today.
+
+=== week | 2 | The Gospel | Grace is not God lowering the standard; it is Jesus meeting it for us.
+
+## w2d1 | All Have Sinned
+focus: ROM.3.9-20
+observe: Paul has shown that both pagans (chapter 1) and religious Jews (chapter 2) stand guilty before God. Now he strings together Old Testament quotes to make the verdict universal: no one is righteous, not one. The law cannot save us; it shows us our need.
+teach: Sin is not just bad behavior; it is a heart turned away from God. Every person, including the most moral, needs rescue. The bad news must sink in before the good news makes sense.
+jesus: The law was like an X-ray: it showed the break but could not heal it. That points us to Jesus, the only one who kept it perfectly.
+xrefs: PSA.14.1-3 ; ISA.64.6 ; GAL.3.24
+reflect: Do you secretly think you are "pretty good" compared to other men? || Where has comparison kept you from seeing your own need for grace?
+execute: Ask God to search your heart today (Psalm 139:23-24). Write down one area he shows you, without excuses.
+pray: God, I am not a good man who needs a little help. I am a sinner who needs a Savior. Thank you for showing me the truth so I can run to your grace.
+
+## w2d2 | Righteousness From God
+focus: ROM.3.21-26
+observe: "But now" (verse 21) is the turning point of Romans. After the verdict of guilt, Paul announces a righteousness that comes from God as a gift, through faith in Jesus. Three images stack up: justified (a courtroom), redemption (a slave market) and propitiation (a sacrifice that removes God's wrath).
+teach: God is both just and the one who justifies (verse 26). He does not ignore sin; he punished it fully in Jesus, so he can declare guilty people righteous without compromising his justice.
+jesus: The sacrifices of the Old Testament pointed forward to the cross, where the true sacrifice was made once for all.
+xrefs: LEV.16.15-16 ; HEB.9.11-14 ; 2CO.5.21 ; ISA.53.11
+reflect: Are you trying to earn God's approval or receiving it as a gift? || How does it change your day to know you are fully accepted in Christ?
+execute: Every time you feel the urge to prove yourself today, stop and say: "I am justified by faith in Jesus."
+pray: Father, thank you that you did not lower your standard; Jesus met it for me. I receive your righteousness as a gift. Free me from trying to earn what you have already given.
+
+## w2d3 | Saved by Grace
+focus: EPH.2.1-10
+observe: Paul describes our condition without Christ: dead, enslaved to the world, the devil and our own desires, under wrath. Then come two of the best words in the Bible: "But God" (verse 4). Out of rich mercy and great love, God made us alive with Christ.
+teach: Salvation is entirely by grace, received through faith, and not from our works, so no one can boast. But we are saved for good works, which God prepared in advance for us to walk in.
+jesus: In Christ, we are raised and seated with him (verse 6). Our identity is tied to his victory.
+xrefs: ROM.6.23 ; TIT.3.4-7 ; JAS.2.17-18
+reflect: Do you treat good works as the root of your salvation or the fruit of it? || What good works might God have prepared for you this week?
+execute: Do one good work today in secret, as a response to grace, not to earn anything.
+pray: God, I was dead and you made me alive. Not because of me, but because of your mercy. Thank you. Lead me into the good works you prepared for me today.
+
+## w2d4 | The Father Runs
+focus: LUK.15.11-24
+observe: In that culture, asking for your inheritance early was like wishing your father dead. The son wastes everything and ends up feeding pigs, the lowest job imaginable for a Jewish man. He rehearses a speech to come back as a hired hand. But the father sees him far off and runs, which no dignified older man would do, and restores him as a son before he can finish his speech.
+teach: God's grace is not reluctant. Repentance is coming home, and the Father meets repentant sinners with joy, not probation.
+jesus: Jesus told this story to religious leaders who complained that he ate with sinners (verse 2). He is showing them the heart of God, and his own mission.
+xrefs: LUK.15.1-7 ; ISA.55.6-7 ; 1JN.3.1
+reflect: Do you picture God running toward you or waiting with crossed arms? || Is there an area where you have been staying in the far country?
+execute: Come home to God in prayer about one specific area today. Then show undeserved kindness to someone who has wronged you.
+pray: Father, I have wandered. Thank you that you run to meet me. I am coming home. Clothe me with your grace and let me celebrate your love instead of living like a hired hand.
+
+## w2d5 | A Clean Heart
+focus: PSA.51.1-12
+observe: David wrote this after the prophet Nathan confronted him about his adultery with Bathsheba and the murder of her husband. A powerful king who had covered up his sin now drops every excuse. He appeals only to God's mercy and steadfast love.
+teach: True repentance owns sin fully ("against you, you only, have I sinned"), trusts God's mercy completely, and asks for a new heart, not just a clean record.
+jesus: David asks to be purged with hyssop, the plant used to apply sacrificial blood. Jesus' blood is what truly cleanses us.
+xrefs: 2SA.12.1-13 ; 1JN.1.8-9 ; EZK.36.25-27 ; 2CO.7.10
+reflect: Is there sin you have been covering instead of confessing? || What is the difference between being sorry you got caught and true repentance?
+execute: Pray Psalm 51:10-12 slowly. If you need to confess something to someone you hurt, do it today.
+pray: Create in me a clean heart, O God, and renew a right spirit within me. Do not cast me away. Restore to me the joy of your salvation.
+
+## w2d6 | Peace With God
+focus: ROM.5.1-11
+observe: Paul spells out what justification gives us: peace with God (not just a peaceful feeling, but the war being over), access into grace, and hope. Even suffering becomes a tool God uses to build endurance, character and hope.
+teach: God's love for us was proven while we were still weak, sinners and enemies (verses 6-10). If he loved us at our worst, we can trust him now.
+jesus: We are reconciled through the death of his Son and saved by his life (verse 10). Jesus did not only pay our debt; he lives to keep us.
+xrefs: COL.1.19-22 ; HEB.7.25 ; JAS.1.2-4
+reflect: Do you live like the war with God is over? || How is God using a current hardship to build endurance and character in you?
+execute: Thank God today for one hard thing he is using to shape you.
+pray: Father, I have peace with you through Jesus. The war is over. Let that peace steady me in every pressure today, and use my suffering to make me more like your Son.
+
+## w2d7 | No Condemnation
+focus: ROM.8.1-11
+observe: Romans 7 ends with Paul's honest struggle against sin. Romans 8 opens with freedom: no condemnation for those in Christ Jesus. The Spirit of God now lives in believers, giving life and power the law could never give.
+teach: Condemnation and conviction are different. Condemnation says "you are guilty and rejected"; it is gone for those in Christ. Conviction is the Spirit lovingly pointing out sin so we can turn and grow.
+jesus: God did what the law could not do by sending his own Son in the likeness of sinful flesh (verse 3), to condemn sin itself.
+xrefs: JHN.3.17-18 ; JHN.16.8 ; GAL.5.16-17
+reflect: Which voice do you hear more often: condemnation or conviction? || What would change if you believed there is no condemnation for you?
+execute: When shame shows up today, answer it out loud: "There is no condemnation for me in Christ Jesus." Then take the next right step.
+pray: Thank you, God, that there is no condemnation for me in Christ. Fill me with your Spirit so I walk by him and not by my flesh. Silence the accuser with the truth.
+
+=== week | 3 | Your New Identity | What you believe about who you are will drive everything you do.
+
+## w3d1 | A New Creation
+focus: 2CO.5.14-21
+observe: Paul explains what drives his life: Christ's love compels him. Because Jesus died for all, those who live should no longer live for themselves. In Christ a man is a new creation; the old has gone. He now carries a job title: ambassador.
+teach: Your identity is not your past, your failures or your reputation. If you are in Christ, you are new, and God makes his appeal to the world through you.
+jesus: The great exchange (verse 21): Jesus, who had no sin, was made sin for us, so we might become the righteousness of God in him.
+xrefs: GAL.6.14-15 ; EPH.2.10 ; ISA.43.18-19
+reflect: What label from your past do you still wear? || What would it look like to act as Christ's ambassador at work today?
+execute: Write the label you have carried and cross it out. Under it write "a new creation in Christ."
+pray: Lord, the old has gone and the new has come. I refuse to live under my old name. Make me an ambassador of your reconciliation today.
+
+## w3d2 | Sons, Not Slaves
+focus: ROM.8.12-17
+observe: In Roman law, adoption gave a son full rights, a new name and a full share of the inheritance, and erased his old debts. Paul uses that picture: the Spirit makes us sons who cry "Abba! Father!", an intimate word a child uses.
+teach: Christianity is not a slave serving a master out of fear, but a son walking with a Father he loves and trusts. The Spirit confirms that we belong to God.
+jesus: We are co-heirs with Christ (verse 17). Everything that belongs to the Son, we share in him, including suffering now and glory later.
+xrefs: GAL.4.4-7 ; JHN.1.12 ; 1JN.3.1-2
+reflect: Do you relate to God more like a slave or a son? || How did your earthly father shape how you see God?
+execute: Begin your prayers today with "Father" and talk to him as a son, honestly.
+pray: Abba, Father. I am not a slave to fear. I am your son. Thank you for adopting me and making me an heir with Christ. Teach me to live like I belong to you.
+
+## w3d3 | Christ Lives in Me
+focus: GAL.2.16-21
+observe: Paul confronts the idea that we are made right with God by following religious rules. We are justified by faith in Christ. Then he writes one of the deepest sentences in the Bible: "I have been crucified with Christ, and it is no longer I who live, but Christ lives in me."
+teach: The Christian life is not self-improvement. The old self died with Christ, and Christ now lives in us. We live by faith in the Son of God, who loved us and gave himself for us.
+jesus: Notice how personal it is: "who loved me and gave himself up for me." Jesus did not die for a crowd in general; he died for you.
+xrefs: ROM.6.6-11 ; COL.3.3-4 ; PHP.3.8-9
+reflect: Where are you trying to live the Christian life in your own strength? || How does it feel to read "who loved me and gave himself for me" about yourself?
+execute: Read verse 20 out loud with your own name in it. Then face your hardest task today depending on Christ, not just effort.
+pray: Jesus, I was crucified with you. My old self is dead. Live your life through me today. Thank you for loving me and giving yourself for me.
+
+## w3d4 | Chosen
+focus: 1PE.2.4-10
+observe: Peter writes to Christians scattered and mistreated for their faith. He tells them who they are using titles once given to Israel: chosen race, royal priesthood, holy nation, God's own people. They were nobodies; now they belong to God.
+teach: Your worth is not set by how the world treats you. God has chosen you, built you into his house, and given you a purpose: to proclaim his excellencies.
+jesus: Jesus is the living stone rejected by men but chosen by God, the cornerstone (verses 4-7). Our identity is built on his.
+xrefs: EXO.19.5-6 ; PSA.118.22 ; EPH.2.19-22
+reflect: Where do you feel rejected or overlooked? How does being chosen by God speak to that? || As a "priest," how can you bring people to God this week?
+execute: Pray for three people by name today, as a priest standing between them and God.
+pray: Father, I am chosen, part of a royal priesthood, your own. Build me into your house. Let my life point people to your goodness.
+
+## w3d5 | Put Off, Put On
+focus: EPH.4.17-24
+observe: Paul contrasts the old way of life, darkened, hardened and given to impurity, with the new life learned in Christ. The command is to put off the old self like dirty clothes, be renewed in the spirit of your mind, and put on the new self.
+teach: Change has three parts: put off the old (stop), renew the mind (truth), and put on the new (start). Simply stopping a sin leaves a vacuum; you must also put on righteousness.
+jesus: The new self is "created after the likeness of God" (verse 24), the likeness we see perfectly in Jesus.
+xrefs: ROM.12.2 ; COL.3.9-10 ; 2CO.10.5
+reflect: What is one "old clothes" habit you need to put off? || What specific new habit will you put on in its place?
+execute: Pick one habit. Write the put-off, the truth that renews your mind, and the put-on. Start today.
+pray: Lord, I put off the old man and put on the new. Renew my mind with your truth. Make me like Jesus, in true righteousness and holiness.
+
+## w3d6 | Set Your Mind Above
+focus: COL.3.1-11
+observe: Paul tells the Colossians that because they have been raised with Christ, their real life is now hidden with Christ in God. So they must seek things above and put to death what is earthly: sexual immorality, greed, anger, slander, lying.
+teach: Holiness flows from identity. We do not put sin to death to become God's people; we do it because we already are, and sin no longer fits who we are.
+jesus: "When Christ who is your life appears, then you also will appear with him in glory" (verse 4). Our future is secure in him.
+xrefs: ROM.8.13 ; PHP.3.20-21 ; 1JN.3.2-3
+reflect: What earthly thing has the strongest pull on your mind? || What does "seeking things above" look like in a normal workday?
+execute: Kill one thing today: delete the app, cancel the subscription, end the conversation, throw it out.
+pray: Christ, you are my life. Set my mind on things above. Give me the courage to put to death what does not fit who I am in you.
+
+## w3d7 | Fully Known
+focus: PSA.139.1-14
+observe: David marvels that God knows him completely: when he sits and stands, his thoughts before he thinks them, his words before he speaks. There is nowhere to hide from God, and David finds that comforting, not frightening. God formed him in his mother's womb.
+teach: You are fully known and fully loved. God is not surprised by your weaknesses and he designed you on purpose.
+jesus: In Jesus, the God who knows us completely came to be with us and to save us. We are known not as data but as dearly loved sons.
+xrefs: JER.1.5 ; MAT.10.29-31 ; HEB.4.13-16
+reflect: What part of yourself do you try to hide from God? || How does being fully known and still loved change the way you pray?
+execute: Tell God one thing today you have never said to him out loud.
+pray: Lord, you have searched me and you know me. Nothing is hidden from you, and you still love me. I am fearfully and wonderfully made. Lead me in the way everlasting.
+
+=== week | 4 | Following Jesus | Jesus does not want admirers. He wants disciples.
+
+## w4d1 | Count the Cost
+focus: LUK.14.25-33
+observe: Great crowds are following Jesus, and he turns around and thins them out. "Hate" father and mother (verse 26) is a Hebrew way of saying "love less by comparison." He gives two pictures: a builder who must count the cost of a tower and a king who must count the cost of a war.
+teach: Following Jesus costs everything, and it is worth everything. Jesus is not looking for casual fans; he is looking for disciples who put him first.
+jesus: Jesus counted the cost himself. He set his face toward Jerusalem knowing it meant the cross (Luke 9:51).
+xrefs: MAT.13.44-46 ; PHP.3.7-8 ; LUK.9.57-62
+reflect: What would following Jesus cost you right now? || What are you holding back?
+execute: Write down what you are afraid following Jesus fully might cost you. Pray over the list and surrender it.
+pray: Jesus, you are worth more than everything I have. I count the cost and I choose you. Take first place in my life, my family, my work and my money.
+
+## w4d2 | Take Up Your Cross
+focus: MRK.8.34-38
+observe: Right after Peter confesses Jesus as the Messiah, Jesus explains that he must suffer and die, and that his followers must deny themselves and take up their cross. In that world, a man carrying a cross was walking to his death.
+teach: Denying yourself is not self-hatred; it is putting Jesus' will above your own. The paradox: the man who tries to save his life loses it, and the man who loses it for Jesus finds it.
+jesus: Jesus does not ask us to go anywhere he has not gone. He carried his cross first.
+xrefs: LUK.9.23 ; GAL.5.24 ; JHN.12.24-26
+reflect: Where do you most want your own way? || Are you ashamed of Jesus anywhere: at work, with certain friends, online?
+execute: Choose one specific way to deny yourself today for someone else's good.
+pray: Lord, I take up my cross today. I give up my right to my own way. Do not let me be ashamed of you. Let me find my life by losing it for you.
+
+## w4d3 | Abide
+focus: JHN.15.1-11
+observe: On the night before his death, Jesus uses the picture of a vineyard. He is the true vine; the Father is the gardener; we are branches. Branches do not produce fruit by straining; they bear fruit by staying connected to the vine.
+teach: Fruitfulness comes from abiding: staying close to Jesus through his Word, prayer and obedience. Apart from him we can do nothing of lasting value. Pruning hurts, but it produces more fruit.
+jesus: Israel was often called God's vine that failed to bear fruit (Isaiah 5). Jesus is the true vine, the faithful Israel, and we bear fruit in him.
+xrefs: ISA.5.1-7 ; GAL.5.22-23 ; PSA.1.1-3
+reflect: Are you abiding or just staying busy? || Where is God pruning you right now?
+execute: Spend 10 unhurried minutes with Jesus today with your phone in another room.
+pray: Jesus, you are the vine and I am a branch. Apart from you I can do nothing. Keep me close. Prune what needs pruning, and make my life fruitful for your glory.
+
+## w4d4 | Built on the Rock
+focus: MAT.7.24-29
+observe: Jesus ends the Sermon on the Mount with two builders. Both hear his words; both face the same storm. The only difference is that one does what Jesus says. The crowds are amazed because he teaches with authority, not like their religious teachers.
+teach: Hearing the Word is not enough. A life is built to last when we put Jesus' words into practice. Storms reveal foundations.
+jesus: Jesus claims his words are the foundation for life, the same weight the Old Testament gives to God's own word.
+xrefs: JAS.1.22-25 ; LUK.6.46-49 ; PSA.18.2
+reflect: What is one thing Jesus has said that you know but are not doing? || What storm would reveal a weak foundation in your life?
+execute: Take one command of Jesus you have been avoiding and obey it today.
+pray: Lord, I do not want to be a man who only hears. Make me a doer of your Word. Build my life, my marriage and my family on the rock.
+
+## w4d5 | Love and Obedience
+focus: JHN.14.15-24
+observe: In the upper room Jesus ties love and obedience together: "If you love me, keep my commandments." He promises another Helper, the Holy Spirit, who will be with them forever, and he promises that he and the Father will make their home with those who love him.
+teach: Obedience is not how we earn God's love; it is how we show our love for him. And we are not left to obey alone: the Spirit lives in us.
+jesus: Jesus says, "Because I live, you will live also" (verse 19). His life is the source of ours.
+xrefs: 1JN.5.3 ; ROM.8.9-11 ; DEU.6.4-6
+reflect: Does obedience feel like a burden or an expression of love? || Where do you need the Spirit's help to obey this week?
+execute: Do one act of obedience today specifically as a love gift to Jesus.
+pray: Jesus, I love you, and I want my life to show it. Fill me with your Spirit, my Helper. Make your home in me, and make me obedient out of love, not fear.
+
+## w4d6 | Buried and Raised
+focus: ROM.6.1-11
+observe: Some people heard about grace and asked, "Then why not keep sinning?" Paul answers with baptism: we were buried with Christ and raised with him to walk in new life. Baptism is the public picture of a private reality: the old self has died.
+teach: Grace does not give us permission to sin; it gives us power to stop. We must count ourselves dead to sin and alive to God (verse 11), a daily decision of faith.
+jesus: Our union with Christ is the key: his death is our death to sin; his resurrection is our new life.
+xrefs: COL.2.12 ; MAT.28.18-20 ; ACT.2.38-41
+reflect: Have you been baptized as a believer? If not, what is holding you back? || What sin do you need to "count dead" today?
+execute: If you have not been baptized as a believer, talk with your pastor this week. If you have, thank God for what it means and tell someone your story.
+pray: Lord, I was buried with Christ and raised to new life. I count myself dead to sin and alive to you. Let grace be my power to say no and to walk in newness of life.
+
+## w4d7 | Run Your Race
+focus: HEB.12.1-3
+observe: Hebrews 11 lists heroes of faith: Noah, Abraham, Moses and many others. Chapter 12 pictures them as a crowd of witnesses who finished their race. Now it is our turn. We throw off what slows us down and the sin that tangles us, and run with endurance.
+teach: The Christian life is a long race, not a sprint. Endurance comes from fixing our eyes on Jesus, who started and will finish our faith.
+jesus: Jesus endured the cross "for the joy set before him," despising its shame. He is our example and our strength when we grow weary.
+xrefs: 1CO.9.24-27 ; PHP.3.12-14 ; ISA.40.29-31
+reflect: What weight is slowing you down that is not even sinful, just unnecessary? || Where are you growing weary? What does fixing your eyes on Jesus look like there?
+execute: Name one weight to throw off this week, and tell a brother so he can hold you to it.
+pray: Jesus, author and finisher of my faith, I fix my eyes on you. Help me throw off every weight and the sin that entangles me. Give me endurance to run my race to the end.

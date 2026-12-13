@@ -30,6 +30,7 @@ const defaults = () => ({
   checkins: {},         // private daily check-in: {"2026-11-29": {mood, at}}
   challenges: {},       // The Forge: {id: {started, days: {1: "2026-11-29"}, done?}}
   dailyMissions: {},    // {"2026-11-29": true}
+  track: { done: {}, notes: {}, entries: {} }, // FORGE Track lessons (private)
   identity: { cards: [], days: {}, rep: {} }, // Morning Forge identity cards (private)
   reflections: {},      // weekly reflection answers by plan week: {"29": {taught, struggle, ..., at}}
   prefs: {

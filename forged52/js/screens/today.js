@@ -13,6 +13,7 @@ import { openReader } from './reader.js';
 import { practiceBlock, wirePractice, cardFor, reviewCard } from './memory.js';
 import { checkAchievements, earned } from './achievements.js';
 import { openStudio } from './studio.js';
+import { loadTrack, nextLesson } from './track.js';
 import { cover } from './forge.js';
 
 const ENCOURAGE = [
@@ -96,18 +97,6 @@ export async function render(main) {
 
   <div id="tWord"></div>
 
-  <section class="statline rise" aria-label="Your progress">
-    <div class="bigstat streak ${streak ? 'lit' : ''}">${flameSVG}<b class="num">${streak}</b><span>Day streak</span><small>Best ${best}</small></div>
-    <div class="bigstat ringstat"><div class="rsvg big" data-c="word"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="31" fill="none" stroke-width="6"/><circle class="val" cx="36" cy="36" r="31" fill="none" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - pct}"/></svg><div class="mid"><b class="num">${pct}<small>%</small></b></div></div><span>Bible</span><small>${chDone} chapters</small></div>
-    <a class="bigstat" href="#journey"><b class="num">${curW}<small>/52</small></b><span>Week</span><small>${esc(week(curW).theme)}</small></a>
-  </section>
-  <div class="statrow" aria-label="Totals">
-    <div><b class="num">${store.done.size}</b><span>Days read</span></div>
-    <div><b class="num">${pray.k}<small>/${pray.of || 7}</small></b><span>Prayer, 7 days</span></div>
-    <div><b class="num">${store.missions.size}</b><span>Missions</span></div>
-    <a href="#achievements"><b class="num">${earnedCount}</b><span>Milestones</span></a>
-  </div>
-
   <nav class="tracker" aria-label="Week ${w}">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const dn = wkStart + i, d = dateFor(dn), isDone = store.done.has(dn);
     const st = !isStarted ? (isDone ? 'ahead' : 'up') : dn === cal ? (isDone ? 'done' : 'today') : dn > cal ? (isDone ? 'ahead' : 'up') : isDone ? 'done' : 'missed';
@@ -115,8 +104,6 @@ export async function render(main) {
     return `<button type="button" class="${cls}" data-day="${dn}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dn === cal ? (isDone ? 'today, read' : 'today') : st === 'done' ? 'read' : st === 'ahead' ? 'upcoming, read ahead' : st === 'missed' ? 'not read yet' : 'upcoming'}"${dn === n ? ' aria-current="date"' : ''}>${DOW[d.getDay()]}<span class="dd">${isDone ? icon('check') : d.getDate()}</span><i class="seldot"></i></button>`;
   }).join('')}</nav>
   <div class="tracker-key" aria-hidden="true"><span><i style="background:var(--accent)"></i>Read</span><span><i style="background:#101010;box-shadow:inset 0 0 0 2px var(--accent)"></i>Today</span><span><i style="background:var(--card-2)"></i>Coming up</span><span><i style="border:1.5px dashed var(--flame)"></i>To catch up</span></div>
-  ${(() => { const I = store.st.identity || { cards: [], days: {} }; const done = !!I.days?.[todayStr]; return `<a class="mf-cta ${done ? 'done' : ''}" href="#morning"><span class="mf-ic">${icon(done ? 'check' : 'flame')}</span><span class="grow"><span class="mf-k">Morning Forge</span><span class="mf-t">${done ? 'Forged today. Go live it.' : I.cards.length ? 'Who are you today?' : 'Kill the lie. Speak the truth.'}</span></span>${icon('chevron-right')}</a>`; })()}
-
   ${!isStarted ? `<section class="panel rise" data-c="lead">${pk('calendar', 'Getting ready')}<p class="muted">Your journey begins ${fmt(dateFor(1), { weekday: 'long', month: 'long', day: 'numeric' })}. You can read ahead, or start today.</p><div class="acts"><button class="btn cc" type="button" id="tStartNow">Start today</button><a class="btn ghost" href="#profile">Change start date</a></div></section>` : ''}
 
   ${isStarted && isToday && c.behind > 1 && !gradual && ls.get('forged.cuDismiss') !== todayStr ? `
@@ -164,6 +151,27 @@ export async function render(main) {
     </details>
   </section>
 
+  <div id="tTrack"></div>
+
+  ${(() => { const I = store.st.identity || { cards: [], days: {} }; const done = !!I.days?.[todayStr]; return `<a class="mf-cta ${done ? 'done' : ''}" href="#morning"><span class="mf-ic">${icon(done ? 'check' : 'flame')}</span><span class="grow"><span class="mf-k">Morning Forge</span><span class="mf-t">${done ? 'Forged today. Go live it.' : I.cards.length ? 'Who are you today?' : 'Kill the lie. Speak the truth.'}</span></span>${icon('chevron-right')}</a>`; })()}
+
+  <section class="panel quiet rise" data-c="pray" aria-labelledby="tPrayH">
+    ${pk('hand-heart', 'Prayer', parts.prayer ? ok('Prayed') : '')}
+    <p class="serif" id="tPrayH" style="font-size:1.06rem;line-height:1.6">${esc(prayerText)}</p>
+    <div class="section-h" style="margin:var(--s5) 0 8px"><div class="eyebrow c">My prayer requests</div><a class="link" href="#journal-prayer" style="font-size:.84rem">All prayers</a></div>
+    <div id="tPrayList"></div>
+    <form id="tPrayForm" style="display:flex;gap:6px;margin-top:8px"><label class="sr" for="tPrayIn">New prayer request</label><input class="input" id="tPrayIn" maxlength="300" placeholder="Add a prayer request"><button class="circ soft" type="submit" aria-label="Add prayer request">${icon('plus')}</button></form>
+    <div id="tCrewPrayers"></div>
+    <div class="acts"><button class="btn ${parts.prayer ? 'done' : 'cc'}" type="button" id="tPrayed">${parts.prayer ? icon('check') + ' Prayed today' : icon('hand-heart') + ' I prayed'}</button><a class="btn ghost" href="#study-prayer">${icon('compass')} Guided prayer</a></div>
+  </section>
+
+  <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
+    ${pk('target', "Today's mission", dmDone ? ok('Done') : '<span class="r">Optional</span>')}
+    <p class="h3" id="tDm" style="font-weight:600;line-height:1.35">${esc(dm[1])}</p>
+    <button class="refbtn" type="button" id="tDmRef" style="margin-top:10px">${icon('book-open')} ${esc(dm[3])}</button>
+    <div class="acts"><button class="btn ${dmDone ? 'done' : 'cc'}" type="button" id="tDmDone">${dmDone ? icon('check-circle-2') + ' Done today' : icon('circle') + ' I did this'}</button></div>
+  </section>
+
   <section class="panel quiet open-verse rise" data-c="ach" aria-labelledby="tVotdRef">
     ${pk('sparkles', 'Verse of the day')}
     <p class="verse" id="tVotd">&nbsp;</p>
@@ -177,23 +185,6 @@ export async function render(main) {
       <button class="tool" type="button" data-vt="mem" aria-pressed="${votdMem}">${icon('brain')}Memorize</button>
     </div>
     <a class="link" href="#verse" style="display:inline-flex;align-items:center;gap:6px;margin-top:14px">${icon('shuffle')} Another verse</a>
-  </section>
-
-  <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
-    ${pk('target', "Today's mission", dmDone ? ok('Done') : '<span class="r">Optional</span>')}
-    <p class="h3" id="tDm" style="font-weight:600;line-height:1.35">${esc(dm[1])}</p>
-    <button class="refbtn" type="button" id="tDmRef" style="margin-top:10px">${icon('book-open')} ${esc(dm[3])}</button>
-    <div class="acts"><button class="btn ${dmDone ? 'done' : 'cc'}" type="button" id="tDmDone">${dmDone ? icon('check-circle-2') + ' Done today' : icon('circle') + ' I did this'}</button></div>
-  </section>
-
-  <section class="panel quiet rise" data-c="pray" aria-labelledby="tPrayH">
-    ${pk('hand-heart', 'Prayer', parts.prayer ? ok('Prayed') : '')}
-    <p class="serif" id="tPrayH" style="font-size:1.06rem;line-height:1.6">${esc(prayerText)}</p>
-    <div class="section-h" style="margin:var(--s5) 0 8px"><div class="eyebrow c">My prayer requests</div><a class="link" href="#journal-prayer" style="font-size:.84rem">All prayers</a></div>
-    <div id="tPrayList"></div>
-    <form id="tPrayForm" style="display:flex;gap:6px;margin-top:8px"><label class="sr" for="tPrayIn">New prayer request</label><input class="input" id="tPrayIn" maxlength="300" placeholder="Add a prayer request"><button class="circ soft" type="submit" aria-label="Add prayer request">${icon('plus')}</button></form>
-    <div id="tCrewPrayers"></div>
-    <div class="acts"><button class="btn ${parts.prayer ? 'done' : 'cc'}" type="button" id="tPrayed">${parts.prayer ? icon('check') + ' Prayed today' : icon('hand-heart') + ' I prayed'}</button><a class="btn ghost" href="#study-prayer">${icon('compass')} Guided prayer</a></div>
   </section>
 
   <div class="section-title"><h2>Enter the Forge</h2><a href="#forge">All challenges</a></div>
@@ -230,6 +221,20 @@ export async function render(main) {
     ${pk('users', 'Brotherhood')}
     <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
   </section>
+
+  <div class="section-title"><h2>Your progress</h2><a href="#profile">Growth</a></div>
+  <section class="statline rise" aria-label="Your progress">
+    <div class="bigstat streak ${streak ? 'lit' : ''}">${flameSVG}<b class="num">${streak}</b><span>Day streak</span><small>Best ${best}</small></div>
+    <div class="bigstat ringstat"><div class="rsvg big" data-c="word"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="31" fill="none" stroke-width="6"/><circle class="val" cx="36" cy="36" r="31" fill="none" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - pct}"/></svg><div class="mid"><b class="num">${pct}<small>%</small></b></div></div><span>Bible</span><small>${chDone} chapters</small></div>
+    <a class="bigstat" href="#journey"><b class="num">${curW}<small>/52</small></b><span>Week</span><small>${esc(week(curW).theme)}</small></a>
+  </section>
+  <div class="statrow" aria-label="Totals">
+    <div><b class="num">${store.done.size}</b><span>Days read</span></div>
+    <div><b class="num">${pray.k}<small>/${pray.of || 7}</small></b><span>Prayer, 7 days</span></div>
+    <div><b class="num">${store.missions.size}</b><span>Missions</span></div>
+    <a href="#achievements"><b class="num">${earnedCount}</b><span>Milestones</span></a>
+  </div>
+
 
   <p class="faint" style="text-align:center;margin:var(--s7) 0 0">${esc(BRAND.grace)}</p>`;
 
@@ -315,6 +320,16 @@ export async function render(main) {
   // memory
   $('#tMemDone').onclick = () => { if (!parts.memory) { reviewCard('w' + curW, true); celebrate('var(--c-memory)'); } store.part(n, 'memory', true); rerender(); };
   wirePractice(main, 'tMem');
+
+  // FORGE Track: the next discipleship lesson (moves by completion, never "behind")
+  loadTrack().then((T) => {
+    const el = $('#tTrack'); if (!el) return; const nx = nextLesson(T); const s = store.st.track || { done: {} };
+    const doneToday = Object.values(s.done || {}).includes(todayStr);
+    if (!nx) { el.innerHTML = ''; return; }
+    const wk = T.weeks.find((w) => w.week === Number(nx.id.slice(1, nx.id.indexOf('d'))));
+    el.innerHTML = `<a class="trk-today ${doneToday ? 'done' : ''}" href="#track-${nx.id}"><span class="fs-l">${doneToday ? icon('check') : 'F'}</span><span class="grow"><span class="mf-k" style="color:var(--accent)">${doneToday ? 'FORGE lesson done today · up next' : 'Today’s FORGE lesson'} · Week ${wk ? wk.week : ''}</span><span class="mf-t">${esc(nx.title)}</span><span class="faint">${esc(nx.focus.label)} · Focus, Observe, Reflect, Go deeper, Execute</span></span>${icon('chevron-right')}</a>`;
+    paintIcons(el);
+  }).catch(() => {});
 
   // The Forge: active challenges first, then a few to start
   loadForge().then((F) => {

@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
         if (Array.isArray(node)) { node.forEach(walk); return; }
         if (node.name === "verse" && node.attrs?.number) { cur = { n: +node.attrs.number, t: "" }; verses.push(cur); return; }
         if (node.type === "text" && typeof node.text === "string") { if (cur) cur.t += node.text; return; }
+        if (node.name === "para" && cur) cur.t += " "; // poetry and paragraph breaks become spaces
         if (node.items) walk(node.items);
       };
       walk(j.data?.content);
