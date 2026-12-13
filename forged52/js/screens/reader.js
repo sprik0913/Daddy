@@ -1,5 +1,5 @@
 // Premium Bible reader: distraction-free text, highlights, notes, bookmarks, sharing, search and narration.
-import { BRAND, FLAGS } from '../config.js';
+import { BRAND, FLAGS, TRANSLATIONS, trById } from '../config.js';
 import { store } from '../core/store.js';
 import { reading, recapFor, bookInfo, P } from '../core/data.js';
 import { chapter, audioUrl, label, lookup, search, web } from '../core/bible.js';
@@ -42,7 +42,7 @@ export function openReader({ day = null, chapters = null, startCi = 0, startV = 
   el.querySelector('#rSet').onclick = moreSheet;
   el.querySelector('#rSearch').onclick = searchSheet;
   el.querySelector('#rTitle').onclick = chapterSheet;
-  el.querySelector('#rTr').onclick = () => { if (!FLAGS.nltEnabled) { toast('WEB is the available translation'); return; } store.prefs.translation = store.prefs.translation === 'nlt' ? 'web' : 'nlt'; store.write(); el.querySelector('#rTr').textContent = store.prefs.translation.toUpperCase(); loadChapter(R.ci); };
+  el.querySelector('#rTr').onclick = () => { const ids = TRANSLATIONS.map((t) => t.id); const k = ids.indexOf(store.prefs.translation || 'nlt'); store.prefs.translation = ids[(k + 1) % ids.length]; store.write(); el.querySelector('#rTr').textContent = trById(store.prefs.translation).abbr; toast('Reading the ' + trById(store.prefs.translation).name); loadChapter(R.ci); };
   if (FLAGS.audioEnabled) el.querySelector('#rAud').onclick = () => (R.audio && !R.audio.paused ? R.audio.pause() : playAudio());
   el.querySelector('#rPrev').onclick = () => step(-1);
   el.querySelector('#rNextCh').onclick = () => step(1);
@@ -75,7 +75,7 @@ async function loadChapter(i) {
   chips.querySelectorAll('[data-ci]').forEach((b) => b.onclick = () => { const playing = R.audio && !R.audio.paused; loadChapter(+b.dataset.ci).then(() => playing && playAudio()); });
   const text = R.el.querySelector('#rText'); text.innerHTML = '<p class="faint" style="color:var(--r-dim)">Loading…</p>';
   try {
-    const { verses, translation } = await chapter(c, store.prefs.translation || 'nlt');
+    const { verses, translation, notice } = await chapter(c, store.prefs.translation || 'nlt');
     R.verses = verses; R.translation = translation;
     R.el.querySelector('#rSub').textContent = `${label(c)} · ${translation}`;
     const isLast = i === R.chs.length - 1;
@@ -84,7 +84,7 @@ async function loadChapter(i) {
     R.el.querySelector('#rPrev').disabled = !neighbor(-1); R.el.querySelector('#rNextCh').disabled = !neighbor(1);
     text.innerHTML = `<h2>${R.day ? `<small>Day ${R.day}</small>` : ''}${esc(label(c))}</h2>${verses.map((v) => { const k = vkey(c, v.n); const hl = store.st.highlights[k]; const bm = store.st.bookmarks.includes(k); const note = store.st.notes[k];
       return `<span class="v${hl ? ' hl-' + hl : ''}" data-v="${v.n}" tabindex="0" role="button" aria-label="Verse ${v.n}"><sup>${v.n}</sup>${esc(v.t)}${bm ? `<span class="bm" aria-label="bookmarked"> ${icon('bookmark')}</span>` : ''}${note ? `<span class="note-ico" aria-label="has note">${icon('sticky-note')}</span>` : ''}</span> `; }).join('')}
-      ${translation === 'NLT' ? '<p class="r-copy">Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.</p>' : '<p class="r-copy">World English Bible (public domain).</p>'}
+      <p class="r-copy">${esc(notice || '')}</p>
       <p class="r-narr" id="rNarr"></p><div class="r-done">${isLast ? (R.day ? `<button class="btn primary" type="button" id="rFinish">${icon('check-circle-2')} ${store.done.has(R.day) ? 'Day ' + R.day + ' completed' : 'Finish Day ' + R.day}</button>` : '') : `<button class="btn" type="button" id="rNext">Next: ${esc(label(R.chs[i + 1]))} ${icon('arrow-right')}</button>`}</div>`;
     text.querySelectorAll('.v').forEach((v) => { v.onclick = () => toggleSel(+v.dataset.v); v.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSel(+v.dataset.v); } }; });
     text.querySelector('#rNext')?.addEventListener('click', () => { R.readCh.add(i); loadChapter(i + 1); });
@@ -219,14 +219,14 @@ function settingsSheet() {
     <div class="label" style="margin-top:16px">Typeface</div><div class="seg" id="sFont"><button type="button" data-f="sans" aria-pressed="${p.font !== 'serif'}">Sans</button><button type="button" data-f="serif" aria-pressed="${p.font === 'serif'}">Serif</button></div>
     <label class="label" style="margin-top:16px" for="sSize">Text size</label><input type="range" id="sSize" min="0.95" max="2" step="0.05" value="${p.size || 1.2}" style="width:100%;accent-color:var(--accent)">
     <label class="label" style="margin-top:12px" for="sLh">Line spacing</label><input type="range" id="sLh" min="1.4" max="2.2" step="0.05" value="${p.lh || 1.75}" style="width:100%;accent-color:var(--accent)">
-    <div class="label" style="margin-top:16px">Translation</div><div class="seg" id="sTr"><button type="button" data-t="nlt" aria-pressed="${p.translation === 'nlt'}" ${FLAGS.nltEnabled ? '' : 'disabled'}>NLT</button><button type="button" data-t="web" aria-pressed="${p.translation !== 'nlt'}">WEB</button></div>
-    <p class="faint" style="margin-top:8px">${FLAGS.nltEnabled ? 'NLT loads online from Tyndale’s public NLT API, which ends January 1, 2027. WEB is public domain and works offline.' : 'NLT is no longer available through Tyndale’s public API. WEB is public domain and works offline.'}</p>`, { label: 'Reading settings' });
+    <div class="label" style="margin-top:16px">Translation</div><div class="seg" id="sTr">${TRANSLATIONS.map((t) => `<button type="button" data-t="${t.id}" aria-pressed="${(p.translation || 'nlt') === t.id}">${t.abbr}</button>`).join('')}</div>
+    <p class="faint" style="margin-top:8px">NLT, CSB and NIV load online from API.Bible and are never stored on your phone. WEB is public domain and works offline. Without a connection the reader shows WEB.</p>`, { label: 'Reading settings' });
   const set = (k, v) => { store.prefs[k] = v; store.write(); applyReaderPrefs(); };
   sh.el.querySelector('#sMode').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; set('readerMode', b.dataset.m); sh.el.querySelectorAll('#sMode button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
   sh.el.querySelector('#sFont').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; set('font', b.dataset.f); sh.el.querySelectorAll('#sFont button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
   sh.el.querySelector('#sSize').oninput = (e) => set('size', +e.target.value);
   sh.el.querySelector('#sLh').oninput = (e) => set('lh', +e.target.value);
-  sh.el.querySelector('#sTr').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b || b.disabled) return; set('translation', b.dataset.t); sh.el.querySelectorAll('#sTr button').forEach((x) => x.setAttribute('aria-pressed', x === b)); loadChapter(R.ci); };
+  sh.el.querySelector('#sTr').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b || b.disabled) return; set('translation', b.dataset.t); if (R) { R.el.querySelector('#rTr').textContent = trById(b.dataset.t).abbr; loadChapter(R.ci); } sh.el.querySelectorAll('#sTr button').forEach((x) => x.setAttribute('aria-pressed', x === b)); loadChapter(R.ci); };
 }
 function contextSheet() {
   const c = R.chs[R.ci]; const b = bookInfo(c.usfm);

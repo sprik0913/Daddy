@@ -1,5 +1,5 @@
 // PROFILE: personalization, stats, achievements, library, notifications, privacy and data.
-import { BRAND, THEMES, FOCUS_AREAS, NOTIFY_CATEGORIES, FLAGS } from '../config.js';
+import { BRAND, THEMES, FOCUS_AREAS, NOTIFY_CATEGORIES, FLAGS, TRANSLATIONS } from '../config.js';
 import { store } from '../core/store.js';
 import { D, today, weekDone, P } from '../core/data.js';
 import * as C from '../core/cloud.js';
@@ -39,7 +39,7 @@ export async function render(main) {
       <div class="label">Plan</div><div class="seg" id="pPlan"><button type="button" data-p="topical" aria-pressed="${store.route === 'topical'}">Topical</button><button type="button" data-p="chrono" aria-pressed="${store.route === 'chrono'}">Chronological</button></div>
       <div class="field"><label class="label" for="pStart">Start date</label><input class="input" type="date" id="pStart" value="${esc(store.start)}"></div>
       <div class="field"><div class="label">Pick up where you are</div><div style="display:flex;gap:8px"><select class="select" id="pWeek" aria-label="Week">${Array.from({ length: 52 }, (_, i) => `<option value="${i + 1}" ${P.weekOf(n) === i + 1 ? 'selected' : ''}>Week ${i + 1}</option>`).join('')}</select><select class="select" id="pDay" aria-label="Day">${P.DAYS.map((d, i) => `<option value="${i + 1}" ${((n - 1) % 7) === i ? 'selected' : ''}>${P.DAYNAME(d)}</option>`).join('')}</select><button class="btn" type="button" id="pSync">Set</button></div><label class="check" style="margin-top:8px"><input type="checkbox" id="pMark" checked><span class="faint">Mark earlier days complete</span></label></div>
-      <div class="field"><div class="label">Translation</div><div class="seg" id="pTr"><button type="button" data-t="nlt" aria-pressed="${p.translation === 'nlt'}" ${FLAGS.nltEnabled ? '' : 'disabled'}>NLT</button><button type="button" data-t="web" aria-pressed="${p.translation !== 'nlt'}">WEB</button></div></div>
+      <div class="field"><div class="label">Translation</div><div class="seg" id="pTr">${TRANSLATIONS.map((t) => `<button type="button" data-t="${t.id}" aria-pressed="${(p.translation || 'nlt') === t.id}">${t.abbr}</button>`).join('')}</div></div>
     </div></section>
 
   <section class="section"><h2 class="h2">Look</h2>
@@ -67,7 +67,7 @@ export async function render(main) {
       <button class="li" type="button" id="pDelete" style="width:100%;text-align:left;color:var(--danger)">${icon('trash-2')}<span class="grow"><span class="t">Delete my account and cloud data</span></span></button>
     </div></section>
 
-  <section class="section faint" style="font-size:.8rem;line-height:1.6"><p><b>Scripture:</b> World English Bible (public domain). NLT text via Tyndale’s public NLT API until Jan 1, 2027: Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation.${FLAGS.audioEnabled ? ' Narration: Winfred W. Henson’s public-domain WEB recording (eBible.org).' : ''}</p><p><b>Photos</b> (via Wikimedia Commons, cropped and color graded): ${HEROES.map((h) => `${esc(h.alt)} by ${esc(h.credit)}, ${esc(h.license)}`).join('; ')}.</p><p>${esc(BRAND.program)} is free with no ads. ${esc(BRAND.org)}.</p></section>`;
+  <section class="section faint" style="font-size:.8rem;line-height:1.6"><p><b>Scripture:</b> World English Bible (public domain). ${TRANSLATIONS.filter((t) => t.apiId).map((t) => esc(t.notice)).join(' ')} Licensed translations are delivered through API.Bible.${FLAGS.audioEnabled ? ' Narration: Winfred W. Henson’s public-domain WEB recording (eBible.org).' : ''}</p><p><b>Photos</b> (via Wikimedia Commons, cropped and color graded): ${HEROES.map((h) => `${esc(h.alt)} by ${esc(h.credit)}, ${esc(h.license)}`).join('; ')}.</p><p>${esc(BRAND.program)} is free with no ads. ${esc(BRAND.org)}.</p></section>`;
   paintIcons(main);
   const re = () => render(main);
   main.querySelectorAll('[data-ach]').forEach((b) => b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === b.dataset.ach); const [x, y] = a.prog(); sheet(`<div style="text-align:center">${sheetHead(a.name)}<div style="width:min(180px,55vw);margin:0 auto 12px">${patchSVG(a)}</div><p class="muted">${esc(a.desc)}</p><p class="faint" style="margin-top:8px">${a.test() ? 'Earned' : `Progress: ${x} of ${y}`}</p></div>`, { label: a.name }); });

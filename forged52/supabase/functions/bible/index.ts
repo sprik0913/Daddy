@@ -18,7 +18,7 @@ const ok = /^[A-Za-z0-9-]{4,64}$/, pid = /^[1-3A-Z]{3}\.\d{1,3}(\.\d{1,3})?(-[1-
 Deno.serve(async (req) => {
   const h = { ...cors(req.headers.get("origin")), "content-type": "application/json" };
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
-  const key = Deno.env.get("API_BIBLE_KEY");
+  const key = Deno.env.get("API_BIBLE_KEY") || Deno.env.get("API_Bible_Key"); // either spelling
   if (!key) return new Response(JSON.stringify({ configured: false, error: "Bible service not configured" }), { status: 503, headers: h });
   let body: Record<string, string> = {};
   try { body = await req.json(); } catch { /* empty */ }

@@ -31,7 +31,11 @@ export const FLAGS = {
   // While false, every devotional, article and guide is labeled as a draft for review.
   contentReviewed: false,
   // Tyndale's public NLT API ends January 1, 2027. After that the reader falls back to the bundled WEB.
-  nltEnabled: Date.now() < Date.parse('2027-01-01T00:00:00Z'),
+  // Licensed translations come from API.Bible through the "bible" edge function (key stays server-side).
+  apiBible: true,
+  nltEnabled: true,
+  // Tyndale's old public NLT service: used only as a backup until it shuts off on January 1, 2027.
+  legacyNlt: Date.now() < Date.parse('2027-01-01T00:00:00Z'),
   // Audio Bible: off until a licensed NLT recording is available. The WEB narration code stays in place
   // (reader.js, bible.js audioUrl) and returns when this is true.
   audioEnabled: false,
@@ -80,3 +84,15 @@ export const NOTIFY_CATEGORIES = [
   { id: 'discussion', name: 'New crew discussion' },
   { id: 'prayers', name: 'Shared prayer requests' },
 ];
+
+// Bible translations. API ones load online (never stored on the device); WEB is bundled for offline use.
+export const TRANSLATIONS = [
+  { id: 'nlt', abbr: 'NLT', name: 'New Living Translation', apiId: 'd6e14a625393b4da-01',
+    notice: 'Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.' },
+  { id: 'csb', abbr: 'CSB', name: 'Christian Standard Bible', apiId: 'a556c5305ee15c3f-01',
+    notice: 'Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.' },
+  { id: 'niv', abbr: 'NIV', name: 'New International Version', apiId: '78a9f6124f344018-01',
+    notice: 'Scripture quotations taken from The Holy Bible, New International Version® NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.™ Used by permission. All rights reserved worldwide.' },
+  { id: 'web', abbr: 'WEB', name: 'World English Bible', notice: 'World English Bible (public domain).' },
+];
+export const trById = (id) => TRANSLATIONS.find((t) => t.id === id) || TRANSLATIONS[0];

@@ -2,7 +2,7 @@
 // verses of the day, hero and check-in verses); "Anywhere" picks any verse in the Bible and widens it back to
 // the start of its sentence so it is never shown mid-thought. Text is the NLT (Tyndale's service, never stored)
 // when that is the chosen translation and online, otherwise the exact bundled WEB. Saved copies keep WEB text.
-import { BRAND, FLAGS } from '../config.js';
+import { BRAND, FLAGS, TRANSLATIONS, trById } from '../config.js';
 import { store } from '../core/store.js';
 import { loadStudy, P } from '../core/data.js';
 import { web, chapter } from '../core/bible.js';
@@ -12,13 +12,13 @@ import { openReader } from './reader.js';
 import { openStudio } from './studio.js';
 
 let mode = 'encourage', topic = '', current = null, shown = null;
-const NLT_NOTE = 'Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.';
-const wantNlt = () => FLAGS.nltEnabled && (store.prefs.translation || 'nlt') === 'nlt';
-// the verse in the reader's chosen translation: NLT from Tyndale's service when online (never stored), WEB otherwise
+const pref = () => store.prefs.translation || 'nlt';
+const wantNlt = () => pref() !== 'web';
+// the verse in the chosen translation: NLT/CSB/NIV online (never stored), WEB otherwise
 async function inTranslation(v) {
-  if (!wantNlt()) return { t: v.t, tr: 'WEB' };
-  try { const r = await chapter({ usfm: v.u, name: P.BOOKNAME[v.u], ch: v.c, v1: v.a, v2: v.b }, 'nlt'); if (r.translation === 'NLT' && r.verses.length) return { t: r.verses.map((x) => x.t).join(' ').trim(), tr: 'NLT' }; } catch { /* fall back */ }
-  return { t: v.t, tr: 'WEB' };
+  if (pref() === 'web') return { t: v.t, tr: 'WEB', notice: trById('web').notice };
+  try { const r = await chapter({ usfm: v.u, name: P.BOOKNAME[v.u], ch: v.c, v1: v.a, v2: v.b }, pref()); if (r.translation !== 'WEB' && r.verses.length) return { t: r.verses.map((x) => x.t).join(' ').trim(), tr: r.translation, notice: r.notice }; } catch { /* fall back */ }
+  return { t: v.t, tr: 'WEB', notice: trById('web').notice, fallback: true };
 }
 const recent = [];
 
@@ -62,7 +62,7 @@ export async function render(main) {
   <div class="eyebrow" style="color:var(--accent)">Random verse</div>
   <h1 class="h1" style="margin-top:4px">Strength through Scripture</h1>
   <div style="display:flex;gap:8px;align-items:center;margin-top:18px;flex-wrap:wrap"><div class="seg" id="vMode" style="flex:1;min-width:250px;max-width:380px"><button type="button" data-m="encourage" aria-pressed="${mode === 'encourage'}">Encouraging</button><button type="button" data-m="anywhere" aria-pressed="${mode === 'anywhere'}">Anywhere in the Bible</button></div>
-  ${FLAGS.nltEnabled ? `<div class="seg" id="vTr" style="width:120px"><button type="button" data-tr="nlt" aria-pressed="${wantNlt()}">NLT</button><button type="button" data-tr="web" aria-pressed="${!wantNlt()}">WEB</button></div>` : ''}</div>
+  <div class="seg" id="vTr" style="width:200px">${TRANSLATIONS.map((t) => `<button type="button" data-tr="${t.id}" aria-pressed="${pref() === t.id}">${t.abbr}</button>`).join('')}</div></div>
   <div class="chips" id="vTopics" style="margin-top:12px" ${mode === 'anywhere' ? 'hidden' : ''}>${['', ...topics].map((t) => `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${topic === t}">${t ? esc(t) : 'All topics'}</button>`).join('')}</div>
   <section class="rv-card" id="vCard" aria-live="polite"><p class="rv-text" id="vText">&nbsp;</p><div class="rv-ref" id="vRef">&nbsp;</div></section>
   <div class="acts" style="justify-content:center"><button class="btn cc rv-go" type="button" id="vNext">${icon('shuffle')} New verse</button></div>
@@ -83,7 +83,7 @@ export async function render(main) {
     const v = await next(); if (!v) return;
     shown = await inTranslation(v); if (current !== v) return; // a newer tap won
     $('#vText').textContent = shown.t; $('#vRef').textContent = `${label(v.u, v.c, v.a, v.b)} · ${shown.tr}`;
-    $('#vNote').textContent = shown.tr === 'NLT' ? NLT_NOTE : wantNlt() ? 'NLT is unavailable offline; showing the World English Bible.' : 'World English Bible (public domain).';
+    $('#vNote').textContent = shown.fallback ? `${trById(pref()).abbr} needs a connection; showing the World English Bible.` : shown.notice;
     card.classList.add('in');
     const saved = store.st.saved.some((s) => s.key === keyOf(v)); main.querySelector('[data-a="save"]').setAttribute('aria-pressed', saved);
     main.querySelector('[data-a="mem"]').setAttribute('aria-pressed', !!store.st.memory.custom.find((x) => x.id === 'c-' + keyOf(v).split(',')[0]));
@@ -91,17 +91,17 @@ export async function render(main) {
   await show();
   $('#vNext').onclick = () => { show(); try { navigator.vibrate && navigator.vibrate(8); } catch { /* not supported */ } };
   $('#vCard').onclick = () => show();
-  main.querySelectorAll('[data-tr]').forEach((b) => b.onclick = async () => { store.prefs.translation = b.dataset.tr; store.write(); main.querySelectorAll('[data-tr]').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (current) { shown = await inTranslation(current); $('#vText').textContent = shown.t; $('#vRef').textContent = `${label(current.u, current.c, current.a, current.b)} · ${shown.tr}`; $('#vNote').textContent = shown.tr === 'NLT' ? NLT_NOTE : 'World English Bible (public domain).'; } });
+  main.querySelectorAll('[data-tr]').forEach((b) => b.onclick = async () => { store.prefs.translation = b.dataset.tr; store.write(); main.querySelectorAll('[data-tr]').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (current) { shown = await inTranslation(current); $('#vText').textContent = shown.t; $('#vRef').textContent = `${label(current.u, current.c, current.a, current.b)} · ${shown.tr}`; $('#vNote').textContent = shown.fallback ? `${trById(pref()).abbr} needs a connection; showing the World English Bible.` : shown.notice; } });
   main.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { mode = b.dataset.m; topic = ''; render(main); });
   main.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { topic = b.dataset.t; main.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', x === b)); show(); });
   $('#vTools').onclick = async (e) => {
     const b = e.target.closest('[data-a]'); if (!b || !current) return; const v = current, ref = label(v.u, v.c, v.a, v.b), k = keyOf(v), sh = shown || { t: v.t, tr: 'WEB' }, line = `“${sh.t}” ${ref} (${sh.tr})`;
     const a = b.dataset.a;
-    if (a === 'save') { const ex = store.st.saved.find((s) => s.key === k); if (ex) store.st.saved = store.st.saved.filter((s) => s !== ex); else store.st.saved.unshift({ key: k, ref, text: v.t, collections: ['Favorites'], saved: new Date().toISOString() }); store.write(); b.setAttribute('aria-pressed', !ex); toast(ex ? 'Removed from Favorites' : sh.tr === 'NLT' ? 'Saved to Favorites (kept offline in WEB)' : 'Saved to Favorites'); }
+    if (a === 'save') { const ex = store.st.saved.find((s) => s.key === k); if (ex) store.st.saved = store.st.saved.filter((s) => s !== ex); else store.st.saved.unshift({ key: k, ref, text: v.t, collections: ['Favorites'], saved: new Date().toISOString() }); store.write(); b.setAttribute('aria-pressed', !ex); toast(ex ? 'Removed from Favorites' : sh.tr !== 'WEB' ? 'Saved to Favorites (kept offline in WEB)' : 'Saved to Favorites'); }
     else if (a === 'copy') { try { await navigator.clipboard.writeText(line); toast('Copied'); } catch { toast('Copy is not available here'); } }
     else if (a === 'share') share({ title: ref, text: line, url: BRAND.siteUrl });
     else if (a === 'img') openStudio({ text: sh.t, ref, tr: sh.tr });
-    else if (a === 'mem') { const id = 'c-' + k.split(',')[0]; if (!store.st.memory.custom.find((x) => x.id === id)) { store.st.memory.custom.push({ id, ref, text: v.t }); store.write(); celebrate(); toast(sh.tr === 'NLT' ? 'Added to Scripture memory (practiced in WEB offline)' : 'Added to Scripture memory'); } else toast('Already in your memory verses'); b.setAttribute('aria-pressed', 'true'); }
+    else if (a === 'mem') { const id = 'c-' + k.split(',')[0]; if (!store.st.memory.custom.find((x) => x.id === id)) { store.st.memory.custom.push({ id, ref, text: v.t }); store.write(); celebrate(); toast(sh.tr !== 'WEB' ? 'Added to Scripture memory (practiced in WEB offline)' : 'Added to Scripture memory'); } else toast('Already in your memory verses'); b.setAttribute('aria-pressed', 'true'); }
     else if (a === 'ctx') openReader({ chapters: [{ usfm: v.u, name: P.BOOKNAME[v.u], ch: v.c }], startV: v.a, title: `${P.BOOKNAME[v.u]} ${v.c}` });
   };
 }

@@ -1,6 +1,6 @@
 // Scripture access. WEB (public domain) is bundled for offline use. NLT comes from Tyndale's public API
 // while it is available (non-commercial, 50 verses per anonymous request); it never gets cached to storage.
-import { FLAGS } from '../config.js';
+import { FLAGS, SUPABASE, trById } from '../config.js';
 import { CANON, BOOKNAME } from './plan.js';
 
 const cache = {};
@@ -33,15 +33,40 @@ async function nltChapter(usfm, name, ch, v1, v2) {
   nltCache.set(key, out); return out;
 }
 
-// Returns {verses:[{n,t}], translation:'NLT'|'WEB'}
+// API.Bible via the "bible" edge function. In-memory cache for this visit only (never written to storage).
+const apiCache = new Map();
+const anonId = (k, store) => { try { let v = store.getItem(k); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); store.setItem(k, v); } return v; } catch { return 'anon'; } };
+// FUMS: API.Bible's required, anonymous usage report for each passage shown
+function fums(token) {
+  if (!token) return;
+  try { fetch(`https://fums.api.bible/f3?t=${encodeURIComponent(token)}&dId=${anonId('forged.fumsDevice', localStorage)}&sId=${anonId('forged.fumsSession', sessionStorage)}`, { mode: 'no-cors', keepalive: true }).catch(() => {}); } catch { /* ignore */ }
+}
+async function apiPassage(t, c) {
+  const pid = c.v1 ? `${c.usfm}.${c.ch}.${c.v1}-${c.usfm}.${c.ch}.${c.v2 || c.v1}` : `${c.usfm}.${c.ch}`;
+  const key = t.id + ':' + pid; let hit = apiCache.get(key);
+  if (!hit) {
+    const r = await fetch(SUPABASE.url + '/functions/v1/bible', { method: 'POST', headers: { 'content-type': 'application/json', apikey: SUPABASE.anonKey }, body: JSON.stringify({ action: 'passage', bibleId: t.apiId, passageId: pid }) });
+    if (!r.ok) throw new Error('bible ' + r.status);
+    const j = await r.json(); if (!j.verses || !j.verses.length) throw new Error('bible empty');
+    hit = { verses: j.verses, copyright: j.copyright || '', token: j.meta?.fumsToken }; apiCache.set(key, hit);
+  }
+  fums(hit.token);
+  return hit;
+}
+
+// Returns {verses:[{n,t}], translation:'NLT'|'CSB'|'NIV'|'WEB', notice}
 export async function chapter(c, want = 'nlt') {
-  if (want === 'nlt' && FLAGS.nltEnabled && navigator.onLine !== false) {
-    try { return { verses: await nltChapter(c.usfm, c.name, c.ch, c.v1, c.v2), translation: 'NLT' }; } catch { /* fall back */ }
+  const t = trById(want);
+  if (t.apiId && FLAGS.apiBible && navigator.onLine !== false) {
+    try { const h = await apiPassage(t, c); return { verses: h.verses, translation: t.abbr, notice: t.notice }; } catch { /* fall back */ }
+  }
+  if (want === 'nlt' && FLAGS.legacyNlt && navigator.onLine !== false) {
+    try { return { verses: await nltChapter(c.usfm, c.name, c.ch, c.v1, c.v2), translation: 'NLT', notice: t.notice }; } catch { /* fall back */ }
   }
   const W = await web(); const all = (W[c.usfm] || [])[c.ch - 1] || [];
   const a = c.v1 || 1, b = c.v2 || all.length; const verses = [];
   for (let v = a; v <= Math.min(b, all.length); v++) if (all[v - 1]) verses.push({ n: v, t: all[v - 1] });
-  return { verses, translation: 'WEB' };
+  return { verses, translation: 'WEB', notice: trById('web').notice };
 }
 
 // verse text from WEB for a "USFM.ch.v" key or range
