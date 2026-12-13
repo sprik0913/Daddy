@@ -3,7 +3,7 @@
 // verse of the day, daily mission, prayer, The Forge, check-in, memory, brotherhood. Each item appears once.
 import { BRAND, FLAGS, phaseOf } from '../config.js';
 import { store, ls } from '../core/store.js';
-import { D, today, started, reading, week, dateFor, minutes, recapFor, bookInfo, missionFor, loadForge, P } from '../core/data.js';
+import { D, today, started, reading, week, dateFor, minutes, recapFor, bookInfo, missionFor, loadForge, loadDailyRecap, P } from '../core/data.js';
 import { verseText } from '../core/bible.js';
 import { HEROES, HERO_VERSES, VOTD, MISSIONS, MISSION_COLOR, MOODS, CHECKIN_NOTE, pick } from '../core/daily.js';
 import { currentStreak, longestStreak, prayerDays } from '../core/stats.js';
@@ -132,6 +132,7 @@ export async function render(main) {
       <span class="grow"></span>
       <button class="btn ${done ? 'done' : 'soft'}" type="button" id="tDone" aria-pressed="${done}">${done ? icon('check-circle-2') + ' Read' : icon('circle') + ' Mark complete'}</button>
     </div>
+    <div id="tRecap"></div>
     ${!isToday ? `<p class="faint" style="margin-top:10px"><button class="link" type="button" id="tBack">Back to today's reading</button></p>` : ''}
     ${extra.length ? `<div class="list" style="margin-top:var(--s4)">${extra.map((x) => `<button class="li" type="button" data-open="${x}" style="width:100%;text-align:left">${icon('rotate-ccw')}<span class="grow"><span class="t">${esc(P.nice(reading(x).ref))}</span><br><span class="s">Catch-up · Day ${x}</span></span>${icon('chevron-right')}</button>`).join('')}</div>` : ''}
     <details class="understand">
@@ -320,6 +321,19 @@ export async function render(main) {
   // memory
   $('#tMemDone').onclick = () => { if (!parts.memory) { reviewCard('w' + curW, true); celebrate('var(--c-memory)'); } store.part(n, 'memory', true); rerender(); };
   wirePractice(main, 'tMem');
+
+  // Daily Recap: what you just read, chapter by chapter (open once the reading is done)
+  loadDailyRecap().then((R) => {
+    const el = $('#tRecap'); if (!el) return;
+    const items = chs.map((ch) => ({ ch, r: R.chapters[ch.usfm + '.' + ch.ch] })); if (!items.some((x) => x.r)) return;
+    el.innerHTML = `<details class="recap" ${done ? 'open' : ''}><summary><span class="rc-k">${icon('sparkles')} Daily Recap</span><span class="faint">${done ? 'What you just read' : 'Read first, then recap'}</span>${icon('chevron-down')}</summary>
+      ${items.map(({ ch, r }) => r ? `<div class="rc-ch"><div class="rc-t">${esc(ch.name)} ${ch.ch}</div><p>${esc(r.story)}</p>
+        <div class="rc-row"><b>Where’s God?</b> ${esc(r.god)}</div><div class="rc-row"><b>Where’s Jesus?</b> ${esc(r.jesus)}</div>
+        <div class="rc-take">${esc(r.takeaway)}</div><div class="rc-ask">${icon('message-circle-question')} ${esc(r.ask)}</div></div>`
+        : `<div class="rc-ch"><div class="rc-t">${esc(ch.name)} ${ch.ch}</div><p>${esc(recapFor(ch))}</p></div>`).join('')}
+      ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:10px">Recaps are a draft awaiting pastoral review. Scripture is the authority.</p>'}</details>`;
+    paintIcons(el);
+  }).catch(() => {});
 
   // FORGE Track: the next discipleship lesson (moves by completion, never "behind")
   loadTrack().then((T) => {

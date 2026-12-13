@@ -1025,3 +1025,28 @@ body{letter-spacing:-.005em}
 .trk-today .fs-l .lucide{width:22px;height:22px;stroke-width:3}
 .trk-today.done{opacity:.85}
 .stage-hero{min-height:min(64vh,560px)}
+
+/* Daily Recap */
+.recap{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+.recap summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}
+.recap summary::-webkit-details-marker{display:none}
+.recap summary .faint{margin-left:auto}
+.recap summary > .lucide:last-child{color:var(--text-3);transition:transform .25s var(--ease)}
+.recap[open] summary > .lucide:last-child{transform:rotate(180deg)}
+.rc-k{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.rc-k .lucide{width:16px;height:16px}
+:root[data-theme="daylight"] .rc-k{color:var(--good)}
+.rc-ch{margin-top:14px;padding:16px;border-radius:20px;background:var(--card-2)}
+.rc-t{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:1.35rem;line-height:1}
+.rc-ch > p{color:var(--text-2);margin-top:8px;line-height:1.6}
+.rc-row{margin-top:10px;color:var(--text-2);font-size:.95rem;line-height:1.55}
+.rc-row b{color:var(--text);display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.rc-take{margin-top:12px;padding-left:12px;border-left:3px solid var(--accent);font-weight:600;color:var(--text)}
+.rc-ask{margin-top:12px;display:flex;gap:8px;align-items:flex-start;color:var(--text);font-style:italic}
+.rc-ask .lucide{flex:none;color:var(--flame);width:18px;height:18px;margin-top:2px}
+.r-recap{margin-top:28px;padding:18px;border-radius:18px;background:var(--r-card);color:var(--r-text);font-family:var(--font-ui);font-size:.95rem;line-height:1.6}
+.r-recap p{margin-top:8px}
+.r-recap b{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
+.r-rk{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#C5F83D}
+.reader[data-mode="light"] .r-rk,.reader[data-mode="sepia"] .r-rk{color:#3F7A00}
+.r-take{font-weight:600;padding-left:10px;border-left:3px solid #C5F83D}

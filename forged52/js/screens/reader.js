@@ -2,7 +2,7 @@
 import { BRAND, FLAGS, TRANSLATIONS, trById } from '../config.js';
 import { store } from '../core/store.js';
 import { reading, recapFor, bookInfo, P } from '../core/data.js';
-import { chapter, audioUrl, label, lookup, search, web } from '../core/bible.js';
+import { chapter, audioUrl, label, lookup, search, web, json } from '../core/bible.js';
 import { $, esc, icon, toast, sheet, sheetHead, paintIcons, share, download } from '../core/ui.js';
 import { checkAchievements } from './achievements.js';
 
@@ -85,6 +85,7 @@ async function loadChapter(i) {
     text.innerHTML = `<h2>${R.day ? `<small>Day ${R.day}</small>` : ''}${esc(label(c))}</h2>${verses.map((v) => { const k = vkey(c, v.n); const hl = store.st.highlights[k]; const bm = store.st.bookmarks.includes(k); const note = store.st.notes[k];
       return `<span class="v${hl ? ' hl-' + hl : ''}" data-v="${v.n}" tabindex="0" role="button" aria-label="Verse ${v.n}"><sup>${v.n}</sup>${esc(v.t)}${bm ? `<span class="bm" aria-label="bookmarked"> ${icon('bookmark')}</span>` : ''}${note ? `<span class="note-ico" aria-label="has note">${icon('sticky-note')}</span>` : ''}</span> `; }).join('')}
       <p class="r-copy">${esc(notice || '')}</p>
+      <div id="rRecap"></div>
       <p class="r-narr" id="rNarr"></p><div class="r-done">${isLast ? (R.day ? `<button class="btn primary" type="button" id="rFinish">${icon('check-circle-2')} ${store.done.has(R.day) ? 'Day ' + R.day + ' completed' : 'Finish Day ' + R.day}</button>` : '') : `<button class="btn" type="button" id="rNext">Next: ${esc(label(R.chs[i + 1]))} ${icon('arrow-right')}</button>`}</div>`;
     text.querySelectorAll('.v').forEach((v) => { v.onclick = () => toggleSel(+v.dataset.v); v.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSel(+v.dataset.v); } }; });
     text.querySelector('#rNext')?.addEventListener('click', () => { R.readCh.add(i); loadChapter(i + 1); });
@@ -93,6 +94,8 @@ async function loadChapter(i) {
     const body = R.el.querySelector('#rBody');
     if (R.startV) { const t = text.querySelector(`[data-v="${R.startV}"]`); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('sel'); setTimeout(() => t.classList.remove('sel'), 1600); } R.startV = null; } else body.scrollTop = 0;
     body.onscroll = throttle(savePos, 800);
+    json('data/dailyrecap.json').then((D) => { const r = D.chapters[c.usfm + '.' + c.ch]; const box = R && R.el.querySelector('#rRecap'); if (!r || !box) return;
+      box.innerHTML = `<div class="r-recap"><div class="r-rk">Recap · ${esc(c.name)} ${c.ch}</div><p>${esc(r.story)}</p><p><b>Where’s God?</b> ${esc(r.god)}</p><p><b>Where’s Jesus?</b> ${esc(r.jesus)}</p><p class="r-take">${esc(r.takeaway)}</p></div>`; }).catch(() => {});
     if (FLAGS.audioEnabled) R.el.querySelector('#rNarr').textContent = translation === 'WEB' ? 'Narration: World English Bible, read by Winfred W. Henson (public domain)' : 'Narration is the World English Bible (public domain); text shown is the NLT.';
     loadAudioSrc();
   } catch (e) { text.innerHTML = `<p style="color:var(--r-dim)">Couldn't load ${esc(label(c))}. Check your connection and try again.</p>`; }

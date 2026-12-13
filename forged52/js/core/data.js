@@ -10,6 +10,7 @@ export async function loadCore() {
 }
 export const loadStudy = async () => (D.study ||= await json('data/study.json'));
 export const loadForge = async () => (D.forge ||= await json('data/forge.json'));
+export const loadDailyRecap = async () => (D.dailyRecap ||= await json('data/dailyrecap.json'));
 
 export const today = () => P.scheduledDay(store.start);
 export const started = () => P.dayIndex(store.start) >= 0;
