@@ -190,7 +190,7 @@ function renderMorning(main) {
   main.querySelectorAll('[data-run]').forEach((b) => b.onclick = () => {
     const r = b.dataset.run; const deck = IDENTITY_DECKS.find((k) => k.id === r);
     const cards = r === 'mix' ? todaysMix() : r === 'mine' ? I.cards : IDENTITY_LIBRARY.filter((c) => c.deck === r);
-    forgeSession(cards, r === 'mix' ? 'Today’s forge' : r === 'mine' ? 'My cards' : deck.name, rer);
+    forgeSession(cards, r === 'mix' ? 'Today’s forge' : r === 'mine' ? 'My cards' : deck.name, rer, deck?.note || '');
   });
   main.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => {
     const c = I.cards.find((x) => x.id === b.dataset.edit); if (!c) return;
@@ -211,21 +211,24 @@ export function todaysMix() {
   return [...mine, ...shuffle(IDENTITY_LIBRARY.filter((c) => !have.has(c.truth)), day).slice(0, Math.max(4, 10 - mine.length))];
 }
 
-export async function forgeSession(cards, title, after) {
+export async function forgeSession(cards, title, after, note = '') {
   if (!cards.length) return;
   const W = await web().catch(() => null);
   const vt = (ref) => { if (!W || !ref) return ''; const [u, c, a, b] = strRef(ref); return ((W[u] || [])[c - 1] || []).slice(a - 1, b).join(' '); };
   let i = -1; const I = idState(); const start = Date.now();
   const el = document.createElement('div'); el.className = 'fx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Forge Mode');
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
-  const close = () => { el.remove(); document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; after && after(); };
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; el.remove(); document.removeEventListener('keydown', onKey); removeEventListener('hashchange', onNav); document.body.style.overflow = ''; if (location.hash.replace('#', '').startsWith('morning')) after && after(); };
+  const onNav = () => close(); // leaving the page (back gesture, nav bar) always closes Forge Mode
+  addEventListener('hashchange', onNav);
   const mine = (c) => I.cards.some((x) => x.truth === c.truth);
   const draw = (dir = 1) => {
     if (i >= cards.length) return finish();
     if (i < 0) {
       el.innerHTML = `<img class="fx-bg" src="assets/hero/summit.webp" alt="">
         <div class="fx-top"><div class="fx-head"><span>${esc(title)} · ${cards.length} cards</span><button class="fx-x" type="button" data-x aria-label="Close">${icon('x')}</button></div></div>
-        <div class="fx-card"><div class="fx-k">First, pray</div><p class="fx-pray">${esc(MORNING_PRAYER)}</p></div>
+        <div class="fx-card">${note ? `<p class="fx-note">${esc(note)}</p>` : ''}<div class="fx-k">First, pray</div><p class="fx-pray">${esc(MORNING_PRAYER)}</p></div>
         <div class="fx-bot"><button class="btn cc fx-go" type="button" data-go>${icon('flame')} Amen. Let’s go</button><div class="fx-hint">Then say each card out loud</div></div>`;
       paintIcons(el); el.querySelector('[data-x]').onclick = close; el.querySelector('[data-go]').onclick = () => { i = 0; draw(1); }; return;
     }

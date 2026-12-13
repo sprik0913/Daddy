@@ -65,6 +65,10 @@ export const MISSIONS = [
   ['character', 'Guard your eyes and your mind today. Choose what you watch and read on purpose.', 'PHP.4.8', 'Philippians 4:8'],
   ['brotherhood', 'Invite a man to read the Bible with you this week.', 'ECC.4.9-10', 'Ecclesiastes 4:9–10'],
   ['stewardship', 'Give something away that you do not need to someone who does.', '2CO.9.7', '2 Corinthians 9:7'],
+  ['work', 'Pick the one task you have been putting off longest. Set a 10-minute timer and start it now.', 'ECC.11.4', 'Ecclesiastes 11:4'],
+  ['work', 'Write tomorrow’s top three tasks on paper tonight, before you go to bed.', 'HAB.2.2', 'Habakkuk 2:2'],
+  ['work', 'Before your biggest business decision today, stop and pray for wisdom first.', 'JAS.1.5', 'James 1:5'],
+  ['stewardship', 'Look at where your money went this week. Thank God for it, and adjust one thing.', 'PRO.27.23-24', 'Proverbs 27:23–24'],
 ];
 export const MISSION_COLOR = { marriage: 'marriage', fatherhood: 'father', brotherhood: 'bro', leadership: 'lead', faith: 'word', character: 'forge', work: 'lead', stewardship: 'lead', outreach: 'pray' };
 

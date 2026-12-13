@@ -994,3 +994,4 @@ body{letter-spacing:-.005em}
 .fx-pray{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(1.9rem,8.5vw,3rem);line-height:1.02;margin-top:14px;text-wrap:balance}
 .fx-go{position:relative;z-index:5;min-width:240px}
 .fx-launch{margin-top:18px}
+.fx-note{font-size:.95rem;line-height:1.5;color:rgba(255,255,255,.8);margin-bottom:22px;padding-left:12px;border-left:3px solid #FF7043;max-width:46ch}
