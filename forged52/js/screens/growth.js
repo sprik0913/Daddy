@@ -3,12 +3,12 @@ import { FLAGS } from '../config.js';
 import { store } from '../core/store.js';
 import { today, week, weekDone, dateFor, P } from '../core/data.js';
 import { verseText } from '../core/bible.js';
-import { DECLARATIONS, FAMILY_PHASES, BEDTIME, SPEAK_OVER, TRADITIONS, STARTERS, MARRIAGE_DEVOTIONALS, REFLECT_QS } from '../core/growthdata.js';
+import { DECLARATIONS, FAMILY_PHASES, BEDTIME, SPEAK_OVER, TRADITIONS, STARTERS, MARRIAGE_DEVOTIONALS, REFLECT_QS, IDENTITY_SUGGESTIONS, MORNING_PRAYER, MORNING_SCRIPTURE } from '../core/growthdata.js';
 import { $, esc, icon, toast, paintIcons, sheet, sheetHead, fmt, celebrate } from '../core/ui.js';
 import { ACHIEVEMENTS, patchSVG } from './achievements.js';
 import { openStudio } from './studio.js';
 
-export const screens = { achievements: renderAch, declare: renderDeclare, family: renderFamily, reflect: renderReflect };
+export const screens = { achievements: renderAch, declare: renderDeclare, family: renderFamily, reflect: renderReflect, morning: renderMorning };
 const back = (href = '#today') => `<header class="topbar"><a class="iconbtn" href="${href}" aria-label="Back">${icon('chevron-left')}</a></header>`;
 const draft = () => (FLAGS.contentReviewed ? '' : `<div class="draft">${icon('info')}<span>This content is a draft awaiting pastoral review. Scripture is the authority; test everything by it.</span></div>`);
 const pk = (ic, t, r = '') => `<div class="pk"><span class="ic">${icon(ic)}</span><span class="t">${t}</span>${r}</div>`;
@@ -111,4 +111,82 @@ function renderReflect(main, param = '') {
   const save = (quiet) => { const o = { ...(store.st.reflections[w] || {}) }; main.querySelectorAll('[data-k]').forEach((t) => { o[t.dataset.k] = t.value; }); o.at = new Date().toISOString(); store.st.reflections[w] = o; store.mark('journal'); store.write(); $('#rfMsg').textContent = 'Saved privately'; if (!quiet) { celebrate('var(--c-bro)'); toast('Reflection saved'); } };
   let t = 0; main.querySelectorAll('[data-k]').forEach((x) => x.oninput = () => { clearTimeout(t); t = setTimeout(() => save(true), 900); });
   $('#rfSave').onclick = () => save(false);
+}
+
+// ---------- Morning Forge: identity cards ----------
+const idState = () => (store.st.identity ||= { cards: [], days: {}, rep: {} });
+const todayIso = () => P.iso(new Date());
+export const morningDone = () => !!store.st.identity?.days?.[todayIso()];
+
+function renderMorning(main) {
+  const I = idState(); const d = todayIso();
+  const doneToday = !!I.days[d]; const repId = I.rep[d]?.id;
+  const streak = (() => { let k = 0; const t = new Date(); for (;;) { const x = new Date(t); x.setDate(t.getDate() - k - (I.days[d] ? 0 : 1)); if (I.days[P.iso(x)]) k++; else break; } return k; })();
+  const card = (c, i) => `<article class="idc" data-i="${i}">
+      <div class="idc-k">I am the type of man who</div>
+      <div class="idc-t">${esc(c.truth)}</div>
+      ${c.ref ? `<p class="idc-v" data-v="${refKey(strRef(c.ref))}">&nbsp;</p><div class="idc-r">${esc(niceRef(c.ref))} · WEB</div>` : ''}
+      ${c.lie ? `<details class="idc-lie"><summary>The lie it replaces</summary><p>“I’m just the type of guy who ${esc(c.lie)}.”</p></details>` : ''}
+      <div class="idc-acts"><button class="btn sm ${repId === c.id ? 'cc' : 'soft'}" type="button" data-rep="${c.id}">${icon('target')} ${repId === c.id ? 'Living this today' : 'Live this today'}</button><button class="circ" type="button" data-edit="${c.id}" aria-label="Edit card">${icon('pencil')}</button></div>
+    </article>`;
+  main.innerHTML = `
+  <header class="topbar"><a class="iconbtn" href="#today" aria-label="Back">${icon('chevron-left')}</a></header>
+  <div class="eyebrow" style="color:var(--accent)">Morning Forge</div>
+  <h1 class="display" style="font-size:clamp(2.8rem,13vw,4.4rem);margin-top:6px">Who are you<br>today?</h1>
+  <p class="lead" style="margin-top:10px">Kill the lie. Speak the truth. Live it out. Your habits follow your identity, so start with who God says you are.</p>
+  ${streak ? `<div class="mf-streak">${icon('flame')} <b class="num">${streak}</b> morning${streak === 1 ? '' : 's'} in a row</div>` : ''}
+
+  <section class="panel quiet" style="margin-top:22px">
+    <div class="pk"><span class="ic">${icon('hand-heart')}</span><span class="t">01 · Pray</span></div>
+    <p class="verse" style="font-size:1.08rem">${esc(MORNING_PRAYER)}</p>
+  </section>
+
+  <section class="panel quiet">
+    <div class="pk"><span class="ic">${icon('layers')}</span><span class="t">02 · Speak it out loud</span><span class="r">${I.cards.length} card${I.cards.length === 1 ? '' : 's'}</span></div>
+    ${I.cards.length ? `<div class="iddeck" id="mDeck">${I.cards.map(card).join('')}</div><p class="faint" style="margin-top:8px">Swipe through. Say each one out loud like you mean it.</p>`
+      : `<div class="mf-empty"><p class="h3">Forge your first card</p><p class="muted" style="margin-top:6px">Ask God to show you a lie you have believed about yourself, then replace it with the truth below.</p></div>`}
+  </section>
+
+  <section class="panel quiet">
+    <div class="pk"><span class="ic">${icon('target')}</span><span class="t">03 · Live it today</span></div>
+    ${repId ? `<p class="h3">${esc(I.cards.find((c) => c.id === repId)?.truth || '')}</p><p class="muted" style="margin-top:6px">When the moment comes today (the dishes, the hard conversation, the task you want to dodge), say it and do it: “I am the type of man who ${esc(I.cards.find((c) => c.id === repId)?.truth || '')}.”</p>`
+      : `<p class="muted">Pick one card above to live out today. When the moment comes, say it and act on it.</p>`}
+    <div class="acts"><button class="btn ${doneToday ? 'done' : 'cc'}" type="button" id="mDone" ${I.cards.length ? '' : 'disabled'}>${doneToday ? icon('check-circle-2') + ' Forged today' : icon('flame') + ' I declared it. Let’s go'}</button></div>
+  </section>
+
+  <section class="panel" id="mNew" style="margin-top:28px">
+    <div class="pk"><span class="ic">${icon('hammer')}</span><span class="t">Forge a new card</span></div>
+    <label class="label" for="mLie">The lie I’ve believed: “I’m just the type of guy who…”</label>
+    <input class="input" id="mLie" maxlength="120" placeholder="procrastinates, quits, blows up…">
+    <label class="label" for="mTruth" style="margin-top:14px">The truth: “I am the type of man who…”</label>
+    <input class="input" id="mTruth" maxlength="120" placeholder="tackles tasks head on">
+    <input type="hidden" id="mRef">
+    <div class="label" style="margin-top:14px">Or start from one of these</div>
+    <div class="chips" id="mSug">${IDENTITY_SUGGESTIONS.map((x, i) => `<button class="chip" type="button" data-s="${i}">${esc(x.truth)}</button>`).join('')}</div>
+    <p class="faint" id="mRefShow" style="margin-top:10px"></p>
+    <div class="acts"><button class="btn cc" type="button" id="mSave">${icon('plus')} Forge this card</button></div>
+  </section>
+
+  <details class="more" style="margin-top:22px"><summary>${icon('info')} Why this works</summary>
+    <div style="margin-top:10px">${MORNING_SCRIPTURE.map((r) => `<p class="verse" style="font-size:1rem;margin-top:10px" data-v="${refKey(r)}">&nbsp;</p><div class="faint">${esc(r[4])} (WEB)</div>`).join('')}
+    <p class="muted" style="margin-top:12px">What you believe about yourself drives what you do. Scripture calls it putting off the old self, putting on the new, and renewing your mind. This isn’t positive thinking or speaking things into existence. It’s agreeing with what God already says is true about you in Christ, and then taking the next step he gives you. Grace does the changing; you show up.</p></div></details>
+  <p class="faint" style="margin-top:14px">${icon('lock')} Your cards are private.</p>`;
+  fillVerses(main); paintIcons(main);
+  const rer = () => { renderMorning(main); };
+  main.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { const x = IDENTITY_SUGGESTIONS[+b.dataset.s]; $('#mLie').value = x.lie; $('#mTruth').value = x.truth; $('#mRef').value = x.ref; $('#mRefShow').textContent = 'Anchored in ' + niceRef(x.ref); main.querySelectorAll('[data-s]').forEach((c) => c.setAttribute('aria-pressed', c === b)); });
+  $('#mSave').onclick = () => {
+    const truth = $('#mTruth').value.trim().replace(/^i am (the type of man who|a man who)\s*/i, '').replace(/\.$/, ''); const lie = $('#mLie').value.trim().replace(/^i'?m just the type of guy who\s*/i, '').replace(/\.$/, '');
+    if (!truth) { toast('Write the truth first'); return; }
+    const sug = IDENTITY_SUGGESTIONS.find((x) => x.truth === truth);
+    I.cards.push({ id: 'id' + Date.now().toString(36), truth, lie, ref: $('#mRef').value || (sug ? sug.ref : ''), created: new Date().toISOString() });
+    store.write(); celebrate(); toast('Card forged'); rer(); setTimeout(() => $('#mDeck')?.lastElementChild?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }), 100);
+  };
+  main.querySelectorAll('[data-rep]').forEach((b) => b.onclick = () => { I.rep[d] = { id: b.dataset.rep }; store.write(); rer(); });
+  main.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => {
+    const c = I.cards.find((x) => x.id === b.dataset.edit); if (!c) return;
+    const sh = sheet(`${sheetHead('Edit card')}<label class="label" for="eLie">The lie: “I’m just the type of guy who…”</label><input class="input" id="eLie" value="${esc(c.lie || '')}"><label class="label" for="eTruth" style="margin-top:12px">The truth: “I am the type of man who…”</label><input class="input" id="eTruth" value="${esc(c.truth)}"><div class="row-btns" style="margin-top:16px"><button class="btn primary" type="button" id="eSave">Save</button><button class="btn ghost" type="button" id="eDel" style="color:var(--danger)">Delete card</button></div>`, { label: 'Edit card' });
+    sh.el.querySelector('#eSave').onclick = () => { const t = sh.el.querySelector('#eTruth').value.trim(); if (!t) return; c.truth = t; c.lie = sh.el.querySelector('#eLie').value.trim(); store.write(); sh.close(); rer(); };
+    sh.el.querySelector('#eDel').onclick = () => { I.cards = I.cards.filter((x) => x.id !== c.id); store.st.identity.cards = I.cards; store.write(); sh.close(); rer(); };
+  });
+  $('#mDone').onclick = () => { if (I.days[d]) return; I.days[d] = true; store.mark('prayer'); store.write(); celebrate('var(--flame)'); toast('Forged. Now go live it.'); rer(); };
 }

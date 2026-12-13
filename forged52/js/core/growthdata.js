@@ -81,3 +81,28 @@ export const REFLECT_QS = [
   ['surrender', 'What is something you need to surrender?'],
   ['next', 'What will you focus on next week?'],
 ];
+
+// MORNING FORGE: identity cards. A man names a lie he has believed ("I'm just the type of guy who...")
+// and replaces it with a true identity statement anchored in Scripture, then speaks it every morning and
+// acts on it in the moment. Habits follow identity (Romans 12:2; Ephesians 4:22-24). This is not
+// self-help or "speaking things into existence": the power is God's truth and his grace to obey it.
+export const IDENTITY_SUGGESTIONS = [
+  { lie: 'procrastinates and puts things off', truth: 'tackles tasks head on', ref: 'COL.3.23' },
+  { lie: 'quits when it gets hard', truth: 'finishes what he starts', ref: '2TI.4.7' },
+  { lie: 'blows up when he gets frustrated', truth: 'is slow to anger and quick to listen', ref: 'JAS.1.19' },
+  { lie: 'checks out when he gets home', truth: 'is present with his wife and kids', ref: 'EPH.5.25' },
+  { lie: 'lets someone else lead his family', truth: 'leads his home toward Jesus', ref: 'JOS.24.15' },
+  { lie: 'only prays when he is desperate', truth: 'meets with God every morning', ref: 'MRK.1.35' },
+  { lie: 'worries about everything', truth: 'brings every worry to God', ref: 'PHP.4.6' },
+  { lie: 'gives in to temptation', truth: 'takes the way out God provides', ref: '1CO.10.13' },
+  { lie: 'is too busy for people', truth: 'makes time for the people God puts in front of him', ref: 'GAL.6.10' },
+  { lie: 'cannot stay consistent', truth: 'shows up every day, one faithful day at a time', ref: 'GAL.6.9' },
+  { lie: 'is defined by his past', truth: 'is a new creation in Christ', ref: '2CO.5.17' },
+  { lie: 'has to do it all alone', truth: 'walks with brothers and asks for help', ref: 'ECC.4.9-10' },
+  { lie: 'is ruled by his phone', truth: 'controls his time and guards his mind', ref: 'PHP.4.8' },
+  { lie: 'is careless with money', truth: 'is a faithful steward of what God gives him', ref: 'LUK.16.10' },
+  { lie: 'is too proud to say sorry', truth: 'owns his mistakes and makes them right', ref: 'MAT.5.23-24' },
+  { lie: 'lets his feelings run him', truth: 'is led by the Spirit, not his moods', ref: 'GAL.5.16' },
+];
+export const MORNING_PRAYER = 'God, show me who I am in you. Reveal the lies I have believed about myself, from my past, my failures and the enemy. Replace them with your truth. Give me grace to live like the man you say I am, today.';
+export const MORNING_SCRIPTURE = [['ROM', 12, 2, 2, 'Romans 12:2'], ['EPH', 4, 22, 24, 'Ephesians 4:22–24'], ['2CO', 10, 5, 5, '2 Corinthians 10:5']];
