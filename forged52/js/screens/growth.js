@@ -3,7 +3,9 @@ import { FLAGS } from '../config.js';
 import { store } from '../core/store.js';
 import { today, week, weekDone, dateFor, P } from '../core/data.js';
 import { verseText } from '../core/bible.js';
-import { DECLARATIONS, FAMILY_PHASES, BEDTIME, SPEAK_OVER, TRADITIONS, STARTERS, MARRIAGE_DEVOTIONALS, REFLECT_QS, IDENTITY_SUGGESTIONS, MORNING_PRAYER, MORNING_SCRIPTURE } from '../core/growthdata.js';
+import { DECLARATIONS, FAMILY_PHASES, BEDTIME, SPEAK_OVER, TRADITIONS, STARTERS, MARRIAGE_DEVOTIONALS, REFLECT_QS, IDENTITY_SUGGESTIONS, IDENTITY_LIBRARY, IDENTITY_DECKS, MORNING_PRAYER, MORNING_SCRIPTURE } from '../core/growthdata.js';
+import { web } from '../core/bible.js';
+import { pick } from '../core/daily.js';
 import { $, esc, icon, toast, paintIcons, sheet, sheetHead, fmt, celebrate } from '../core/ui.js';
 import { ACHIEVEMENTS, patchSVG } from './achievements.js';
 import { openStudio } from './studio.js';
@@ -136,22 +138,25 @@ function renderMorning(main) {
   <p class="lead" style="margin-top:10px">Kill the lie. Speak the truth. Live it out. Your habits follow your identity, so start with who God says you are.</p>
   ${streak ? `<div class="mf-streak">${icon('flame')} <b class="num">${streak}</b> morning${streak === 1 ? '' : 's'} in a row</div>` : ''}
 
-  <section class="panel quiet" style="margin-top:22px">
-    <div class="pk"><span class="ic">${icon('hand-heart')}</span><span class="t">01 · Pray</span></div>
-    <p class="verse" style="font-size:1.08rem">${esc(MORNING_PRAYER)}</p>
+  <section class="fx-launch">
+    <img src="assets/hero/forge.webp" alt="" aria-hidden="true">
+    <div class="in"><div class="eyebrow" style="color:var(--flame)">Forge Mode</div><div class="fx-lt">Speak the truth.<br>One card at a time.</div>
+      <button class="btn cc" type="button" data-run="mix">${icon('play')} Start today’s forge · ${todaysMix().length} cards</button></div>
   </section>
+  <div class="decks" aria-label="Decks">${I.cards.length ? `<button class="deck" type="button" data-run="mine"><b>${I.cards.length}</b><span>My cards</span></button>` : ''}${IDENTITY_DECKS.map((k) => `<button class="deck" type="button" data-run="${k.id}">${icon(k.icon)}<span>${esc(k.name)}</span></button>`).join('')}</div>
+
 
   <section class="panel quiet">
-    <div class="pk"><span class="ic">${icon('layers')}</span><span class="t">02 · Speak it out loud</span><span class="r">${I.cards.length} card${I.cards.length === 1 ? '' : 's'}</span></div>
+    <div class="pk"><span class="ic">${icon('layers')}</span><span class="t">My cards</span><span class="r">${I.cards.length} card${I.cards.length === 1 ? '' : 's'}</span></div>
     ${I.cards.length ? `<div class="iddeck" id="mDeck">${I.cards.map(card).join('')}</div><p class="faint" style="margin-top:8px">Swipe through. Say each one out loud like you mean it.</p>`
-      : `<div class="mf-empty"><p class="h3">Forge your first card</p><p class="muted" style="margin-top:6px">Ask God to show you a lie you have believed about yourself, then replace it with the truth below.</p></div>`}
+      : `<div class="mf-empty"><p class="h3">Forge your first card</p><p class="muted" style="margin-top:6px">Run a deck above and tap “Add to my cards” on the ones that hit home, or forge your own below.</p></div>`}
   </section>
 
   <section class="panel quiet">
-    <div class="pk"><span class="ic">${icon('target')}</span><span class="t">03 · Live it today</span></div>
+    <div class="pk"><span class="ic">${icon('target')}</span><span class="t">Live it today</span></div>
     ${repId ? `<p class="h3">${esc(I.cards.find((c) => c.id === repId)?.truth || '')}</p><p class="muted" style="margin-top:6px">When the moment comes today (the dishes, the hard conversation, the task you want to dodge), say it and do it: “I am the type of man who ${esc(I.cards.find((c) => c.id === repId)?.truth || '')}.”</p>`
       : `<p class="muted">Pick one card above to live out today. When the moment comes, say it and act on it.</p>`}
-    <div class="acts"><button class="btn ${doneToday ? 'done' : 'cc'}" type="button" id="mDone" ${I.cards.length ? '' : 'disabled'}>${doneToday ? icon('check-circle-2') + ' Forged today' : icon('flame') + ' I declared it. Let’s go'}</button></div>
+    <div class="acts"><button class="btn ${doneToday ? 'done' : 'cc'}" type="button" id="mDone">${doneToday ? icon('check-circle-2') + ' Forged today' : icon('flame') + ' I declared it. Let’s go'}</button></div>
   </section>
 
   <section class="panel" id="mNew" style="margin-top:28px">
@@ -182,6 +187,11 @@ function renderMorning(main) {
     store.write(); celebrate(); toast('Card forged'); rer(); setTimeout(() => $('#mDeck')?.lastElementChild?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }), 100);
   };
   main.querySelectorAll('[data-rep]').forEach((b) => b.onclick = () => { I.rep[d] = { id: b.dataset.rep }; store.write(); rer(); });
+  main.querySelectorAll('[data-run]').forEach((b) => b.onclick = () => {
+    const r = b.dataset.run; const deck = IDENTITY_DECKS.find((k) => k.id === r);
+    const cards = r === 'mix' ? todaysMix() : r === 'mine' ? I.cards : IDENTITY_LIBRARY.filter((c) => c.deck === r);
+    forgeSession(cards, r === 'mix' ? 'Today’s forge' : r === 'mine' ? 'My cards' : deck.name, rer);
+  });
   main.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => {
     const c = I.cards.find((x) => x.id === b.dataset.edit); if (!c) return;
     const sh = sheet(`${sheetHead('Edit card')}<label class="label" for="eLie">The lie: “I’m just the type of guy who…”</label><input class="input" id="eLie" value="${esc(c.lie || '')}"><label class="label" for="eTruth" style="margin-top:12px">The truth: “I am the type of man who…”</label><input class="input" id="eTruth" value="${esc(c.truth)}"><div class="row-btns" style="margin-top:16px"><button class="btn primary" type="button" id="eSave">Save</button><button class="btn ghost" type="button" id="eDel" style="color:var(--danger)">Delete card</button></div>`, { label: 'Edit card' });
@@ -189,4 +199,73 @@ function renderMorning(main) {
     sh.el.querySelector('#eDel').onclick = () => { I.cards = I.cards.filter((x) => x.id !== c.id); store.st.identity.cards = I.cards; store.write(); sh.close(); rer(); };
   });
   $('#mDone').onclick = () => { if (I.days[d]) return; I.days[d] = true; store.mark('prayer'); store.write(); celebrate('var(--flame)'); toast('Forged. Now go live it.'); rer(); };
+}
+
+// ---------- Forge Mode: full-screen, one card at a time ----------
+const PHOTOS = ['forge', 'summit', 'sunrise', 'lake', 'valley', 'word'];
+function shuffle(a, seed) { const r = [...a]; let x = seed || Date.now(); for (let i = r.length - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor((x / 233280) * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+// today's mix: your own cards first, then 6 from the library that rotate each day
+export function todaysMix() {
+  const I = idState(); const mine = I.cards; const have = new Set(mine.map((c) => c.truth));
+  const day = Math.floor(Date.now() / 864e5);
+  return [...mine, ...shuffle(IDENTITY_LIBRARY.filter((c) => !have.has(c.truth)), day).slice(0, Math.max(4, 10 - mine.length))];
+}
+
+export async function forgeSession(cards, title, after) {
+  if (!cards.length) return;
+  const W = await web().catch(() => null);
+  const vt = (ref) => { if (!W || !ref) return ''; const [u, c, a, b] = strRef(ref); return ((W[u] || [])[c - 1] || []).slice(a - 1, b).join(' '); };
+  let i = -1; const I = idState(); const start = Date.now();
+  const el = document.createElement('div'); el.className = 'fx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Forge Mode');
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  const close = () => { el.remove(); document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; after && after(); };
+  const mine = (c) => I.cards.some((x) => x.truth === c.truth);
+  const draw = (dir = 1) => {
+    if (i >= cards.length) return finish();
+    if (i < 0) {
+      el.innerHTML = `<img class="fx-bg" src="assets/hero/summit.webp" alt="">
+        <div class="fx-top"><div class="fx-head"><span>${esc(title)} · ${cards.length} cards</span><button class="fx-x" type="button" data-x aria-label="Close">${icon('x')}</button></div></div>
+        <div class="fx-card"><div class="fx-k">First, pray</div><p class="fx-pray">${esc(MORNING_PRAYER)}</p></div>
+        <div class="fx-bot"><button class="btn cc fx-go" type="button" data-go>${icon('flame')} Amen. Let’s go</button><div class="fx-hint">Then say each card out loud</div></div>`;
+      paintIcons(el); el.querySelector('[data-x]').onclick = close; el.querySelector('[data-go]').onclick = () => { i = 0; draw(1); }; return;
+    }
+    const c = cards[i]; const photo = PHOTOS[(i + Math.floor(start / 1000)) % PHOTOS.length];
+    el.innerHTML = `<img class="fx-bg" src="assets/hero/${photo}.webp" alt="">
+      <div class="fx-top"><div class="fx-bars">${cards.map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'cur' : ''}"></i>`).join('')}</div>
+        <div class="fx-head"><span>${esc(title)} · ${i + 1}/${cards.length}</span><button class="fx-x" type="button" data-x aria-label="Close">${icon('x')}</button></div></div>
+      <div class="fx-card ${dir < 0 ? 'back' : ''}" aria-live="polite">
+        <div class="fx-k">I am the type of man who</div>
+        <div class="fx-t">${esc(c.truth)}</div>
+        ${c.ref ? `<p class="fx-v">${esc(vt(c.ref))}</p><div class="fx-r">${esc(niceRef(c.ref))} · WEB</div>` : ''}
+        ${c.lie ? `<div class="fx-lie">Not: “I’m just the type of guy who ${esc(c.lie)}.”</div>` : ''}
+      </div>
+      <div class="fx-bot">${mine(c) ? `<span class="fx-mine">${icon('check')} In your cards</span>` : `<button class="fx-add" type="button" data-add>${icon('plus')} Add to my cards</button>`}
+        <div class="fx-hint">Say it out loud · Tap to continue</div></div>
+      <button class="fx-zone l" type="button" data-prev aria-label="Previous card"></button><button class="fx-zone r" type="button" data-next aria-label="Next card"></button>`;
+    paintIcons(el);
+    el.querySelector('[data-x]').onclick = (e) => { e.stopPropagation(); close(); };
+    el.querySelector('[data-add]')?.addEventListener('click', (e) => { e.stopPropagation(); I.cards.push({ id: 'id' + Date.now().toString(36), truth: c.truth, lie: c.lie || '', ref: c.ref || '', created: new Date().toISOString() }); store.write(); toast('Added to your cards'); draw(0); });
+    el.querySelector('[data-next]').onclick = () => { i++; try { navigator.vibrate && navigator.vibrate(10); } catch { /* */ } draw(1); };
+    el.querySelector('[data-prev]').onclick = () => { if (i > 0) { i--; draw(-1); } };
+  };
+  let sx = 0; el.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50 && i >= 0 && i < cards.length) { e.preventDefault(); if (dx < 0) { i++; draw(1); } else if (i > 0) { i--; draw(-1); } } });
+  const onKey = (e) => { if (e.key === 'Escape') close(); else if (i < cards.length && (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); i++; draw(1); } else if (e.key === 'ArrowLeft' && i > 0) { i--; draw(-1); } };
+  document.addEventListener('keydown', onKey);
+  const finish = () => {
+    const d = todayIso(); I.days[d] = true; store.mark('prayer'); store.write(); celebrate('var(--flame)');
+    el.innerHTML = `<img class="fx-bg" src="assets/hero/forge.webp" alt="">
+      <div class="fx-top"><div class="fx-head"><span>${esc(title)}</span><button class="fx-x" type="button" data-x aria-label="Close">${icon('x')}</button></div></div>
+      <div class="fx-card fx-done"><div class="fx-flame">${icon('flame')}</div><div class="fx-t">Forged.</div>
+        <p class="fx-v">You spoke ${cards.length} truth${cards.length === 1 ? '' : 's'} over your life. Now pick one to live out today.</p>
+        <div class="fx-pick">${cards.slice(0, 12).map((c, k) => `<button type="button" data-pick="${k}">${esc(c.truth)}</button>`).join('')}</div></div>`;
+    paintIcons(el);
+    el.querySelector('[data-x]').onclick = close;
+    el.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
+      const c = cards[+b.dataset.pick]; let card = I.cards.find((x) => x.truth === c.truth);
+      if (!card) { card = { id: 'id' + Date.now().toString(36), truth: c.truth, lie: c.lie || '', ref: c.ref || '', created: new Date().toISOString() }; I.cards.push(card); }
+      I.rep[todayIso()] = { id: card.id }; store.write(); toast('Go live it: ' + c.truth); close();
+    });
+  };
+  draw(1);
 }
