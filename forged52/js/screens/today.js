@@ -14,6 +14,7 @@ import { practiceBlock, wirePractice, cardFor, reviewCard } from './memory.js';
 import { checkAchievements, earned } from './achievements.js';
 import { openStudio } from './studio.js';
 import { loadTrack, nextLesson } from './track.js';
+import { todaysMix, forgeSession } from './growth.js';
 import { cover } from './forge.js';
 
 const ENCOURAGE = [
@@ -97,6 +98,20 @@ export async function render(main) {
 
   <div id="tWord"></div>
 
+  <section class="statline rise" aria-label="Your progress">
+    <div class="bigstat streak ${streak ? 'lit' : ''}">${flameSVG}<b class="num">${streak}</b><span>Day streak</span><small>Best ${best}</small></div>
+    <div class="bigstat ringstat"><div class="rsvg big" data-c="word"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="31" fill="none" stroke-width="6"/><circle class="val" cx="36" cy="36" r="31" fill="none" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - pct}"/></svg><div class="mid"><b class="num">${pct}<small>%</small></b></div></div><span>Bible</span><small>${chDone} chapters</small></div>
+    <a class="bigstat" href="#journey"><b class="num">${curW}<small>/52</small></b><span>Week</span><small>${esc(week(curW).theme)}</small></a>
+  </section>
+  <div class="statrow" aria-label="Totals">
+    <div><b class="num">${store.done.size}</b><span>Days read</span></div>
+    <div><b class="num">${pray.k}<small>/${pray.of || 7}</small></b><span>Prayer, 7 days</span></div>
+    <div><b class="num">${store.missions.size}</b><span>Missions</span></div>
+    <a href="#achievements"><b class="num">${earnedCount}</b><span>Milestones</span></a>
+  </div>
+
+  <section id="tMorning" class="mfd" aria-label="Morning Forge"></section>
+
   <nav class="tracker" aria-label="Week ${w}">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const dn = wkStart + i, d = dateFor(dn), isDone = store.done.has(dn);
     const st = !isStarted ? (isDone ? 'ahead' : 'up') : dn === cal ? (isDone ? 'done' : 'today') : dn > cal ? (isDone ? 'ahead' : 'up') : isDone ? 'done' : 'missed';
@@ -119,7 +134,7 @@ export async function render(main) {
     </div>
   </section>` : ''}
 
-  <section class="panel rise" data-c="word" id="tReading" aria-labelledby="tRef">
+  <section class="panel rise ${done ? 'is-done' : ''}" data-c="word" id="tReading" aria-labelledby="tRef">
     ${pk('book-open', isToday ? "Today's reading" : esc(fmt(dateFor(n), { weekday: 'long', month: 'short', day: 'numeric' })), done ? ok('Complete') : `<span class="r">${icon('clock')} ~${mins} min</span>`)}
     <h2 class="ref-big" id="tRef">${esc(P.nice(r.ref))}</h2>
     <div class="faint" style="margin-top:4px">${esc(r.cat || '')}${r.cat ? ' · ' : ''}Day ${n} of 364 · Week ${w}: ${esc(wk.theme)}</div>
@@ -154,7 +169,6 @@ export async function render(main) {
 
   <div id="tTrack"></div>
 
-  ${(() => { const I = store.st.identity || { cards: [], days: {} }; const done = !!I.days?.[todayStr]; return `<a class="mf-cta ${done ? 'done' : ''}" href="#morning"><span class="mf-ic">${icon(done ? 'check' : 'flame')}</span><span class="grow"><span class="mf-k">Morning Forge</span><span class="mf-t">${done ? 'Forged today. Go live it.' : I.cards.length ? 'Who are you today?' : 'Kill the lie. Speak the truth.'}</span></span>${icon('chevron-right')}</a>`; })()}
 
   <section class="panel quiet rise" data-c="pray" aria-labelledby="tPrayH">
     ${pk('hand-heart', 'Prayer', parts.prayer ? ok('Prayed') : '')}
@@ -223,18 +237,6 @@ export async function render(main) {
     <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
   </section>
 
-  <div class="section-title"><h2>Your progress</h2><a href="#profile">Growth</a></div>
-  <section class="statline rise" aria-label="Your progress">
-    <div class="bigstat streak ${streak ? 'lit' : ''}">${flameSVG}<b class="num">${streak}</b><span>Day streak</span><small>Best ${best}</small></div>
-    <div class="bigstat ringstat"><div class="rsvg big" data-c="word"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="31" fill="none" stroke-width="6"/><circle class="val" cx="36" cy="36" r="31" fill="none" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - pct}"/></svg><div class="mid"><b class="num">${pct}<small>%</small></b></div></div><span>Bible</span><small>${chDone} chapters</small></div>
-    <a class="bigstat" href="#journey"><b class="num">${curW}<small>/52</small></b><span>Week</span><small>${esc(week(curW).theme)}</small></a>
-  </section>
-  <div class="statrow" aria-label="Totals">
-    <div><b class="num">${store.done.size}</b><span>Days read</span></div>
-    <div><b class="num">${pray.k}<small>/${pray.of || 7}</small></b><span>Prayer, 7 days</span></div>
-    <div><b class="num">${store.missions.size}</b><span>Missions</span></div>
-    <a href="#achievements"><b class="num">${earnedCount}</b><span>Milestones</span></a>
-  </div>
 
 
   <p class="faint" style="text-align:center;margin:var(--s7) 0 0">${esc(BRAND.grace)}</p>`;
@@ -334,6 +336,21 @@ export async function render(main) {
       ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:10px">Recaps are a draft awaiting pastoral review. Scripture is the authority.</p>'}</details>`;
     paintIcons(el);
   }).catch(() => {});
+
+  // Morning Forge deck: flip through today's identity cards right on Today; tap one to go full screen
+  const drawMorning = () => {
+    const el = $('#tMorning'); if (!el) return;
+    const I = store.st.identity || { cards: [], days: {} }; const forged = !!I.days?.[todayStr]; const mix = todaysMix();
+    el.innerHTML = `<div class="mfd-h"><div><div class="mf-k">Morning Forge</div><div class="mfd-t">${forged ? 'Forged today. Go live it.' : 'Speak the truth.'}</div></div>
+      <button class="btn ${forged ? 'soft' : 'cc'} sm" type="button" data-mfd-go>${icon(forged ? 'rotate-ccw' : 'play')} ${forged ? 'Again' : 'Start'}</button></div>
+      <div class="mfd-row">${mix.map((c, i) => `<button class="mfd-card" type="button" data-mfd="${i}"><span class="mfd-k">I am the type of man who</span><span class="mfd-c">${esc(c.truth)}</span>${c.ref ? `<span class="mfd-r">${esc(c.ref.replace(/^(\w{3})\.(\d+)\.(\d+).*/, (m, u, ch, v) => `${P.BOOKNAME[u]} ${ch}:${v}`))}</span>` : ''}</button>`).join('')}
+        <a class="mfd-card more" href="#morning"><span class="mfd-c">All decks</span><span class="mfd-r">74 cards · 11 decks</span></a></div>`;
+    paintIcons(el);
+    const run = (start) => forgeSession([...mix.slice(start), ...mix.slice(0, start)], 'Today’s forge', () => drawMorning());
+    el.querySelector('[data-mfd-go]').onclick = () => run(0);
+    el.querySelectorAll('[data-mfd]').forEach((b) => b.onclick = () => run(+b.dataset.mfd));
+  };
+  drawMorning();
 
   // FORGE Track: the next discipleship lesson (moves by completion, never "behind")
   loadTrack().then((T) => {

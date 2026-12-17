@@ -219,8 +219,9 @@ export async function forgeSession(cards, title, after, note = '') {
   const el = document.createElement('div'); el.className = 'fx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Forge Mode');
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   let closed = false;
-  const close = () => { if (closed) return; closed = true; el.remove(); document.removeEventListener('keydown', onKey); removeEventListener('hashchange', onNav); document.body.style.overflow = ''; if (location.hash.replace('#', '').startsWith('morning')) after && after(); };
-  const onNav = () => close(); // leaving the page (back gesture, nav bar) always closes Forge Mode
+  const close = () => { if (closed) return; closed = true; el.remove(); document.removeEventListener('keydown', onKey); removeEventListener('hashchange', onNav); document.body.style.overflow = ''; if (!navigated) after && after(); };
+  let navigated = false;
+  const onNav = () => { navigated = true; close(); }; // leaving the page (back gesture, nav bar) always closes Forge Mode
   addEventListener('hashchange', onNav);
   const mine = (c) => I.cards.some((x) => x.truth === c.truth);
   const draw = (dir = 1) => {

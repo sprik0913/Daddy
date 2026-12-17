@@ -3,7 +3,7 @@ import { BRAND, FLAGS, TRANSLATIONS, trById } from '../config.js';
 import { store } from '../core/store.js';
 import { reading, recapFor, bookInfo, P } from '../core/data.js';
 import { chapter, audioUrl, label, lookup, search, web, json } from '../core/bible.js';
-import { $, esc, icon, toast, sheet, sheetHead, paintIcons, share, download } from '../core/ui.js';
+import { $, esc, icon, toast, sheet, sheetHead, paintIcons, share, download, celebrate } from '../core/ui.js';
 import { checkAchievements } from './achievements.js';
 
 const COLORS = [['gold', '#d6aa5a'], ['olive', '#82965f'], ['blue', '#6e96c8'], ['rose', '#c8786e']];
@@ -57,6 +57,8 @@ export function openReader({ day = null, chapters = null, startCi = 0, startV = 
 }
 export function closeReader() {
   if (!R) return; savePos(); if (R.audio) { R.audio.pause(); R.audio.src = ''; }
+  // read all the way to the end of today's last chapter? count it, even if he closed instead of tapping Finish
+  if (R.day && R.reachedEnd && !store.done.has(R.day)) { store.setDone(R.day, true); toast('Day ' + R.day + ' marked complete. Well done.'); celebrate('var(--c-word)'); checkAchievements(); }
   $('.vbar')?.remove(); R.el.remove(); document.body.style.overflow = ''; const cb = R.onDone; R = null; cb && cb();
 }
 function applyReaderPrefs() {
@@ -93,7 +95,7 @@ async function loadChapter(i) {
     paintIcons(text);
     const body = R.el.querySelector('#rBody');
     if (R.startV) { const t = text.querySelector(`[data-v="${R.startV}"]`); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('sel'); setTimeout(() => t.classList.remove('sel'), 1600); } R.startV = null; } else body.scrollTop = 0;
-    body.onscroll = throttle(savePos, 800);
+    body.onscroll = throttle(() => { savePos(); if (isLast && body.scrollTop + body.clientHeight >= body.scrollHeight - 160) R.reachedEnd = true; }, 400);
     json('data/dailyrecap.json').then((D) => { const r = D.chapters[c.usfm + '.' + c.ch]; const box = R && R.el.querySelector('#rRecap'); if (!r || !box) return;
       box.innerHTML = `<div class="r-recap"><div class="r-rk">Recap · ${esc(c.name)} ${c.ch}</div><p>${esc(r.story)}</p><p><b>Where’s God?</b> ${esc(r.god)}</p><p><b>Where’s Jesus?</b> ${esc(r.jesus)}</p><p class="r-take">${esc(r.takeaway)}</p></div>`; }).catch(() => {});
     if (FLAGS.audioEnabled) R.el.querySelector('#rNarr').textContent = translation === 'WEB' ? 'Narration: World English Bible, read by Winfred W. Henson (public domain)' : 'Narration is the World English Bible (public domain); text shown is the NLT.';
