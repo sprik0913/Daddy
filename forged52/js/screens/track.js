@@ -57,8 +57,12 @@ async function lesson(main, T, id) {
   <section class="forge-step"><div class="fs-l">G</div><div class="fs-b"><div class="fs-k">Go deeper</div>
     <p>${esc(L.teach)}</p>
     <div class="ublk" style="margin-top:12px"><h4>Where this points to Jesus</h4><p>${esc(L.jesus)}</p></div>
-    <div class="fs-k" style="margin-top:16px">Cross-references</div>
-    <div class="refs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${L.xrefs.map((r) => `<button class="refbtn" type="button" data-x="${r.u}|${r.c}|${r.a}">${icon('book-open')}${esc(r.label)}</button>`).join('')}</div></div></section>
+    ${L.thread ? `<div class="fs-k" style="margin-top:16px">The thread · how the whole Bible ties in</div>
+    <div class="rc-thread">${L.thread.map((x) => `<button type="button" class="rc-x" data-x="${x.u}|${x.c}|${x.a}"><b>${esc(x.label)}</b><span>${esc(x.why)}</span></button>`).join('')}</div>`
+    : `<div class="fs-k" style="margin-top:16px">Cross-references</div>
+    <div class="refs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${(L.xrefs || []).map((r) => `<button class="refbtn" type="button" data-x="${r.u}|${r.c}|${r.a}">${icon('book-open')}${esc(r.label)}</button>`).join('')}</div>`}
+    ${L.real ? `<div class="rc-real"><div class="rc-sec" style="color:var(--flame)">${icon('flame')} Straight talk</div><p>${esc(L.real)}</p></div>` : ''}
+    ${L.line ? `<div class="rc-take">${esc(L.line)}</div>` : ''}</div></section>
 
   <section class="forge-step"><div class="fs-l">E</div><div class="fs-b"><div class="fs-k">Execute</div>
     <p class="fs-do">${esc(L.execute)}</p>

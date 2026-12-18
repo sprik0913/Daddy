@@ -37,10 +37,18 @@ for path in sorted(glob.glob(os.path.join(S.ROOT, 'content/track/*.txt'))):
         where = f'{os.path.basename(path)}:{n} {lesson["id"] if lesson else ""}'
         if k == 'focus': lesson['focus'] = S.ref(v, where)
         elif k == 'xrefs': lesson['xrefs'] = S.refs(v, where, False)
+        elif k == 'thread':
+            items = []
+            for part in v.split('||'):
+                ref, _, why = part.strip().partition(' — ')
+                r = S.ref(ref.strip(), where + ' thread')
+                if r and why.strip(): items.append({'u': r['u'], 'c': r['c'], 'a': r['a'], 'label': r['label'], 'why': why.strip()})
+                elif r: S.problems.append(f'{where} thread entry needs " — why": {part.strip()[:40]}')
+            lesson['thread'] = items
         elif k in ('reflect',): lesson[k] = [x.strip() for x in v.split('||') if x.strip()]
-        elif k in ('observe', 'teach', 'jesus', 'execute', 'pray'): lesson[k] = v
+        elif k in ('observe', 'teach', 'jesus', 'real', 'line', 'execute', 'pray'): lesson[k] = v
         else: S.problems.append(f'{where}: unknown field {k!r}')
-need = ['focus', 'observe', 'teach', 'jesus', 'xrefs', 'reflect', 'execute', 'pray']
+need = ['focus', 'observe', 'teach', 'jesus', 'thread', 'real', 'line', 'reflect', 'execute', 'pray']
 for w in weeks:
     if len(w['lessons']) != 7: S.problems.append(f'week {w["week"]}: {len(w["lessons"])} lessons')
     for l in w['lessons']:
