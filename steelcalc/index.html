@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steel shop calc</title>
+<meta name="claude:search" content="A shop calculator for steel fabricators and welders: a feet-inch-fraction tape calculator, a steel weight and cost calculator for plate, bar, tube, pipe, angle, channel and beams, a cut-list optimizer that nests parts onto stock lengths, and shop tools for triangles, bends, welds, picket spacing, bolt circles, bolt and gauge charts. Dark steel-grey interface with tape-measure yellow and safety orange, built for phones. Similar to a construction master calculator.">
+<meta name="theme-color" content="#121416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e6e9ed,#111315);--pan:light-dark(#fff,#1b1e22);--pan2:light-dark(#d9dee4,#262a30);--pan3:light-dark(#c9d0d8,#30353c);
+--ink:light-dark(#121518,#eef0f2);--mute:light-dark(#545c66,#919aa4);--line:light-dark(#c6ccd3,#2f343b);
+--y:#ffc20e;--yd:light-dark(#8a6400,#ffc20e);--o:#ff5a14;--od:light-dark(#c63d00,#ff7a3d);--bad:light-dark(#b3261e,#ff6b5e);
+--f:"Barlow",system-ui,sans-serif;--c:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;font-variant-numeric:tabular-nums;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--c);letter-spacing:.01em}
+.logo svg{flex:none}
+.logo b{color:var(--yd)}
+header .sp{flex:1}
+main{max-width:1240px;margin:0 auto;padding:0 16px}
+section{display:none}section.on{display:block}
+h2{font:700 34px/1.05 var(--c);margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:65ch}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid.calc{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:4px}
+label.f>span i{font-style:normal;color:var(--yd);font-weight:600}
+input[type=text],input[type=number],select{width:100%;height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font-size:17px}
+input:focus,select:focus{border-color:var(--o)}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.chips button{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font:600 17px var(--c);letter-spacing:.02em}
+.chips button.on{background:var(--y);color:#111;border-color:var(--y)}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font:600 17px var(--c);letter-spacing:.02em}
+.btn.pri{background:var(--o);border-color:var(--o);color:#fff}
+.btn.sm{height:36px;padding:0 12px;font-size:15px}
+.big{font:700 clamp(34px,8vw,52px)/1.05 var(--c);letter-spacing:.01em;margin:2px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.kv div{background:var(--pan);padding:10px 12px}
+.kv small{display:block;color:var(--mute);font-size:13px}
+.kv b{font:700 24px/1.15 var(--c)}
+.kv .hi b{color:var(--od)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font:600 14px var(--c);color:var(--mute);letter-spacing:.03em}
+tbody tr:hover{background:var(--pan2)}
+.scroll{overflow-x:auto}
+.x{border:0;background:none;width:40px;height:40px;border-radius:8px;color:var(--mute);font-size:22px;line-height:1}
+.x:hover{background:var(--pan2);color:var(--bad)}
+.ok{color:var(--od)}.err{color:var(--bad)}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:light-dark(#fff,#16191c);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font:600 14px var(--c);letter-spacing:.04em;border-top:3px solid transparent}
+nav a.on{color:var(--ink);border-top-color:var(--y)}
+nav svg{width:24px;height:24px}
+
+/* calculator */
+.tape{position:relative;height:118px;border-radius:12px;overflow:hidden;background:var(--y);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.4)}
+.tape svg{display:block;width:100%;height:100%}
+.disp{background:light-dark(#20252b,#0b0d0f);color:#f4f5f6;border-radius:12px;padding:12px 16px;margin-top:12px;min-height:126px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;overflow:hidden}
+.disp .ex{font:500 20px/1.3 var(--c);color:#a8b1bb;word-break:break-all;min-height:26px}
+.disp .res{font:700 clamp(40px,11vw,60px)/1.05 var(--c);color:#fff;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.disp .res.prev{color:#7f8a95}
+.disp .unit{font:600 15px var(--c);color:var(--y);letter-spacing:.04em;min-height:20px}
+.conv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.conv button{border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:6px 4px;text-align:center;min-height:52px}
+.conv small{display:block;font-size:12px;color:var(--mute)}
+.conv b{font:700 17px/1.2 var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.fr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
+.fr button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan);font:700 20px var(--c)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.keys button{height:62px;border-radius:12px;border:0;background:var(--pan2);font:600 26px var(--c);box-shadow:0 2px 0 var(--pan3);transition:transform .05s}
+.keys button:active{transform:translateY(2px);box-shadow:none}
+.keys .u{background:light-dark(#3a4048,#3a4048);color:var(--y);font-size:21px}
+.keys .op{background:light-dark(#ffe28a,#4a3c10);color:light-dark(#4a3500,#ffd34d);font-size:30px}
+.keys .ac{background:light-dark(#f3c4bf,#4a1d1a);color:var(--bad);font-size:21px}
+.keys .eq{background:var(--o);color:#fff;font-size:32px;grid-column:span 2}
+.keys .z{grid-column:span 2}
+@media(max-width:380px){.keys button{height:54px}}
+.prec{display:flex;gap:6px;align-items:center}
+.prec select{height:40px;width:auto;font:600 16px var(--c)}
+.hist{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
+.hist li{border-bottom:1px solid var(--line)}
+.hist button{width:100%;border:0;background:none;text-align:right;padding:10px 6px}
+.hist button:hover{background:var(--pan2)}
+.hist small{display:block;color:var(--mute);font-size:14px;word-break:break-all}
+.hist b{font:700 22px var(--c)}
+.help{font-size:14px;color:var(--mute)}
+.help code{background:var(--pan2);padding:1px 6px;border-radius:5px;font-size:14px;color:var(--ink)}
+
+/* weight */
+.shape{display:flex;gap:16px;align-items:center}
+.shape svg{flex:none;width:112px;height:112px}
+.shape .big{flex:1}
+.dims [data-s]{display:none}.dims [data-s].on{display:block}
+
+/* cut list */
+.bar{margin:10px 0}
+.bar .h{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:4px}
+.bar .t{display:flex;height:38px;border-radius:6px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--pan2) 0 6px,var(--pan3) 6px 12px)}
+.bar .p{background:var(--y);color:#111;border-right:2px solid var(--pan);font:700 14px/38px var(--c);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;padding:0 2px}
+.bar .p:nth-child(even){background:#ffd65c}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) 68px minmax(0,1fr) 40px;gap:8px;align-items:center;margin-bottom:8px}
+.prow input{height:44px}
+.phead{display:grid;grid-template-columns:minmax(0,1.3fr) 68px minmax(0,1fr) 40px;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px}
+
+/* tools */
+.tri svg,.bc svg{width:100%;height:auto;display:block}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.marks span{background:var(--pan2);border-radius:6px;padding:4px 8px;font:600 16px var(--c)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td[colspan]{padding-inline-start:0}.stack td[colspan]::before{content:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="8" fill="#ffc20e"/><path d="M8 9h18v4h-7v12h-4V13H8z" fill="#111"/><path d="M8 27h18" stroke="#ff5a14" stroke-width="3"/></svg>
+    <span>Steel shop <b>calc</b></span>
+  </div>
+  <div class="sp"></div>
+  <label class="prec"><span class="help">Round to</span>
+    <select id="den" aria-label="Fraction precision">
+      <option value="8">1/8"</option><option value="16" selected>1/16"</option><option value="32">1/32"</option><option value="64">1/64"</option>
+    </select>
+  </label>
+</header>
+
+<main>
+<!-- ============ CALC ============ -->
+<section id="calc">
+  <div class="grid calc">
+    <div>
+      <div class="tape" id="tape"><svg id="tapeSvg" aria-label="Tape measure showing the result"></svg></div>
+      <div class="disp" aria-live="polite">
+        <div class="ex" id="ex"></div>
+        <div class="res" id="res">0"</div>
+        <div class="unit" id="unit">FEET · INCH · FRACTION</div>
+      </div>
+      <div class="conv" id="conv"></div>
+      <div class="fr" id="fr"></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h2 style="font-size:26px;margin:0">Tape history</h2>
+        <button class="btn sm" id="hclear">Clear</button>
+      </div>
+      <ul class="hist" id="hist"></ul>
+      <p class="help" id="hempty">Results land here when you hit =. Tap one to reuse it.</p>
+      <p class="help" style="margin-top:16px"><b>Type it like you say it.</b> Keyboard works too:
+        <code>10' 6-1/2" + 3' 4 3/4</code> (a dash right before a fraction joins it, like a tape) · <code>48 ÷ 7</code> · <code>1200mm</code> · <code>4' × 8' × 1/4"</code> gives volume and steel weight.
+        <code>'</code> = feet, <code>"</code> = inches, <code>/</code> = fraction, <code>*</code> multiply, <code>÷</code> or <code>\</code> divide, Enter for =.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WEIGHT ============ -->
+<section id="weight">
+  <h2>Steel weight &amp; cost</h2>
+  <p class="sub">Pick a shape, punch in sizes any way you like (<code>3/8</code>, <code>.375</code>, <code>10mm</code>, <code>11ga</code>), and build up a job.</p>
+  <div class="grid two">
+    <div class="card">
+      <div class="chips" id="shapes" style="flex-wrap:wrap"></div>
+      <div class="dims" id="dims">
+        <div data-s="plate"><div class="row">
+          <label class="f"><span>Thickness <i id="o-pt"></i></span><input type="text" id="pt" value="3/8" inputmode="decimal"></label>
+          <label class="f"><span>Width <i id="o-pw"></i></span><input type="text" id="pw" value="6" inputmode="decimal"></label></div></div>
+        <div data-s="round"><label class="f"><span>Diameter <i id="o-rd"></i></span><input type="text" id="rd" value="1" inputmode="decimal"></label></div>
+        <div data-s="square"><label class="f"><span>Side <i id="o-sq"></i></span><input type="text" id="sq" value="1" inputmode="decimal"></label></div>
+        <div data-s="hex"><label class="f"><span>Across flats <i id="o-hx"></i></span><input type="text" id="hx" value="1" inputmode="decimal"></label></div>
+        <div data-s="tube"><div class="row">
+          <label class="f"><span>Side A <i id="o-ta"></i></span><input type="text" id="ta" value="2" inputmode="decimal"></label>
+          <label class="f"><span>Side B <i id="o-tb"></i></span><input type="text" id="tb" value="2" inputmode="decimal"></label>
+          <label class="f"><span>Wall <i id="o-tw"></i></span><input type="text" id="tw" value="11ga" inputmode="decimal"></label></div></div>
+        <div data-s="rtube"><div class="row">
+          <label class="f"><span>Outside dia. <i id="o-ro"></i></span><input type="text" id="ro" value="1.5" inputmode="decimal"></label>
+          <label class="f"><span>Wall <i id="o-rw"></i></span><input type="text" id="rw" value="14ga" inputmode="decimal"></label></div></div>
+        <div data-s="pipe"><div class="row">
+          <label class="f"><span>Nominal size</span><select id="ps"></select></label>
+          <label class="f"><span>Schedule</span><select id="psch"><option value="0">Sch 40 / STD</option><option value="1">Sch 80 / XS</option></select></label></div></div>
+        <div data-s="angle"><div class="row">
+          <label class="f"><span>Leg A <i id="o-aa"></i></span><input type="text" id="aa" value="2" inputmode="decimal"></label>
+          <label class="f"><span>Leg B <i id="o-ab"></i></span><input type="text" id="ab" value="2" inputmode="decimal"></label>
+          <label class="f"><span>Thickness <i id="o-at"></i></span><input type="text" id="at" value="1/4" inputmode="decimal"></label></div></div>
+        <div data-s="chan"><label class="f"><span>Channel (American standard)</span><select id="cs"></select></label></div>
+        <div data-s="beam"><label class="f"><span>Wide flange beam</span><select id="ws"></select></label></div>
+      </div>
+      <div class="row">
+        <label class="f"><span>Length <i id="o-len"></i></span><input type="text" id="len" value="20'" inputmode="decimal"></label>
+        <label class="f"><span>Quantity</span><input type="number" id="qty" value="1" min="1" inputmode="numeric"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Material</span><select id="mat"><option value="steel">Carbon steel (A36)</option><option value="ss">Stainless 304</option><option value="al">Aluminum 6061</option></select></label>
+        <label class="f"><span>Price per lb ($)</span><input type="number" id="ppl" value="0.85" step="0.01" min="0" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="shape"><svg id="shapeSvg" viewBox="0 0 112 112" aria-hidden="true"></svg>
+          <div class="big"><div id="wName" style="font:600 18px var(--c);color:var(--mute)"></div><span id="wTot">—</span></div></div>
+        <div class="kv" style="margin-top:14px" id="wKv"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn pri" id="wAdd">Add to job</button>
+        </div>
+        <p class="note" id="wNote"></p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2 style="font-size:26px;margin:0">Job list</h2>
+          <div style="display:flex;gap:8px"><button class="btn sm" id="jCopy">Copy</button><button class="btn sm" id="jClear">Clear</button></div>
+        </div>
+        <div class="scroll"><table class="stack" id="jTbl"><thead><tr><th>Item</th><th>Qty × length</th><th>Weight</th><th>Cost</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="kv" style="margin-top:12px" id="jTot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CUT LIST ============ -->
+<section id="cuts">
+  <h2>Cut list optimizer</h2>
+  <p class="sub">Enter your parts and stock length. It nests the longest pieces first, counts the saw kerf, and tells you how many sticks to order.</p>
+  <div class="grid two">
+    <div class="card">
+      <div class="row">
+        <label class="f"><span>Stock length <i id="o-stock"></i></span><input type="text" id="stock" value="20'" inputmode="decimal"></label>
+        <label class="f"><span>Kerf (blade) <i id="o-kerf"></i></span><input type="text" id="kerf" value="1/8" inputmode="decimal"></label>
+        <label class="f"><span>Cost per stick ($)</span><input type="number" id="sCost" value="" placeholder="optional" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      <div class="phead"><span>Length</span><span>Qty</span><span>Label</span><span></span></div>
+      <div id="parts"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <button class="btn" id="pAdd">+ Add part</button>
+        <button class="btn" id="pClear">Clear all</button>
+      </div>
+      <p class="note" id="pNote">Sample parts for a railing job — clear them to start yours.</p>
+    </div>
+    <div class="card">
+      <div class="kv" id="cKv"></div>
+      <div id="bars" style="margin-top:8px"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" id="cCopy">Copy cut list</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section id="tools">
+  <div class="chips" id="tchips" style="margin-top:6px"></div>
+
+  <div class="tool" data-t="tri">
+    <h2>Right triangle</h2>
+    <p class="sub">Fill in any two — rise, run, diagonal or angle — and it solves the rest. Great for braces, stair stringers and gussets.</p>
+    <div class="grid two">
+      <div class="card">
+        <div class="row">
+          <label class="f"><span>Rise <i id="o-tr"></i></span><input type="text" id="tr" value="" placeholder="e.g. 36" inputmode="decimal"></label>
+          <label class="f"><span>Run <i id="o-tn"></i></span><input type="text" id="tn" value="" placeholder="e.g. 48" inputmode="decimal"></label>
+          <label class="f"><span>Diagonal <i id="o-th"></i></span><input type="text" id="th" value="" placeholder="hypotenuse" inputmode="decimal"></label>
+          <label class="f"><span>Angle (degrees)</span><input type="number" id="ta2" value="" placeholder="from run" step="any" inputmode="decimal"></label>
+        </div>
+        <button class="btn sm" id="triClr">Clear</button>
+        <p class="note" id="triNote"></p>
+      </div>
+      <div class="card tri"><svg id="triSvg" viewBox="0 0 320 200" aria-label="Triangle drawing"></svg><div class="kv" id="triKv" style="margin-top:12px"></div></div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="bend">
+    <h2>Brake bend</h2>
+    <p class="sub">Bend allowance and deduction. Give outside leg lengths to get the flat blank size to shear.</p>
+    <div class="grid two">
+      <div class="card">
+        <div class="row">
+          <label class="f"><span>Material thickness <i id="o-bt"></i></span><input type="text" id="bt" value="3/16" inputmode="decimal"></label>
+          <label class="f"><span>Inside radius <i id="o-br"></i></span><input type="text" id="br" value="1/4" inputmode="decimal"></label>
+          <label class="f"><span>Bend angle (°)</span><input type="number" id="ba" value="90" step="any" inputmode="decimal"></label>
+          <label class="f"><span>K-factor</span><input type="number" id="bk" value="0.44" step="0.01" min="0" max="0.5" inputmode="decimal"></label>
+          <label class="f"><span>Leg A, outside <i id="o-bla"></i></span><input type="text" id="bla" value="2" inputmode="decimal"></label>
+          <label class="f"><span>Leg B, outside <i id="o-blb"></i></span><input type="text" id="blb" value="3" inputmode="decimal"></label>
+        </div>
+        <p class="note">K-factor: about 0.44 for air-bent mild steel, 0.33 for a tight radius, 0.50 for big radii. Check against a test bend.</p>
+      </div>
+      <div class="card"><div class="big" id="bFlat">—</div><div class="help">Flat blank length</div><div class="kv" id="bKv" style="margin-top:12px"></div></div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="weld">
+    <h2>Fillet weld wire</h2>
+    <p class="sub">How much weld metal and filler you'll burn on a job.</p>
+    <div class="grid two">
+      <div class="card">
+        <div class="row">
+          <label class="f"><span>Fillet leg size <i id="o-wl"></i></span><input type="text" id="wl" value="1/4" inputmode="decimal"></label>
+          <label class="f"><span>Weld length each <i id="o-wlen"></i></span><input type="text" id="wlen" value="12" inputmode="decimal"></label>
+          <label class="f"><span>Number of welds</span><input type="number" id="wn" value="20" min="1" inputmode="numeric"></label>
+          <label class="f"><span>Process</span><select id="wp"><option value=".95">MIG solid wire (95%)</option><option value=".85">Flux core (85%)</option><option value=".65">Stick 7018 (65%)</option><option value=".98">TIG rod (98%)</option></select></label>
+        </div>
+        <p class="note">Includes 10% for convexity. Deposition efficiency in brackets: stick also loses stubs.</p>
+      </div>
+      <div class="card"><div class="big" id="wFill">—</div><div class="help">Filler to buy</div><div class="kv" id="wKv2" style="margin-top:12px"></div></div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="space">
+    <h2>Picket spacing</h2>
+    <p class="sub">Even spacing between two posts. Default max gap is 4" so a 4" sphere can't pass.</p>
+    <div class="grid two">
+      <div class="card">
+        <div class="row">
+          <label class="f"><span>Opening between posts <i id="o-so"></i></span><input type="text" id="so" value="70 1/2" inputmode="decimal"></label>
+          <label class="f"><span>Picket width <i id="o-spw"></i></span><input type="text" id="spw" value="3/4" inputmode="decimal"></label>
+          <label class="f"><span>Max gap <i id="o-sg"></i></span><input type="text" id="sg" value="4" inputmode="decimal"></label>
+          <label class="f"><span>Force picket count</span><input type="number" id="sn" value="" placeholder="auto" min="1" inputmode="numeric"></label>
+        </div>
+      </div>
+      <div class="card"><div class="big" id="sBig">—</div><div class="help" id="sSub"></div><div class="kv" id="sKv" style="margin-top:12px"></div>
+        <p class="help" style="margin:14px 0 0">Mark the left edge of each picket, measured from the left post:</p><div class="marks" id="sMarks"></div></div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="bolt">
+    <h2>Bolt circle</h2>
+    <p class="sub">Hole positions for flanges and base plates, from the center.</p>
+    <div class="grid two">
+      <div class="card">
+        <div class="row">
+          <label class="f"><span>Bolt circle diameter <i id="o-bcd"></i></span><input type="text" id="bcd" value="8" inputmode="decimal"></label>
+          <label class="f"><span>Number of holes</span><input type="number" id="bcn" value="6" min="2" max="72" inputmode="numeric"></label>
+          <label class="f"><span>Start angle (°)</span><input type="number" id="bca" value="0" step="any" inputmode="decimal"></label>
+        </div>
+        <div class="kv" id="bcKv"></div>
+      </div>
+      <div class="card bc"><svg id="bcSvg" viewBox="0 0 260 260" style="max-width:300px;margin:0 auto" aria-label="Bolt circle drawing"></svg>
+        <div class="scroll"><table id="bcTbl"><thead><tr><th>Hole</th><th>Angle</th><th>X</th><th>Y</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="chart">
+    <h2>Bolt &amp; tap chart</h2>
+    <p class="sub">Coarse thread (UNC). Torque is a typical dry value — always use the job spec.</p>
+    <div class="card scroll"><table class="stack" id="boltTbl"><thead><tr><th>Bolt</th><th>Tap drill</th><th>Close hole</th><th>Free hole</th><th>Wrench</th><th>Gr 5 ft·lb</th><th>Gr 8 ft·lb</th></tr></thead><tbody></tbody></table>
+      <p class="note">Structural: standard hole for A325/A490 is bolt diameter + 1/16".</p></div>
+  </div>
+
+  <div class="tool" data-t="gauge">
+    <h2>Sheet gauge chart</h2>
+    <p class="sub">Gauge numbers mean different thicknesses for different metals. You can type <code>11ga</code> in any steel size box.</p>
+    <div class="chips" id="gchips"></div>
+    <div class="card scroll"><table id="gTbl"><thead><tr><th>Gauge</th><th>Inches</th><th>Nearest</th><th>mm</th><th>lb / sq ft</th><th>4×8 sheet</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Calc</a>
+  <a href="#weight" data-v="weight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v4H14v9h-4v-9H4z"/></svg>Weight</a>
+  <a href="#cuts" data-v="cuts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="20" height="6" rx="1"/><path d="M9 9v6M15 9v6"/></svg>Cut list</a>
+  <a href="#tools" data-v="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 20 20 4 4z"/><path d="M4 14a6 6 0 0 1 6 6"/></svg>Tools</a>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const DENS={steel:.2836,ss:.289,al:.0975};
+const MATN={steel:'steel',ss:'stainless',al:'aluminum'};
+const GA={
+ steel:{3:.2391,4:.2242,5:.2092,6:.1943,7:.1793,8:.1644,9:.1495,10:.1345,11:.1196,12:.1046,13:.0897,14:.0747,16:.0598,18:.0478,20:.0359,22:.0299,24:.0239,26:.0179,28:.0149},
+ ss:{7:.1875,8:.1719,10:.1406,11:.125,12:.1094,14:.0781,16:.0625,18:.05,20:.0375,22:.0312,24:.025,26:.0187},
+ al:{8:.1285,10:.1019,11:.0907,12:.0808,14:.0641,16:.0508,18:.0403,20:.032,22:.0253,24:.0201}};
+const PIPE=[['1/2',.84,.109,.147],['3/4',1.05,.113,.154],['1',1.315,.133,.179],['1-1/4',1.66,.14,.191],['1-1/2',1.9,.145,.2],['2',2.375,.154,.218],['2-1/2',2.875,.203,.276],['3',3.5,.216,.3],['4',4.5,.237,.337],['5',5.563,.258,.375],['6',6.625,.28,.432],['8',8.625,.322,.5],['10',10.75,.365,.5],['12',12.75,.375,.5]];
+const CH='C3x4.1 C3x5 C3x6 C4x5.4 C4x7.25 C5x6.7 C5x9 C6x8.2 C6x10.5 C6x13 C7x9.8 C7x12.25 C8x11.5 C8x13.75 C8x18.75 C9x13.4 C9x15 C10x15.3 C10x20 C10x25 C10x30 C12x20.7 C12x25 C12x30 C15x33.9 C15x40 C15x50'.split(' ');
+const WF='W4x13 W5x16 W5x19 W6x9 W6x12 W6x15 W6x16 W6x20 W6x25 W8x10 W8x13 W8x15 W8x18 W8x21 W8x24 W8x28 W8x31 W8x35 W8x40 W8x48 W10x12 W10x15 W10x17 W10x19 W10x22 W10x26 W10x30 W10x33 W10x39 W10x45 W10x49 W12x14 W12x16 W12x19 W12x22 W12x26 W12x30 W12x35 W12x40 W12x45 W12x50 W12x53 W12x58 W12x65 W14x22 W14x26 W14x30 W14x34 W14x38 W14x43 W14x48 W14x53 W14x61 W14x68 W16x26 W16x31 W16x36 W16x40 W16x45 W16x50 W16x57 W18x35 W18x40 W18x46 W18x50 W18x55 W18x60 W18x65 W18x71 W21x44 W21x50 W21x57 W21x62 W24x55 W24x62 W24x68 W24x76 W24x84'.split(' ');
+const BOLTS=[['1/4-20','#7 (.201)','17/64','9/32','7/16',8,12],['5/16-18','F (.257)','21/64','11/32','1/2',17,25],['3/8-16','5/16','25/64','13/32','9/16',30,45],['7/16-14','U (.368)','29/64','15/32','5/8',50,70],['1/2-13','27/64','33/64','17/32','3/4',75,110],['9/16-12','31/64','37/64','19/32','13/16',110,150],['5/8-11','17/32','41/64','21/32','15/16',150,220],['3/4-10','21/32','49/64','25/32','1-1/8',260,380],['7/8-9','49/64','57/64','29/32','1-5/16',430,600],['1-8','7/8','1-1/64','1-1/32','1-1/2',640,900]];
+const SHAPES=[['plate','Plate / flat'],['round','Round bar'],['square','Square bar'],['hex','Hex bar'],['tube','Square / rect tube'],['rtube','Round tube'],['pipe','Pipe'],['angle','Angle'],['chan','Channel'],['beam','W beam']];
+const TOOLS=[['tri','Triangle'],['bend','Bend'],['weld','Weld'],['space','Spacing'],['bolt','Bolt circle'],['chart','Bolts'],['gauge','Gauges']];
+const SAMPLE=[{l:"42",q:12,n:'Posts'},{l:"8' 2-1/2",q:4,n:'Top rail'},{l:"8' 2-1/2",q:4,n:'Bottom rail'},{l:"36 3/8",q:6,n:'Braces'}];
+
+/* ---------- state ---------- */
+const KEY='steelcalc.v1';
+let S={f:{},parts:SAMPLE.map(p=>({...p})),job:[],hist:[],expr:'',shape:'plate',tool:'tri',gmat:'steel',sample:true};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S={...S,...d}}catch(e){}
+const H=window.claude?.hot;
+if(H?.data&&Object.keys(H.data).length)S={...S,...H.data};
+H?.snapshot?.(()=>S);
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1400)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy blocked here')}};
+
+/* ---------- parsing & formatting ---------- */
+const UF={'½':' 1/2','¼':' 1/4','¾':' 3/4','⅛':' 1/8','⅜':' 3/8','⅝':' 5/8','⅞':' 7/8'};
+function parseQ(raw){
+  let s=String(raw??'').trim().toLowerCase();
+  if(!s)return null;
+  let m=s.match(/^(\d+)\s*(ga|g|gauge)$/);
+  if(m){const t=GA.steel[m[1]];return t?{v:t,u:1}:null}
+  s=s.replace(/[½¼¾⅛⅜⅝⅞]/g,c=>UF[c]).replace(/[’′‘`]/g,"'").replace(/[”″“]|''/g,'"')
+     .replace(/(?<![a-z])(feet|foot|ft)(?![a-z])/g,"'").replace(/(?<![a-z])(inches|inch|in)(?![a-z])/g,'"')
+     .replace(/(\d)\s*-\s*(\d+\s*\/)/g,'$1 $2');
+  let neg=false;if(/^[-−]/.test(s)){neg=true;s=s.slice(1)}
+  const re=/(\d*\.?\d+)(?:\s*\/\s*(\d*\.?\d+))?\s*(mm|cm|m|'|")?/g;
+  let tot=0,u=0,pos=0,any=false;
+  for(const x of s.matchAll(re)){
+    if(s.slice(pos,x.index).trim())return null;
+    pos=x.index+x[0].length;any=true;
+    let v=+x[1];if(x[2]!==undefined){if(+x[2]===0)return null;v/=+x[2]}
+    const k=x[3];if(k)u=1;
+    tot+=k==="'"?v*12:k==='mm'?v/25.4:k==='cm'?v/2.54:k==='m'?v/.0254:v;
+  }
+  if(!any||s.slice(pos).trim())return null;
+  return{v:neg?-tot:tot,u};
+}
+const P=s=>{const q=parseQ(s);return q?q.v:NaN};
+const den=()=>+$('den').value||16;
+function frac(a,d){let n=Math.round(a*d),w=Math.floor(n/d),r=n%d,dd=d;while(r&&r%2===0){r/=2;dd/=2}return[w,r,dd]}
+function fif(x,d=den(),feet=true){
+  if(!isFinite(x))return'—';
+  const neg=x<0;let[w,r,dd]=frac(Math.abs(x),d);let f=0;
+  if(feet&&w>=12){f=Math.floor(w/12);w%=12}
+  const inch=w&&r?`${w}-${r}/${dd}`:r?`${r}/${dd}`:`${w}`;
+  return(neg&&(f||w||r)?'−':'')+(f?`${f}' `:'')+inch+'"';
+}
+const inch=(x,d)=>fif(x,d,false);
+const num=(x,p=3)=>isFinite(x)?(+x.toFixed(p)).toLocaleString('en-US',{maximumFractionDigits:p}):'—';
+const lb=x=>isFinite(x)?(x>=100?Math.round(x).toLocaleString('en-US'):num(x,x<10?2:1))+' lb':'—';
+const usd=x=>isFinite(x)?'$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const kv=(el,items)=>{$(el).innerHTML=items.map(([k,v,h])=>`<div class="${h?'hi':''}"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')};
+
+/* ---------- live hint next to every length box ---------- */
+function hint(id){const el=$('o-'+id);if(!el)return;const v=$(id).value;const q=parseQ(v);
+  el.className='';if(!v.trim()){el.textContent='';return}
+  if(!q){el.textContent='?';el.className='err';return}
+  const t=q.v;el.textContent=Math.abs(t)>=12?`${fif(t)} · ${num(t,3)}"`:`${num(t,4)}" · ${num(t*25.4,2)} mm`;}
+
+/* ---------- routing ---------- */
+const views=['calc','weight','cuts','tools'];
+function route(){let v=location.hash.slice(1);if(!views.includes(v))v=S.tab&&views.includes(S.tab)?S.tab:'calc';
+  S.tab=v;save();views.forEach(x=>$(x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='calc')drawTape();if(v==='tools')showTool();}
+addEventListener('hashchange',route);
+
+/* ================= CALCULATOR ================= */
+const OPS='+−×÷';
+function evaluate(expr){
+  let s=expr.replace(/\s+/g,' ').trim().replace(/(\d)-(\d+\/\d)/g,'$1 $2').replace(/-/g,'−');if(!s)return null;
+  const parts=s.split(/([+−×÷])/).map(x=>x.trim());
+  const vals=[],ops=[];
+  for(let i=0;i<parts.length;i++){
+    const p=parts[i];
+    if(i%2){ops.push(p);continue}
+    if(p===''){if(i===0&&parts[1]==='−'){vals.push({v:0,d:0});continue}
+      if(i===parts.length-1){ops.pop();continue}return null}
+    const q=parseQ(p);if(!q)return null;vals.push({v:q.v,d:q.u})}
+  if(!vals.length)return null;
+  // × ÷ first
+  const v2=[vals[0]],o2=[];
+  for(let i=0;i<ops.length;i++){const b=vals[i+1];if(!b)break;const o=ops[i];
+    if(o==='×'||o==='÷'){const a=v2.pop();v2.push(o==='×'?{v:a.v*b.v,d:a.d+b.d}:{v:a.v/b.v,d:a.d-b.d})}
+    else{o2.push(o);v2.push(b)}}
+  let r=v2[0];
+  for(let i=0;i<o2.length;i++){const b=v2[i+1];let a=r;
+    if(a.d!==b.d){if(a.d===0&&b.d===1)a={...a,d:1};else if(b.d===0&&a.d===1);else return{err:'Units don\u2019t match'}}
+    r={v:o2[i]==='+'?a.v+b.v:a.v-b.v,d:Math.max(a.d,b.d)}}
+  if(!isFinite(r.v))return{err:'Can\u2019t divide by zero'};
+  return r;
+}
+function resText(r){
+  if(!r)return['','',''];if(r.err)return[r.err,'',''];
+  const v=r.v;
+  if(r.d===1)return[fif(v),'FEET · INCH · FRACTION',''];
+  if(r.d===0)return[num(v,6),'NUMBER',''];
+  if(r.d===2)return[`${num(v/144,3)} ft²`,`AREA · ${num(v,2)} in² · ${num(v*.00064516,3)} m²`,''];
+  if(r.d===3)return[`${num(v/1728,3)} ft³`,`VOLUME · ${num(v,2)} in³ · STEEL ≈ ${lb(v*DENS.steel)}`,''];
+  return['?','UNITS',''];
+}
+let lastRes=null,justEq=false;
+function renderCalc(){
+  const ex=S.expr;$('ex').textContent=ex||' ';
+  const r=justEq&&S.ans?S.ans:evaluate(ex);
+  const [t,u]=resText(r);
+  const res=$('res');
+  if(!ex){res.textContent='0"';res.classList.remove('prev');$('unit').textContent='FEET · INCH · FRACTION'}
+  else{res.textContent=t||'…';res.classList.toggle('prev',!justEq);$('unit').textContent=u}
+  lastRes=r&&!r.err?r:null;
+  const v=lastRes&&lastRes.d===1?lastRes.v:lastRes&&lastRes.d===0?lastRes.v:0;
+  const isLen=!lastRes||lastRes.d<=1;
+  const c=[['Ft-in',isLen?fif(v):'—'],['Inches',isLen?num(v,4)+'"':'—'],['Feet',isLen?num(v/12,4)+"'":'—'],['mm',isLen?num(v*25.4,1):'—']];
+  $('conv').innerHTML=c.map(([k,x])=>`<button data-c="${esc(x)}" title="Copy"><small>${k}</small><b>${esc(x)}</b></button>`).join('');
+  drawTape();save();
+}
+function key(k){
+  let e=S.expr;
+  const endsOp=/([+−×÷]\s*|-)$/.test(e);
+  if(k==='AC'){S.expr='';justEq=false;return renderCalc()}
+  if(k==='⌫'){S.expr=justEq?'':e.replace(/\s*\S\s*$/,'');justEq=false;return renderCalc()}
+  if(k==='='){
+    const r=evaluate(e);if(!r||r.err){toast(r?.err||'Check the entry');return}
+    S.hist.unshift({e,t:resText(r)[0],v:r.v,d:r.d});S.hist=S.hist.slice(0,60);renderHist();
+    S.ans=r;S.expr=toExpr(r);justEq=true;return renderCalc()}
+  if(OPS.includes(k)){if(endsOp)e=e.replace(/([+−×÷]\s*|-)$/,'');else if(!e&&k!=='−'&&lastRes)e=toExpr(lastRes);S.expr=e+(e?` ${k} `:k==='−'?'−':'');justEq=false;return renderCalc()}
+  if(k==='-'){if(/\d$/.test(e)&&!justEq){S.expr=e+'-';return renderCalc()}return key('−')}
+  if(justEq){e='';justEq=false}
+  if(k==="'"||k==='"'){if(/\d$/.test(e))e+=k;else return toast('Type a number first')}
+  else if(k==='/'){if(/\d$/.test(e))e+='/';else return}
+  else if(k==='mm'){if(/\d$/.test(e))e+='mm';else return}
+  else if(k===' '){if(e&&!/\s$/.test(e))e+=' '}
+  else if(k.startsWith('f:')){const f=k.slice(2);e+=(/[\d'"]$/.test(e)?' ':'')+f}
+  else e+=k;
+  S.expr=e;renderCalc();
+}
+function toExpr(r){
+  if(r.d!==1)return String(+r.v.toFixed(6));
+  const a=Math.abs(r.v);
+  if(Math.abs(a*64-Math.round(a*64))<1e-6)return fif(r.v,64).replace('−','−');
+  return (r.v<0?'−':'')+(+a.toFixed(5))+'"';
+}
+const KEYS=[['AC','ac'],['⌫','ac'],["'",'u','FT'],['"','u','IN'],['÷','op'],
+['7'],['8'],['9'],['/','u','x/y'],['×','op'],
+['4'],['5'],['6'],['mm','u','mm'],['−','op'],
+['1'],['2'],['3'],[' ','u','space'],['+','op'],
+['0','z'],['.'],['=','eq']];
+$('keys').innerHTML=KEYS.map(([k,c='',l])=>`<button class="${c}" data-k="${esc(k)}" aria-label="${esc(l||k)}">${esc(l||k)}</button>`).join('');
+const FR=[['1/16','1⁄16'],['1/8','⅛'],['1/4','¼'],['3/8','⅜'],['1/2','½'],['5/8','⅝'],['3/4','¾'],['7/8','⅞']];
+$('fr').innerHTML=FR.map(([f,l])=>`<button data-k="f:${f}" aria-label="${f}">${l}</button>`).join('');
+$('keys').onclick=$('fr').onclick=e=>{const b=e.target.closest('button');if(b)key(b.dataset.k)};
+$('conv').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.c!=='—')copy(b.dataset.c)};
+addEventListener('keydown',e=>{
+  if(S.tab!=='calc'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))return;
+  const m={'*':'×','x':'×','\\':'÷','-':'-','+':'+','Enter':'=','=':'=','Backspace':'⌫','Escape':'AC',"'":"'",'"':'"','/':'/','.':'.',' ':' ','m':'mm'};
+  let k=/^\d$/.test(e.key)?e.key:m[e.key];
+  if(k){e.preventDefault();key(k)}});
+function renderHist(){
+  $('hist').innerHTML=S.hist.map((h,i)=>`<li><button data-i="${i}"><small>${esc(h.e)}</small><b>${esc(h.t)}</b></button></li>`).join('');
+  $('hempty').style.display=S.hist.length?'none':'';}
+$('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=S.hist[+b.dataset.i];
+  const r={v:h.v,d:h.d};let t=toExpr(r);
+  S.expr=justEq||!S.expr||/[+−×÷]\s*$/.test(S.expr)?(justEq?'':S.expr)+t:t;justEq=false;renderCalc();scrollTo({top:0,behavior:'smooth'})};
+$('hclear').onclick=()=>{S.hist=[];renderHist();save()};
+
+/* tape drawing */
+const tapeRO=new ResizeObserver(()=>drawTape());tapeRO.observe($('tape'));
+function drawTape(){
+  const svg=$('tapeSvg');const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
+  const v=lastRes&&lastRes.d===1?lastRes.v:0;const ppi=Math.max(70,Math.min(110,W/6));
+  const lo=Math.floor((v-W/2/ppi)*16)-1,hi=Math.ceil((v+W/2/ppi)*16)+1;
+  const X=t=>W/2+(t-v)*ppi;let g='';
+  for(let i=lo;i<=hi;i++){const t=i/16,x=X(t).toFixed(1);
+    const h=i%16===0?.5:i%8===0?.36:i%4===0?.27:i%2===0?.19:.12;
+    g+=`<line x1="${x}" x2="${x}" y1="0" y2="${(Hh*h).toFixed(1)}" stroke="#1a1400" stroke-width="${i%16===0?2:1.2}"/>`;
+    if(i%16===0){const n=Math.round(t);const ft=n!==0&&n%12===0;
+      g+=ft?`<rect x="${+x+3}" y="${Hh*.5-4}" width="34" height="24" fill="#d81e05"/><text x="${+x+20}" y="${Hh*.5+14}" text-anchor="middle" fill="#fff" font-family="Barlow Condensed" font-weight="700" font-size="19">${n/12}F</text>`
+        :`<text x="${+x+4}" y="${Hh*.5+16}" fill="#1a1400" font-family="Barlow Condensed" font-weight="700" font-size="24">${n%12===0?n:Math.abs(n)%12}</text>`;
+      if(ft)g+=`<text x="${+x+4}" y="${Hh*.5+42}" fill="#1a1400" font-family="Barlow Condensed" font-weight="600" font-size="15">${n}</text>`}
+    else if(i%8===0)g+=`<text x="${+x+3}" y="${Hh*.36+16}" fill="#3a2e00" font-family="Barlow Condensed" font-weight="600" font-size="14">½</text>`;
+  }
+  const c=W/2;
+  g+=`<line x1="${c}" x2="${c}" y1="0" y2="${Hh}" stroke="#ff5a14" stroke-width="3"/><path d="M${c-9} ${Hh} L${c} ${Hh-12} L${c+9} ${Hh}z" fill="#ff5a14"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=g;
+}
+
+/* ================= WEIGHT ================= */
+$('shapes').innerHTML=SHAPES.map(([k,n])=>`<button data-s="${k}">${n}</button>`).join('');
+$('ps').innerHTML=PIPE.map((p,i)=>`<option value="${i}">${p[0]}" NPS (${p[1]}" OD)</option>`).join('');
+$('cs').innerHTML=CH.map(c=>`<option>${c}</option>`).join('');
+$('ws').innerHTML=WF.map(c=>`<option>${c}</option>`).join('');
+$('ps').value='5';$('cs').value='C6x8.2';$('ws').value='W8x31';
+$('shapes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.shape=b.dataset.s;calcW()};
+function area(){ // in², name
+  const s=S.shape;
+  switch(s){
+    case'plate':{const t=P($('pt').value),w=P($('pw').value);return[t*w,`${inch(t)} × ${inch(w)} plate`]}
+    case'round':{const d=P($('rd').value);return[Math.PI/4*d*d,`${inch(d)} round bar`]}
+    case'square':{const d=P($('sq').value);return[d*d,`${inch(d)} square bar`]}
+    case'hex':{const d=P($('hx').value);return[.8660254*d*d,`${inch(d)} hex bar`]}
+    case'tube':{const a=P($('ta').value),b=P($('tb').value),t=P($('tw').value);return[t>=Math.min(a,b)/2?NaN:2*t*(a+b)-4*t*t,`${inch(a)} × ${inch(b)} × ${num(t,4)}" tube`]}
+    case'rtube':{const o=P($('ro').value),t=P($('rw').value);return[t>=o/2?NaN:Math.PI*t*(o-t),`${inch(o)} OD × ${num(t,4)}" round tube`]}
+    case'pipe':{const p=PIPE[+$('ps').value]||PIPE[0],t=p[2+(+$('psch').value)];return[Math.PI*t*(p[1]-t),`${p[0]}" Sch ${+$('psch').value?80:40} pipe`]}
+    case'angle':{const a=P($('aa').value),b=P($('ab').value),t=P($('at').value);return[t>=Math.min(a,b)?NaN:t*(a+b-t),`L ${inch(a)} × ${inch(b)} × ${inch(t)}`]}
+    case'chan':{const c=$('cs').value;return[+c.split('x')[1]/12/DENS.steel,c+' channel']}
+    case'beam':{const c=$('ws').value;return[+c.split('x')[1]/12/DENS.steel,c+' beam']}
+  }return[NaN,'']
+}
+let curW=null;
+function calcW(){
+  document.querySelectorAll('#shapes button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.shape));
+  document.querySelectorAll('#dims [data-s]').forEach(d=>d.classList.toggle('on',d.dataset.s===S.shape));
+  const [A,name]=area();const mat=$('mat').value,L=P($('len').value),q=Math.max(1,Math.round(+$('qty').value||1)),ppl=+$('ppl').value||0;
+  const lpf=A*12*DENS[mat],each=lpf*L/12,tot=each*q;
+  const ok=isFinite(tot)&&tot>0;
+  $('wName').textContent=`${name}${mat!=='steel'?' · '+MATN[mat]:''}`;
+  $('wTot').textContent=ok?lb(tot):'Check sizes';
+  kv('wKv',[['Per foot',ok?num(lpf,3)+' lb':'—'],['Each piece',ok?lb(each):'—'],['Total',ok?lb(tot):'—',1],['Kilograms',ok?num(tot*.453592,1)+' kg':'—'],['Cost',ok&&ppl?usd(tot*ppl):'—',1],['Area',ok?num(A,4)+' in²':'—']]);
+  $('wNote').textContent=S.shape==='chan'||S.shape==='beam'?'Weight per foot is the nominal value in the shape name.':S.shape==='tube'?'Square-corner estimate; real tube with rounded corners runs about 3–5% lighter.':'';
+  curW=ok?{name:name+(mat!=='steel'?' ('+MATN[mat]+')':''),q,L,each,tot,cost:tot*ppl}:null;
+  drawShape();save();
+}
+function drawShape(){
+  const s=S.shape,c='var(--yd)';let g='';const st=`fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="3"`;
+  if(s==='plate')g=`<rect x="10" y="44" width="92" height="24" ${st}/>`;
+  else if(s==='round')g=`<circle cx="56" cy="56" r="40" ${st}/>`;
+  else if(s==='square')g=`<rect x="18" y="18" width="76" height="76" ${st}/>`;
+  else if(s==='hex')g=`<path d="M56 12 94 34v44L56 100 18 78V34z" ${st}/>`;
+  else if(s==='tube')g=`<path d="M14 22h84v68H14zM24 32v48h64V32z" fill-rule="evenodd" ${st}/>`;
+  else if(s==='rtube'||s==='pipe')g=`<path d="M56 14a42 42 0 1 0 .1 0zM56 26a30 30 0 1 1-.1 0z" fill-rule="evenodd" ${st}/>`;
+  else if(s==='angle')g=`<path d="M20 14h14v64h64v14H20z" ${st}/>`;
+  else if(s==='chan')g=`<path d="M30 14h60v12H44v60h46v12H30z" ${st}/>`;
+  else g=`<path d="M18 14h76v12H62v60h32v12H18V86h32V26H18z" ${st}/>`;
+  $('shapeSvg').innerHTML=g;
+}
+$('wAdd').onclick=()=>{if(!curW)return toast('Check the sizes');S.job.push(curW);renderJob();toast('Added to job')};
+function renderJob(){
+  const tb=$('jTbl').tBodies[0];
+  tb.innerHTML=S.job.length?S.job.map((j,i)=>`<tr><td>${esc(j.name)}</td><td>${j.q} × ${esc(fif(j.L))}</td><td>${esc(lb(j.tot))}</td><td>${j.cost?esc(usd(j.cost)):'—'}</td><td><button class="x" data-i="${i}" aria-label="Remove">×</button></td></tr>`).join('')
+    :`<tr><td colspan="5" class="help">Nothing yet. Size a piece and tap Add to job.</td></tr>`;
+  const w=S.job.reduce((a,j)=>a+j.tot,0),c=S.job.reduce((a,j)=>a+(j.cost||0),0),ft=S.job.reduce((a,j)=>a+j.q*j.L/12,0);
+  kv('jTot',[['Total weight',lb(w),1],['Tons',num(w/2000,3)],['Linear feet',num(ft,1)],['Material cost',c?usd(c):'—',1]]);save();
+}
+$('jTbl').onclick=e=>{const b=e.target.closest('.x');if(b){S.job.splice(+b.dataset.i,1);renderJob()}};
+$('jClear').onclick=()=>{S.job=[];renderJob()};
+$('jCopy').onclick=()=>{const w=S.job.reduce((a,j)=>a+j.tot,0),c=S.job.reduce((a,j)=>a+(j.cost||0),0);
+  copy(S.job.map(j=>`${j.q} × ${fif(j.L)}  ${j.name}  ${lb(j.tot)}${j.cost?'  '+usd(j.cost):''}`).join('\n')+`\nTOTAL  ${lb(w)}${c?'  '+usd(c):''}`)};
+
+/* ================= CUT LIST ================= */
+function renderParts(){
+  $('parts').innerHTML=S.parts.map((p,i)=>`<div class="prow" data-i="${i}">
+    <input type="text" id="pl${i}" value="${esc(p.l)}" aria-label="Part ${i+1} length" inputmode="decimal" placeholder="length">
+    <input type="number" id="pq${i}" value="${esc(p.q)}" min="1" aria-label="Part ${i+1} quantity" inputmode="numeric">
+    <input type="text" id="pn${i}" value="${esc(p.n)}" aria-label="Part ${i+1} label" placeholder="label">
+    <button class="x" data-del="${i}" aria-label="Remove part">×</button></div>`).join('');
+  $('pNote').style.display=S.sample?'':'none';
+}
+$('parts').oninput=e=>{const r=e.target.closest('.prow');if(!r)return;const i=+r.dataset.i,id=e.target.id;
+  const p=S.parts[i];if(id.startsWith('pl'))p.l=e.target.value;else if(id.startsWith('pq'))p.q=e.target.value;else p.n=e.target.value;calcCut()};
+$('parts').onclick=e=>{const b=e.target.closest('[data-del]');if(b){S.parts.splice(+b.dataset.del,1);S.sample=false;renderParts();calcCut()}};
+$('pAdd').onclick=()=>{S.parts.push({l:'',q:1,n:''});renderParts();$('pl'+(S.parts.length-1)).focus();calcCut()};
+$('pClear').onclick=()=>{S.parts=[{l:'',q:1,n:''}];S.sample=false;renderParts();calcCut()};
+let cutTxt='';
+function calcCut(){
+  const L=P($('stock').value),k=Math.max(0,P($('kerf').value)||0),cost=+$('sCost').value||0;
+  const pcs=[];let bad=[];
+  S.parts.forEach((p,i)=>{const l=P(p.l),q=Math.round(+p.q||0);if(!isFinite(l)||l<=0||q<1)return;
+    for(let j=0;j<Math.min(q,2000);j++)pcs.push({l,n:p.n||`#${i+1}`})});
+  if(!(L>0)){kv('cKv',[['Sticks','—']]);$('bars').innerHTML='<p class="help">Enter a stock length.</p>';save();return}
+  pcs.sort((a,b)=>b.l-a.l);
+  const bins=[];
+  for(const p of pcs){if(p.l>L){bad.push(p);continue}
+    let b=bins.find(b=>b.used+p.l<=L+1e-9);
+    if(!b){b={used:0,p:[]};bins.push(b)}b.p.push(p);b.used+=p.l+k}
+  const need=pcs.reduce((a,p)=>a+(p.l>L?0:p.l),0),buy=bins.length*L;
+  const waste=buy?1-need/buy:0;
+  kv('cKv',[['Sticks to order',String(bins.length),1],['Pieces',String(pcs.length-bad.length)],['Cut length',fif(need)],['Waste',num(waste*100,1)+'%'],...(cost?[['Material',usd(bins.length*cost),1]]:[])]);
+  let h='';cutTxt=`Stock ${fif(L)}, kerf ${inch(k,64)}\n`;
+  if(bad.length)h+=`<p class="err">${bad.length} piece${bad.length>1?'s are':' is'} longer than the stock: ${esc(bad.map(b=>fif(b.l)).join(', '))}</p>`;
+  bins.forEach((b,i)=>{const drop=Math.max(0,L-b.used);
+    h+=`<div class="bar"><div class="h"><span>Stick ${i+1}</span><span>drop ${esc(fif(drop))}</span></div><div class="t">`+
+      b.p.map(p=>`<div class="p" style="width:${(p.l/L*100).toFixed(2)}%" title="${esc(p.n+' '+fif(p.l))}">${esc(fif(p.l))}</div>`).join('')+'</div></div>';
+    cutTxt+=`Stick ${i+1}: ${b.p.map(p=>`${fif(p.l)} (${p.n})`).join(', ')}  — drop ${fif(drop)}\n`});
+  if(!bins.length&&!bad.length)h='<p class="help">Add parts on the left.</p>';
+  $('bars').innerHTML=h;save();
+}
+$('cCopy').onclick=()=>copy(cutTxt);
+
+/* ================= TOOLS ================= */
+$('tchips').innerHTML=TOOLS.map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');
+$('tchips').onclick=e=>{const b=e.target.closest('button');if(b){S.tool=b.dataset.t;showTool();save()}};
+function showTool(){document.querySelectorAll('#tchips button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tool));
+  document.querySelectorAll('.tool').forEach(t=>t.style.display=t.dataset.t===S.tool?'':'none');
+  ({tri:calcTri,bend:calcBend,weld:calcWeld,space:calcSpace,bolt:calcBC,chart:()=>{},gauge:renderGauge})[S.tool]?.();}
+
+function calcTri(){
+  let r=P($('tr').value),n=P($('tn').value),h=P($('th').value),a=parseFloat($('ta2').value);
+  const has=[isFinite(r)&&r>0,isFinite(n)&&n>0,isFinite(h)&&h>0,isFinite(a)&&a>0&&a<90];
+  const cnt=has.filter(Boolean).length;let note='';const R=Math.PI/180;
+  if(cnt<2){kv('triKv',[['Need two values','—']]);$('triNote').textContent='';drawTri(1,1,false);save();return}
+  if(cnt>2)note='More than two given — solving from the first two (rise, run, diagonal, angle order).';
+  if(has[0]&&has[1]){h=Math.hypot(r,n);a=Math.atan2(r,n)/R}
+  else if(has[0]&&has[2]){if(h<=r)return triErr();n=Math.sqrt(h*h-r*r);a=Math.asin(r/h)/R}
+  else if(has[0]&&has[3]){n=r/Math.tan(a*R);h=r/Math.sin(a*R)}
+  else if(has[1]&&has[2]){if(h<=n)return triErr();r=Math.sqrt(h*h-n*n);a=Math.acos(n/h)/R}
+  else if(has[1]&&has[3]){r=n*Math.tan(a*R);h=n/Math.cos(a*R)}
+  else{r=h*Math.sin(a*R);n=h*Math.cos(a*R)}
+  $('triNote').textContent=note;
+  kv('triKv',[['Rise',fif(r)],['Run',fif(n)],['Diagonal',fif(h),1],['Angle',num(a,2)+'°',1],['Other angle',num(90-a,2)+'°'],['Pitch',num(r/n*12,3)+' in 12'],['Area',num(r*n/2/144,3)+' ft²']]);
+  drawTri(n,r,true,a);save();
+}
+function triErr(){kv('triKv',[['Diagonal must be longest','—']]);save()}
+function drawTri(n,r,ok,a){
+  const W=320,Hh=200,m=40,s=Math.min((W-2*m)/n,(Hh-2*m)/r);const w=n*s,h=r*s,x0=(W-w)/2+10,y0=Hh-m+10;
+  const c='var(--yd)';
+  $('triSvg').innerHTML=`<path d="M${x0} ${y0}H${x0+w}V${y0-h}z" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M${x0+w-12} ${y0}v-12h12" fill="none" stroke="${c}" stroke-width="1.5"/>
+   ${ok?`<text x="${x0+w/2}" y="${y0+24}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="18" fill="currentColor">run</text>
+   <text x="${x0+w+8}" y="${y0-h/2}" font-family="Barlow Condensed" font-weight="700" font-size="18" fill="currentColor">rise</text>
+   <text x="${x0+w/2-14}" y="${y0-h/2-10}" text-anchor="end" font-family="Barlow Condensed" font-weight="700" font-size="18" fill="currentColor">diagonal</text>
+   <text x="${x0+30}" y="${y0-6}" font-family="Barlow Condensed" font-weight="700" font-size="16" fill="var(--od)">${num(a,1)}°</text>`:''}`;
+}
+$('triClr').onclick=()=>{['tr','tn','th','ta2'].forEach(i=>{$(i).value='';S.f[i]='';hint(i)});calcTri()};
+
+function calcBend(){
+  const t=P($('bt').value),r=P($('br').value),A=+$('ba').value,k=+$('bk').value,la=P($('bla').value),lb2=P($('blb').value);
+  const R=A*Math.PI/180,ba=R*(r+k*t),ossb=Math.tan(R/2)*(r+t),bd=2*ossb-ba,flat=la+lb2-bd;
+  const ok=isFinite(ba)&&t>0;
+  $('bFlat').textContent=ok&&isFinite(flat)?fif(flat,64):'—';
+  kv('bKv',[['Bend allowance',ok?num(ba,4)+'"':'—'],['Bend deduction',ok?num(bd,4)+'"':'—',1],['Outside setback',ok?num(ossb,4)+'"':'—'],['Flat (decimal)',ok&&isFinite(flat)?num(flat,4)+'"':'—']]);save();
+}
+function calcWeld(){
+  const l=P($('wl').value),L=P($('wlen').value),n=Math.max(1,+$('wn').value||1),eff=+$('wp').value;
+  const a=l*l/2*1.1,tl=L*n,metal=a*tl*DENS.steel,fill=metal/eff;const ok=isFinite(fill)&&fill>0;
+  $('wFill').textContent=ok?lb(fill):'—';
+  kv('wKv2',[['Weld metal',ok?lb(metal):'—'],['Total weld',ok?fif(tl):'—'],['Cross-section',ok?num(a,4)+' in²':'—'],['Per foot of weld',ok?num(a*12*DENS.steel/eff,3)+' lb':'—']]);save();
+}
+function calcSpace(){
+  const L=P($('so').value),w=P($('spw').value),g=P($('sg').value);let n=parseInt($('sn').value);
+  if(!(L>0&&w>=0)){$('sBig').textContent='—';kv('sKv',[]);$('sMarks').innerHTML='';save();return}
+  if(!(n>0)){if(!(g>0)){$('sBig').textContent='—';save();return}n=Math.max(0,Math.ceil((L-g)/(w+g)-1e-9))}
+  const gap=(L-n*w)/(n+1);
+  if(gap<0){$('sBig').textContent='Too many';kv('sKv',[]);$('sMarks').innerHTML='';save();return}
+  $('sBig').textContent=`${n} pickets`;$('sSub').textContent=`${n+1} gaps of ${inch(gap,32)} (${num(gap,4)}")`;
+  kv('sKv',[['Gap',inch(gap,32),1],['On center',inch(gap+w,32)],['Pickets',String(n)],['Check',g>0&&gap>g+1e-9?'Over max gap':'OK']]);
+  $('sMarks').innerHTML=Array.from({length:Math.min(n,200)},(_,i)=>`<span>${esc(fif(gap+i*(gap+w),32))}</span>`).join('');save();
+}
+function calcBC(){
+  const D=P($('bcd').value),n=Math.min(72,Math.max(2,parseInt($('bcn').value)||2)),s=+$('bca').value||0;
+  if(!(D>0)){kv('bcKv',[]);$('bcSvg').innerHTML='';$('bcTbl').tBodies[0].innerHTML='';save();return}
+  const ch=D*Math.sin(Math.PI/n);const pts=[];
+  for(let i=0;i<n;i++){const a=s+i*360/n,ra=a*Math.PI/180;pts.push([a,D/2*Math.cos(ra),D/2*Math.sin(ra)])}
+  kv('bcKv',[['Hole to hole',fif(ch,64),1],['Chord (decimal)',num(ch,4)+'"'],['Angle step',num(360/n,3)+'°'],['Radius',num(D/2,4)+'"']]);
+  const c=130,R=95,col='var(--yd)';
+  $('bcSvg').innerHTML=`<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="var(--mute)" stroke-dasharray="4 4"/><path d="M${c-120} ${c}H${c+120}M${c} ${c-120}V${c+120}" stroke="var(--line)"/>`+
+    pts.map(([a,x,y],i)=>{const px=c+R*Math.cos(a*Math.PI/180),py=c-R*Math.sin(a*Math.PI/180);
+      return`<circle cx="${px}" cy="${py}" r="${n>24?4:9}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="2.5"/>`+(n<=24?`<text x="${c+(R-24)*Math.cos(a*Math.PI/180)}" y="${c-(R-24)*Math.sin(a*Math.PI/180)+5}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="15" fill="currentColor">${i+1}</text>`:'')}).join('');
+  $('bcTbl').tBodies[0].innerHTML=pts.map(([a,x,y],i)=>`<tr><td>${i+1}</td><td>${num(a,2)}°</td><td>${num(x,4)}"</td><td>${num(y,4)}"</td></tr>`).join('');save();
+}
+$('boltTbl').tBodies[0].innerHTML=BOLTS.map(b=>`<tr>${b.map((c,i)=>`<td>${i===0?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')}</tr>`).join('');
+$('gchips').innerHTML=[['steel','Steel'],['ss','Stainless'],['al','Aluminum']].map(([k,n])=>`<button data-g="${k}">${n}</button>`).join('');
+$('gchips').onclick=e=>{const b=e.target.closest('button');if(b){S.gmat=b.dataset.g;renderGauge();save()}};
+function renderGauge(){
+  document.querySelectorAll('#gchips button').forEach(b=>b.classList.toggle('on',b.dataset.g===S.gmat));
+  const t=GA[S.gmat],d=DENS[S.gmat]*144;
+  $('gTbl').tBodies[0].innerHTML=Object.keys(t).map(Number).sort((a,b)=>a-b).map(g=>`<tr><td><b>${g} ga</b></td><td>${t[g].toFixed(4)}"</td><td>${inch(t[g],64)}</td><td>${num(t[g]*25.4,2)}</td><td>${num(t[g]*d,2)}</td><td>${lb(t[g]*d*32)}</td></tr>`).join('');
+}
+
+/* ---------- field wiring & state restore ---------- */
+const FIELDS=[...document.querySelectorAll('main input[id],main select[id]')].filter(e=>!/^p[lqn]\d/.test(e.id));
+FIELDS.push($('den'));
+FIELDS.forEach(e=>{if(S.f[e.id]!==undefined)e.value=S.f[e.id];hint(e.id)});
+const recalc=()=>{calcW();calcCut();if(S.tab==='tools')showTool();renderCalc();renderGauge()};
+document.addEventListener('input',e=>{const el=e.target;if(!el.id||/^p[lqn]\d/.test(el.id))return;S.f[el.id]=el.value;hint(el.id);
+  if(el.id==='den')return recalc();
+  const sec=el.closest('section')?.id;
+  if(sec==='weight')calcW();else if(sec==='cuts')calcCut();else if(sec==='tools')showTool();});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){S.f[e.target.id]=e.target.value;if(e.target.id==='den')recalc();else if(e.target.closest('#weight'))calcW();else if(e.target.closest('#tools'))showTool()}});
+
+renderParts();renderJob();renderHist();recalc();route();
+}
+</script>
+</body>
+</html>
