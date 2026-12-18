@@ -97,7 +97,7 @@ async function loadChapter(i) {
     if (R.startV) { const t = text.querySelector(`[data-v="${R.startV}"]`); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('sel'); setTimeout(() => t.classList.remove('sel'), 1600); } R.startV = null; } else body.scrollTop = 0;
     body.onscroll = throttle(() => { savePos(); if (isLast && body.scrollTop + body.clientHeight >= body.scrollHeight - 160) R.reachedEnd = true; }, 400);
     json('data/dailyrecap.json').then((D) => { const r = D.chapters[c.usfm + '.' + c.ch]; const box = R && R.el.querySelector('#rRecap'); if (!r || !box) return;
-      box.innerHTML = `<div class="r-recap"><div class="r-rk">Recap · ${esc(c.name)} ${c.ch}</div><p>${esc(r.story)}</p><p><b>Where’s God?</b> ${esc(r.god)}</p><p><b>Where’s Jesus?</b> ${esc(r.jesus)}</p><p class="r-take">${esc(r.takeaway)}</p></div>`; }).catch(() => {});
+      box.innerHTML = `<div class="r-recap"><div class="r-rk">Recap · ${esc(c.name)} ${c.ch}</div><p>${esc(r.story)}</p><p><b>Where’s God?</b> ${esc(r.god)}</p><p><b>Where’s Jesus?</b> ${esc(r.jesus)}</p>${r.real ? `<p><b>Straight talk</b> ${esc(r.real)}</p>` : ''}<p class="r-take">${esc(r.line || r.takeaway || '')}</p>${r.thread ? `<p><b>The thread</b> ${r.thread.map((x) => esc(x.label)).join(' · ')}</p>` : ''}</div>`; }).catch(() => {});
     if (FLAGS.audioEnabled) R.el.querySelector('#rNarr').textContent = translation === 'WEB' ? 'Narration: World English Bible, read by Winfred W. Henson (public domain)' : 'Narration is the World English Bible (public domain); text shown is the NLT.';
     loadAudioSrc();
   } catch (e) { text.innerHTML = `<p style="color:var(--r-dim)">Couldn't load ${esc(label(c))}. Check your connection and try again.</p>`; }

@@ -330,11 +330,16 @@ export async function render(main) {
     const items = chs.map((ch) => ({ ch, r: R.chapters[ch.usfm + '.' + ch.ch] })); if (!items.some((x) => x.r)) return;
     el.innerHTML = `<details class="recap" ${done ? 'open' : ''}><summary><span class="rc-k">${icon('sparkles')} Daily Recap</span><span class="faint">${done ? 'What you just read' : 'Read first, then recap'}</span>${icon('chevron-down')}</summary>
       ${items.map(({ ch, r }) => r ? `<div class="rc-ch"><div class="rc-t">${esc(ch.name)} ${ch.ch}</div><p>${esc(r.story)}</p>
+        ${r.thread ? `<div class="rc-sec">The thread</div><div class="rc-thread">${r.thread.map((x) => `<button type="button" class="rc-x" data-rx="${x.u}|${x.c}|${x.a}"><b>${esc(x.label)}</b><span>${esc(x.why)}</span></button>`).join('')}</div>` : ''}
         <div class="rc-row"><b>Where’s God?</b> ${esc(r.god)}</div><div class="rc-row"><b>Where’s Jesus?</b> ${esc(r.jesus)}</div>
-        <div class="rc-take">${esc(r.takeaway)}</div><div class="rc-ask">${icon('message-circle-question')} ${esc(r.ask)}</div></div>`
+        ${r.real ? `<div class="rc-real"><div class="rc-sec" style="color:var(--flame)">${icon('flame')} Straight talk</div><p>${esc(r.real)}</p></div>` : ''}
+        <div class="rc-take">${esc(r.line)}</div>
+        ${(r.ask || []).map((q) => `<div class="rc-ask">${icon('message-circle-question')} ${esc(q)}</div>`).join('')}
+        ${r.do ? `<div class="rc-do"><b>Do this today</b> ${esc(r.do)}</div>` : ''}</div>`
         : `<div class="rc-ch"><div class="rc-t">${esc(ch.name)} ${ch.ch}</div><p>${esc(recapFor(ch))}</p></div>`).join('')}
       ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:10px">Recaps are a draft awaiting pastoral review. Scripture is the authority.</p>'}</details>`;
     paintIcons(el);
+    el.querySelectorAll('[data-rx]').forEach((x) => x.onclick = () => { const [u, c, v] = x.dataset.rx.split('|'); openReader({ chapters: [{ usfm: u, name: P.BOOKNAME[u], ch: +c }], startV: +v, title: `${P.BOOKNAME[u]} ${c}` }); });
   }).catch(() => {});
 
   // Morning Forge deck: flip through today's identity cards right on Today; tap one to go full screen
