@@ -1168,3 +1168,12 @@ body{letter-spacing:-.005em}
 .slim-prog b{color:var(--text);font-size:.95rem}
 .slim-prog .lit .lucide{color:var(--flame)}
 @media (max-width:370px){.slim-prog{font-size:.72rem;padding:10px 10px}}
+/* Daily devotional */
+.dv-k{display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--flame)}
+.dv-k .lucide{width:14px;height:14px}
+.dv-t{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,8vw,2.4rem);line-height:.95;margin-top:8px}
+.dv-v{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--bg-2);text-align:center}
+.dv-v blockquote{margin:0;font-family:var(--font-serif);font-style:italic;font-size:1.08rem;line-height:1.55;color:var(--text)}
+.dv-v figcaption{margin-top:8px;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.dv-b p{margin-top:12px;font-family:var(--font-serif);font-size:1.06rem;line-height:1.65;color:var(--text)}
+.dv-pr{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-style:italic;line-height:1.6;color:var(--text-2);text-align:center}

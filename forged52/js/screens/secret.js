@@ -12,6 +12,7 @@ import { pick } from '../core/daily.js';
 import { STEPS, STILL_PRAYER, SILENCE_NOTE, HARD_QUESTIONS, ATTRIBUTES, PRAY_PROMPTS, OBEY_KINDS, DISCERN, DISCERN_NOTE, PRACTICES, GOAL } from '../core/secretdata.js';
 import { $, esc, icon, toast, paintIcons, celebrate } from '../core/ui.js';
 import { openReader } from './reader.js';
+import { devoFor, mountDevo } from './devo.js';
 
 const PSALMS = [8, 19, 23, 29, 34, 46, 63, 84, 91, 95, 96, 100, 103, 121, 139, 145, 146, 148];
 const iso = () => P.iso(new Date());
@@ -88,6 +89,7 @@ async function renderSession(main) {
         <p>${icon('eye')} <b>God.</b> What does this reveal about who God is?</p>
         <p>${icon('crosshair')} <b>Me.</b> How does this confront the way I live?</p></div>
       ${deep ? `<div class="rc-take" style="margin-top:16px">${esc(deep.line)}</div>${(deep.ask || []).map((a) => `<div class="rc-ask">${icon('message-circle-question')} ${esc(a)}</div>`).join('')}` : ''}
+      <section class="panel dv" id="spDevo" hidden style="margin-top:18px"></section>
       <p class="faint sp-note">Prefer paper? Open your physical Bible to ${esc(P.nice(rd.ref))}. Even better.</p>`;
     else if (S.key === 'worship') body = `
       <div class="eyebrow" style="color:var(--accent)">Today, praise him as</div><div class="sp-big">${esc(attr[0])}.</div>
@@ -141,6 +143,7 @@ async function renderSession(main) {
     $('#spNext')?.addEventListener('click', () => { markStep(S.key); stepIdx++; draw(); scrollTo(0, 0); });
     $('#spSkip')?.addEventListener('click', () => { stepIdx = 5; draw(); scrollTo(0, 0); });
     if ($('#spT')) timer($('#spT'), S.key === 'still' ? 5 : 3, { choices: S.key === 'still' ? [2, 5, 10] : [2, 3, 5], onDone: () => { markStep(S.key); toast('Amen. Take your time.'); } });
+    if ($('#spDevo')) devoFor(rd.ref).then((e) => mountDevo($('#spDevo'), e));
     $('#spRead')?.addEventListener('click', () => openReader({ day: n, onDone: () => { markStep('word'); } }));
     if ($('#spAttr')) { const [u, c, a, b] = attr[2]; verseText(u, c, a, b).then((t) => { const el = $('#spAttr'); if (el) el.textContent = t; }).catch(() => {}); }
     $('#spPsalm')?.addEventListener('click', () => openRef('PSA', ps, 1));

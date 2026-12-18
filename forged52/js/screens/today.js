@@ -18,6 +18,7 @@ import { loadTrack, nextLesson } from './track.js';
 import { todaysMix, forgeSession } from './growth.js';
 import { cover } from './forge.js';
 import { dayRec, hardQuestion } from './secret.js';
+import { devoFor, mountDevo } from './devo.js';
 import { STEPS, OBEY_KINDS } from '../core/secretdata.js';
 
 const ENCOURAGE = [
@@ -163,6 +164,8 @@ export async function render(main) {
       ${draft}
     </details>
   </section>
+
+  <section class="panel rise dv" id="tDevo" aria-label="Today’s devotional" hidden></section>
 
   <div id="tTrack"></div>
 
@@ -343,6 +346,9 @@ export async function render(main) {
     paintIcons(el);
     el.querySelectorAll('[data-rx]').forEach((x) => x.onclick = () => { const [u, c, v] = x.dataset.rx.split('|'); openReader({ chapters: [{ usfm: u, name: P.BOOKNAME[u], ch: +c }], startV: +v, title: `${P.BOOKNAME[u]} ${c}` }); });
   }).catch(() => {});
+
+  // Daily devotional for this reading
+  devoFor(r.ref).then((e) => mountDevo($('#tDevo'), e, { eyebrow: isToday ? 'Today’s devotional' : 'Devotional' }));
 
   // Time with God is the centerpiece of Today
   (() => {
