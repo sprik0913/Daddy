@@ -1162,3 +1162,9 @@ body{letter-spacing:-.005em}
 .cv-ways b{display:flex;gap:6px;align-items:center;font-size:.92rem}
 .cv-ways span{display:block;font-size:.8rem;color:var(--text-3);margin-top:4px;line-height:1.35}
 @media (max-width:360px){.sp-steps,.cv-ways{grid-template-columns:1fr}}
+.slim-prog{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:10px 14px;border-radius:var(--r-pill);background:var(--card);text-decoration:none;color:var(--text-2);font-size:.8rem;white-space:nowrap}
+.slim-prog span{display:inline-flex;align-items:center;gap:5px}
+.slim-prog .lucide{width:15px;height:15px;color:var(--text-3)}
+.slim-prog b{color:var(--text);font-size:.95rem}
+.slim-prog .lit .lucide{color:var(--flame)}
+@media (max-width:370px){.slim-prog{font-size:.72rem;padding:10px 10px}}

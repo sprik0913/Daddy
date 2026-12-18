@@ -130,6 +130,7 @@ async function renderSession(main) {
       </section>
       <div class="sp-nav">${stepIdx ? `<button class="btn ghost" type="button" id="spBack">${icon('chevron-left')} Back</button>` : '<span></span>'}
         ${stepIdx < 5 ? `<button class="btn cc" type="button" id="spNext">${r.steps[S.key] ? 'Next' : 'Done, next'} ${icon('chevron-right')}</button>` : ''}</div>
+      ${stepIdx < 5 ? `<p class="faint" style="text-align:center;margin-top:14px"><button class="link" type="button" id="spSkip">Short on time? Skip to Obey</button></p>` : ''}
       ${draft()}`;
     paintIcons(main);
 
@@ -138,6 +139,7 @@ async function renderSession(main) {
     main.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { stepIdx = +b.dataset.go; draw(); scrollTo(0, 0); });
     $('#spBack')?.addEventListener('click', () => { stepIdx--; draw(); scrollTo(0, 0); });
     $('#spNext')?.addEventListener('click', () => { markStep(S.key); stepIdx++; draw(); scrollTo(0, 0); });
+    $('#spSkip')?.addEventListener('click', () => { stepIdx = 5; draw(); scrollTo(0, 0); });
     if ($('#spT')) timer($('#spT'), S.key === 'still' ? 5 : 3, { choices: S.key === 'still' ? [2, 5, 10] : [2, 3, 5], onDone: () => { markStep(S.key); toast('Amen. Take your time.'); } });
     $('#spRead')?.addEventListener('click', () => openReader({ day: n, onDone: () => { markStep('word'); } }));
     if ($('#spAttr')) { const [u, c, a, b] = attr[2]; verseText(u, c, a, b).then((t) => { const el = $('#spAttr'); if (el) el.textContent = t; }).catch(() => {}); }
