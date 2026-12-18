@@ -66,6 +66,7 @@ async function lesson(main, T, id) {
 
   <section class="forge-step"><div class="fs-l">E</div><div class="fs-b"><div class="fs-k">Execute</div>
     <p class="fs-do">${esc(L.execute)}</p>
+    <a class="sec-row" href="#secret-silence" style="margin-top:14px"><div class="grow"><div class="eyebrow c">Be still · 5 minutes</div><div class="muted" style="font-size:.94rem">Sit in silence with this. Bring your fears to God without trying to fix them.</div></div>${icon('wind')}</a>
     <div class="ublk" style="margin-top:14px"><h4>Pray</h4><p class="verse" style="font-size:1.02rem">${esc(L.pray)}</p></div>
     <div class="acts"><button class="btn ${done ? 'done' : 'cc'}" type="button" id="lDone">${done ? icon('check-circle-2') + ' Lesson complete' : icon('flame') + ' I’ll execute this today'}</button>
     ${nx ? `<a class="btn ghost" href="#track-${nx.id}">Next ${icon('chevron-right')}</a>` : ''}</div></div></section>

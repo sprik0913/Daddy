@@ -7,19 +7,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_study as S
 
 PHASES = [
-    (1, 'The Foundation', 'Who Jesus is, the gospel, your new identity and what it means to follow him.'),
-    (2, 'Knowing God', 'The character of God: holy, just, merciful, faithful, sovereign and near.'),
-    (3, 'Walking in the Spirit', 'The Holy Spirit: who he is, his fruit, his gifts, conviction and guidance.'),
-    (4, 'The Secret Place', 'Prayer, Scripture, fasting, worship and time alone with God.'),
-    (5, 'The Refining', 'Sin, temptation, repentance, suffering and how God shapes a man.'),
-    (6, 'The Husband', 'Sacrificial love, communication, intimacy, conflict and spiritual leadership.'),
-    (7, 'The Father', 'Presence, patience, discipline and passing faith to the next generation.'),
-    (8, 'The Kingdom Builder', 'Work, business, money, generosity and ambition under Christ.'),
-    (9, 'The Warrior', 'Pride, anger, lust, addiction, spiritual warfare and lukewarm faith.'),
-    (10, 'The Servant', 'Humility, forgiveness, compassion and serving like Jesus.'),
-    (11, 'The Brother', 'Accountability, confession, friendship and discipling other men.'),
-    (12, 'The Witness', 'The gospel, your story, and living your faith in public.'),
-    (13, 'The Legacy', 'Finishing well, generational faithfulness and eternity.'),
+    (1, 'Who Jesus Really Is', 'Who Jesus is, the gospel, your new identity in him and what following him means.'),
+    (2, 'Salvation, Grace and Repentance', 'What Jesus saved you from and for, living under grace, and the daily turn of repentance.'),
+    (3, 'The Holy Spirit', 'Who the Spirit is, how he convicts, guides and changes you, and how to keep in step with him.'),
+    (4, 'Prayer, Worship and Intimacy with God', 'Silence, listening, praying Scripture, worship and the secret place.'),
+    (5, 'Sin, Temptation and Spiritual Warfare', 'Lust, anger, pride, addiction, the enemy’s tactics and how men actually get free.'),
+    (6, 'Surrender, Obedience and Suffering', 'Open hands, costly obedience, and trusting God when life falls apart.'),
+    (7, 'Biblical Marriage', 'Loving your wife like Christ loves the church: sacrifice, honesty, intimacy and repair.'),
+    (8, 'Biblical Fatherhood', 'Raising children to know Jesus, not just to behave: presence, patience and passing on faith.'),
+    (9, 'Work, Wealth and Stewardship', 'Work as worship, money under God, generosity and ambition without idolatry.'),
+    (10, 'Humility, Character and Integrity', 'Who you are when no one is watching, and strength shown through humility.'),
+    (11, 'Brotherhood and Accountability', 'Confession, real friendship, and men who sharpen one another.'),
+    (12, 'Evangelism and Making Disciples', 'Telling your story, sharing the gospel and investing in other men.'),
+    (13, 'Living Fully for the Kingdom', 'Finishing well, eternity, and a life spent on what lasts.'),
 ]
 weeks, cur, lesson = [], None, None
 for path in sorted(glob.glob(os.path.join(S.ROOT, 'content/track/*.txt'))):

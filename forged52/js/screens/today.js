@@ -1,6 +1,7 @@
-// TODAY: the dashboard men open every morning.
-// Layout: greeting, photo hero with Scripture, progress rings, week tracker, today's reading (the main action),
-// verse of the day, daily mission, prayer, The Forge, check-in, memory, brotherhood. Each item appears once.
+// TODAY: the dashboard men open every morning. Time with Jesus is the centerpiece, not performance.
+// Layout: greeting and Scripture, The Secret Place (six daily practices + today's hard question), week tracker,
+// today's reading, FORGE lesson, prayer, brotherhood, Morning Forge, mission, verse, Forge, check-in, memory.
+// Streaks, statistics and milestones live in Profile.
 import { BRAND, FLAGS, phaseOf } from '../config.js';
 import { store, ls } from '../core/store.js';
 import { D, today, started, reading, week, dateFor, minutes, recapFor, bookInfo, missionFor, loadForge, loadDailyRecap, P } from '../core/data.js';
@@ -16,6 +17,8 @@ import { openStudio } from './studio.js';
 import { loadTrack, nextLesson } from './track.js';
 import { todaysMix, forgeSession } from './growth.js';
 import { cover } from './forge.js';
+import { dayRec, hardQuestion } from './secret.js';
+import { STEPS, OBEY_KINDS } from '../core/secretdata.js';
 
 const ENCOURAGE = [
   'A new day to become the man God has called you to be.', 'Before you lead others, let God lead you.', 'Steady beats intense. Show up today.',
@@ -98,19 +101,8 @@ export async function render(main) {
 
   <div id="tWord"></div>
 
-  <section class="statline rise" aria-label="Your progress">
-    <div class="bigstat streak ${streak ? 'lit' : ''}">${flameSVG}<b class="num">${streak}</b><span>Day streak</span><small>Best ${best}</small></div>
-    <div class="bigstat ringstat"><div class="rsvg big" data-c="word"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="31" fill="none" stroke-width="6"/><circle class="val" cx="36" cy="36" r="31" fill="none" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-to="${100 - pct}"/></svg><div class="mid"><b class="num">${pct}<small>%</small></b></div></div><span>Bible</span><small>${chDone} chapters</small></div>
-    <a class="bigstat" href="#journey"><b class="num">${curW}<small>/52</small></b><span>Week</span><small>${esc(week(curW).theme)}</small></a>
-  </section>
-  <div class="statrow" aria-label="Totals">
-    <div><b class="num">${store.done.size}</b><span>Days read</span></div>
-    <div><b class="num">${pray.k}<small>/${pray.of || 7}</small></b><span>Prayer, 7 days</span></div>
-    <div><b class="num">${store.missions.size}</b><span>Missions</span></div>
-    <a href="#achievements"><b class="num">${earnedCount}</b><span>Milestones</span></a>
-  </div>
+  <section class="sp-today rise" id="tSecret" aria-labelledby="tSecH"></section>
 
-  <section id="tMorning" class="mfd" aria-label="Morning Forge"></section>
 
   <nav class="tracker" aria-label="Week ${w}">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const dn = wkStart + i, d = dateFor(dn), isDone = store.done.has(dn);
@@ -180,6 +172,14 @@ export async function render(main) {
     <div class="acts"><button class="btn ${parts.prayer ? 'done' : 'cc'}" type="button" id="tPrayed">${parts.prayer ? icon('check') + ' Prayed today' : icon('hand-heart') + ' I prayed'}</button><a class="btn ghost" href="#study-prayer">${icon('compass')} Guided prayer</a></div>
   </section>
 
+  <section class="panel quiet rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
+    ${pk('users', 'Brotherhood')}
+    <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
+    <a class="sec-row" href="#crew" style="margin-top:10px"><div class="grow"><div class="eyebrow c">This week’s conversation</div><div class="muted" style="font-size:.94rem">Where are you struggling? What are you hiding? Call a brother or meet face to face.</div></div>${icon('phone')}</a>
+  </section>
+
+  <section id="tMorning" class="mfd" aria-label="Morning Forge"></section>
+
   <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
     ${pk('target', "Today's mission", dmDone ? ok('Done') : '<span class="r">Optional</span>')}
     <p class="h3" id="tDm" style="font-weight:600;line-height:1.35">${esc(dm[1])}</p>
@@ -206,6 +206,7 @@ export async function render(main) {
   <div id="tForge" class="chal-row" aria-label="Guided challenges"><p class="faint">Loading challenges…</p></div>
 
   <div class="shortcuts" aria-label="Shortcuts">
+    <a class="sc" data-c="pray" href="#secret-practices"><span class="ic">${icon('wind')}</span>Practices</a>
     <a class="sc" data-c="pray" href="#study-prayer"><span class="ic">${icon('hand-heart')}</span>Guided prayer</a>
     <a class="sc" data-c="lead" href="#declare"><span class="ic">${icon('megaphone')}</span>Declarations</a>
     <a class="sc" data-c="father" href="#family"><span class="ic">${icon('home')}</span>Family</a>
@@ -232,10 +233,6 @@ export async function render(main) {
     </details>
   </section>
 
-  <section class="panel quiet rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
-    ${pk('users', 'Brotherhood')}
-    <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
-  </section>
 
 
 
@@ -341,6 +338,22 @@ export async function render(main) {
     paintIcons(el);
     el.querySelectorAll('[data-rx]').forEach((x) => x.onclick = () => { const [u, c, v] = x.dataset.rx.split('|'); openReader({ chapters: [{ usfm: u, name: P.BOOKNAME[u], ch: +c }], startV: +v, title: `${P.BOOKNAME[u]} ${c}` }); });
   }).catch(() => {});
+
+  // The Secret Place: time with God is the centerpiece of Today
+  (() => {
+    const el = $('#tSecret'); if (!el) return;
+    const r = dayRec(todayStr); const k = r ? STEPS.filter((x) => r.steps[x.key]).length : 0; const all = k === 6 && r.obey;
+    const ob = r?.obey && OBEY_KINDS.find((x) => x[0] === r.obey.kind);
+    el.classList.toggle('done', !!all);
+    el.innerHTML = `<div class="sp-tk">The Secret Place · Time with God</div>
+      <h2 class="display sp-th" id="tSecH">${all ? 'You met with God today.' : k ? `Keep going. ${k} of 6.` : 'Meet with God first.'}</h2>
+      ${all ? `<div class="sp-commit"><div class="sp-k">${esc(ob ? ob[1] : 'Obey')} · today</div><p>${esc(r.obey.text)}</p></div>`
+        : `<p class="sp-tl">Before the reading plan, before the checklist: be with Jesus.</p>`}
+      <ol class="sp-steps">${STEPS.map((x) => `<li class="${r?.steps[x.key] ? 'done' : ''}"><span class="sp-sn">${r?.steps[x.key] ? icon('check') : x.n}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></li>`).join('')}</ol>
+      <div class="sp-q"><div class="sp-qk">${icon('flame')} Today’s question</div><p>${esc(hardQuestion(now))}</p></div>
+      <div class="acts"><a class="btn cc" href="#secret">${icon(all ? 'rotate-ccw' : k ? 'play' : 'wind')} ${all ? 'Go back in' : k ? 'Continue' : 'Enter the Secret Place'}</a><a class="btn ghost" href="#secret-practices">${icon('library')} Practices</a></div>`;
+    paintIcons(el);
+  })();
 
   // Morning Forge deck: flip through today's identity cards right on Today; tap one to go full screen
   const drawMorning = () => {

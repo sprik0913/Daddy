@@ -4,14 +4,30 @@ import { store, ls } from '../core/store.js';
 import { today, week, P } from '../core/data.js';
 import * as C from '../core/cloud.js';
 import { $, esc, icon, toast, paintIcons, sheet, sheetHead, confirmSheet, share, fmt } from '../core/ui.js';
+import { CREW_QS, CREW_WAYS, CREW_NOTE } from '../core/secretdata.js';
 
 export const screens = { crew: renderCrew, lead: renderLead };
 const KIND = { discussion: ['Discussion', 'message-circle'], encourage: ['Encouragement', 'heart'], testimony: ['Testimony', 'sparkles'], announcement: ['Announcement', 'megaphone'] };
 const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const bump = () => ls.set('forged.crewActs', String(+(ls.get('forged.crewActs') || 0) + 1));
 
+// The weekly accountability conversation: meant for a phone call or a table, not the app.
+export function conversation() {
+  return `<section class="panel rise section" data-c="bro" aria-labelledby="cvH"><div class="pk"><span class="ic">${icon('messages-square')}</span><span class="t">This week’s conversation</span></div>
+    <p class="h3" id="cvH">Get with one brother this week. Go through these. Tell the truth.</p>
+    <ol class="cv-q">${CREW_QS.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>
+    <div class="cv-ways">${CREW_WAYS.map(([ic, t, d]) => `<div><b>${icon(ic)} ${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>
+    <div class="acts"><button class="btn cc" type="button" id="cvShare">${icon('send')} Invite a brother</button></div>
+    <p class="faint" style="margin-top:10px">${esc(CREW_NOTE)}</p></section>`;
+}
+export function wireConversation(root) {
+  const b = root.querySelector('#cvShare'); if (!b) return;
+  b.onclick = () => share({ title: 'Can we talk this week?', text: `Brother, want to grab coffee or get on a call this week? I want to go through these with you:\n\n${CREW_QS.map((q, i) => `${i + 1}. ${q}`).join('\n')}`, url: BRAND.siteUrl });
+}
+
 async function renderCrew(main) {
-  main.innerHTML = `<div class="eyebrow">Brotherhood</div><h1 class="h1">Strengthened by brothers</h1><p class="lead" style="margin-top:6px">Accountability, not competition. You choose what you share.</p><div id="cBody" class="section"><p class="faint">Connecting…</p></div>`;
+  main.innerHTML = `<div class="eyebrow">Brotherhood</div><h1 class="h1">Strengthened by brothers</h1><p class="lead" style="margin-top:6px">Accountability, not competition. You choose what you share.</p>${conversation()}<div id="cBody" class="section"><p class="faint">Connecting…</p></div>`;
+  wireConversation(main);
   const draw = async () => {
     const box = $('#cBody'); if (!box) return;
     if (!C.cloud.ready) { box.innerHTML = C.cloud.error ? `<div class="card"><div class="h3">Brotherhood needs a connection</div><p class="muted" style="margin-top:8px">Crews sync online. Everything else in FORGED works without one. Reconnect and reopen this page.</p></div>` : '<p class="faint">Connecting…</p>'; return; }

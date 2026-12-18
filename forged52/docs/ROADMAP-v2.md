@@ -4,6 +4,21 @@
 
 This document audits FORGED52 against the Version 2.0 brief and lays out the plan. Every phase is built, tested and reviewed before it goes live. Nothing working is removed, and no one's progress is reset.
 
+## The direction: transformation, not performance
+
+> FORGED52 exists to make disciples of Jesus Christ: men rooted in Scripture, led by the Holy Spirit, devoted to prayer, surrendered in obedience, and faithful in their homes, workplaces and communities.
+
+A man could finish every streak, mission and challenge and still never surrender his life to Christ. So time with Jesus is now the centerpiece, and the tools serve it.
+
+- **The Secret Place (built).** Today opens with six daily practices: *Be still* (a 2–10 minute silence timer), *Get into the Word* (today's reading, read slowly with context, God and me questions), *Worship* (an attribute of God, a verse, a psalm to pray), *Pray honestly* (private, with prompts like anger, fear, sin, marriage and kids), *Listen* (silence again, the day's hard question, and how to test what you sense against Scripture) and *Obey* (surrender, confess, confront, make it right or obey: one specific step today).
+- **Uncomfortable questions (built).** A daily question for conviction, not condemnation ("Do you love Jesus, or what Jesus can do for you?").
+- **Guided practices (built).** Silence and solitude, listening prayer, discernment, repentance, praying Scripture, deep worship, biblical fasting (with health cautions), surrender, intercession and recognizing the Holy Spirit. Each one teaches that silence doesn't always bring a feeling, and that not every thought is God's voice.
+- **Stats moved to Profile (built).** Streaks, statistics and milestones live in Profile, framed as what you did, not who you are.
+- **Brotherhood conversations (built).** A weekly accountability conversation in Crew, built for a phone call or a table, not the app: struggling, hiding, your wife, obedience, prayer and where you need a brother. It's never stored or shared.
+- **The 52-week journey (mapped).** Weeks 1–4 Who Jesus really is · 5–8 Salvation, grace and repentance · 9–12 The Holy Spirit · 13–16 Prayer, worship and intimacy with God · 17–20 Sin, temptation and spiritual warfare · 21–24 Surrender, obedience and suffering · 25–28 Biblical marriage · 29–32 Biblical fatherhood · 33–36 Work, wealth and stewardship · 37–40 Humility, character and integrity · 41–44 Brotherhood and accountability · 45–48 Evangelism and making disciples · 49–52 Living fully for the Kingdom. Weeks 1–4 are written in the deep format (whole-Bible thread, straight talk, be still, respond); the rest are written ahead, four weeks at a time.
+
+The measure of success: men put their phones down, open their Bibles, get on their knees and seek God.
+
 ## Guiding decisions
 
 - **Two tracks, side by side.** The Bible-in-a-year plans (topical and chronological) stay exactly as they are. The new **FORGE Track** is a separate 52-week discipleship curriculum. It moves forward when a man finishes a lesson, not by the calendar, so he is never "behind" and nobody's current week or themes are disrupted.

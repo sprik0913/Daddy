@@ -28,7 +28,7 @@ for c in out:
     if c['length'] < 7: S.problems.append(f'{c["id"]}: only {c["length"]} days')
 
 # daily.js references: [USFM, ch, a, b, label] arrays and 'USFM.c.v' strings
-daily = open(os.path.join(ROOT, 'js/core/daily.js'), encoding='utf-8').read() + open(os.path.join(ROOT, 'js/core/growthdata.js'), encoding='utf-8').read()
+daily = open(os.path.join(ROOT, 'js/core/daily.js'), encoding='utf-8').read() + open(os.path.join(ROOT, 'js/core/growthdata.js'), encoding='utf-8').read() + open(os.path.join(ROOT, 'js/core/secretdata.js'), encoding='utf-8').read()
 for u, c, a, b in re.findall(r"\['([0-9A-Z]{3})', (\d+), (\d+), (\d+), '", daily):
     S.ref(f'{u}.{c}.{a}-{b}', 'daily.js', text=False)
 for r in re.findall(r"'([0-9A-Z]{3}\.\d+\.\d+(?:-\d+)?)'", daily):

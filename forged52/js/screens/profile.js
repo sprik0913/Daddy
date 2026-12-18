@@ -7,6 +7,7 @@ import { $, esc, icon, toast, paintIcons, sheet, sheetHead, confirmSheet, fmt } 
 import { ACHIEVEMENTS, patchSVG, certificate } from './achievements.js';
 import { currentStreak, longestStreak, activityLevel, booksDone } from '../core/stats.js';
 import { HEROES } from '../core/daily.js';
+import { MISSION } from '../core/secretdata.js';
 import { backupSheet } from './journal.js';
 import { applyTheme } from '../app.js';
 import { openPassage } from './reader.js';
@@ -22,6 +23,7 @@ export async function render(main) {
     <label class="avatar" for="pPhoto" style="width:72px;height:72px;font-size:1.6rem;cursor:pointer;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent);${p.photo ? `background-image:url(${p.photo})` : ''}" aria-label="Change profile photo">${p.photo ? '' : esc((store.name || 'F')[0].toUpperCase())}</label><input type="file" id="pPhoto" accept="image/*" class="sr">
     <div style="flex:1;min-width:0"><div class="eyebrow" style="color:var(--accent)">Your growth</div><h1 class="h1" style="font-size:2rem">${esc(store.name || 'Brother')}</h1><div class="faint">Week ${P.weekOf(n)} of 52 · ${store.route === 'chrono' ? 'Chronological' : 'Topical'} plan</div></div>
   </div>
+  <p class="faint" style="margin-top:14px">Stats are here so they don’t crowd out time with Jesus. They measure what you did, not who you are.</p>
   ${growth(n, chDone, weeksFull, earned.length)}
   <section class="panel" data-c="ach"><div class="pk"><span class="ic">${icon('award')}</span><span class="t">Milestones</span><span class="r">${earned.length} of ${ACHIEVEMENTS.length}</span></div>
     <div class="chal-row" style="margin-top:0">${[...earned, ...ACHIEVEMENTS.filter((a) => !a.test()).slice(0, 3)].map((a) => { const ok = a.test(); const [x, y] = a.prog(); return `<button class="patch${ok ? '' : ' locked'}" type="button" data-ach="${a.id}" style="flex:none;width:96px">${patchSVG(a)}<b>${esc(a.name)}</b><span>${ok ? 'Earned' : `${x}/${y}`}</span></button>`; }).join('')}</div>
@@ -55,6 +57,9 @@ export async function render(main) {
 
   <section class="section"><h2 class="h2">Your words and Scripture</h2>
     <div class="list" style="margin-top:12px"><a class="li" href="#journal">${icon('notebook-pen')}<span class="grow"><span class="t">Journal and prayers</span><br><span class="s">${store.st.journal.length} entries</span></span>${icon('chevron-right')}</a><button class="li" type="button" id="pLib" style="width:100%;text-align:left">${icon('library')}<span class="grow"><span class="t">Saved Scripture</span><br><span class="s">${store.st.saved.length} verses · ${store.st.bookmarks.length} bookmarks · ${Object.keys(store.st.notes).length} notes</span></span>${icon('chevron-right')}</button><a class="li" href="#memory">${icon('brain')}<span class="grow"><span class="t">Scripture memory</span></span>${icon('chevron-right')}</a><a class="li" href="#crew">${icon('users')}<span class="grow"><span class="t">Brotherhood</span></span>${icon('chevron-right')}</a></div></section>
+
+  <section class="section"><h2 class="h2">Why FORGED52 exists</h2>
+    <div class="panel quiet" style="margin-top:12px"><p class="serif" style="font-size:1.08rem;line-height:1.6;color:var(--text)">${esc(MISSION)}</p><p class="faint" style="margin-top:10px">Not spiritual performance. Spiritual transformation.</p></div></section>
 
   <section class="section"><h2 class="h2">Privacy and data</h2>
     <div class="panel quiet" style="margin-top:12px"><label class="check"><input type="checkbox" id="pShare" ${p.shareCheckins ? 'checked' : ''}><span><b>Share daily check-ins with my crew</b><br><span class="faint">Only whether you read today. Journals, prayers, notes and reading history are never shared.</span></span></label></div>
@@ -143,6 +148,7 @@ function growth(n, chDone, weeksFull, earnedN) {
   const logDays = Object.keys(st.log || {}).sort(); const since = logDays[0];
   const cw = P.weekOf(n), w0 = Math.max(1, cw - 7);
   const bars = Array.from({ length: cw - w0 + 1 }, (_, i) => { const w = w0 + i, k = weekDone(w); return `<div class="bar7"><i style="height:${Math.max(4, (k / 7) * 100)}%" class="${k === 7 ? 'full' : ''}"></i><span>${w}</span></div>`; }).join('');
+  const sp = st.secret || { days: {} }; const spDays = Object.values(sp.days || {}).filter((d) => Object.keys(d.steps || {}).length).length; const obeyed = Object.values(sp.days || {}).filter((d) => d.obey).length;
   const tile = (c, v, l) => `<div class="mini" data-c="${c}"><b class="num">${v}</b><span>${l}</span></div>`;
   return `<section class="panel" data-c="word" style="margin-top:var(--s5)">
     <div class="rings" style="margin-top:0">
@@ -150,7 +156,7 @@ function growth(n, chDone, weeksFull, earnedN) {
       <div class="rtile" data-c="forge"><div class="rsvg"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="30" fill="none" stroke-width="7"/><circle class="val" cx="36" cy="36" r="30" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${best ? 100 - Math.round(streak / best * 100) : 100}"/></svg><div class="mid"><b class="num">${streak}</b></div></div><div class="lab">Day streak</div><div class="sub">Longest ${best}</div></div>
       <div class="rtile" data-c="lead"><div class="rsvg"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="30" fill="none" stroke-width="7"/><circle class="val" cx="36" cy="36" r="30" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - Math.round(books / 66 * 100)}"/></svg><div class="mid"><b class="num">${books}</b></div></div><div class="lab">Books done</div><div class="sub">of 66</div></div>
     </div>
-    <div class="minis">${tile('word', store.done.size, 'Reading days')}${tile('word', chDone, 'Chapters')}${tile('bro', weeksFull, 'Full weeks')}${tile('pray', prayDays, 'Days prayed')}
+    <div class="minis">${tile('pray', spDays, 'Days with God')}${tile('forge', obeyed, 'Steps of obedience')}${tile('word', store.done.size, 'Reading days')}${tile('word', chDone, 'Chapters')}${tile('bro', weeksFull, 'Full weeks')}${tile('pray', prayDays, 'Days prayed')}
       ${tile('pray', prayers.length, 'Prayer requests')}${tile('ach', answered, 'Answered prayers')}${tile('forge', chal, 'Challenges')}${tile('memory', mastered, 'Verses mastered')}</div>
   </section>
   <section class="panel quiet" data-c="word"><div class="pk"><span class="ic">${icon('bar-chart-3')}</span><span class="t">Recent weeks</span><span class="r">readings per week</span></div><div class="bars">${bars}</div></section>

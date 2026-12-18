@@ -25,5 +25,5 @@ export function booksDone(chaptersRead, canon) {
 // Activity per calendar date from the private activity log: {"2026-11-29": {read, prayer, mission, memory, challenge}}
 export function activityLevel(entry) {
   if (!entry) return 0;
-  return ['read', 'prayer', 'mission', 'memory', 'challenge', 'journal', 'track'].filter((k) => entry[k]).length;
+  return ['read', 'prayer', 'mission', 'memory', 'challenge', 'journal', 'track', 'secret'].filter((k) => entry[k]).length;
 }
