@@ -1177,3 +1177,9 @@ body{letter-spacing:-.005em}
 .dv-v figcaption{margin-top:8px;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
 .dv-b p{margin-top:12px;font-family:var(--font-serif);font-size:1.06rem;line-height:1.65;color:var(--text)}
 .dv-pr{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-style:italic;line-height:1.6;color:var(--text-2);text-align:center}
+.rc-more{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.rc-more>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:700;color:var(--text-2);min-height:44px}
+.rc-more>summary::-webkit-details-marker{display:none}
+.rc-more>summary .lucide:last-child{margin-left:auto;transition:transform .2s}
+.rc-more[open]>summary .lucide:last-child{transform:rotate(180deg)}
+.recap .rc-more:not([open])>summary .lucide:last-child{transform:none}
