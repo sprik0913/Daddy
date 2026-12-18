@@ -1,4 +1,4 @@
-// THE SECRET PLACE: content for daily time with God, guided spiritual practices and brotherhood conversations.
+// TIME WITH GOD: content for daily time with God, guided spiritual practices and brotherhood conversations.
 // Scripture references are [USFM, chapter, firstVerse, lastVerse, label] and are validated against the WEB by
 // tools/build_forge.py. Draft content awaiting pastoral review.
 

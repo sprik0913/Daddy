@@ -1,9 +1,9 @@
-// THE SECRET PLACE: daily time with God in six practices (Be still, Word, Worship, Pray honestly, Listen, Obey),
+// TIME WITH GOD: daily time with God in six practices (Be still, Word, Worship, Pray honestly, Listen, Obey),
 // plus a library of guided spiritual practices. This is the heartbeat of FORGED52: not spiritual performance,
 // but time with Jesus. Everything written here is private to this device and the user's own backup.
-//   #secret            the daily six-step time with God
-//   #secret-practices  the practice library
-//   #secret-<id>       one guided practice
+//   #time              the daily six-step time with God
+//   #time-practices  the practice library
+//   #time-<id>         one guided practice
 import { FLAGS } from '../config.js';
 import { store } from '../core/store.js';
 import { today, reading, loadDailyRecap, P } from '../core/data.js';
@@ -121,8 +121,8 @@ async function renderSession(main) {
       <button class="btn cc block" type="button" id="spCommit" style="margin-top:14px">${icon('footprints')} ${r.obey?.text ? 'Update my step' : 'I’ll do it today'}</button>`;
 
     main.innerHTML = `
-      <header class="topbar"><a class="iconbtn" href="#today" aria-label="Close">${icon('x')}</a><a class="link" href="#secret-practices">${icon('library')} Practices</a></header>
-      <div class="sp-head"><div class="eyebrow" style="color:var(--accent)">The Secret Place</div><nav class="sp-dots" aria-label="Six practices">${dots}</nav></div>
+      <header class="topbar"><a class="iconbtn" href="#today" aria-label="Close">${icon('x')}</a><a class="link" href="#time-practices">${icon('library')} Practices</a></header>
+      <div class="sp-head"><div class="eyebrow" style="color:var(--accent)">Time with God</div><nav class="sp-dots" aria-label="Six practices">${dots}</nav></div>
       <section class="sp-step" aria-labelledby="spH">
         <div class="sp-n">${S.n}</div><h1 class="display sp-h" id="spH">${esc(S.title)}</h1>
         <p class="muted sp-sub">${esc(S.body)}</p>
@@ -162,12 +162,12 @@ function finish(main) {
   stopTimer(); const r = rec(); const k = OBEY_KINDS.find((x) => x[0] === r.obey?.kind);
   main.innerHTML = `
     <section class="sp-end">
-      <div class="eyebrow" style="color:var(--accent)">The Secret Place</div>
+      <div class="eyebrow" style="color:var(--accent)">Time with God</div>
       <h1 class="display sp-h">Now go.</h1>
       <div class="sp-commit"><div class="sp-k">${esc(k ? k[1] : 'Obey')} · today</div><p>${esc(r.obey?.text || '')}</p></div>
       <p class="sp-lead">${esc(GOAL)}</p>
       <p class="sp-pray">Jesus, I’m not doing this to earn your love. I’m doing it because I have it. Walk with me today.</p>
-      <div class="acts" style="justify-content:center"><a class="btn cc" href="#today">${icon('check')} Close</a><a class="btn ghost" href="#secret-practices">${icon('library')} Go deeper</a></div>
+      <div class="acts" style="justify-content:center"><a class="btn cc" href="#today">${icon('check')} Close</a><a class="btn ghost" href="#time-practices">${icon('library')} Go deeper</a></div>
     </section>`;
   paintIcons(main); scrollTo(0, 0);
 }
@@ -176,21 +176,21 @@ function finish(main) {
 function renderLibrary(main) {
   const done = box().practices || {};
   main.innerHTML = `
-    <header class="topbar"><a class="iconbtn" href="#secret" aria-label="Back">${icon('chevron-left')}</a></header>
-    <div class="eyebrow" style="color:var(--accent)">The Secret Place</div>
+    <header class="topbar"><a class="iconbtn" href="#time" aria-label="Back">${icon('chevron-left')}</a></header>
+    <div class="eyebrow" style="color:var(--accent)">Time with God</div>
     <h1 class="h1" style="margin-top:4px">Learn to walk with God</h1>
     <p class="lead" style="margin-top:8px">Guided practices men have used for centuries to meet with God. Not techniques to get a feeling, but ways to make room for him.</p>
-    <div class="sp-lib">${PRACTICES.map((p) => `<a class="sp-card" href="#secret-${p.id}"><span class="sp-ci">${icon(p.icon)}</span><span class="grow"><b>${esc(p.name)}</b><span>${esc(p.about)}</span></span>${(done[p.id] || []).length ? `<span class="ok">${icon('check')} ${(done[p.id] || []).length}</span>` : icon('chevron-right')}</a>`).join('')}</div>
+    <div class="sp-lib">${PRACTICES.map((p) => `<a class="sp-card" href="#time-${p.id}"><span class="sp-ci">${icon(p.icon)}</span><span class="grow"><b>${esc(p.name)}</b><span>${esc(p.about)}</span></span>${(done[p.id] || []).length ? `<span class="ok">${icon('check')} ${(done[p.id] || []).length}</span>` : icon('chevron-right')}</a>`).join('')}</div>
     ${draft()}`;
   paintIcons(main);
 }
 
 function renderPractice(main, id) {
   const p = PRACTICES.find((x) => x.id === id);
-  if (!p) { main.innerHTML = `<p class="muted">Practice not found.</p><a class="btn" href="#secret-practices">All practices</a>`; return; }
+  if (!p) { main.innerHTML = `<p class="muted">Practice not found.</p><a class="btn" href="#time-practices">All practices</a>`; return; }
   const list = (box().practices ||= {}); const doneToday = (list[id] || []).includes(iso());
   main.innerHTML = `
-    <header class="topbar"><a class="iconbtn" href="#secret-practices" aria-label="All practices">${icon('chevron-left')}</a></header>
+    <header class="topbar"><a class="iconbtn" href="#time-practices" aria-label="All practices">${icon('chevron-left')}</a></header>
     <div class="eyebrow" style="color:var(--accent)">Guided practice</div>
     <h1 class="display sp-h" style="margin-top:6px">${esc(p.name)}</h1>
     <p class="sp-lead">${esc(p.about)}</p>
@@ -201,7 +201,7 @@ function renderPractice(main, id) {
     ${p.mins ? `<div class="sp-timer" id="spT" style="margin-top:18px"></div>` : ''}
     <div class="rc-real"><div class="rc-sec" style="color:var(--flame)">${icon('shield-check')} Keep it biblical</div><p>${esc(p.guard)}</p></div>
     <p class="sp-pray">${esc(p.prayer)}</p>
-    <div class="acts"><button class="btn ${doneToday ? 'done' : 'cc'}" type="button" id="spDid">${doneToday ? icon('check-circle-2') + ' Practiced today' : icon('check') + ' I practiced this'}</button><a class="btn ghost" href="#secret">${icon('wind')} Time with God</a></div>
+    <div class="acts"><button class="btn ${doneToday ? 'done' : 'cc'}" type="button" id="spDid">${doneToday ? icon('check-circle-2') + ' Practiced today' : icon('check') + ' I practiced this'}</button><a class="btn ghost" href="#time">${icon('wind')} Time with God</a></div>
     ${draft()}`;
   paintIcons(main);
   main.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { const [u, c, a] = b.dataset.x.split('|'); openRef(u, c, a); });

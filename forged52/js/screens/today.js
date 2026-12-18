@@ -1,5 +1,5 @@
 // TODAY: the dashboard men open every morning. Time with Jesus is the centerpiece, not performance.
-// Layout: greeting and Scripture, The Secret Place (six daily practices + today's hard question), week tracker,
+// Layout: greeting and Scripture, Time with God (six daily practices + today's hard question), week tracker,
 // today's reading, FORGE lesson, prayer, brotherhood, Morning Forge, mission, verse, Forge, check-in, memory.
 // Streaks, statistics and milestones live in Profile.
 import { BRAND, FLAGS, phaseOf } from '../config.js';
@@ -211,7 +211,7 @@ export async function render(main) {
   <div id="tForge" class="chal-row" aria-label="Guided challenges"><p class="faint">Loading challenges…</p></div>
 
   <div class="shortcuts" aria-label="Shortcuts">
-    <a class="sc" data-c="pray" href="#secret-practices"><span class="ic">${icon('wind')}</span>Practices</a>
+    <a class="sc" data-c="pray" href="#time-practices"><span class="ic">${icon('wind')}</span>Practices</a>
     <a class="sc" data-c="pray" href="#study-prayer"><span class="ic">${icon('hand-heart')}</span>Guided prayer</a>
     <a class="sc" data-c="lead" href="#declare"><span class="ic">${icon('megaphone')}</span>Declarations</a>
     <a class="sc" data-c="father" href="#family"><span class="ic">${icon('home')}</span>Family</a>
@@ -344,19 +344,19 @@ export async function render(main) {
     el.querySelectorAll('[data-rx]').forEach((x) => x.onclick = () => { const [u, c, v] = x.dataset.rx.split('|'); openReader({ chapters: [{ usfm: u, name: P.BOOKNAME[u], ch: +c }], startV: +v, title: `${P.BOOKNAME[u]} ${c}` }); });
   }).catch(() => {});
 
-  // The Secret Place: time with God is the centerpiece of Today
+  // Time with God is the centerpiece of Today
   (() => {
     const el = $('#tSecret'); if (!el) return;
     const r = dayRec(todayStr); const k = r ? STEPS.filter((x) => r.steps[x.key]).length : 0; const all = !!r?.obey;
     const ob = r?.obey && OBEY_KINDS.find((x) => x[0] === r.obey.kind);
     el.classList.toggle('done', !!all);
-    el.innerHTML = `<div class="sp-tk">The Secret Place · Time with God</div>
+    el.innerHTML = `<div class="sp-tk">Time with God · Six practices</div>
       <h2 class="display sp-th" id="tSecH">${all ? 'You met with God today.' : k ? `Keep going. ${k} of 6.` : 'Meet with God first.'}</h2>
       ${all ? `<div class="sp-commit"><div class="sp-k">${esc(ob ? ob[1] : 'Obey')} · today</div><p>${esc(r.obey.text)}</p></div>`
         : `<p class="sp-tl">Before the reading plan, before the checklist: be with Jesus. Short on time? Do what you can. Five honest minutes still count.</p>`}
       <ol class="sp-steps">${STEPS.map((x) => `<li class="${r?.steps[x.key] ? 'done' : ''}"><span class="sp-sn">${r?.steps[x.key] ? icon('check') : x.n}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></li>`).join('')}</ol>
       <div class="sp-q"><div class="sp-qk">${icon('flame')} Today’s question</div><p>${esc(hardQuestion(now))}</p></div>
-      <div class="acts"><a class="btn cc" href="#secret">${icon(all ? 'rotate-ccw' : k ? 'play' : 'wind')} ${all ? 'Go back in' : k ? 'Continue' : 'Enter the Secret Place'}</a><a class="btn ghost" href="#secret-practices">${icon('library')} Practices</a></div>`;
+      <div class="acts"><a class="btn cc" href="#time">${icon(all ? 'rotate-ccw' : k ? 'play' : 'wind')} ${all ? 'Go back in' : k ? 'Continue' : 'Start time with God'}</a><a class="btn ghost" href="#time-practices">${icon('library')} Practices</a></div>`;
     paintIcons(el);
   })();
 
