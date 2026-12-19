@@ -15,7 +15,7 @@ export async function devoFor(ref) {
 
 export function devoHTML(e, { eyebrow = 'Today’s devotional' } = {}) {
   return `<div class="dv-k">${icon('flame')} ${esc(eyebrow)}</div>
-    ${e.tn || e.issue ? `<div class="dv-tags">${e.tn ? `<span class="dv-issue">${esc(e.tn)}</span>` : ''}${e.fight && e.issue ? `<span class="dv-issue dv-fight">${esc(e.issue)}</span>` : ''}${!e.tn && e.issue ? `<span class="dv-issue">${esc(e.issue)}</span>` : ''}</div>` : ''}
+    ${e.tn ? `<div class="dv-tags"><span class="dv-issue">${esc(e.tn)}</span></div>` : ''}
     <h2 class="dv-t">${esc(e.title)}</h2>
     <figure class="dv-v"><blockquote data-dv-text>${esc(e.verse.t)}</blockquote><figcaption data-dv-ref>${esc(e.verse.label)} · WEB</figcaption></figure>
     <div class="dv-b">${e.p.map((x) => `<p>${esc(x)}</p>`).join('')}</div>

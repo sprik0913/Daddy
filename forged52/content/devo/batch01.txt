@@ -1,6 +1,6 @@
 # Daily devotional: one per plan reading (key = the reading exactly as written in data/plans.json).
 # Fields: title; topic (1-50, from content/devo/topics.txt; shown as the tag); verse (USFM ref, shown in the man's
-# chosen translation); issue (optional: names the specific fight, shown next to the topic when kind is fight);
+# chosen translation); issue (optional: the specific fight, for writers only, not shown in the app);
 # kind: fight (ends with "The way out" and the help link); help: yes (help link on a non-fight); p: paragraphs;
 # out: three steps joined with || ("The way out" for a fight, "Live it today" for everything else); prayer.
 # Rotate the 50 topics (see topics.txt); about one in four names a specific fight. Explain the passage in context,
