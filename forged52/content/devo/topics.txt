@@ -1,0 +1,56 @@
+# The 50 foundational topics for the daily devotional. Every devotional names one with "topic: N".
+# Rotate them through the year: about 7 or 8 per topic in each plan (364 readings / 50 topics),
+# each one a different passage, character, struggle or application, never the same message retitled.
+# The build checks that no topic runs past 8 in a plan, that no key verse repeats within a topic,
+# and writes the coverage to docs/DEVO-TOPICS.md so the next batch can pick what's thin.
+# Format: number | section | topic | what it explores
+1 | Knowing God | Intimacy with God | Knowing God personally rather than merely accumulating knowledge about him.
+2 | Knowing God | The fear of the Lord | Recovering reverence, awe and humility before a holy God.
+3 | Knowing God | The Holy Spirit | His presence, conviction, guidance and transforming work.
+4 | Knowing God | Hearing God's voice | Practicing discernment and testing impressions against Scripture.
+5 | Knowing God | The silence of God | Staying faithful when God feels distant or prayers seem unanswered.
+6 | Knowing God | True worship | Worshiping God for who he is, not just for what he provides.
+7 | Knowing God | Prayer as relationship | Moving beyond transactional prayers into honest communion with God.
+8 | Knowing God | Understanding Scripture | Letting God's Word challenge your beliefs instead of bending it to support them.
+9 | The Inner Man | Identity in Christ | Separating your eternal worth from your performance, job and reputation.
+10 | The Inner Man | Hidden sin | Confronting the private compromises nobody else sees.
+11 | The Inner Man | Repentance | The difference between feeling guilty and actually turning from sin.
+12 | The Inner Man | Shame and condemnation | Receiving Christ's forgiveness without staying imprisoned by your past.
+13 | The Inner Man | Pride and self-reliance | Recognizing when independence becomes resistance to God.
+14 | The Inner Man | The battle of the mind | Confronting destructive thoughts, lies, lust and unhealthy mental patterns.
+15 | The Inner Man | Anger and emotional maturity | Responding with self-control instead of reacting from wounded pride.
+16 | The Inner Man | Fear and anxiety | Bringing uncertainty to God without pretending faithful men never struggle.
+17 | The Inner Man | Envy and comparison | Finding contentment without resenting what God has entrusted to others.
+18 | The Inner Man | Spiritual numbness | When routine, distraction and comfort have dulled your hunger for God.
+19 | Surrender and Transformation | Dying to yourself | Crucifying selfish desires and following Christ.
+20 | Surrender and Transformation | Costly obedience | Following God when it threatens your comfort, reputation or money.
+21 | Surrender and Transformation | Waiting on God's timing | Resisting the temptation to force outcomes.
+22 | Surrender and Transformation | Spiritual warfare | Recognizing temptation, deception and spiritual opposition biblically.
+23 | Surrender and Transformation | Idolatry | Good things that have quietly taken God's place.
+24 | Surrender and Transformation | Discipline, not legalism | Spiritual disciplines without turning them into a measure of righteousness.
+25 | Surrender and Transformation | Grace, not complacency | Grace empowers transformation; it doesn't excuse destructive behavior.
+26 | Surrender and Transformation | Suffering and refinement | Hardship without assuming God has abandoned you.
+27 | Surrender and Transformation | Faith without certainty | Trusting God's character when you can't understand your circumstances.
+28 | Surrender and Transformation | Forgiveness without an apology | Releasing bitterness while keeping wise boundaries.
+29 | Marriage and Fatherhood | Sacrificial marriage | Loving your wife as Christ loves the church.
+30 | Marriage and Fatherhood | Servant leadership | Leading your home through humility, responsibility and example, not control.
+31 | Marriage and Fatherhood | Emotional presence | Being available to your wife and kids instead of hiding behind work or distraction.
+32 | Marriage and Fatherhood | Faithfulness and sexual integrity | Honoring your marriage in actions, thoughts, habits and boundaries.
+33 | Marriage and Fatherhood | Conflict and reconciliation | Humility and restoration over winning arguments.
+34 | Marriage and Fatherhood | Intentional fatherhood | Discipling your kids in everyday life instead of outsourcing it.
+35 | Marriage and Fatherhood | Generational brokenness | Refusing to pass inherited destructive patterns to your kids.
+36 | Marriage and Fatherhood | Correction and compassion | Teaching your kids with patience, truth, consistency and grace.
+37 | Work, Money and Leadership | Work as worship | Honoring God through excellence, diligence and integrity in ordinary work.
+38 | Work, Money and Leadership | Ambition and calling | God-honoring ambition versus chasing status and recognition.
+39 | Work, Money and Leadership | Wealth and stewardship | Resources are entrusted to you; they're not your security.
+40 | Work, Money and Leadership | Generosity and sacrifice | Giving beyond convenience without seeking credit or a payback.
+41 | Work, Money and Leadership | Integrity under pressure | Choosing what's right when dishonesty would pay.
+42 | Work, Money and Leadership | Authority and responsibility | Using influence to serve people, not exploit or dominate them.
+43 | Work, Money and Leadership | Rest and Sabbath | Accepting your limits and trusting God enough to stop.
+44 | Work, Money and Leadership | Success and failure | Humble in prosperity, faithful when life doesn't go to plan.
+45 | Brotherhood and Kingdom | Confession and accountability | Honest relationships where hidden struggles come into the light.
+46 | Brotherhood and Kingdom | Receiving correction | Welcoming biblical rebuke without defensiveness or resentment.
+47 | Brotherhood and Kingdom | Courage and persecution | Staying faithful when following Christ brings criticism or rejection.
+48 | Brotherhood and Kingdom | Compassion and justice | Caring for the vulnerable and refusing to ignore suffering.
+49 | Brotherhood and Kingdom | Evangelism and discipleship | Sharing the gospel and investing in others in word and deed.
+50 | Brotherhood and Kingdom | Eternity and legacy | Weighing your priorities against eternity, not temporary achievements.

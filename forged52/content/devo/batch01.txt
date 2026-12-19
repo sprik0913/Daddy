@@ -1,14 +1,15 @@
 # Daily devotional: one per plan reading (key = the reading exactly as written in data/plans.json).
-# title, verse (USFM ref; shown in the man's chosen translation), issue (the theme tag), p: paragraphs,
-# out: three steps (shown as "The way out" for a fight, "Live it today" for everything else), help: yes to show the help link, prayer.
-# Mix it up: about one in four names a specific fight; the rest are about walking with Jesus and leading at home.
-# Fights: drinking, porn, lust, adultery, temper, gambling, debt, numbing out, lying, pride.
-# Walk and lead: knowing God, prayer, God's Word, worship, being loved by God, assurance, identity, surrender, rest,
-#   leading your wife, loving your wife, fatherhood, sons, daughters, work, providing, generosity, friendship, loneliness,
-#   fear and anxiety, dark seasons, grief, calling, humility, forgiveness, contentment, courage, integrity, serving, sharing your faith.
+# Fields: title; topic (1-50, from content/devo/topics.txt; shown as the tag); verse (USFM ref, shown in the man's
+# chosen translation); issue (optional: names the specific fight, shown next to the topic when kind is fight);
+# kind: fight (ends with "The way out" and the help link); help: yes (help link on a non-fight); p: paragraphs;
+# out: three steps joined with || ("The way out" for a fight, "Live it today" for everything else); prayer.
+# Rotate the 50 topics (see topics.txt); about one in four names a specific fight. Explain the passage in context,
+# use Old and New Testament stories and characters, and always land on Jesus: the cross, the resurrection, grace,
+# holiness and eternal hope, not self-improvement.
 # Original FORGED52 content. Draft awaiting pastoral review.
 
 ## Ezek 43-48
+topic: 1
 title: Wade In
 verse: EZK.47.3-5
 issue: Walking with God
@@ -21,6 +22,7 @@ prayer: Lord, I've been ankle deep for too long. Take me deeper. I want to know 
 
 
 ## John 1-2
+topic: 10
 title: He Flips Tables
 kind: fight
 verse: JHN.2.15-16
@@ -33,6 +35,7 @@ out: Do a phone audit tonight: delete every gambling app and any app or account 
 prayer: Jesus, walk into my temple. Flip whatever tables you need to flip. I've turned my body and my phone into a market for things that are killing me. Drive them out, and give me the real joy only you give.
 
 ## II Thes
+topic: 37
 title: Work Is Worship
 verse: 2TH.3.12-13
 issue: Work and providing
@@ -45,6 +48,7 @@ prayer: Lord, thank you for work and for the strength to provide. Help me work h
 
 
 ## Lev 25-27
+topic: 43
 title: Rest Is Not Optional
 verse: LEV.25.4
 issue: Rest
@@ -57,6 +61,7 @@ prayer: Lord, I confess I live like everything depends on me. It doesn't. You ar
 
 
 ## I Chron 1-4
+topic: 35
 title: Don't Pass It On
 kind: fight
 verse: 1CH.4.10
@@ -69,6 +74,7 @@ out: Name the pattern you inherited: anger, drinking, absence, lust. Say it to G
 prayer: God of Israel, I don't want to pass my father's pain to my kids. Let it end with me. Keep me from causing pain. Rebuild me so my children inherit something better.
 
 ## Psalms 93-95
+topic: 18
 title: A Heart Gone Numb
 kind: fight
 verse: PSA.95.7-8
@@ -81,6 +87,7 @@ out: Tell someone today. Porn grows in secret and dies in the light. || Install 
 prayer: Lord, my heart has gone numb. I've watched things that grieve you and felt nothing. Today I hear your voice. Break my heart of stone and give me a heart of flesh. Make me a man who sees women as your daughters, starting with my wife.
 
 ## Prov 16
+topic: 15
 title: Rule Your Spirit
 kind: fight
 verse: PRO.16.32
@@ -93,6 +100,7 @@ out: Ask your wife and kids, "When does my anger scare you?" Then just listen. |
 prayer: Lord, I've called my anger strength, but it's pride. Forgive me for the fear I've caused at home. Give me your Spirit and teach me to rule my own spirit, so my family feels safe with me.
 
 ## Daniel 1-6
+topic: 41
 title: The King's Wine
 kind: fight
 verse: DAN.1.8
@@ -105,6 +113,7 @@ out: Test it: go 30 days without a drink. If you can't, that's your answer. Tell
 prayer: Lord, like Daniel I resolve not to defile myself. I've been looking for relief in a bottle. Fill me with your Spirit instead. Give me brothers who stand with me, and give me the humility to get help if I need it.
 
 ## John 3-4
+topic: 9
 title: Born Again
 verse: JHN.3.3
 issue: Knowing you're saved
@@ -117,6 +126,7 @@ prayer: Jesus, I don't want to be religious without being reborn. I trust you, n
 
 
 ## I Tim 1-3
+topic: 30
 title: Leading Your Home
 verse: 1TI.3.4-5
 issue: Leading your family
@@ -129,6 +139,7 @@ prayer: Lord, help me lead my home the way Jesus leads his church: humbly, faith
 
 
 ## II Chron 34-35
+topic: 8
 title: Read It Out Loud
 verse: 2CH.34.30
 issue: God's Word in your home
@@ -141,6 +152,7 @@ prayer: Lord, don't let your Word be lost in my house. Make me a man who reads i
 
 
 ## Zephaniah 1-3
+topic: 1
 title: He Sings Over You
 verse: ZEP.3.17
 issue: Loved by God
@@ -153,6 +165,7 @@ prayer: Lord, I've lived like you're a boss I can't please. Thank you that you r
 
 
 ## Jeremiah 1-4
+topic: 38
 title: Don't Say "I'm Only"
 verse: JER.1.7-8
 issue: Calling and purpose
@@ -165,6 +178,7 @@ prayer: Lord, forgive me for hiding behind "I'm only." You knew me before I was 
 
 
 ## Jeremiah 5-8
+topic: 32
 title: You Don't Even Blush
 kind: fight
 verse: JER.5.7-8
@@ -177,6 +191,7 @@ out: If you're in an affair, end it today and tell a pastor. If you're close to 
 prayer: Lord, don't let me become a man who can't blush. Break my heart over sin again. I'm at a crossroads. Show me the good way and give me the guts to walk it, even if it costs me.
 
 ## Jeremiah 9-12
+topic: 7
 title: Honest With God
 verse: JER.12.1
 issue: Prayer
@@ -189,6 +204,7 @@ prayer: Father, I'm tired of pretending in prayer. Here's what's really going on
 
 
 ## Jeremiah 13-16
+topic: 45
 title: Alone
 verse: JER.15.16-17
 issue: Loneliness
@@ -201,6 +217,7 @@ prayer: Lord, I'm lonelier than I let on. Be my companion. Thank you that your W
 
 
 ## Jeremiah 17-21
+topic: 26
 title: When You Want to Quit
 verse: JER.20.9
 issue: Dark seasons
@@ -214,6 +231,7 @@ prayer: Lord, I'm tired, and some days I want to quit. Thank you that you can ha
 
 
 ## II Kings 24
+topic: 46
 title: Heed the Warning
 verse: 2KI.24.3-4
 issue: Humility and listening
@@ -226,6 +244,7 @@ prayer: Lord, I've ignored warnings because of pride. Give me ears to hear the p
 
 
 ## Jeremiah 22-26
+topic: 42
 title: How You Lead People
 verse: JER.22.15-16
 issue: Leading at work
@@ -238,6 +257,7 @@ prayer: Lord, make me a leader who looks like Jesus. Show me where I've used peo
 
 
 ## Jeremiah 27-29
+topic: 17
 title: Love the Life You Have
 verse: JER.29.5-7
 issue: Contentment

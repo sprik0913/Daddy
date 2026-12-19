@@ -1183,7 +1183,9 @@ body{letter-spacing:-.005em}
 .rc-more>summary .lucide:last-child{margin-left:auto;transition:transform .2s}
 .rc-more[open]>summary .lucide:last-child{transform:rotate(180deg)}
 .recap .rc-more:not([open])>summary .lucide:last-child{transform:none}
-.dv-issue{margin-left:auto;padding:3px 9px;border-radius:var(--r-pill);background:rgba(var(--flame-rgb),.14);color:var(--flame);letter-spacing:.08em}
+.dv-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:.64rem;font-weight:800;text-transform:uppercase}
+.dv-issue{white-space:nowrap;padding:3px 9px;border-radius:var(--r-pill);background:rgba(var(--flame-rgb),.14);color:var(--flame);letter-spacing:.08em}
+.dv-fight{background:rgba(var(--flame-rgb),.26)}
 .dv-out{margin-top:18px;padding:16px;border-radius:18px;background:rgba(var(--accent-rgb),.08);border:1px solid rgba(var(--accent-rgb),.3)}
 .dv-ok{display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 :root[data-theme="daylight"] .dv-ok{color:var(--good)}

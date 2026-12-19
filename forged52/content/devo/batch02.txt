@@ -2,6 +2,7 @@
 # Original FORGED52 content. Draft awaiting pastoral review.
 
 ## Num 1-4
+topic: 19
 title: God Counts the Tent Pegs
 verse: NUM.4.31-32
 issue: Serving
@@ -13,6 +14,7 @@ out: Do one unseen job at home today without mentioning it. || Volunteer for som
 prayer: Lord, thank you that you see the work nobody else notices. Make me faithful in the small, unseen things. Give me the heart of Jesus, who took the towel.
 
 ## I Chron 5-9
+topic: 32
 title: One Night
 verse: 1CH.5.1
 kind: fight
@@ -25,6 +27,7 @@ out: Identify the "one night" situation you're closest to: a person, a place or 
 prayer: Lord, I don't want to trade my birthright for one night. Give me the strength to flee. Guard my eyes, my phone and my heart. And where I've already fallen, redeem my story.
 
 ## Psalms 96-98
+topic: 6
 title: Sing a New Song
 verse: PSA.96.1-3
 issue: Worship
@@ -36,6 +39,7 @@ out: Sing out loud in church this Sunday, even if you can't sing. || Put on a wo
 prayer: Lord, you're worth more than any game, any win and any paycheck. Forgive me for being silent about you. Give me a new song, and let my family see me worship.
 
 ## Prov 17-18
+topic: 45
 title: A Brother Born for Adversity
 verse: PRO.17.17
 issue: Friendship
@@ -47,6 +51,7 @@ out: Name the one or two men who would show up for you in a crisis. If you can't
 prayer: Lord, I've isolated myself and called it strength. Give me brothers for adversity, and make me one for someone else. Thank you, Jesus, for being the friend who sticks closer than a brother.
 
 ## Daniel 7-12
+topic: 16
 title: God Is Seated
 verse: DAN.7.9-10
 issue: Fear and anxiety
@@ -58,6 +63,7 @@ out: Write down the three things you're most anxious about. || Pray over each on
 prayer: Lord, the beasts feel big right now. But you're seated on your throne. I give you my fears by name. Guard my heart with your peace, and make me strong for my family.
 
 ## John 5-6
+topic: 27
 title: To Whom Shall We Go?
 verse: JHN.6.66-68
 issue: When faith gets hard
@@ -69,6 +75,7 @@ out: Tell Jesus honestly what's making faith hard right now. || Keep one simple 
 prayer: Jesus, sometimes following you is hard and I don't understand. But where else would I go? You have the words of eternal life. Keep me close when I want to drift.
 
 ## I Tim 4-6
+topic: 39
 title: The Love of Money
 verse: 1TI.6.9-10
 kind: fight
@@ -81,6 +88,7 @@ out: Look at your last month of spending and ask: what does this say I love? || 
 prayer: Lord, I've loved money more than I want to admit. Forgive me. Teach me contentment, make me generous, and let my hope be in you, not my bank account.
 
 ## Num 5-8
+topic: 34
 title: Speak a Blessing
 verse: NUM.6.24-26
 issue: Blessing your family
@@ -92,6 +100,7 @@ out: Speak Numbers 6:24-26 over each of your kids tonight, with your hand on the
 prayer: Lord, let my words carry your blessing. Forgive me for the careless words I've spoken at home. Make me a man who puts your name on my family and speaks your peace over them.
 
 ## Jeremiah 30-31
+topic: 25
 title: Written on Your Heart
 verse: JER.31.33-34
 issue: Grace and a new heart
@@ -103,6 +112,7 @@ out: Thank God today that he remembers your sin no more. Name one thing you've b
 prayer: Lord, thank you for the new covenant in Jesus' blood. Write your law on my heart. Thank you that you remember my sin no more. Change me from the inside out.
 
 ## Jeremiah 32-34
+topic: 21
 title: Buy the Field
 verse: JER.32.27
 issue: Faith when things look hopeless
@@ -114,6 +124,7 @@ out: Name the situation in your life that looks hopeless. Pray Jeremiah 32:27 ov
 prayer: Lord, nothing is too hard for you. I'm tempted to give up on this situation. Give me faith to buy the field, to invest in the future you've promised even when I can't see it.
 
 ## Jeremiah 35-37
+topic: 34
 title: What Your Kids Will Keep
 verse: JER.35.14
 issue: Fatherhood
@@ -125,6 +136,7 @@ out: Ask yourself: if my kids copied my relationship with God exactly, what woul
 prayer: Lord, I want my kids to keep something good from me. Help me live what I say. Let them inherit a father who honored your Word, not one who cut it up.
 
 ## Jeremiah 38-40
+topic: 47
 title: Afraid of What People Think
 verse: JER.38.19-20
 kind: fight
@@ -137,6 +149,7 @@ out: Name the one thing you know you should do but are avoiding out of fear. || 
 prayer: Lord, I've been afraid of people and called it keeping the peace. Forgive my passivity. Make me a man who fears you more than anyone, and who leads when it's hard.
 
 ## Jeremiah 41-44
+topic: 20
 title: Asking God for Advice You Won't Take
 verse: JER.42.5-6
 issue: Obedience
@@ -148,6 +161,7 @@ out: Name a decision you're "praying about" that you've already made. Be honest.
 prayer: Lord, I've asked for your guidance when I really wanted your permission. Forgive me. I surrender this decision to you. Not my will, but yours.
 
 ## Jeremiah 45-48
+topic: 38
 title: Seek Not Great Things for Yourself
 verse: JER.45.5
 issue: Ambition
@@ -159,6 +173,7 @@ out: Ask yourself: who is my ambition really for? Be honest. || Name one thing y
 prayer: Lord, I've sought great things for myself. Forgive me. I want to seek your kingdom first. Use my drive for your glory, and protect my family from my ambition.
 
 ## Jeremiah 49-50
+topic: 27
 title: Your Redeemer Is Strong
 verse: JER.50.33-34
 issue: God fights for you
@@ -170,6 +185,7 @@ out: Name the battle that feels too big for you. || Hand it to God in prayer by 
 prayer: Lord, I've been fighting this alone. You are my Redeemer, and you are strong. Plead my cause. I'll do what's in front of me and trust you with the rest.
 
 ## Jeremiah 51-52
+topic: 12
 title: A Seat at the King's Table
 verse: JER.52.31-33
 issue: Hope

@@ -1,5 +1,5 @@
 // DAILY DEVOTIONAL: a short, original devotional for each day's reading (title, key verse, a few paragraphs,
-// a prayer). Keyed by the reading exactly as written in the plan. The key verse shows in the man's chosen
+// a prayer), each one built on one of the 50 foundational topics (content/devo/topics.txt). Keyed by the reading exactly as written in the plan. The key verse shows in the man's chosen
 // translation when online (licensed text is fetched, never stored) and in the bundled WEB offline.
 import { FLAGS } from '../config.js';
 import { store } from '../core/store.js';
@@ -9,10 +9,13 @@ import { esc, icon, paintIcons, sheet, sheetHead } from '../core/ui.js';
 
 let cache = null;
 export const loadDevo = async () => (cache ||= await json('data/devo.json'));
-export async function devoFor(ref) { try { return (await loadDevo()).days[ref] || null; } catch { return null; } }
+export async function devoFor(ref) {
+  try { const d = await loadDevo(), e = d.days[ref]; return e ? { ...e, tn: d.topics?.[e.topic]?.[1] || '' } : null; } catch { return null; }
+}
 
 export function devoHTML(e, { eyebrow = 'Today’s devotional' } = {}) {
-  return `<div class="dv-k">${icon('flame')} ${esc(eyebrow)}${e.issue ? `<span class="dv-issue">${esc(e.issue)}</span>` : ''}</div>
+  return `<div class="dv-k">${icon('flame')} ${esc(eyebrow)}</div>
+    ${e.tn || e.issue ? `<div class="dv-tags">${e.tn ? `<span class="dv-issue">${esc(e.tn)}</span>` : ''}${e.fight && e.issue ? `<span class="dv-issue dv-fight">${esc(e.issue)}</span>` : ''}${!e.tn && e.issue ? `<span class="dv-issue">${esc(e.issue)}</span>` : ''}</div>` : ''}
     <h2 class="dv-t">${esc(e.title)}</h2>
     <figure class="dv-v"><blockquote data-dv-text>${esc(e.verse.t)}</blockquote><figcaption data-dv-ref>${esc(e.verse.label)} · WEB</figcaption></figure>
     <div class="dv-b">${e.p.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
