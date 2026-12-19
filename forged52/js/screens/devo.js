@@ -16,8 +16,8 @@ export function devoHTML(e, { eyebrow = 'Today’s devotional' } = {}) {
     <h2 class="dv-t">${esc(e.title)}</h2>
     <figure class="dv-v"><blockquote data-dv-text>${esc(e.verse.t)}</blockquote><figcaption data-dv-ref>${esc(e.verse.label)} · WEB</figcaption></figure>
     <div class="dv-b">${e.p.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
-    ${e.out ? `<div class="dv-out"><div class="dv-ok">${icon('door-open')} The way out</div><ol>${e.out.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
-      <button class="link dv-help" type="button" data-dv-help>${icon('life-buoy')} Need help getting out? You're not alone.</button></div>` : ''}
+    ${e.out ? `<div class="dv-out"><div class="dv-ok">${icon(e.fight ? 'door-open' : 'footprints')} ${e.fight ? 'The way out' : 'Live it today'}</div><ol>${e.out.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${e.fight || e.help ? `<button class="link dv-help" type="button" data-dv-help>${icon('life-buoy')} ${e.fight ? 'Need help getting out?' : 'Need someone to talk to?'} You're not alone.</button>` : ''}</div>` : ''}
     <p class="dv-pr">${esc(e.prayer)}</p>
     ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:12px;font-size:.8rem">Original FORGED52 devotional, a draft awaiting pastoral review. Scripture is the authority.</p>'}`;
 }

@@ -25,6 +25,8 @@ for path in sorted(glob.glob(os.path.join(S.ROOT, 'content/devo/*.txt'))):
             if r: cur['verse'] = r
         elif k == 'p': cur['p'].append(v)
         elif k in ('title', 'prayer', 'issue'): cur[k] = v
+        elif k == 'kind': cur['fight'] = v == 'fight'
+        elif k == 'help': cur['help'] = v == 'yes'
         elif k == 'out': cur['out'] = [x.strip() for x in v.split('||') if x.strip()]
         else: S.problems.append(f'{where}: unknown field {k!r}')
 for key, e in out.items():
@@ -35,4 +37,4 @@ if S.problems:
     print('\n'.join(S.problems)); sys.exit(1)
 json.dump({'draft': True, 'days': out}, open(os.path.join(S.ROOT, 'data/devo.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 words = sum(len(' '.join(e['p']).split()) for e in out.values())
-print(f'devo.json: {len(out)} devotionals, about {words // max(1, len(out))} words each')
+print(f'devo.json: {len(out)} devotionals ({sum(1 for e in out.values() if e.get("fight"))} name a specific fight), about {words // max(1, len(out))} words each')
