@@ -5,17 +5,19 @@ import { FLAGS } from '../config.js';
 import { store } from '../core/store.js';
 import { json, chapter } from '../core/bible.js';
 import { P } from '../core/data.js';
-import { esc, icon, paintIcons } from '../core/ui.js';
+import { esc, icon, paintIcons, sheet, sheetHead } from '../core/ui.js';
 
 let cache = null;
 export const loadDevo = async () => (cache ||= await json('data/devo.json'));
 export async function devoFor(ref) { try { return (await loadDevo()).days[ref] || null; } catch { return null; } }
 
 export function devoHTML(e, { eyebrow = 'Today’s devotional' } = {}) {
-  return `<div class="dv-k">${icon('flame')} ${esc(eyebrow)}</div>
+  return `<div class="dv-k">${icon('flame')} ${esc(eyebrow)}${e.issue ? `<span class="dv-issue">${esc(e.issue)}</span>` : ''}</div>
     <h2 class="dv-t">${esc(e.title)}</h2>
     <figure class="dv-v"><blockquote data-dv-text>${esc(e.verse.t)}</blockquote><figcaption data-dv-ref>${esc(e.verse.label)} · WEB</figcaption></figure>
     <div class="dv-b">${e.p.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
+    ${e.out ? `<div class="dv-out"><div class="dv-ok">${icon('door-open')} The way out</div><ol>${e.out.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+      <button class="link dv-help" type="button" data-dv-help>${icon('life-buoy')} Need help getting out? You're not alone.</button></div>` : ''}
     <p class="dv-pr">${esc(e.prayer)}</p>
     ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:12px;font-size:.8rem">Original FORGED52 devotional, a draft awaiting pastoral review. Scripture is the authority.</p>'}`;
 }
@@ -28,4 +30,18 @@ export function fillVerse(root, e) {
     if (t) t.textContent = r.verses.map((x) => x.t).join(' '); if (f) f.textContent = `${v.label} · ${r.translation}`;
   }).catch(() => {});
 }
-export function mountDevo(el, e, opts) { if (!el || !e) return; el.innerHTML = devoHTML(e, opts); el.hidden = false; paintIcons(el); fillVerse(el, e); }
+export function mountDevo(el, e, opts) { if (!el || !e) return; el.innerHTML = devoHTML(e, opts); el.hidden = false; paintIcons(el); fillVerse(el, e); el.querySelector('[data-dv-help]')?.addEventListener('click', helpSheet); }
+
+// Real help for men who are stuck. Shown from every devotional. Nothing here is tracked.
+export function helpSheet() {
+  sheet(`${sheetHead('You don’t have to fight alone', 'There is no condemnation for those who are in Christ Jesus. Romans 8:1')}
+    <div class="list">
+      <div class="li">${icon('users')}<span class="grow"><span class="t">Tell a brother or your pastor</span><br><span class="s">Secrets are where addiction lives. Say it out loud to one safe man this week.</span></span></div>
+      <div class="li">${icon('heart-handshake')}<span class="grow"><span class="t">See a Christian counselor</span><br><span class="s">For porn, affairs, anger, trauma and marriage. Ask your church for a referral.</span></span></div>
+      <a class="li" href="tel:18006624357">${icon('phone')}<span class="grow"><span class="t">Alcohol or drugs: 1-800-662-4357</span><br><span class="s">SAMHSA National Helpline. Free, confidential, 24/7.</span></span></a>
+      <a class="li" href="tel:18004262537">${icon('phone')}<span class="grow"><span class="t">Gambling: 1-800-GAMBLER</span><br><span class="s">National Problem Gambling Helpline. Free and confidential.</span></span></a>
+      <a class="li" href="tel:988">${icon('phone')}<span class="grow"><span class="t">In crisis or thinking about suicide: 988</span><br><span class="s">Call or text the 988 Suicide & Crisis Lifeline, any time.</span></span></a>
+    </div>
+    <p class="faint" style="margin-top:12px">If you drink heavily every day, don’t stop suddenly on your own: alcohol withdrawal can be dangerous. Talk to a doctor first. If anyone is in danger at home, call 911. US numbers shown.</p>
+    <a class="btn cc block" href="#time" data-close style="margin-top:14px">${icon('wind')} Take it to God now</a>`, { label: 'Help' });
+}

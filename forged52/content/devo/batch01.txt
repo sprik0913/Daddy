@@ -1,183 +1,224 @@
 # Daily devotional: one per plan reading (key = the reading exactly as written in data/plans.json).
-# title, verse (USFM ref; the app shows it in the man's chosen translation), p: paragraphs, prayer.
+# title, verse (USFM ref; shown in the man's chosen translation), issue (the fight it names), p: paragraphs,
+# out: the way out (steps separated by ||), prayer. Call it out, give the way out, give them Jesus.
 # Original FORGED52 content. Draft awaiting pastoral review.
 
 ## Ezek 43-48
-title: Where the River Flows
+title: The Thing You've Quit a Hundred Times
 verse: EZK.47.9
-p: Ezekiel's vision ends with a river. It starts as a trickle from under the threshold of God's house, ankle deep, then knee deep, then waist deep, then too deep to cross. And everywhere it goes, dead things come back to life. Even the Dead Sea turns fresh.
-p: That's the picture of what God does when his presence is at the center. Life doesn't start with your effort. It flows out from him. Most men try to fix the dead places in their life from the outside: more discipline, better habits, a new plan. Those things matter, but they can't raise the dead. Only the river can.
-p: Jesus stood up at a feast and said that whoever believes in him will have rivers of living water flowing from within (John 7:38). The river Ezekiel saw now runs through every man who belongs to Christ. The question is how deep you're willing to go. Ankle deep is safe. You can still walk where you want. Over your head means he's carrying you.
-p: Where is the dead sea in your life? Your marriage, your temper, your faith? Don't stay on the bank. Wade in.
-prayer: Lord, let your river run through me. I don't want to stay ankle deep. Take me deeper, into the places I've kept dry and dead, and bring them back to life.
+issue: Addiction
+p: Ezekiel sees a river flowing out from God's house. Ankle deep, then knee deep, then over his head. And wherever it goes, dead things come back to life. Even the Dead Sea, where nothing can live, turns fresh.
+p: Every man has a dead sea. The thing you've quit a hundred times. The porn you swore off last Sunday. The six-pack that turned into twelve. The betting app you deleted and downloaded again. The temper that blew up in front of your kids again. You've tried willpower, promises and new rules, and the water is still dead.
+p: Here's the truth: you can't make dead water live. Ezekiel didn't fix the Dead Sea. The river did. Life doesn't start with your effort. It flows from God. Jesus said whoever believes in him will have rivers of living water flowing from within (John 7:38). He's not asking you to try harder. He's asking you to stop standing on the bank.
+p: Ankle deep is safe: a little church, a little prayer, still in control. Over your head means you stop managing your sin and let Jesus carry you. That means honesty, help and surrender. It's scary. It's also the only place things come back to life.
+out: Name your dead sea out loud to God today, specifically. No vague "help me with stuff." || Tell one brother the truth within 24 hours. Secrets are where addiction lives. || Remove one access point today: the app, the stash, the route home past the bar.
+prayer: Jesus, I've tried to fix this myself a hundred times. I can't. I'm done standing on the bank. Let your river run through the dead places in me. Carry me where I can't stand on my own.
 
 ## John 1-2
-title: Come and See
-verse: JHN.1.39
-p: When two of John the Baptist's disciples started following Jesus, he turned and asked them, "What are you looking for?" They didn't have a polished answer. They just asked where he was staying. And Jesus said, "Come and see."
-p: Jesus didn't hand them a doctrine test or a list of rules first. He invited them to spend time with him. Faith in John 1 isn't built in a classroom. It's built by being with Jesus. Then Philip goes and finds Nathanael, who is skeptical, and Philip doesn't argue. He just says the same thing: come and see.
-p: Then in John 2, at a wedding, the wine runs out, and Jesus turns six stone jars of water into the best wine anyone had tasted. His first miracle wasn't on a stage. It was at a party, saving a family from embarrassment. He cares about real life.
-p: Here's the hard question Jesus asks you today: what are you looking for? Approval, success, relief, a fix? Be honest. Then do what those first men did. Don't just learn about him. Go where he is and stay a while.
-prayer: Jesus, I want to come and see, not just know about you. Show me what I'm really looking for. Let me spend time with you today, and let my life invite other men to come and see.
+title: He Flips Tables
+verse: JHN.2.15-16
+issue: Gambling and porn
+p: Jesus walked into the temple, the place that was supposed to be about God, and found it turned into a market. Coins, animals, deals. He made a whip out of cords, drove them out, dumped the money and flipped the tables. "Stop making my Father's house a house of trade."
+p: Paul says your body is a temple of the Holy Spirit (1 Corinthians 6:19). So if Jesus walked into your temple today, what tables would he flip? Pick up your phone. The sportsbook app with the parlay you're chasing. The browser history you clear every night. The DMs you'd never show your wife. Those are tables, and Jesus doesn't leave them standing.
+p: But don't miss the other half of these chapters. Right before the temple, Jesus was at a wedding making wine so a family wouldn't be shamed. The same Jesus who flips tables saves parties. He isn't against your joy. He's against the counterfeits that are stealing it. Gambling promises a rush and leaves you broke and lying. Porn promises intimacy and leaves you alone and ashamed. Jesus brings the real thing.
+p: And John 1 shows how it starts: "Come and see." You don't clean the temple first and then come to Jesus. You come to Jesus, and he cleans the temple.
+out: Do a phone audit tonight: delete every gambling app and any app or account you use for porn. || Put a filter or accountability tool on your phone and give the password to a brother or your wife. || If you're in gambling debt, tell your wife the real number this week. Hidden debt grows.
+prayer: Jesus, walk into my temple. Flip whatever tables you need to flip. I've turned my body and my phone into a market for things that are killing me. Drive them out, and give me the real joy only you give.
 
 ## II Thes
-title: Don't Grow Weary
-verse: 2TH.3.13
-p: Some believers in Thessalonica had decided Jesus was coming back so soon that they quit their jobs. They were sitting around, living off other people, and stirring up drama. Paul didn't mince words: if a man won't work, he shouldn't eat.
-p: But Paul wasn't just correcting the lazy. He was also speaking to the faithful ones who were tired of carrying everybody else. To them he says: don't grow weary in doing good.
-p: Maybe that's you. You keep showing up for your wife, your kids, your crew and your job, and nobody notices. You're tired of being the one who does the right thing. Paul knew that feeling. He'd worked night and day so he wouldn't be a burden to anyone (3:8).
-p: The end of chapter 3 gives you the source: "May the Lord of peace himself give you peace at all times in every way." You don't keep doing good by gritting your teeth. You keep doing good because the Lord is with you, and he'll make every wrong right when Jesus returns (chapter 1). Your faithfulness isn't wasted. Keep going.
-prayer: Lord, I'm tired. Give me your peace and strength to keep doing good even when no one sees. Keep me from laziness and from bitterness. I'll keep working because you're worth it.
+title: Easy Money
+verse: 2TH.3.10-12
+issue: Gambling and laziness
+p: Some men in Thessalonica quit working. They figured Jesus was coming any day, so why grind? They became busybodies, living off other people. Paul's response is blunt: if a man won't work, he shouldn't eat. Work quietly and earn your own living.
+p: Today's version is the guy who has stopped believing hard work pays and starts believing in a big hit. The parlay that'll fix everything. The crypto coin. The scratch-offs. The online casino at 2 a.m. It feels like ambition. It's actually a lie: that you can get what you need without honest work and without God.
+p: Gambling isn't just a money problem. It's a trust problem. It says, "God, I don't trust you to provide through faithful work, so I'll roll the dice." And it's a lying problem. Almost every man in deep with gambling is hiding it from someone.
+p: Paul's answer isn't shame. It's a better way: work with your hands, provide for your family, and don't grow weary of doing good (3:13). There's dignity in a paycheck earned honestly. And there's peace when the Lord of peace (3:16), not luck, is your provider.
+out: Be honest about the number: how much have you lost this year? Write it down. || Self-exclude from sportsbooks and casinos (most states and apps allow it) and delete the apps today. || If you can't stop, call 1-800-GAMBLER. That's not weakness. That's a man fighting for his family.
+prayer: Lord, I've been chasing easy money and calling it ambition. Forgive me for trusting luck instead of you. Give me the humility to work honestly and the courage to tell the truth about what I've lost.
 
 ## Lev 25-27
-title: The Year of Release
+title: The Debt You're Hiding
 verse: LEV.25.10
-p: Every fiftieth year in Israel, a trumpet sounded and everything reset. Debts were canceled. Land went back to the families who had lost it. Slaves went home. It was called the Jubilee: a year of liberty proclaimed throughout the land.
-p: God built release into the economy because he knew people would get trapped, sometimes by bad choices, sometimes by bad luck. And the land was never truly theirs to sell forever anyway. "The land is mine," God says (25:23). You're a tenant, not an owner.
-p: When Jesus started his ministry, he read from Isaiah 61 and announced "the year of the Lord's favor," Jubilee language. He was saying: the real release has come. Debt of sin, canceled. Captives, freed.
-p: Two things for you today. First, receive it. Some men are still living like slaves to guilt that Jesus already paid off. Second, live it. Is there someone you're holding in debt: an old wrong, a grudge, a loan you use as leverage? And is there anything you're treating as yours that belongs to God? Sound the trumpet.
-prayer: Jesus, thank you for canceling my debt. Free me from the guilt I keep carrying. Show me who I need to release, and help me hold everything I have with open hands, because it's yours.
+issue: Debt and secrets
+p: Every fiftieth year in Israel a trumpet sounded and everything reset. Debts canceled. Land returned. Slaves set free. God called it Jubilee, liberty throughout the land. He built release into his law because he knew men would get trapped.
+p: Some of you are trapped right now. Maybe it's credit card debt you've hidden from your wife. A second account she doesn't know about. Gambling losses, a bad deal, a spending habit. Maybe it's not money at all but a secret: something you did, something you watch, someone you text. You're carrying it alone, and the weight is crushing you.
+p: Here's what Leviticus 26 says about hidden things: if they confess their iniquity, God will remember his covenant (26:40-42). Confession is the door to release. And Jesus stood up in Nazareth and read about this year of liberty, then said, "Today this is fulfilled" (Luke 4:21). He is the Jubilee. He paid a debt you could never pay.
+p: But freedom requires the trumpet to sound. As long as the debt is secret, it keeps growing. Shame tells you to hide. Grace tells you to bring it into the light, because the light is where Jesus is.
+out: Write down what you're hiding: the account, the number, the secret. || Tell your wife or a trusted brother this week. Pray before you do, then just say it plainly. || Make a plan: a budget, a pastor, a counselor or a financial coach. Freedom needs a strategy.
+prayer: Jesus, you are my Jubilee. You paid what I owed. Give me the courage to bring my secrets into the light, and lead me out of the debt and shame I've been carrying alone.
 
 ## I Chron 1-4
-title: More Than a Name on a List
+title: Don't Pass It On
 verse: 1CH.4.10
-p: Four chapters of names. Most people skim them. But buried in the list is one man with a short story: Jabez. His name sounds like the Hebrew word for pain, because his mother bore him in pain. He grew up carrying that label. And he did the one thing that changed his story: he prayed.
-p: Jabez asked God to bless him, to enlarge his territory, to let God's hand be with him, and to keep him from harm so he wouldn't cause pain. And God granted his request.
-p: Be careful here. This isn't a magic formula for getting rich. Jabez's prayer is about God's presence and protection, and about not passing his pain on to others. That's a man's prayer. Many of us were handed a name: the screw-up, the angry one, the son of a drunk. We can repeat that story or we can cry out to the God of Israel.
-p: And notice: these lists matter to God. Every name is someone he saw. You're not a statistic to him either. Pray like Jabez today: God, be with me, and don't let my pain become someone else's.
-prayer: God of Israel, your hand be with me. Keep me from harm, and keep me from causing harm. I don't want to pass my pain to my family. Write a new story with my name.
+issue: Generational anger and drinking
+p: In a long list of names, one man stops the reader: Jabez. His name meant "pain." He was born into it. And he prayed, "Keep me from harm, so that I won't cause pain." God answered.
+p: A lot of men were born into pain. A dad who drank every night. A father whose rage filled the house. A dad who cheated, or who just checked out. You swore you'd never be him. And then one day you heard his voice come out of your mouth, yelling at your son. Or you caught yourself reaching for the bottle the same way he did.
+p: Generational sin is real, but it isn't destiny. Jabez didn't just accept his name. He prayed against it. He asked God not only to protect him, but to stop him from passing pain on. That's a man's prayer: God, let it end with me.
+p: Your kids are learning what a man is by watching you. If you rage, they'll learn that anger is power. If you drink to cope, they'll learn that's what men do. But if they see you repent, apologize and change, they'll learn that a man can be broken and rebuilt by God. Jesus came to break curses (Galatians 3:13). Let him break this one.
+out: Name the pattern you inherited: anger, drinking, absence, lust. Say it to God. || Apologize to your kids or wife for one specific time you passed it on. Kids remember a father who says, "I was wrong." || Get help for the root: a counselor, a pastor or a men's group. Patterns this deep rarely break alone.
+prayer: God of Israel, I don't want to pass my father's pain to my kids. Let it end with me. Keep me from causing pain. Rebuild me so my children inherit something better.
 
 ## Psalms 93-95
-title: Don't Harden Your Heart
+title: A Heart Gone Numb
 verse: PSA.95.7-8
-p: Psalm 95 starts like a pep rally: come, let's sing for joy, shout to the Rock of our salvation, bow down and kneel before the Lord our Maker. Then it turns on a dime: "Today, if you hear his voice, don't harden your hearts" like Israel did in the wilderness.
-p: Israel saw God split the sea and feed them bread from the sky, and they still complained, tested him and refused to trust him. Their hearts got hard. Not in a day. One complaint and one compromise at a time.
-p: Hebrews quotes this psalm three times and warns: encourage one another every day, so none of you is hardened by sin's deceitfulness (Hebrews 3:13). A hard heart doesn't feel hard. It feels normal. You just stop being moved by things that used to move you: worship, Scripture, your own sin, your wife's tears.
-p: The cure is in the first half of the psalm. Worship. Kneel. Remember who made you. And the word "today." Not someday. If God is speaking to you about something right now, respond today, while your heart is still soft enough to hear.
-prayer: Lord, I don't want a hard heart. If I've stopped being moved by you, break through. Today I hear your voice, and I won't put you off until tomorrow.
+issue: Porn
+p: Psalm 95 starts with joy, then turns: "Today, if you hear his voice, don't harden your hearts." Israel watched God split the sea, and still their hearts got hard. Not in a day. A little at a time.
+p: Porn hardens a heart like nothing else. The first time, you felt sick. Then it became a habit. Then it took more to get the same rush. Now you can watch things that would have horrified you a few years ago, then walk into church and feel nothing. That's not freedom. That's a heart gone numb.
+p: And it doesn't stay on the screen. It trains you to see women as objects, including your wife. It makes real intimacy feel like work. It isolates you, because you can't let anyone get close enough to see. Jesus said that looking at a woman with lust is adultery in the heart (Matthew 5:28). He's not trying to ruin your fun. He's trying to save your heart.
+p: The good news is in the same psalm: he is the Rock of our salvation, and we are the sheep of his hand. God can soften what's been hardened. Ezekiel promised a heart of flesh for a heart of stone (Ezekiel 36:26). But the psalm says "today." Not after one more time. Today.
+out: Tell someone today. Porn grows in secret and dies in the light. || Install accountability software and give someone the reports. Change when and where you use your phone: no phone in the bedroom or bathroom. || When the urge hits, move: get up, leave the room, call a brother, pray out loud. Don't negotiate with it.
+prayer: Lord, my heart has gone numb. I've watched things that grieve you and felt nothing. Today I hear your voice. Break my heart of stone and give me a heart of flesh. Make me a man who sees women as your daughters, starting with my wife.
 
 ## Prov 16
-title: Your Plans, His Steps
-verse: PRO.16.9
-p: "A man's heart plans his course, but the Lord directs his steps." Proverbs 16 doesn't tell you to stop planning. Plan. Build. Set goals. But hold them like a man who knows who's actually in charge.
-p: The same chapter warns: pride goes before destruction, and a haughty spirit before a fall (16:18). Those two verses belong together. The man who plans without God usually ends up there.
-p: Business owners and driven men, this one's for you. It's easy to make your plans and then ask God to bless them. That's backwards. Verse 3 says commit your work to the Lord, and your plans will be established. Commit first, then plan.
-p: And verse 32 might be the toughest: whoever is slow to anger is better than the mighty, and whoever rules his spirit is better than one who takes a city. Real strength isn't conquering a market or winning an argument. It's ruling yourself. Ask God today to direct your steps, and then actually let him redirect you.
-prayer: Lord, I commit my work and my plans to you. Direct my steps, even when it interrupts what I wanted. Kill my pride before it kills me, and teach me to rule my own spirit.
+title: Rule Your Spirit
+verse: PRO.16.32
+issue: Temper
+p: "Whoever is slow to anger is better than the mighty, and whoever rules his spirit is better than one who takes a city." In other words: controlling your temper takes more strength than conquering an army.
+p: Let's be honest about anger. It's the slammed door. The fist through drywall. The words you scream at your wife that you can't take back. The way your kids go quiet when you walk in. The road rage. The texts you fire off to your employees. Most angry men don't think they have an anger problem. They think everyone else keeps making them angry.
+p: Verse 18 says pride goes before destruction. Anger is almost always pride underneath: I deserve respect, I deserve to be obeyed, I deserve to have it my way. And it destroys exactly what you're trying to protect: your marriage, your kids' trust, your reputation.
+p: Jesus is the strongest man who ever lived, and he was gentle. He got angry at injustice, but when men insulted him, spit on him and nailed him to a cross, he didn't retaliate (1 Peter 2:23). He ruled his spirit. And he can give you his Spirit, whose fruit includes self-control (Galatians 5:23).
+out: Ask your wife and kids, "When does my anger scare you?" Then just listen. || Learn your warning signs (jaw, chest, volume) and walk away for 20 minutes before you speak. || Go back and repair: "I was wrong. I'm sorry. Will you forgive me?" No excuses, no "but."
+prayer: Lord, I've called my anger strength, but it's pride. Forgive me for the fear I've caused at home. Give me your Spirit and teach me to rule my own spirit, so my family feels safe with me.
 
 ## Daniel 1-6
-title: Resolved
+title: The King's Wine
 verse: DAN.1.8
-p: Daniel was a teenager when he was dragged to Babylon. New name, new language, new culture, and a king's menu that would have compromised him. Verse 8 is the hinge of his whole life: Daniel resolved in his heart that he would not defile himself.
-p: He decided before the pressure hit. That's why he could stand later. The young man who said no to the king's food became the old man who kept praying three times a day with his windows open when it meant the lions' den (chapter 6).
-p: His friends had the same backbone. Facing the furnace, they said: our God can save us, but even if he doesn't, we won't bow (3:17-18). That's not faith in an outcome. That's faith in God.
-p: Most men don't fall because of one huge temptation. They fall because they never decided ahead of time. Daniel didn't make it up in the moment. He resolved. What do you need to decide today, before the pressure comes, about your eyes, your money, your words, your integrity at work?
-prayer: God, like Daniel, I resolve today not to defile myself. Settle my heart before the pressure comes. Even if you don't rescue me the way I want, I won't bow to anything but you.
+issue: Drinking
+p: Daniel was a teenager in Babylon, and the king offered him the best food and wine. Daniel resolved in his heart that he wouldn't defile himself. He said no before anyone pressured him, and that early "no" became the backbone that later stood in the lions' den.
+p: Fast forward to chapter 5. King Belshazzar throws a drunken party, drinks wine from the cups stolen from God's temple, and while he's drunk, a hand writes his judgment on the wall. That night he died.
+p: Scripture doesn't say a drink is sin, but it calls drunkenness sin, and it's honest about what alcohol does to men (Proverbs 23:29-35). Let's be honest too. The "couple of beers" that's now every night. The drinking to fall asleep, to deal with stress, to face your family. The DUI you barely avoided. The things you said drunk that you blamed on the drinking. If you can't go a week without it, it's not a choice anymore.
+p: Paul says, "Don't be drunk with wine, but be filled with the Spirit" (Ephesians 5:18). You're looking for relief, courage and peace in a bottle. Jesus offers the real thing. And Daniel's secret wasn't superhuman willpower. It was deciding ahead of time, with friends who stood with him.
+out: Test it: go 30 days without a drink. If you can't, that's your answer. Tell someone. || Decide ahead of time: no alcohol in the house, a plan for parties, a brother you text when you want a drink. || If you drink heavily every day, don't quit cold turkey without a doctor. Withdrawal can be dangerous. Get medical help and call 1-800-662-4357 (free, confidential, 24/7).
+prayer: Lord, like Daniel I resolve not to defile myself. I've been looking for relief in a bottle. Fill me with your Spirit instead. Give me brothers who stand with me, and give me the humility to get help if I need it.
 
 ## John 3-4
-title: He Must Increase
-verse: JHN.3.30
-p: John the Baptist had a crowd. Then Jesus showed up and the crowds started leaving John to follow him. John's disciples were upset. John wasn't. "He must increase, but I must decrease."
-p: That's the opposite of how most men think. We want to increase: our name, our influence, our following. John found his joy in getting smaller so Jesus could be seen.
-p: These two chapters show who Jesus came for. In chapter 3, Nicodemus: a respected religious leader who comes at night, and Jesus tells him he must be born again. In chapter 4, a Samaritan woman with five ex-husbands who comes to the well at noon to avoid everyone. Jesus offers her living water. The religious insider and the moral outsider need the same thing: new life from God.
-p: Where do you need to decrease? Maybe it's your need to be right, your reputation, your control of the room. Ask yourself: when people are around me, do they see more of me, or more of Jesus?
-prayer: Jesus, you must increase and I must decrease. Make me smaller in my own eyes and make you bigger in my life. Give me living water, and make me a man who points others to you.
+title: Five Husbands
+verse: JHN.4.17-18
+issue: Adultery and sexual brokenness
+p: Jesus meets a woman at a well at noon, the hottest part of the day, when no one else would be there. She's avoiding people. He asks about her husband, and she says she doesn't have one. Jesus says, "You're right. You've had five husbands, and the man you're with now isn't your husband."
+p: Jesus named it. He didn't pretend her sexual history didn't matter. But he also didn't shame her, didn't walk away, and didn't lecture. He offered her living water. And she ran into town telling everyone, "Come see a man who told me everything I ever did."
+p: Some of you are living a double life. An affair. An emotional affair with a coworker. Texts that cross the line. The ex you keep in touch with. Strip clubs on work trips. Hookup apps. You keep thinking you'll end it before anyone finds out. Hear this: Jesus already knows everything you ever did. Nothing is hidden from him (Hebrews 4:13). And he's still offering living water.
+p: Nicodemus, in chapter 3, was the respectable church man. The woman was the scandal of the town. Jesus told both of them the same thing: you need new life from God. You can be born again. But living water and the affair can't share the same cup. Coming to Jesus means coming out of hiding.
+out: End it today. No goodbye meeting, no "one last conversation." Block the number. || Tell a pastor or brother first, and get wise counsel on how to tell your wife. Don't do this alone. || Get help for your marriage and your heart: a Christian counselor, a pastor, and a brother who checks on you weekly.
+prayer: Jesus, you already know everything I've done. I'm tired of hiding. I've been drinking from wells that never satisfy. Give me living water. Give me the courage to end what I need to end and to walk into the light.
 
 ## I Tim 1-3
-title: The Worst of Sinners
-verse: 1TI.1.15
-p: Paul had a resume: church planter, author of much of the New Testament, apostle. But when he describes himself to Timothy, he says he's the worst of sinners. Not was. Is. He never forgot who he was before Jesus found him: a violent man who hunted down Christians.
-p: Paul says that's exactly why God saved him: so that Jesus could show his perfect patience in the worst case, as an example for everyone else (1:16). If God could save Paul, he can save anyone, including you.
-p: Then in chapter 3, Paul describes the kind of men who should lead the church: faithful to their wives, self-controlled, gentle, not quarrelsome, not lovers of money, leading their homes well. Grace doesn't leave you where it found you. It produces character, starting at home.
-p: Both truths matter. You are never too far gone for grace. And grace is never an excuse to stay the same. Remember what you were. Then live like the man grace is making you.
-prayer: Jesus, you came to save sinners, and I'm one of them. Thank you for your patience with me. Don't let me forget your grace, and don't let me waste it. Make me faithful at home.
+title: For the Man Who Got Caught
+verse: 1TI.1.15-16
+issue: When you've blown it
+p: Paul called himself the worst of sinners, and he meant it. He had dragged Christians out of their homes. Then he says something every man who has blown it needs to hear: God saved me so that in me, the worst, Jesus could show his perfect patience as an example.
+p: Maybe you got caught. She found the browser history. Your affair came out. The DUI is public. You lost the job, the house, the respect. You feel disqualified, like your life is over and God is done with you. He's not. If Jesus can save Paul, he can save you.
+p: But chapter 3 is just as real. It lists what a godly man looks like: faithful to his wife, sober-minded, self-controlled, not a drunkard, not violent but gentle, not quarrelsome, not a lover of money, leading his home well. Grace doesn't mean the list doesn't matter. Grace is the power to become that man.
+p: Rebuilding trust after a fall is slow. Your wife may need time. Consequences may stay. Don't demand to be trusted again; become trustworthy again, one honest day at a time. Grace starts the rebuild. Faithfulness finishes it.
+out: Stop defending yourself. Own it fully to God and the people you hurt, without "but." || Submit to accountability: a pastor, a counselor and a brother who has full access to your life. || Pick one quality from 1 Timothy 3 to practice daily this month, and ask your wife how you're doing.
+prayer: Jesus, I'm the worst of sinners, and you still came for me. Thank you for your patience. I don't deserve trust, so help me become trustworthy. Rebuild me into the man this chapter describes.
 
 ## II Chron 34-35
-title: The Book in the Rubble
-verse: 2CH.34.27
-p: Josiah was eight when he became king and sixteen when he began to seek God. At twenty-six he ordered the temple repaired, and while cleaning out the mess, a priest found the Book of the Law. God's Word had been lost in God's house.
-p: When it was read to Josiah, he tore his clothes. He realized how far his people had drifted. And God sent him this message: because your heart was tender and you humbled yourself when you heard my words, I have heard you.
-p: A Bible on the shelf, on an app you rarely open, or buried under a busy schedule is a lot like that scroll under the rubble. It's there, and it's doing nothing. The point isn't owning God's Word. The point is letting it wreck you, and then rebuild you.
-p: Josiah didn't stop at feeling bad. He read it to everyone, tore down the idols and led the biggest Passover in centuries (chapter 35). Conviction turned into action. When did God's Word last make you tremble, and then change something?
-prayer: Lord, give me a tender heart. Don't let your Word get lost in the rubble of my life. When I read it today, humble me, convict me and move me to act.
+title: Burn It Down
+verse: 2CH.34.33
+issue: Digital idols
+p: When Josiah heard God's Word, he tore his clothes. Then he went to war on idols. He smashed the altars, cut down the Asherah poles, ground the images to dust and scattered the dust on graves. He didn't hide the idols in a closet in case he wanted them later. He destroyed them.
+p: Most men manage their idols. They deleted the porn app but kept the browser. Quit the sportsbook but kept the login. Stopped drinking at home but still go to the bar on Fridays. They're hiding the idol in a closet, just in case.
+p: Josiah's way is the only way that works: tear it out completely. Jesus said the same: if your eye causes you to sin, tear it out (Matthew 5:29). He wasn't telling you to hurt yourself. He was saying that whatever is dragging you to sin isn't worth keeping, no matter how much it costs to cut it off.
+p: And notice why Josiah could do it. His heart was tender toward God's Word (34:27). Willpower alone doesn't burn idols. A heart that has seen God, been convicted and been loved does. Get into the Word until it breaks your heart, and then go burn things down.
+out: Make a list of your idols and every access point: apps, accounts, contacts, places, people. || Destroy them today: delete, block, cancel, pour it out, throw it away. All of it. || Replace them. Fill the time and the money with something good: God's Word, your family, serving.
+prayer: Lord, I've been managing my idols instead of destroying them. Give me Josiah's tender heart and his courage. Today I'm burning down what's been pulling me from you.
 
 ## Zephaniah 1-3
-title: He Rejoices Over You
-verse: ZEP.3.17
-p: Most of Zephaniah is hard to read. The day of the Lord is coming, and it's darkness, not light. God says he'll search Jerusalem with lamps and punish the men who are "settled on their dregs," the complacent ones who think, "The Lord won't do good, and he won't do evil" (1:12). Men who believe God exists but live like he doesn't matter.
-p: That's a real danger for comfortable Christian men. Not rebellion, just indifference. Going through the motions.
-p: But the book doesn't end with judgment. It ends with a song. The Lord your God is in your midst, a mighty one who will save. He will rejoice over you with gladness. He will quiet you with his love. He will exult over you with loud singing.
-p: Let that sink in. The holy God who judges sin also sings over his people. Not because they earned it, but because he saved them. If you're tired of a lukewarm faith, the answer isn't more guilt. It's to come back to the God who loves you enough to sing over you, and let that love wake you up.
-prayer: Lord, wake me up from my complacency. I don't want to just go through the motions. Thank you that you rejoice over me with singing. Quiet me with your love today.
+title: Numb
+verse: ZEP.1.12
+issue: Numbing out
+p: God says he'll search Jerusalem with lamps and punish the men who are "settled on their dregs." That's a wine image: wine left sitting so long it thickens and goes stale. Men who have gotten comfortable, complacent and numb, who say in their hearts, "The Lord won't do anything."
+p: That's a lot of men. Not wild rebels. Just numb. The nightly drinks to take the edge off. Hours of scrolling, gaming or porn to stop thinking. Sports, Netflix, anything to avoid the silence where God might speak and where you'd have to feel the things you've stuffed. You're not living. You're settled on the dregs.
+p: Numbing out feels like relief, but it costs you everything that matters: presence with your wife, attention for your kids, and the ability to hear God. You can't selectively numb. When you numb the pain, you numb the joy too.
+p: But don't miss the end of the book. The God who searches with lamps is the same God who rejoices over his people with singing (3:17). He doesn't want to expose you to destroy you. He wants to wake you up so you can actually feel his love. Jesus came that you may have life to the full (John 10:10), not a life on mute.
+out: Name your numbing agent: drinking, scrolling, gaming, porn, work, TV. || Take a 7-day fast from it and pay attention to what you feel. Bring those feelings to God instead. || Spend 5 minutes in silence each morning this week. Let God meet you there.
+prayer: Lord, I've been numbing out instead of facing you. Wake me up. I'd rather feel pain with you than feel nothing without you. Thank you that you rejoice over me. Let me feel that today.
 
 ## Jeremiah 1-4
-title: Don't Say "I'm Only"
-verse: JER.1.7
-p: God called Jeremiah to be a prophet to the nations, and Jeremiah's first response was an excuse: I don't know how to speak; I'm only a youth. God cut him off. "Don't say, 'I'm only a youth.' You will go where I send you and say what I command you."
-p: We all have an "I'm only." I'm only a mechanic. I'm only a new Christian. I'm only a guy who messed up his first marriage. I'm not a pastor. But God told Jeremiah he knew him before he was formed in the womb (1:5). The call didn't depend on Jeremiah's qualifications. It depended on God's presence: "I am with you to deliver you."
-p: Then chapter 2 shows what Jeremiah would be confronting: God's people had committed two evils. They abandoned God, the fountain of living water, and dug their own cisterns, broken ones that can't hold water (2:13). They traded the real thing for something they could control.
-p: What's your "I'm only," and what broken cistern have you been drinking from? God is calling you anyway, and he's still the fountain.
-prayer: Lord, I'll stop hiding behind "I'm only." You knew me before I was born. Send me where you want and give me the words. I'm done drinking from broken cisterns. You are my fountain.
+title: Broken Cisterns
+verse: JER.2.13
+issue: Lust
+p: God says his people committed two evils: they abandoned him, the fountain of living water, and they dug their own cisterns, broken cisterns that can't hold water. They traded a spring for a leaky tank. Then in chapter 3, he compares them to an unfaithful wife who has been with many lovers.
+p: Lust is the ultimate broken cistern. Porn, fantasy, the second look, the woman at work you think about too much, the strip club, the apps. It promises satisfaction and never delivers. You come back thirsty every time, needing more, and feeling emptier.
+p: Here's the shocking part of Jeremiah 3: after describing Israel's unfaithfulness, God says, "Return to me" (3:12-14). He's a betrayed husband who still wants his bride back. That's grace. Your lust is betrayal of God, and of your wife, current or future. And he still says come home.
+p: Jesus told a woman with a sexual past that whoever drinks his water will never thirst again (John 4:14). The cure for lust isn't only saying no. It's finding a better drink. A man who is satisfied in God has less room for the counterfeit.
+out: Identify your triggers: time of day, place, emotion (bored, stressed, lonely, angry). || Make a plan for each trigger: different route, phone out of the room, call a brother, go to bed earlier. || When you're tempted, pray Jeremiah 2:13 out loud: "You are the fountain of living water." Then do the next right thing.
+prayer: Lord, I've been drinking from broken cisterns. Lust has left me thirsty and ashamed. Thank you that you still say "return to me." You are my fountain. Satisfy me so the counterfeit loses its power.
 
 ## Jeremiah 5-8
-title: Ask for the Old Paths
-verse: JER.6.16
-p: God gives his people a simple instruction: stand at the crossroads and look. Ask for the ancient paths, where the good way is, and walk in it, and you'll find rest for your souls. Their answer: "We will not walk in it."
-p: Every man stands at crossroads. A new opportunity, a temptation, a hard conversation, a shortcut. The world says find your own way, follow your heart. Jeremiah 17 will say the heart is deceitful above all things. God says ask for the old paths: the way he has already revealed.
-p: In these chapters, Jerusalem's leaders said "peace, peace" when there was no peace (6:14). They covered deep wounds with light bandages. It's tempting to do the same: pretend everything's fine at home, in your soul, in your habits.
-p: Jesus offered the same rest Jeremiah promised: come to me, all who are weary, and you will find rest for your souls (Matthew 11:28-29). The ancient path has a name. Today, at whatever crossroads you're at, stop and ask. Then walk in it, even if it's not the easy road.
-prayer: Lord, I'm at a crossroads. Show me the good way and give me the courage to walk in it. Don't let me say "peace" when there's no peace. I want the rest only you can give.
+title: You Don't Even Blush
+verse: JER.5.7-8
+issue: Adultery
+p: God sends Jeremiah to find one honest man in Jerusalem, and he can't. Then God describes the men: well-fed, lusty stallions, each neighing for his neighbor's wife. Then in 8:12: they're not ashamed. They don't even know how to blush.
+p: That's where adultery leads. It starts with a look, then a conversation, then a text, then a lunch, then a secret. Each step feels small. Each one gets easier. And eventually you're lying to your wife's face and feeling nothing. You don't even blush.
+p: These men also went to the temple every week (chapter 7). They thought church covered them. Jeremiah stood at the door and said: you steal, you murder, you commit adultery, and then you come stand in God's house and say "we're safe"? Jesus quoted that sermon when he cleared the temple.
+p: If you're in it, or close to it, hear God's invitation from 6:16: stand at the crossroads, ask for the old paths, where the good way is, and walk in it, and you'll find rest for your souls. You're at a crossroads right now. One way leads to destroyed families and a numb heart. The other is hard, humbling and honest, and it leads to rest. Jesus is that way.
+out: If you're in an affair, end it today and tell a pastor. If you're close to one, cut off the relationship completely now. || Build hedges: no private meetings, rides or texts with women alone; your wife has access to your phone. || Pursue your wife on purpose this week: a date, a note, real conversation.
+prayer: Lord, don't let me become a man who can't blush. Break my heart over sin again. I'm at a crossroads. Show me the good way and give me the guts to walk it, even if it costs me.
 
 ## Jeremiah 9-12
-title: What You Boast In
+title: Get Rich Quick
 verse: JER.9.23-24
-p: God says: don't let the wise man boast in his wisdom, the strong man in his strength, or the rich man in his riches. Let the one who boasts boast in this: that he understands and knows me.
-p: Wisdom, strength and money. That's what men usually brag about. How smart we are, how tough we are, how much we've built. None of those are bad. But none of them are worth boasting in, because all of them can be gone tomorrow.
-p: What God wants you to be proud of is that you know him: that he's the Lord who practices steadfast love, justice and righteousness, and delights in them. Not knowing about him. Knowing him, the way you know a friend.
-p: Jeremiah himself is honest in these chapters. He weeps (9:1). He complains that the wicked prosper (12:1). God doesn't rebuke his honesty. He answers him. That's what knowing God looks like: real conversation. If someone asked what you're most proud of, what would you honestly say? Let today's answer be him.
-prayer: Lord, forgive me for boasting in my strength, my smarts and my stuff. I want to know you: your steadfast love, your justice and your righteousness. Be the one thing I'm proud of.
+issue: Money and gambling
+p: God says: don't let the wise man boast in his wisdom, the mighty man in his might, or the rich man in his riches. Let him boast in this: that he understands and knows me.
+p: A lot of men's lives are built around those three things. Being smart, being strong, being rich. And when the money doesn't come fast enough, some men start chasing it: the side bets, the day trading on margin, the "investment" a buddy swears by, the online casino. Underneath it is a belief that money will finally make you somebody.
+p: Jeremiah 10 mocks idols: made by human hands, decorated with silver and gold, and they can't speak or walk or save. Money is the same. It can't love you, can't give you peace and can't save your marriage. And 12:1 asks the question every money-chasing man asks: why do the wicked prosper? God's answer is to trust him anyway.
+p: Jesus said you can't serve both God and money (Matthew 6:24). He also said life does not consist in the abundance of possessions (Luke 12:15). The richest thing you can have is knowing God. That's the only boast that lasts.
+out: Look at your bank statement: where does your money actually go? That shows what you really trust. || Stop chasing quick money: delete betting and trading apps you use to gamble, and stop "investing" in things you don't understand. || Give generously this week. Generosity breaks money's grip faster than anything.
+prayer: Lord, I've boasted in what I can earn, and I've chased money like it could save me. It can't. You can. Teach me to boast in knowing you, and break the grip money has on my heart.
 
 ## Jeremiah 13-16
-title: I Ate Your Words
-verse: JER.15.16
-p: Jeremiah's life was miserable. He was mocked, rejected and lonely. God even told him not to marry or have children as a sign of coming judgment (16:2). In chapter 15 he cries out, "Woe is me." And yet in the middle of that complaint he says: your words were found, and I ate them, and they became the joy and delight of my heart.
-p: He didn't just read God's words. He ate them. He took them in until they became part of him. That's what kept him alive when everything else was against him.
-p: Chapter 13 shows the alternative: a linen belt that was buried and rotted until it was good for nothing. God says that's what happens to people who refuse to listen. Away from him, we rot.
-p: Most men snack on Scripture, a verse here, a quote there. Jeremiah feasted. Try it this week: take one verse and chew on it all day. Read it in the morning, repeat it at lunch, pray it on the drive home. Let it become your joy when life is not.
-prayer: Lord, I want to feast on your Word, not just snack. Let it become the joy of my heart even when life is hard. Keep me close so I don't rot away from you.
+title: Every Jar Filled With Wine
+verse: JER.13.12-14
+issue: Drinking
+p: God gives Jeremiah a strange message: every jar will be filled with wine. The people laugh, "Of course they will!" Then God explains: I'll fill everyone with drunkenness, the kings, priests, prophets and everyone in Jerusalem, and they'll smash into each other and fall.
+p: It's a picture of judgment, but it's also a picture of what drinking does: it makes men stagger into each other and destroy what they love. Look honestly at the fallout. The fights that only happen when you've been drinking. The kids who know your moods by how many you've had. The money, the mornings, the promises you broke.
+p: Meanwhile Jeremiah is miserable, rejected and lonely. And he finds his joy somewhere else: "Your words were found, and I ate them, and they became the joy and delight of my heart" (15:16). He didn't drink to cope. He ate God's Word.
+p: Many men drink because they're in pain: stress, grief, loneliness, failure, trauma. That pain is real, and Jesus doesn't dismiss it. He invites you: come to me, all who are weary and burdened, and I will give you rest (Matthew 11:28). The bottle offers a few hours. Jesus offers rest for your soul.
+out: Ask your wife or kids, "How does my drinking affect you?" Then believe them. || Replace the habit: when you'd normally drink, read one psalm, take a walk or call a brother. || If you can't stop or you drink heavily every day, talk to a doctor before quitting, and call 1-800-662-4357 (free, confidential, 24/7). Find a Christian recovery group.
+prayer: Lord, I've been filling my jar with something that's breaking my family. Forgive me. I bring you the pain underneath. Let your Word become my joy, and give me rest only you can give.
 
 ## Jeremiah 17-21
-title: Roots by the Water
-verse: JER.17.7-8
-p: Jeremiah 17 gives two pictures. The man who trusts in man and makes flesh his strength is like a shrub in the desert. He won't see good when it comes. But the man who trusts in the Lord is like a tree planted by the water, sending out roots by the stream. It doesn't fear when heat comes. Its leaves stay green. It doesn't stop bearing fruit in drought.
-p: Notice: the heat still comes for the tree. Drought still comes. The difference isn't the weather. It's the roots.
-p: Then verse 9 warns: the heart is deceitful above all things and desperately sick. Who can understand it? That's why you can't plant your roots in your own feelings. You'll talk yourself into anything.
-p: In chapter 18, God sends Jeremiah to watch a potter. When the clay was spoiled, the potter reworked it into another vessel. God can do that with a man. But only if he stays on the wheel. Where are your roots? In your paycheck, your reputation, your own judgment? Or by the water?
-prayer: Lord, I trust you. Plant me by the water. When the heat comes, keep my roots deep in you. I can't trust my own heart. Search it, shape me and keep me on your wheel.
+title: The Lies You Tell Yourself
+verse: JER.17.9-10
+issue: Self-deception
+p: "The heart is deceitful above all things, and desperately sick. Who can understand it? I the Lord search the heart." Jeremiah tells us the most dangerous liar in your life is the one in your own chest.
+p: Listen to the lies men tell themselves. "It's just porn. It's not hurting anyone." "I only drink on weekends." Weekends start Thursday. "I'm up overall at the casino." "It's just friendship." "I'm not angry. I'm just passionate." "I'll stop after this." "I deserve this after the week I've had." "God understands." Every man who wrecked his life believed lies like those first.
+p: That's why you can't trust your own heart to tell you whether you have a problem. You need two outside voices: God's Word, which searches the heart (Hebrews 4:12), and honest brothers who aren't afraid to tell you the truth.
+p: Then look at the potter in chapter 18. When the clay was spoiled, the potter didn't throw it away. He reworked it into something new. That's what God does with men who stop lying to themselves and get back on the wheel. And look at Jeremiah in chapter 20: depressed, wishing he'd never been born. If you're there too, you're not alone, and God hasn't left you.
+out: Write down the lie you tell yourself most about your biggest struggle. Then write what God's Word says instead. || Ask a brother: "Where do you think I'm lying to myself?" Don't argue. || If you're in a dark place like Jeremiah 20, tell someone today. If you're in crisis, call or text 988.
+prayer: Lord, my heart lies to me. Search me and show me the truth, even if it hurts. I'm clay. Put me back on the wheel and make me into something new.
 
 ## II Kings 24
-title: Sin Has a Long Tail
+title: What Your Kids Will Inherit
 verse: 2KI.24.3-4
-p: Babylon came. Jerusalem's king was taken. The temple treasures were hauled away, and the best of the people were marched into exile. And the Bible tells us why: it happened because of the sins of Manasseh, who filled Jerusalem with innocent blood, which the Lord would not pardon.
-p: Manasseh had been dead for decades. But the effects of what he did, the idols, the bloodshed, the culture of evil he built, outlived him. Sin has a long tail.
-p: Every man is building something his kids and grandkids will live in. Your anger, your addictions, your secrets, your example don't stay with you. They become the atmosphere your family breathes. So does your faithfulness.
-p: The good news is that the tail of grace is longer. God told Moses he shows steadfast love to thousands of generations (Exodus 20:6). Even in this dark chapter, the line of David survives in exile, the line that leads to Jesus. You can't undo your past, but by God's grace you can change what you hand down starting today.
-prayer: Lord, I don't want my sin to be my family's inheritance. Break the patterns I received and the ones I've started. Let my children inherit faithfulness, not fallout.
+issue: Generational sin
+p: Babylon conquered Jerusalem. The temple was looted, the king was taken, and the best of the people were marched into exile. The Bible says why: because of the sins of Manasseh, a king who had been dead for decades.
+p: Sin has a long tail. What you do doesn't stay with you. Your kids breathe it. A dad's drinking becomes a son's drinking. A dad's porn becomes a son's porn, sometimes literally, found on the same devices. A dad's rage becomes a son's rage, or a daughter's fear of men. A dad's affair teaches his kids that promises don't mean anything.
+p: You might be living with a tail from your father. You might be creating one for your kids. Either way, this isn't a guilt trip. It's a wake-up call: the stakes of your secret sin are bigger than you.
+p: But the tail of grace is longer. God said he shows steadfast love to thousands of generations (Exodus 20:6). Even in this dark chapter, David's line survives in exile, the line that leads to Jesus. Jesus can be the turning point in your family tree. When a man repents and follows Jesus, he starts a new inheritance.
+out: Write down what you inherited that you don't want to pass on, and what you do want to pass on. || Have an age-appropriate, honest conversation with your kids about your faith and your struggles. Let them see you repent. || Get help now, while your kids are watching. The best time to break a pattern is before they learn it.
+prayer: Lord, I don't want my sin to be my kids' inheritance. Break the patterns I received and the ones I started. Let my family tree turn at me, and let my children inherit faithfulness.
 
 ## Jeremiah 22-26
-title: Is Not This to Know Me?
-verse: JER.22.16
-p: God confronts King Jehoiakim, who built himself a huge palace using unpaid labor. Then God points to his father, Josiah: he did justice and righteousness, he defended the cause of the poor and needy, and it went well with him. "Is not this to know me?" declares the Lord.
-p: That's a striking definition. Knowing God isn't just having right beliefs or good feelings at church. It shows up in how you treat the people who can't do anything for you. Your employees, the waitress, the guy who owes you money, the person nobody notices.
-p: Chapter 23 adds a warning about shepherds who scatter the flock, and then a promise: God will raise up a righteous Branch from David, a King who will reign wisely and do justice (23:5). That King is Jesus, and he never once used people to build his own palace. He laid down his life for them.
-p: Here's a hard look in the mirror: if the people who work for you or with you described your faith, what would they say? Not your church friends. The people with less power than you. That's where your knowledge of God shows up.
-prayer: Lord, I want to know you, not just know about you. Make me a man who does justice and defends the weak. Show me where I've used people, and help me make it right.
+title: The People Below You
+verse: JER.22.13-16
+issue: Temper and abuse of power
+p: God confronts King Jehoiakim: he built himself a big palace by making his workers labor for nothing. Then God points to his father Josiah, who judged the cause of the poor and needy. "Is not this to know me?" says the Lord.
+p: You find out who a man really is by how he treats the people under him. The employees he screams at. The server he berates. The wife he intimidates. The kids who flinch. The guys on the crew he humiliates. Men who are charming to their boss and brutal to the people who can't fight back.
+p: Temper with the powerless isn't just a personality issue. In God's eyes it's injustice. And if your anger ever turns into hitting, threatening, controlling or making your family afraid, that's abuse, and God takes it seriously. Getting help isn't optional; it's repentance.
+p: Jeremiah 23 promises a better King: a righteous Branch from David, called "The Lord Our Righteousness." Jesus had all the power in the universe and used it to wash feet and lay down his life. That's what power is for. Jesus doesn't just forgive angry men; he makes them gentle.
+out: Ask the people under you (employees, kids, wife): "Do I make you afraid?" Listen without defending. || Make it right with one person you've mistreated this week: apologize specifically and, if needed, repay. || If your anger has become physical, threatening or controlling, get professional help now and tell your pastor.
+prayer: Lord, I've used my power to intimidate instead of serve. Forgive me. Make me a man who protects the people under him. Make me gentle like Jesus, and show me who I need to make things right with.
 
 ## Jeremiah 27-29
-title: Build Where You Are
-verse: JER.29.7
-p: The exiles in Babylon wanted to hear that they'd be going home soon. False prophets were happy to say it. Jeremiah sent a letter with a different message: you'll be there seventy years. So build houses and live in them. Plant gardens. Marry, have kids. And seek the welfare of the city where I've sent you, and pray to the Lord for it.
-p: That's where the famous verse comes from: I know the plans I have for you, plans for welfare and not for evil, to give you a future and a hope (29:11). It wasn't a promise that life would be easy next week. It was a promise to people stuck in a hard place for a long time.
-p: Maybe you're in a season you didn't choose: a job you can't stand, a marriage that's hard, a health problem, a long wait. The temptation is to check out and just survive until it's over. God says build. Be faithful right where you are. Pray for the place you'd rather not be.
-p: Verse 13 is the key: you will seek me and find me, when you seek me with all your heart. The exile wasn't the end of the story. It was where they would learn to seek God again.
-prayer: Lord, I'm not where I want to be. Teach me to build, plant and pray right here. I trust your plans more than my timeline. I'll seek you with all my heart.
+title: Escape
+verse: JER.29.11-13
+issue: Escapism
+p: The exiles in Babylon wanted out. False prophets told them what they wanted to hear: two years and you'll be home. Jeremiah told them the truth: seventy years. So build houses, plant gardens, raise families, seek the city's good and pray. And then the promise: I know the plans I have for you, for welfare and not evil, to give you a future and a hope.
+p: When life is hard, men look for an exit. Not always a literal one. The exit is the bottle at night, the porn after a fight, the casino on payday, the affair that feels like a way out of a dead marriage, the hours of gaming that let you disappear. They're false prophets saying, "This will make it better." They never do.
+p: God's word to men in a hard season isn't "escape." It's "build." Be faithful right where you are. Love the wife you have. Show up for the job you have. Raise the kids in front of you. Seek God with all your heart, and you'll find him (29:13), in exile, not after it.
+p: Jeremiah 29:11 isn't a promise of an easy road. It's a promise that God has not abandoned you in the hard place. Jesus endured the cross, the hardest place of all, for the joy set before him (Hebrews 12:2). He didn't escape. He went through, and he'll walk you through too.
+out: Name your exit: what do you run to when life is hard? || Choose one "build" action instead this week: a date with your wife, time with your kids, a hard conversation, serving at church. || Seek God daily this week with Time with God, especially on the hardest day.
+prayer: Lord, I've been looking for an escape instead of looking for you. Teach me to build where you've put me. I trust your plans more than my exits. I'll seek you with all my heart.

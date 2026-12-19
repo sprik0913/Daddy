@@ -24,10 +24,11 @@ for path in sorted(glob.glob(os.path.join(S.ROOT, 'content/devo/*.txt'))):
             r = S.ref(v, where)
             if r: cur['verse'] = r
         elif k == 'p': cur['p'].append(v)
-        elif k in ('title', 'prayer'): cur[k] = v
+        elif k in ('title', 'prayer', 'issue'): cur[k] = v
+        elif k == 'out': cur['out'] = [x.strip() for x in v.split('||') if x.strip()]
         else: S.problems.append(f'{where}: unknown field {k!r}')
 for key, e in out.items():
-    for f in ('title', 'verse', 'prayer'):
+    for f in ('title', 'verse', 'prayer', 'issue', 'out'):
         if not e.get(f): S.problems.append(f'{key}: missing {f}')
     if len(e['p']) < 2: S.problems.append(f'{key}: needs at least 2 paragraphs')
 if S.problems:
