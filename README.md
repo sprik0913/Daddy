@@ -1,5 +1,7 @@
 # Fire TV cleanup: CleanYourTV launcher + debloat
 
+> 🏡 **New: [Family Wall](familywall/)**, a touchscreen family calendar with chores, meals and lists for a Raspberry Pi. Free, with no subscription.
+
 For **Jessica's Fire TV** (Fire TV Stick 4K Max 2nd gen, Fire OS 8.1.8.5, IP `192.168.1.175`).
 
 ![CleanYourTV with the Scenes theme](cleanyourtv/themes/scenes/screenshot.jpg)
