@@ -168,8 +168,14 @@ export async function render(main) {
 
   <section class="sp-today rise" id="tSecret" aria-labelledby="tSecH"></section>
 
-  <div id="tTrack"></div>
 
+
+  <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
+    ${pk('target', "Today's mission", dmDone ? ok('Done') : '<span class="r">Optional</span>')}
+    <p class="h3" id="tDm" style="font-weight:600;line-height:1.35">${esc(dm[1])}</p>
+    <button class="refbtn" type="button" id="tDmRef" style="margin-top:10px">${icon('book-open')} ${esc(dm[3])}</button>
+    <div class="acts"><button class="btn ${dmDone ? 'done' : 'cc'}" type="button" id="tDmDone">${dmDone ? icon('check-circle-2') + ' Done today' : icon('circle') + ' I did this'}</button></div>
+  </section>
 
   <section class="panel quiet rise" data-c="pray" aria-labelledby="tPrayH">
     ${pk('hand-heart', 'Prayer', parts.prayer ? ok('Prayed') : '')}
@@ -181,6 +187,8 @@ export async function render(main) {
     <div class="acts"><button class="btn ${parts.prayer ? 'done' : 'cc'}" type="button" id="tPrayed">${parts.prayer ? icon('check') + ' Prayed today' : icon('hand-heart') + ' I prayed'}</button><a class="btn ghost" href="#study-prayer">${icon('compass')} Guided prayer</a></div>
   </section>
 
+  <div id="tTrack"></div>
+
   <section class="panel quiet rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
     ${pk('users', 'Brotherhood')}
     <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
@@ -189,12 +197,6 @@ export async function render(main) {
 
   <section id="tMorning" class="mfd" aria-label="Morning Forge"></section>
 
-  <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
-    ${pk('target', "Today's mission", dmDone ? ok('Done') : '<span class="r">Optional</span>')}
-    <p class="h3" id="tDm" style="font-weight:600;line-height:1.35">${esc(dm[1])}</p>
-    <button class="refbtn" type="button" id="tDmRef" style="margin-top:10px">${icon('book-open')} ${esc(dm[3])}</button>
-    <div class="acts"><button class="btn ${dmDone ? 'done' : 'cc'}" type="button" id="tDmDone">${dmDone ? icon('check-circle-2') + ' Done today' : icon('circle') + ' I did this'}</button></div>
-  </section>
 
   <section class="panel quiet open-verse rise" data-c="ach" aria-labelledby="tVotdRef">
     ${pk('sparkles', 'Verse of the day')}
