@@ -1,0 +1,337 @@
+# Biblical womanhood topics: what the Bible says about you as a woman. Draft awaiting pastoral review.
+# Format:
+# ## id | Title
+# refs: USFM.ch.v1-v2 ; ...   (validated against the WEB at build time)
+# focus: one of FOCUS_AREAS in js/config.js (drives "Recommended for you")
+# summary: one line
+# views: (optional) where Christians differ, named fairly
+# (blank line) body paragraphs
+# practice: item || item
+# ask: question || question
+
+## identity | Identity in Christ
+refs: 2CO.5.17 ; EPH.1.4-6 ; GAL.2.20 ; 1JN.3.1
+focus: Worth and identity
+summary: Before you are a wife, mom, daughter, employee or friend, you are a beloved daughter of God through Christ.
+
+Many women build their identity on roles and relationships: how their kids turn out, whether their husband is happy, how they look, what other women think. When those are shaken, she is shaken. Scripture gives a firmer foundation. In Christ you are a new creation, chosen before the foundation of the world, adopted as God's child and loved with a love the Father "has given to us."
+
+This doesn't make you passive. It frees you. A woman who knows she is loved and accepted in Christ can serve without needing applause, admit failure without falling apart, set healthy limits without guilt, and love people without needing them to complete her.
+
+practice: Write down the three things you most lean on for your sense of worth. || Read Ephesians 1 and underline every phrase that begins with "in him" or "in Christ."
+ask: Where do you feel most like a failure, and what does God say about you there? || What would change this week if you believed your worth was already settled?
+
+## image | Made in God's Image
+refs: GEN.1.26-28 ; GEN.2.18-23 ; GAL.3.26-28 ; PSA.33.20
+focus: Worth and identity
+summary: Women and men are equally made in God's image, equally redeemed and equally heirs of his grace.
+
+The Bible's first word about women is dignity: "God created man in his own image... male and female he created them," and he blessed them both and gave them both the work of ruling and caring for the earth. When God made the woman as a "helper suitable" for the man, he used the Hebrew word ezer, the same word Scripture uses for God himself ("our help and our shield"). It means a strong ally, not a lesser assistant.
+
+Sin twisted the relationship between men and women (Genesis 3:16), and history is full of women being used, silenced or overlooked. But the gospel restores what sin broke. In Christ "there is neither male nor female, for you are all one in Christ Jesus." That doesn't erase the differences God made; it means a woman's worth and access to God are exactly equal to a man's.
+
+practice: Read Genesis 1:26-28 and Genesis 2:18-23 slowly. List what they say about women. || Look up Psalm 33:20 and Psalm 121:1-2, where "help" describes God. Let that shape how you read Genesis 2.
+ask: What messages about women's worth did you absorb growing up? || How does being made in God's image change how you see yourself today?
+
+## jesus-women | How Jesus Treated Women
+refs: LUK.8.1-3 ; LUK.10.38-42 ; JHN.4.27 ; JHN.20.16-18 ; LUK.13.10-13
+focus: Biblical understanding
+summary: Jesus honored, taught, healed, defended and commissioned women in a world that often treated them as property.
+
+In Jesus' day, rabbis rarely taught women, women's testimony counted for little in court, and a respectable man wouldn't speak to a Samaritan woman in public. Jesus broke every one of those rules. He let Mary sit at his feet as a disciple. He had a long conversation about theology with the woman at the well. He called a woman bent over for eighteen years a "daughter of Abraham" and healed her on the Sabbath. Women traveled with him and funded his ministry from their own means.
+
+At the end, the women stayed at the cross when most of the men ran, and Jesus chose a woman, Mary Magdalene, to be the first witness of his resurrection and sent her to tell the apostles. If you ever wonder how God sees women, look at how Jesus treated them.
+
+practice: Read Luke 8:1-3 and John 20:11-18. Write down what stands out about how Jesus valued these women. || Pick one woman Jesus met in the Gospels and read her whole story this week.
+ask: Which of Jesus' encounters with women speaks to you most, and why? || How does Jesus' treatment of women heal anything in your story?
+
+## wife | The Godly Wife
+refs: PRO.31.10-12 ; EPH.5.21-33 ; 1PE.3.1-6 ; TIT.2.3-5
+focus: Marriage
+summary: A godly wife loves, respects and strengthens her husband out of reverence for Christ, with a heart that rests in God.
+
+Scripture's picture of a wife isn't a doormat or a superwoman. Proverbs 31 says her husband's heart trusts in her and "she does him good, and not harm, all the days of her life." Paul calls husbands and wives to submit to one another out of reverence for Christ, then asks wives to respect their husbands and husbands to love their wives as Christ loved the church, giving himself up for her. Peter speaks of the beauty of a "gentle and quiet spirit," a heart at rest in God rather than anxious, controlling or afraid.
+
+Being a godly wife starts with being a godly woman: your first love is Jesus, and your security is in him. From there you can love an imperfect husband with patience, encourage him freely, tell him the truth kindly, pray for him faithfully and let God do what only God can do in him. A godly wife is never required to accept abuse; Scripture never asks that.
+
+practice: Ask your husband, "What's one thing I could do this week that would make you feel loved and respected?" Then do it. || Pray for your husband for five minutes every day this week: his work, his heart, his walk with God.
+ask: Where are you trying to change your husband instead of praying for him? || What does doing him "good and not harm" look like in your home right now?
+
+## encourage | Encouraging Your Husband
+refs: 1TH.5.11 ; EPH.4.29 ; PRO.12.4 ; PRO.16.24 ; HEB.3.13
+focus: Marriage
+summary: Your words can build your husband up or wear him down. Encouragement is a ministry God gave you for him.
+
+"An excellent wife is the crown of her husband, but a disgraceful one is like rottenness in his bones." Strong words, and Proverbs means them. Many husbands carry pressure they don't talk about: to provide, to lead, to know what to do. They hear plenty of criticism at work and in their own heads. Few things strengthen a man like his wife saying, specifically and sincerely, "I see you, I'm proud of you, and I believe in you."
+
+Encouragement isn't flattery, and it isn't pretending he has no faults. It's noticing what God is doing in him and saying it out loud. "Pleasant words are a honeycomb, sweet to the soul, and health to the bones." Hebrews says to encourage one another daily so no one is hardened by sin's deceit. A wife who encourages helps her husband become the man God is shaping him to be.
+
+practice: For seven days, tell your husband one specific thing you appreciate: something he did, or a quality you see in him. || Notice how often you correct him versus encourage him. Aim for at least three encouraging words for every correction.
+ask: What encouraging word does your husband most need to hear from you right now? || What makes encouragement hard for you, and what would help?
+
+## listen | When He Wants to Fix It and You Need Him to Listen
+refs: JAS.1.19 ; PRO.18.13 ; PRO.20.5 ; 1PE.3.7 ; ROM.12.15
+focus: Marriage
+summary: Many husbands love by fixing. You can tell him what you need, hear the love in his fixing, and learn each other's language.
+
+It's one of the most common frustrations in marriage. You share something heavy, and before you finish, he's offering solutions. You feel unheard. He feels confused, because you brought him a problem and he solved it. For many men, fixing is how love comes out: he hates seeing you hurt and wants to make it stop.
+
+Scripture gives both of you something to work with. Husbands are told to live with their wives "according to knowledge," learning them. Everyone is told to be "quick to hear, slow to speak." Proverbs says giving an answer before listening is "folly and shame," and that the purposes of a heart are like deep water that a wise person draws out. Romans says to "weep with those who weep."
+
+So help him learn you. Before you share, say what you need: "I don't need a fix, I just need you to listen and hold me" or "I'd love your help solving this." It isn't unromantic to say it; it's loving. Thank him when he tries. And learn his language too: sometimes his plan is his hug.
+
+practice: Before your next hard conversation, tell him plainly what you need from him. || Ask your husband: "When you're stressed, do you want me to listen, help or give you space?" Write down his answer.
+ask: What do you usually need when you share something hard? Have you ever told him? || How might your husband be trying to love you in his own language?
+
+## submission | Submission, Headship and Safety
+refs: EPH.5.21-25 ; COL.3.18-19 ; 1PE.3.7 ; GAL.5.13
+focus: Marriage
+summary: These passages call both spouses to Christlike love and humility. They never ask a woman to accept abuse or sin.
+views: Christians hold different views. Complementarians believe husbands have a God-given role of servant leadership and wives a role of willing, intelligent submission, with equal worth. Egalitarians believe Ephesians 5:21 sets the pattern of mutual submission and that roles are shared rather than assigned. Both affirm equal dignity, reject domination and abuse, and call marriage to reflect Christ's self-giving love. Talk with your pastor about your church's teaching.
+
+Ephesians 5 begins with all believers "subjecting yourselves to one another in the fear of Christ." Then Paul asks wives to submit to their husbands "as to the Lord," and asks far more of husbands: to love their wives "as Christ also loved the assembly, and gave himself up for it." The model for any leadership in marriage is the cross: going first in sacrifice, repentance and service. It is never control, harshness or demand. Colossians tells husbands plainly, "Don't be bitter against them," and Peter warns husbands that how they treat their wives affects their prayers.
+
+Whatever your view of roles, some things are clear in Scripture. No one is asked to follow anyone into sin. Submission is to be given freely, never extracted. And abuse (physical, sexual, emotional, financial or spiritual) is sin against you and against God. If you're not safe, please get to safety and get help. Calling the National Domestic Violence Hotline (1-800-799-7233) or 911 is not a failure of faith.
+
+practice: Read Ephesians 5:21-33 and list what it asks of wives and what it asks of husbands. || Talk with your husband about what Christlike love and respect look like in your marriage, in practical terms.
+ask: What fears or hurts do these passages stir up for you? || How does looking at the cross change how you understand these verses?
+
+## intimacy | Intimacy and Oneness
+refs: GEN.2.24-25 ; SNG.2.16 ; 1CO.7.3-5 ; PRO.5.18-19 ; HEB.13.4
+focus: Marriage
+summary: God designed physical and emotional intimacy in marriage as a good gift to enjoy, protect and give freely to each other.
+
+The Bible is not embarrassed about sex. Genesis says the man and woman were "both naked, and were not ashamed." An entire book, the Song of Songs, celebrates married love with delight: "My beloved is mine, and I am his." Paul tells husbands and wives that their bodies belong to each other, and that they shouldn't deprive each other except by agreement for a time of prayer. Hebrews says to honor marriage and keep the marriage bed pure.
+
+Many women carry baggage here: past hurt, shame, exhaustion, body image struggles, or a body changed by babies, illness or age. God's design is mutual: each spouse caring for the other's needs, with kindness and no coercion. If intimacy is painful, physically or emotionally, you're not alone. Talk honestly with your husband, a doctor or a Christian counselor. Oneness is worth fighting for, and God cares about every part of your marriage.
+
+practice: Pray specifically for the intimacy in your marriage this week: physical, emotional and spiritual. || Plan unhurried time together with no screens, even a short walk, to reconnect.
+ask: What has shaped how you view sex and intimacy: your upbringing, the culture or Scripture? || What would help you and your husband feel more connected right now?
+
+## unbelieving | When Your Husband Isn't Following Jesus
+refs: 1PE.3.1-4 ; 1CO.7.12-16 ; 2TI.1.5 ; PSA.37.4-7
+focus: Marriage
+summary: You can walk faithfully with Jesus, love your husband well and trust God with his heart, without becoming his Holy Spirit.
+
+Some wives sit alone in church. Their husbands don't believe, or once believed and drifted, or go to church but show no real interest in God. Peter writes directly to them: husbands "may be won by the behavior of their wives without a word," as they see pure and respectful conduct. Not a nagging sermon, not guilt trips, not leaving tracts on the pillow, but a life quietly changed by Jesus.
+
+Paul encourages believing wives to stay in their marriages if their husbands are willing, because a believing spouse has a holy influence in the home. Timothy's faith came from his mother and grandmother, with no sign his father believed. You can raise children who love God. You can grow deep in Christ. Pray for your husband faithfully, love him patiently, find support in believing friends, and leave his heart to God.
+
+practice: Pray for your husband's heart every day, specifically and hopefully. || Find one or two believing women you can pray with and lean on.
+ask: Where are you tempted to push or preach rather than pray and live it out? || How can you keep growing spiritually when your home isn't spiritually united?
+
+## mother | The Mother
+refs: PSA.127.3 ; DEU.6.6-7 ; 2TI.1.5 ; PRO.31.28 ; ISA.66.13
+focus: Motherhood
+summary: Mothers reflect God's own comforting care and pass on faith through ordinary days of love, teaching and presence.
+
+God uses a mother's love to describe himself: "As one whom his mother comforts, so I will comfort you." Children are a heritage from the Lord, a gift entrusted to you, not a measure of your worth. Deuteronomy 6 pictures faith taught along the way: at the table, in the car, at bedtime and in the morning.
+
+Your kids learn what you value by where your attention goes. The most powerful lessons are rarely lectures. They are a mom who admits when she's wrong, prays out loud, keeps her promises and delights in her kids. You don't have to be perfect. You have to be present, honest and pointing them to Jesus, who loves them even more than you do.
+
+practice: Ask each child, "When do you feel most loved by me?" Write down what they say. || Start one simple faith habit this week: a bedtime blessing, a mealtime prayer or a verse on the fridge.
+ask: What do your kids learn about God from how you treat them? || Where do you need to trust God with your children instead of carrying it all yourself?
+
+## patience-kids | Patience with Your Kids
+refs: GAL.5.22-23 ; EPH.6.4 ; COL.3.21 ; ISA.40.11 ; JAS.1.19-20
+focus: Motherhood
+summary: Patience is fruit the Spirit grows, and it grows best in a mom who is connected to Jesus and honest about her limits.
+
+Most moms have yelled when they promised themselves they wouldn't. The spilled milk, the fifth "Mom!" in a minute, the sibling fight, the bedtime stall. Paul warns parents not to provoke or discourage their children, and James reminds us that "the anger of man doesn't produce the righteousness of God."
+
+But patience isn't something you can grit your teeth into. It's a fruit of the Spirit, grown by staying connected to the vine. Often impatience is a sign of an empty tank: no sleep, no help, no time with God, too much noise. Address both: confess the sin, and care for the exhaustion. Isaiah says God "will gently lead those who have their young." He's patient with you, so you can learn to be patient with them. And when you blow it, repair quickly: "I was wrong to yell. Will you forgive me?"
+
+practice: Notice your top three triggers this week, and plan one response for each before it happens. || When you lose your temper, go back and apologize in simple words within the hour.
+ask: Is your impatience mostly a heart issue, an exhaustion issue or both? || What would help refill your tank this week?
+
+## mom-guilt | Mom Guilt and Grace
+refs: LAM.3.22-23 ; 2CO.12.9 ; ROM.8.1 ; PSA.103.13-14
+focus: Motherhood
+summary: Conviction leads you to change with God's help; condemnation tells you you're a bad mom. Only one is God's voice.
+
+Mom guilt follows you everywhere: work too much or not enough, too much screen time, store-bought cupcakes, the yelling, the comparison to the mom on Instagram with the organic garden. Some guilt is real conviction from the Holy Spirit: you sinned, and you need to repent and repair. Much of it is condemnation: a constant, vague accusation that you're never enough.
+
+Scripture speaks to both. "There is therefore now no condemnation for those who are in Christ Jesus." God's compassion fails not; "they are new every morning." Psalm 103 says the Father has compassion on his children because "he knows how we are made; he remembers that we are dust." He knows your limits better than you do. His grace is sufficient, and his power is made perfect in weakness, including the weakness of a tired mom.
+
+practice: Write down your three loudest guilt thoughts. Label each one: conviction (change it, with grace) or condemnation (reject it with Scripture). || Each morning this week, read Lamentations 3:22-23 and receive new mercy for that day.
+ask: What standard are you measuring yourself against, and where did it come from? || What would it look like to receive grace for yourself the way you give it to your kids?
+
+## overwhelmed | Overwhelmed and Overstimulated
+refs: 1KI.19.4-8 ; LUK.5.16 ; MRK.6.31 ; PSA.61.1-2 ; MAT.11.28-30
+focus: Anxiety and overwhelm
+summary: Needing quiet isn't weakness. God meets the overwhelmed with rest, food and a gentle whisper.
+
+Noise, touch, demands, messages, decisions: some days your senses and your mind are completely full. You might feel snappy, numb or like you want to run away. That's overstimulation, and it's common for moms of young kids, caregivers and women juggling more than one full-time job.
+
+Elijah hit a wall after the biggest victory of his life and lay down under a tree asking to die. God didn't lecture him. He let him sleep, fed him, let him sleep again and fed him again. Then he spoke in a "still small voice." Jesus regularly withdrew to quiet places to pray, and he told his disciples, "Come away into a deserted place, and rest a while." Psalm 61 cries, "From the end of the earth, I will call to you, when my heart is overwhelmed. Lead me to the rock that is higher than I." It's wise, not selfish, to build quiet into your day and ask for help.
+
+practice: Plan two short "quiet breaks" a day this week: five minutes with no noise and no screen. Ask for help to make them happen. || When you feel overwhelmed, pray Psalm 61:2 slowly: "Lead me to the rock that is higher than I."
+ask: What overwhelms your senses and your mind most? || Who could you ask for help so you can get regular quiet?
+
+## anxiety | Anxiety and Worry
+refs: PHP.4.6-7 ; 1PE.5.7 ; MAT.6.31-34 ; PSA.94.19 ; ISA.41.10
+focus: Anxiety and overwhelm
+summary: Anxiety isn't a lack of faith. It's something to bring to God every day, and sometimes something to bring to a doctor too.
+
+Worry about kids, money, health, marriage, the future. Women often carry the "mental load" of the whole household, and anxiety can feel constant. Jesus speaks gently to anxious people: "Don't be anxious, saying, 'What will we eat?'... your heavenly Father knows that you need all these things." Paul gives a practice: in everything, by prayer and petition with thanksgiving, make your requests known to God, and his peace, beyond understanding, will guard your heart and mind.
+
+"In the multitude of my thoughts within me, your comforts delight my soul," says Psalm 94. Anxiety can be spiritual, situational and also physical: hormones, postpartum changes, trauma and brain chemistry all play a role. Seeing a doctor or counselor is not a lack of faith; God works through medicine and wise people. If you are in crisis, call or text 988.
+
+practice: Each time worry rises, turn it into a one-sentence prayer and thank God for one thing. || If anxiety is affecting your sleep, eating or daily life for more than two weeks, make an appointment with your doctor.
+ask: What are you most anxious about right now? || What would it look like to cast that anxiety on God today?
+
+## rest | Rest and Sabbath
+refs: GEN.2.2-3 ; EXO.20.8-10 ; MRK.2.27 ; PSA.127.2 ; PSA.23.1-3
+focus: Rest and peace
+summary: Rest is God's gift and command. Stopping is a way of trusting that he holds the world, not you.
+
+God rested on the seventh day and blessed it. Then he commanded rest for everyone, including sons, daughters, servants and even animals. Jesus said, "The Sabbath was made for man, not man for the Sabbath." It's a gift. Psalm 127 says God "gives sleep to his loved ones," and it's vain to rise early and stay up late in anxious toil.
+
+For many women, rest feels impossible: kids still need feeding, jobs still need doing, parents still need care. But Sabbath is less about doing nothing and more about stopping what drives you and enjoying God and his good gifts. It might be a few protected hours, not a perfect day. Rest is also an act of faith: I'm not God, and the world will keep turning while I stop.
+
+practice: Plan a few hours of Sabbath this week. Decide ahead what you won't do (laundry, email) and what will fill your soul. || Go to bed thirty minutes earlier three nights this week and thank God for sleep as a gift.
+ask: What makes rest hard for you? || What does your refusal to rest say about what you believe about God?
+
+## comparison | Comparison and Envy
+refs: PSA.139.13-14 ; GAL.6.4-5 ; 2CO.10.12 ; JHN.21.20-22 ; PRO.14.30
+focus: Worth and identity
+summary: Comparison steals your joy and blinds you to God's gifts. Your race is yours, and your worth is set by your Maker.
+
+Comparison is everywhere: her body, her house, her marriage, her kids, her career, her ministry, her vacation photos. Social media hands us endless highlight reels to measure our ordinary lives against. Proverbs says envy is "rottenness of the bones." Paul says people who measure themselves by one another "are without understanding."
+
+When Peter asked Jesus what would happen to John, Jesus answered, "What is that to you? You follow me." Your story isn't hers. God didn't make a mistake when he made you, and he hasn't given you the wrong life. "I am fearfully and wonderfully made," David said. Gratitude is the antidote: notice what God has given you, and celebrate what he's given her.
+
+practice: Unfollow or mute accounts that consistently make you feel "less than." || When you feel envy this week, pray a blessing over the woman you envy, then thank God for one gift in your own life.
+ask: Who do you compare yourself to most, and in what area? || What has God given you that you've been too busy comparing to notice?
+
+## body | Beauty and the Body
+refs: 1SA.16.7 ; 1PE.3.3-4 ; 1CO.6.19-20 ; PRO.31.30 ; PSA.139.14
+focus: Worth and identity
+summary: God looks at the heart. Your body is a temple of the Holy Spirit: to honor, not to idolize or despise.
+
+Women are bombarded with messages about how they should look: thinner, younger, smoother, curvier, more toned. Many feel shame about bodies changed by pregnancy, illness or age. Scripture brings perspective: "Man looks at the outward appearance, but the LORD looks at the heart." "Charm is deceitful, and beauty is vain; but a woman who fears the LORD, she shall be praised." Peter says to cultivate the hidden beauty of the heart that is precious to God.
+
+That doesn't mean bodies don't matter. Your body is a temple of the Holy Spirit, bought with a price. So you care for it out of gratitude, not shame or obsession: sleep, food, movement, medical care. If you struggle with disordered eating, self-harm or hating your body, please talk to someone you trust and get help. You are deeply loved, in the body you have today.
+
+practice: Each time you criticize your body this week, thank God for one thing your body does for you. || Do one thing to care for your body from gratitude, not guilt.
+ask: What do you say to yourself in the mirror? || What would change if you saw your body as a temple God lives in?
+
+## emotions | Emotions, Hormones and Seasons
+refs: PSA.42.5 ; PSA.56.8 ; JHN.11.35 ; ECC.3.1-4 ; PSA.103.14
+focus: Rest and peace
+summary: Your emotions are part of how God made you. Bring every feeling to him, and care for the body that carries them.
+
+Women are sometimes dismissed as "too emotional." But the Psalms are full of honest feeling: despair, joy, anger, fear and longing. God keeps your tears in a bottle (Psalm 56:8). Jesus wept at his friend's tomb. Feelings are not the enemy; they're signals to bring to God. The psalmist talks to his own soul: "Why are you in despair, my soul? Hope in God!"
+
+Women's bodies also go through real changes: monthly cycles, pregnancy, postpartum, perimenopause and menopause. Hormones affect mood, sleep and energy. That's not a spiritual failure; it's being human, and "he remembers that we are dust." Give yourself grace, tell the people close to you what you need, and talk to a doctor when something feels wrong. Postpartum depression and anxiety are common and treatable (in the US, call or text 1-833-TLC-MAMA).
+
+practice: When a strong emotion hits, name it to God honestly, then write one truth about him. || If your mood has changed for weeks, or feels out of control, make an appointment with your doctor.
+ask: Which emotions are hardest for you to bring to God? || How could you give yourself the same grace God gives you in hard seasons?
+
+## tongue | Words That Build: Gossip, Nagging and Kindness
+refs: PRO.31.26 ; JAS.3.5-10 ; PRO.21.9 ; EPH.4.29 ; PRO.16.28
+focus: Friendship and sisterhood
+summary: Your words can heal or wound. A woman of God opens her mouth with wisdom, and kindness is on her tongue.
+
+The tongue is small, James says, but it can set a whole forest on fire. Gossip often slips in as "concern" or a "prayer request." Proverbs warns that "a whisperer separates close friends," and adds, with a little humor, "It is better to dwell in the corner of the housetop than to share a house with a contentious woman." Nagging rarely changes anyone; it mostly wears down the people we love.
+
+The Proverbs 31 woman offers a better picture: "She opens her mouth with wisdom. Kindness is on her tongue." Paul says to let no corrupt word come out of your mouth, only what builds up and gives grace. This doesn't mean silence. It means honest words spoken kindly, at the right time, to the right person, and an end to words that tear people down behind their backs.
+
+practice: Go 48 hours without complaining or speaking negatively about anyone who isn't present. Start over when you slip. || Replace one habitual nag this week with a calm, kind request, made once.
+ask: Where do your words do the most damage? || How can you stop gossip in your friend group without being preachy?
+
+## friendship | Friendship and Sisterhood
+refs: RUT.1.16-17 ; ECC.4.9-12 ; PRO.17.17 ; LUK.1.39-45 ; HEB.10.24-25
+focus: Friendship and sisterhood
+summary: God made you for real friendship: women who stay, encourage you, tell you the truth and point you to Jesus.
+
+"Two are better than one... if they fall, the one will lift up his fellow; but woe to him who is alone when he falls." Ruth refused to leave Naomi in her grief. Elizabeth celebrated what God was doing in young Mary. Proverbs says "a friend loves at all times." Many women are lonely even with full calendars: friendships that stay on the surface, seasons that keep us isolated, old hurts from women who wounded us.
+
+Deep friendship takes time, risk and honesty. It means letting someone see your mess and seeing hers without judgment. It means praying for each other, showing up with meals, and saying hard things in love. Look for a few women to walk with. They don't need to be just like you. They just need to love Jesus and love you.
+
+practice: Ask one woman to meet regularly this month for coffee, a walk or prayer. || Share one real struggle with a trusted friend this week, and ask how you can pray for her.
+ask: What keeps your friendships on the surface? || Who could you be a Ruth or an Elizabeth to?
+
+## boundaries | People-Pleasing and Healthy Boundaries
+refs: GAL.1.10 ; PRO.29.25 ; MAT.5.37 ; MRK.1.35-38 ; COL.3.23
+focus: Worth and identity
+summary: You can love people deeply without living for their approval. A kind, honest "no" can be faithful.
+
+Many women were raised to keep everyone happy. We say yes when we mean no, avoid conflict at all costs and feel responsible for everyone's feelings. Proverbs calls the fear of man a snare. Paul says if he were still trying to please people, he wouldn't be a servant of Christ. Jesus said, "Let your 'Yes' be 'Yes' and your 'No' be 'No.'"
+
+Jesus himself had limits. When the whole town wanted him, he went somewhere else to pray and then to preach in the next towns, because that's what he came to do. Boundaries aren't selfishness; they're stewardship of the life God gave you. The goal isn't to protect your comfort. It's to do what God has assigned you, wholeheartedly, as for the Lord and not for people.
+
+practice: Before saying yes to any request this week, pause and ask, "Is this God's assignment for me, or my fear?" || Practice one kind, short "no" without over-explaining.
+ask: Whose disappointment are you most afraid of? || Where has people-pleasing kept you from obeying God?
+
+## proverbs31 | The Woman of Proverbs 31
+refs: PRO.31.10-31
+focus: Work and the home
+summary: Not a checklist, but a portrait of a woman whose strength and dignity come from fearing the Lord.
+
+Proverbs 31 can feel crushing: she rises before dawn, sews, cooks, trades, buys a field, plants a vineyard, helps the poor and her lamp doesn't go out at night. But this is a mother's wisdom to her son about what to look for in a wife (31:1), written as an acrostic poem, A to Z, celebrating a whole life of wisdom. It's not a single day's schedule.
+
+Look for her heart. Her husband trusts her. She works with willing hands. She's generous to the poor. "Strength and dignity are her clothing. She laughs at the time to come. She opens her mouth with wisdom. Kindness is on her tongue." And the summary: "a woman who fears the LORD, she shall be praised." In some ancient Hebrew Bibles, Ruth comes right after Proverbs, and Boaz calls Ruth the same thing Proverbs 31 celebrates: a "worthy woman" (Ruth 3:11). The real-life woman of valor was a poor widow gleaning in a field. That's who God celebrates.
+
+practice: Read Proverbs 31:10-31 and circle what God is already growing in you. || Pick one quality to pray about for a month.
+ask: How has Proverbs 31 made you feel in the past? || What would it mean for you to "laugh at the time to come"?
+
+## work | Work, Home and Calling
+refs: GEN.2.15 ; PRO.31.16-18 ; ACT.16.14-15 ; COL.3.23-24 ; LUK.8.1-3
+focus: Work and the home
+summary: Whether you work at home, outside it or both, your work matters to God when it's done for him.
+
+God gave work before sin entered the world. Scripture is full of working women: the Proverbs 31 woman buys fields and sells linen, Lydia deals in purple cloth, Priscilla makes tents alongside her husband and teaches with him, and women of means fund Jesus' ministry. The work of the home (raising children, caring for family, making a house a home) is deeply meaningful and often unseen.
+
+Christians differ on how to balance work in and outside the home in different seasons, and families face different needs and callings. What Scripture insists on is this: "Whatever you do, work heartily, as for the Lord, and not for men... you serve the Lord Christ." Changing diapers, leading a team, teaching kids, nursing patients, keeping books: it's all worship when done for him.
+
+practice: Before your work each day this week, pray: "Lord, I do this for you." || Thank God for one part of your work that no one else notices.
+ask: Do you see your daily work as worship or just a to-do list? || Where do you feel pressure from others about work, and what does God say?
+
+## single | Single, Waiting or Widowed
+refs: 1CO.7.32-35 ; LUK.2.36-38 ; ISA.54.4-5 ; PSA.68.5-6
+focus: Worth and identity
+summary: Your worth and calling don't depend on a husband. God sees you, uses you and sets you in his family.
+
+Churches can feel built for married couples with kids. Single women, divorced women and widows can feel overlooked or treated like they're waiting for life to start. But Jesus was single. Paul calls singleness a gift that allows undivided devotion to the Lord. Anna was a widow for decades and spent her days in the temple worshiping, fasting and praying, and she was one of the first to recognize the baby Jesus and tell others about him.
+
+God calls himself "a father of the fatherless, and a defender of the widows," and through Isaiah he says, "For your Maker is your husband." If you long for marriage, that longing is not wrong; bring it to God honestly. But your life isn't on hold. God has work for you now, a family in his church and a love that never leaves.
+
+practice: Write down three ways your current season gives you freedom to serve God. || Invest in one relationship across generations this month: an older woman, a young family, a teenager.
+ask: Where do you feel overlooked, and what does God say to you there? || How might God want to use this season of your life?
+
+## loss | Infertility, Miscarriage and Loss
+refs: 1SA.1.10-11 ; PSA.34.18 ; PSA.139.16 ; ROM.8.26 ; REV.21.4
+focus: Prayer
+summary: God sees every child, every empty arm and every quiet grief. He is near to the brokenhearted.
+
+Infertility, miscarriage, stillbirth and infant loss are some of the loneliest griefs a woman can carry. They're often unspoken at church and misunderstood by friends. Hannah's story is in Scripture for women like you: she wept bitterly and couldn't eat, and she poured out her soul to God so intensely that the priest thought she was drunk.
+
+God sees what others don't. "Your eyes saw my body. In your book they were all written." Every life, however short, was known by him. When you don't know how to pray, "the Spirit himself makes intercession for us with groanings which can't be uttered." And one day God will wipe every tear from your eyes. Grieve honestly. Let people help. Consider a support group or counselor. Your grief is not a lack of faith.
+
+practice: Write a letter to God about your loss, holding nothing back. || Tell one trusted friend what you're carrying and let her pray with you.
+ask: What do you wish others understood about your grief? || What do you need from God right now?
+
+## praying-woman | A Praying Woman
+refs: 1SA.1.15 ; LUK.2.37 ; ACT.1.14 ; ACT.12.12 ; COL.4.2
+focus: Prayer
+summary: Some of the most powerful people in Scripture were praying women. Your prayers shape your home and the world.
+
+Hannah poured out her soul before the Lord, and God answered with Samuel, who led a nation. Anna prayed in the temple day and night. After Jesus ascended, the disciples "all continued with one accord in prayer and supplication, along with the women, and Mary the mother of Jesus." When Peter was in prison, the church gathered to pray in the house of Mary, the mother of John Mark, and an angel walked him out.
+
+You may feel your prayers are small: whispered in the car, at the sink or at 3 a.m. with a feverish child. But God hears every one. Paul says to "continue steadfastly in prayer." A praying woman doesn't need perfect words. She just keeps talking to her Father, about everything, and keeps believing he hears.
+
+practice: Keep a prayer list this month for your family, friends and the world. Note answers when they come. || Pray one-sentence prayers at five ordinary moments each day: waking, a meal, the car, the sink and bed.
+ask: What has kept you from praying consistently? || Who is God calling you to pray for faithfully?
+
+## time-with-god | Time with God in a Full Life
+refs: MRK.1.35 ; LUK.10.41-42 ; PSA.5.3 ; ISA.30.15 ; PSA.119.105
+focus: Spiritual discipline
+summary: Your time with God will look different in different seasons. Aim for faithful, not perfect.
+
+The ideal of an hour-long quiet time at dawn can crush women with newborns, night shifts or aging parents. Jesus rose early to pray, and that's a beautiful pattern. But Scripture's main concern is the heart: choosing the "good part" like Mary, returning to God in quietness and trust, letting his Word light the next step.
+
+In some seasons that's thirty minutes with coffee and a journal. In others it's a Psalm read while nursing, a podcast in the car or a prayer whispered over the dishwasher. God isn't grading your quiet time. He's inviting you to himself. Pick something realistic, guard it gently, and come back when you miss.
+
+practice: Write down a realistic daily rhythm with God for this season, and share it with a friend. || If you miss a day, start again without guilt. Grace, not perfection.
+ask: What does a realistic time with God look like for you right now? || What would help you protect it?

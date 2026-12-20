@@ -1,0 +1,23 @@
+{
+  "name": "REFINED52",
+  "short_name": "REFINED52",
+  "description": "Refined by the Word. Held by sisters. Made new in Christ. A 52-week Bible discipleship journey for women.",
+  "id": "/",
+  "start_url": "/#today",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#161015",
+  "theme_color": "#161015",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "assets/icon.png?v=r1", "sizes": "256x256", "type": "image/png" },
+    { "src": "assets/icon-512.png?v=r1", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png?v=r1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "/#today" },
+    { "name": "Journal", "url": "/#journal" },
+    { "name": "Scripture memory", "url": "/#memory" }
+  ]
+}

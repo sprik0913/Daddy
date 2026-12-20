@@ -1,0 +1,94 @@
+/* REFINED52 design tokens. Theme ids are kept from FORGED52 so the shared code works:
+   carbon = Velvet (plum dark, default), daylight = Linen (light), venom = Sage, contrast = High contrast.
+   Rose gold marks actions and progress; refined gold marks streaks and consistency. */
+:root, :root[data-theme="carbon"], :root[data-theme="forest"], :root[data-theme="iron"] {
+  --bg: #161015;        /* primary background: plum black */
+  --bg-2: #1E161C;
+  --card: #2A1F27;      /* secondary surface */
+  --card-2: #34272F;    /* elevated surface */
+  --line: #33262E; --line-2: #45353F;
+  --text: #FFF8F3; --text-2: #C2B2B6; --text-3: #A0909A;
+  --accent: #F0B4A6; --accent-2: #F6C9BE; --accent-ink: #2A0F14; --accent-rgb: 240,180,166;   /* rose gold */
+  --flame: #E9C48A; --flame-rgb: 233,196,138;                                                 /* refined gold */
+  --neutral: #E2D4D8; --neutral-rgb: 226,212,216;
+  --olive: #F0B4A6; --olive-rgb: 240,180,166;
+  --good: #F0B4A6; --warn: #E9C48A; --danger: #FF8A80;
+  /* category hooks: rose = Scripture/progress, gold = discipline, soft mauve = everything else */
+  --c-word: #F0B4A6; --c-word-rgb: 240,180,166;
+  --c-pray: #E2D4D8; --c-pray-rgb: 226,212,216;
+  --c-forge: #E9C48A; --c-forge-rgb: 233,196,138;
+  --c-bro: #E2D4D8; --c-bro-rgb: 226,212,216;
+  --c-marriage: #E2D4D8; --c-marriage-rgb: 226,212,216;
+  --c-father: #E2D4D8; --c-father-rgb: 226,212,216;
+  --c-lead: #E9C48A; --c-lead-rgb: 233,196,138;
+  --c-ach: #F0B4A6; --c-ach-rgb: 240,180,166;
+  --c-memory: #E2D4D8; --c-memory-rgb: 226,212,216;
+  --hero-ink: #FFF8F3;
+  --glass: rgba(30,22,28,.88);
+  --bg-grad: none;
+  --shadow: none;
+  --tex-opacity: .035;
+  color-scheme: dark;
+}
+:root[data-theme="daylight"], :root[data-theme="linen"], :root[data-theme="bone"] {
+  --bg: #FAF5F1; --bg-2: #F2EAE5; --card: #FFFFFF; --card-2: #EFE4E0; --line: #EADDD8; --line-2: #DCCBC6;
+  --text: #22141B; --text-2: #5E4B53; --text-3: #75626A;
+  --accent: #7A2E45; --accent-2: #8E3A54; --accent-ink: #FFE6EC; --accent-rgb: 122,46,69;   /* berry buttons with blush ink */
+  --flame: #A8681C; --flame-rgb: 168,104,28; --neutral: #5E4B53; --neutral-rgb: 94,75,83;
+  --olive: #7A2E45; --olive-rgb: 122,46,69;
+  --good: #7A2E45; --warn: #A8681C; --danger: #B3261E;
+  --c-word: #7A2E45; --c-word-rgb: 122,46,69; --c-pray: #5E4B53; --c-pray-rgb: 94,75,83; --c-forge: #A8681C; --c-forge-rgb: 168,104,28;
+  --c-bro: #5E4B53; --c-bro-rgb: 94,75,83; --c-marriage: #5E4B53; --c-marriage-rgb: 94,75,83; --c-father: #5E4B53; --c-father-rgb: 94,75,83;
+  --c-lead: #A8681C; --c-lead-rgb: 168,104,28; --c-ach: #7A2E45; --c-ach-rgb: 122,46,69; --c-memory: #5E4B53; --c-memory-rgb: 94,75,83;
+  --hero-ink: #FFFFFF;
+  --glass: rgba(255,255,255,.9);
+  --bg-grad: none; --shadow: none; --tex-opacity: .02;
+  color-scheme: light;
+}
+:root[data-theme="venom"] {
+  --flame: #FF7043; --flame-rgb: 255,112,67; --neutral: #D4D4D8; --neutral-rgb: 212,212,216;
+  --bg: #0B0B0B; --bg-2: #131313; --card: #181818; --card-2: #232323; --line: #282828; --line-2: #333333;
+  --text: #F5F5F5; --text-2: #A1A1A1; --text-3: #858585;
+  --accent: #B7D3B0; --accent-2: #CBE2C5; --accent-ink: #0E1A0C; --accent-rgb: 183,211,176;
+  --olive: #B7D3B0; --olive-rgb: 183,211,176;
+  --good: #B7D3B0; --warn: #F59E0B; --danger: #EF6B5B;
+  --glass: rgba(22,22,22,.82);
+  --bg-grad: none; --shadow: none; --tex-opacity: 0;
+  color-scheme: dark;
+}
+:root[data-theme="contrast"] {
+  --flame: #FFA27F; --flame-rgb: 255,162,127; --neutral: #FFFFFF; --neutral-rgb: 255,255,255;
+  --bg: #000000; --bg-2: #0A0A0A; --card: #111111; --card-2: #1C1C1C; --line: #6B6B6B; --line-2: #9A9A9A;
+  --text: #FFFFFF; --text-2: #E6E6E6; --text-3: #CFCFCF;
+  --accent: #FFD27A; --accent-2: #FFE1A3; --accent-ink: #000000; --accent-rgb: 255,210,122;
+  --olive: #B8E38F; --olive-rgb: 184,227,143;
+  --good: #B8E38F; --warn: #FFC266; --danger: #FF9A8A;
+  --c-word: #8EE3B0; --c-word-rgb: 142,227,176; --c-pray: #A9C8F0; --c-pray-rgb: 169,200,240; --c-forge: #FFB08A; --c-forge-rgb: 255,176,138;
+  --c-bro: #FFD27A; --c-bro-rgb: 255,210,122; --c-marriage: #F4A9BA; --c-marriage-rgb: 244,169,186; --c-father: #C9E3B8; --c-father-rgb: 201,227,184;
+  --c-lead: #FFC48A; --c-lead-rgb: 255,196,138; --c-ach: #FFD27A; --c-ach-rgb: 255,210,122; --c-memory: #D6C4FF; --c-memory-rgb: 214,196,255;
+  --glass: rgba(10,10,10,.94);
+  --bg-grad: none; --shadow: none; --tex-opacity: 0;
+  color-scheme: dark;
+}
+/* category defaults for themes that do not define them (venom) */
+:root[data-theme="venom"] {
+  --c-word: #B7D3B0; --c-word-rgb: 183,211,176; --c-pray: #7FB2E5; --c-pray-rgb: 127,178,229; --c-forge: #F59E0B; --c-forge-rgb: 245,158,11;
+  --c-bro: #E5C26B; --c-bro-rgb: 229,194,107; --c-marriage: #E58BA0; --c-marriage-rgb: 229,139,160; --c-father: #A8C99A; --c-father-rgb: 168,201,154;
+  --c-lead: #F0A35E; --c-lead-rgb: 240,163,94; --c-ach: #E5C26B; --c-ach-rgb: 229,194,107; --c-memory: #C3A6F5; --c-memory-rgb: 195,166,245; --hero-ink: #F5F5F5;
+}
+:root {
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-display: "Playfair Display", "Georgia", serif;
+  --font-head: var(--font-display);
+  --font-serif: "Source Serif 4", "New York", "Iowan Old Style", Georgia, serif; /* optional reader font */
+  --font-scripture: "Inter", -apple-system, "Segoe UI", sans-serif;
+  --t-title: 2.5rem; --t-section: 1.1875rem; --t-ref: 1.75rem; --t-body: 1rem; --t-small: .84375rem; --t-label: .71875rem; --t-stat: 2.5rem;
+  --r-sm: 12px; --r: 18px; --r-lg: 26px; --r-pill: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px;
+  --gutter: 16px;
+  --nav-h: 66px; --nav-gap: 12px; --side-w: 248px; --content-w: 720px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+  --scale: 1;
+}
+html.big { --scale: 1.15; }

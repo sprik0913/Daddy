@@ -1,0 +1,56 @@
+# The 50 foundational topics for the daily devotional. Every devotional names one with "topic: N".
+# Rotate them through the year: about 7 or 8 per topic in each plan (364 readings / 50 topics),
+# each one a different passage, character, struggle or application, never the same message retitled.
+# The build checks that no topic runs past 8 in a plan, that no key verse repeats within a topic,
+# and writes the coverage to docs/DEVO-TOPICS.md so the next batch can pick what's thin.
+# Format: number | section | topic | what it explores
+1 | Knowing God | Intimacy with God | Knowing God personally rather than merely accumulating knowledge about him.
+2 | Knowing God | The fear of the Lord | Recovering reverence, awe and humility before a holy God.
+3 | Knowing God | The Holy Spirit | His presence, conviction, guidance and transforming work.
+4 | Knowing God | Hearing God's voice | Practicing discernment and testing impressions against Scripture.
+5 | Knowing God | The silence of God | Staying faithful when God feels distant or prayers seem unanswered.
+6 | Knowing God | True worship | Worshiping God for who he is, not just for what he provides.
+7 | Knowing God | Prayer as relationship | Moving beyond transactional prayers into honest communion with God.
+8 | Knowing God | Understanding Scripture | Letting God's Word challenge your beliefs instead of bending it to support them.
+9 | The Inner Life | Identity in Christ | Separating your eternal worth from your performance, looks, roles and reputation.
+10 | The Inner Life | Hidden sin | Confronting the private compromises nobody else sees.
+11 | The Inner Life | Repentance | The difference between feeling guilty and actually turning from sin.
+12 | The Inner Life | Shame and condemnation | Receiving Christ's forgiveness without staying imprisoned by your past.
+13 | The Inner Life | Control and self-reliance | Recognizing when managing everything becomes resistance to God.
+14 | The Inner Life | The battle of the mind | Confronting destructive thoughts, lies, spirals and unhealthy mental patterns.
+15 | The Inner Life | Anger and frustration | Responding with self-control instead of reacting from exhaustion or hurt.
+16 | The Inner Life | Fear and anxiety | Bringing worry to God without pretending faithful women never struggle.
+17 | The Inner Life | Envy and comparison | Finding contentment without resenting what God has entrusted to others.
+18 | The Inner Life | Spiritual numbness | When routine, distraction and comfort have dulled your hunger for God.
+19 | Surrender and Transformation | Dying to yourself | Crucifying selfish desires and following Christ.
+20 | Surrender and Transformation | Costly obedience | Following God when it threatens your comfort, reputation or money.
+21 | Surrender and Transformation | Waiting on God's timing | Resisting the temptation to force outcomes.
+22 | Surrender and Transformation | Spiritual warfare | Recognizing temptation, deception and spiritual opposition biblically.
+23 | Surrender and Transformation | Idolatry | Good things that have quietly taken God's place.
+24 | Surrender and Transformation | Discipline, not legalism | Spiritual disciplines without turning them into a measure of righteousness.
+25 | Surrender and Transformation | Grace, not complacency | Grace empowers transformation; it doesn't excuse destructive behavior.
+26 | Surrender and Transformation | Suffering and refinement | Hardship without assuming God has abandoned you.
+27 | Surrender and Transformation | Faith without certainty | Trusting God's character when you can't understand your circumstances.
+28 | Surrender and Transformation | Forgiveness without an apology | Releasing bitterness while keeping wise boundaries.
+29 | Marriage and Motherhood | Loving your husband | Loving an imperfect husband with Christlike grace, honesty and commitment.
+30 | Marriage and Motherhood | Respect and encouragement | Building up your husband and your home with words, prayer and trust, not control.
+31 | Marriage and Motherhood | Being present | Being available to your husband and kids instead of hiding behind busyness or your phone.
+32 | Marriage and Motherhood | Faithfulness and purity | Guarding your heart and marriage in actions, thoughts, fantasies, friendships and boundaries.
+33 | Marriage and Motherhood | Conflict and reconciliation | Humility and restoration over winning arguments.
+34 | Marriage and Motherhood | Intentional motherhood | Passing on faith in everyday life, at the table, in the car and at bedtime.
+35 | Marriage and Motherhood | Generational brokenness | Refusing to pass inherited destructive patterns to your kids.
+36 | Marriage and Motherhood | Patience and grace with kids | Teaching your kids with patience, truth, consistency and grace, and repairing when you blow it.
+37 | Work, Home and Rest | Work as worship | Honoring God through excellence, diligence and integrity in ordinary work.
+38 | Work, Home and Rest | Calling and ambition | Using your gifts for God versus chasing approval, status or a perfect image.
+39 | Work, Home and Rest | Money and contentment | Resources are entrusted to you; they're not your security or your comfort.
+40 | Work, Home and Rest | Generosity and sacrifice | Giving beyond convenience without seeking credit or a payback.
+41 | Work, Home and Rest | Integrity under pressure | Choosing what's right when dishonesty would pay.
+42 | Work, Home and Rest | Influence and responsibility | Using your influence at home, work and church to serve people, not manipulate or control them.
+43 | Work, Home and Rest | Rest and Sabbath | Accepting your limits and trusting God enough to stop.
+44 | Work, Home and Rest | Success and failure | Humble in prosperity, faithful when life doesn't go to plan.
+45 | Sisterhood and Kingdom | Friendship and confession | Honest friendships where hidden struggles come into the light.
+46 | Sisterhood and Kingdom | Receiving correction | Welcoming biblical rebuke without defensiveness or resentment.
+47 | Sisterhood and Kingdom | Courage and the fear of people | Staying faithful when following Christ brings criticism, rejection or disappointing people.
+48 | Sisterhood and Kingdom | Compassion and justice | Caring for the vulnerable and refusing to ignore suffering.
+49 | Sisterhood and Kingdom | Evangelism and discipleship | Sharing the gospel and investing in others in word and deed.
+50 | Sisterhood and Kingdom | Eternity and legacy | Weighing your priorities against eternity, not temporary achievements.

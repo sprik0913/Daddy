@@ -1,0 +1,133 @@
+# Prayer room. Same format. "prompts:" are short guided lines (|| separated).
+
+
+## morning | Morning prayer
+refs: PSA.5.3 ; LAM.3.22-23 ; PSA.143.8
+summary: Give the day to God before it starts.
+prompts: Thank God for a new day and his mercies that are new this morning. || Offer him your plans: "Not my will, but yours." || Ask for wisdom for the hardest thing on today's schedule. || Pray for your wife and children by name. || Ask for one opportunity to serve someone today. || Sit in silence for one minute and listen.
+
+## evening | Evening prayer
+refs: PSA.4.8 ; PSA.139.23-24 ; 1PE.5.7
+summary: Look back on the day with God, and rest in him.
+prompts: Walk back through your day. Where did you see God at work? || Thank him for three specific things. || Confess where you fell short, and receive his forgiveness. || Hand him tomorrow's worries. || Pray for anyone who is hurting tonight. || Rest: you can sleep because he does not.
+## acts | ACTS: A simple pattern
+refs: PSA.100.1-5 ; 1JN.1.9 ; PHP.4.6
+summary: Adoration, Confession, Thanksgiving, Supplication.
+prompts: Adoration: Praise God for who he is. Name one of his attributes. || Confession: Tell him honestly where you sinned. || Thanksgiving: Thank him for three specific things from today. || Supplication: Ask for what you and others need.
+
+## lords | Praying the Lord’s Prayer
+refs: MAT.6.9-13
+summary: Jesus’ own model, line by line.
+prompts: Our Father in heaven: Thank him that you are his daughter. || Hallowed be your name: Praise him. || Your kingdom come, your will be done: Surrender your plans. || Give us today our daily bread: Ask for what you need today. || Forgive us as we forgive: Confess, and release someone who hurt you. || Lead us not into temptation: Ask for strength where you are weak.
+
+## husband | For your husband
+refs: EPH.3.16-19 ; PRO.31.11-12 ; COL.1.9-10
+summary: Pray for his heart, his work, his walk with God and your marriage.
+prompts: Thank God for one specific quality in him. || Pray for the pressures he is carrying today: work, provision, leadership. || Pray that he would know how much God loves him and grow strong in his faith. || Ask God to make you an encouraging wife to him. || Pray for unity and joy in your marriage.
+
+## children | For your children
+refs: PSA.127.3-5 ; 3JN.1.4
+summary: Pray for their faith, character, friends and future.
+prompts: Pray each child’s name and their current need. || Ask God to draw them to himself. || Pray for their friendships and protection. || Ask for patience and wisdom as their mother.
+
+## work | For your work
+refs: COL.3.23-24 ; PRO.16.3
+summary: Commit your work to the Lord.
+prompts: Offer today’s work to God. || Pray for coworkers by name. || Ask for integrity in hard decisions. || Ask God for opportunities to serve.
+
+## temptation | In temptation
+refs: 1CO.10.13 ; HEB.4.15-16 ; JAS.4.7
+summary: Draw near to the throne of grace.
+prompts: Tell God honestly what is tempting you. || Thank him that Jesus was tempted and did not sin. || Ask for the way of escape he promises. || Text a trusted friend now.
+
+## anxiety | When anxious
+refs: PHP.4.6-7 ; 1PE.5.7 ; PSA.56.3-4
+summary: Cast your anxiety on him because he cares for you.
+prompts: Name what you are anxious about. || Hand each worry to God one at a time. || Thank him for something he has already done. || Ask for his peace that passes understanding.
+
+## grief | In grief
+refs: PSA.34.18 ; JHN.11.35 ; 2CO.1.3-4
+summary: The Lord is near the brokenhearted.
+prompts: Tell God exactly how you feel. || Remember that Jesus wept. || Ask him to comfort you. || Ask him to bring people around you.
+
+## sisters | For your sisters
+refs: EPH.6.18 ; JAS.5.16 ; PHM.1.4-7
+summary: Pray for the women in your life and your circle.
+prompts: Pray for each friend by name. || Pray for their marriages, kids and families. || Pray for what's weighing on them right now. || Pray that they would know they're loved and finish strong.
+
+## overwhelmed | When you're overwhelmed
+refs: PSA.61.1-2 ; MAT.11.28-30 ; ISA.40.29-31
+summary: Lead me to the rock that is higher than I.
+prompts: Take three slow breaths and tell God, "I'm overwhelmed." || Name everything on your plate, one item at a time, and hand each to him. || Ask what one thing is yours to do next, and let the rest wait. || Ask him for help, and ask one person for help too.
+
+## mother | As a mom
+refs: ISA.40.11 ; DEU.6.6-7 ; LAM.3.22-23
+summary: He gently leads those who have their young.
+prompts: Thank God for each child by name. || Confess where you've been impatient, and receive new mercy. || Ask for wisdom for the hardest part of parenting right now. || Ask him to make you a mom who points your kids to Jesus.
+
+## lost | For those who don’t know Christ
+refs: ROM.10.1 ; COL.4.2-6 ; 1TI.2.1-4
+summary: Pray for people by name and for open doors.
+prompts: Name three people who don’t know Jesus. || Ask God to open their hearts. || Ask for an opportunity to talk with them. || Ask for courage and gentleness.
+
+## nation | For leaders and nation
+refs: 1TI.2.1-2 ; JER.29.7
+summary: Pray for those in authority and for the peace of your city.
+prompts: Pray for national and local leaders. || Pray for your pastor and church. || Pray for justice and peace in your community. || Pray for revival.
+
+## personal | A personal prayer
+refs: PSA.139.23-24 ; HEB.4.16
+summary: Come boldly to the throne of grace with whatever is on your heart.
+prompts: Be still for a moment and remember God is with you. || Tell him what is on your mind, plainly. || Ask him to search your heart. || Write down one thing you sense he is saying through Scripture.
+
+## finances | For financial wisdom
+refs: PRO.3.9-10 ; PHP.4.19 ; MAT.6.31-33 ; PRO.22.7
+summary: Seek first his kingdom. Ask for wisdom, contentment and generosity.
+prompts: Thank God for his provision. || Confess any fear, greed or debt that weighs on you. || Ask for wisdom for a specific money decision. || Ask for a generous heart.
+
+## hardship | In hardship
+refs: PSA.46.1-3 ; 2CO.4.8-9 ; ROM.8.28 ; ISA.43.2
+summary: God is our refuge and strength, a very present help in trouble.
+prompts: Tell God honestly what is hard right now. || Remember one time he was faithful before. || Ask for strength for today, not all of tomorrow. || Ask who you can lean on.
+
+## growth | For spiritual growth
+refs: COL.1.9-12 ; EPH.3.14-19 ; 2PE.3.18
+summary: Pray Paul’s prayers for yourself and others.
+prompts: Ask to be filled with knowledge of his will. || Ask to grasp how wide and deep Christ’s love is. || Ask for fruit in one specific area. || Thank him for growth you have seen.
+
+## marriage | For your marriage
+refs: ECC.4.12 ; COL.3.12-14 ; 1CO.13.4-7
+summary: A cord of three strands is not quickly broken.
+prompts: Thank God for your husband and your marriage. || Confess where you have been impatient or unkind. || Pray 1 Corinthians 13 over your marriage. || Ask for unity, joy and faithfulness.
+
+## warfare | Spiritual warfare
+refs: EPH.6.10-18 ; JAS.4.7 ; 1PE.5.8-9
+summary: Stand firm in the armor God provides. The victory is Christ's, not yours.
+views: Christians differ on how much to focus on the demonic. Scripture's emphasis is clear: stay alert, resist the devil, stand firm in faith and pray in the Spirit, trusting the finished work of Christ.
+prompts: Belt of truth: Ask God to expose any lie you have believed. || Breastplate of righteousness: Thank him that your standing is in Christ, not your performance. || Shoes of the gospel: Ask for readiness to share it. || Shield of faith: Name a fear and trust God with it. || Helmet of salvation: Thank him that you belong to him. || Sword of the Spirit: Speak a verse out loud. || Pray for your family and brothers to stand firm.
+
+## gratitude | Gratitude
+refs: PSA.103.1-5 ; 1TH.5.16-18 ; PSA.100.4-5
+summary: Remember what God has done. Gratitude changes the way you see everything.
+prompts: Thank God for who he is: name three of his attributes. || Thank him for three people in your life. || Thank him for something hard that he is using for good. || Thank him for your salvation in Christ. || Write one thing in your journal you never want to forget.
+
+## repentance | Repentance
+refs: PSA.51.1-12 ; 1JN.1.9 ; 2CO.7.10
+summary: Turn back to God honestly. He is faithful to forgive.
+prompts: Ask the Spirit to search your heart. || Name the sin plainly, without excuses. || Grieve it, not to earn forgiveness, but because it grieves God. || Receive forgiveness: read 1 John 1:9 out loud. || Ask what needs to change, and who you need to make things right with. || Thank God for the cross.
+
+## forgiveness | Forgiving others
+refs: MAT.6.14-15 ; EPH.4.31-32 ; COL.3.13
+summary: Release the debt someone owes you, as God released yours.
+views: Forgiveness is not pretending the hurt did not happen, and it does not always mean trust is restored right away or that you stay in danger. It means releasing the right to revenge and handing justice to God.
+prompts: Name the person and what they did. || Tell God honestly how it hurt. || Remember how much you have been forgiven. || Release the debt: "Lord, I forgive them. I hand this to you." || Pray a blessing over them. || Ask God whether there is a step to take toward peace.
+
+## wisdom | Wisdom and discernment
+refs: JAS.1.5-6 ; PRO.3.5-7 ; PHP.1.9-10
+summary: Ask God for wisdom. He gives generously.
+prompts: Name the decision or situation in front of you. || Ask God for wisdom, believing he will give it. || Ask what Scripture says about it. || Ask who you should seek counsel from. || Surrender the outcome. || Wait and listen before you act.
+
+## surrender | Surrendering to God
+refs: ROM.12.1-2 ; LUK.22.42 ; PRO.16.9
+summary: Open your hands. Give God the things you have been holding.
+prompts: Name what you are holding onto: a plan, a fear, a relationship, a habit. || Tell God why it is hard to let go. || Pray Jesus' prayer: "Not my will, but yours be done." || Offer your body and mind to him today. || Thank him that he is trustworthy with what you give him.

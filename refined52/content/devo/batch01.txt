@@ -1,0 +1,221 @@
+# Daily devotional: one per plan reading (key = the reading exactly as written in data/plans.json).
+# Fields: title; topic (1-50, from content/devo/topics.txt; shown as the tag); verse (USFM ref, shown in the reader's
+# chosen translation); issue (optional: the specific struggle, for writers only, not shown in the app);
+# kind: fight (ends with "The way out" and the help link); help: yes (help link on a non-fight); p: paragraphs;
+# out: three steps joined with || ("The way out" for a fight, "Live it today" for everything else); prayer.
+# Written for women. Explain the passage in context, use Old and New Testament stories and characters (women's
+# stories wherever they fit), and always land on Jesus: the cross, the resurrection, grace, holiness and eternal
+# hope, not self-improvement. Original REFINED52 content. Draft awaiting pastoral review.
+
+## Ezek 43-48
+topic: 1
+title: Wade In
+verse: EZK.47.3-5
+issue: Walking with God
+p: Ezekiel's guide measures the river flowing out of God's house and walks him through it. Ankle deep. Knee deep. Waist deep. Then a river too deep to cross, water to swim in. And everywhere the river goes, things come alive.
+p: That's a picture of walking with God. Most of us are comfortable ankle deep: church on Sunday, a quick prayer in the car line, a verse on a coffee mug. It's safe, and we stay in control. But if you're honest, it feels dry, and you're running on fumes.
+p: God wants to take you deeper. Not deeper into religious busyness, but deeper into relationship: talking to him through the day, sitting in his Word long enough for it to sink in, and trusting him with the things you've kept to yourself.
+p: Jesus said whoever believes in him will have rivers of living water flowing from within (John 7:38). The goal isn't to visit the river once a week. It's for the river to run through you into your marriage, your kids, your friendships and your work. How deep are you willing to go?
+out: Add ten minutes to your time with God this week, and use it to listen, not just talk. || Pray through your day out loud while you fold laundry or drive: your husband, kids, friends, fears. || Tell a friend one thing God is teaching you this week.
+prayer: Lord, I've been ankle deep for too long. Take me deeper. I want to know you, not just know about you. Let your river run through me into my home.
+
+## John 1-2
+topic: 10
+title: He Flips Tables
+kind: fight
+verse: JHN.2.15-16
+issue: Hidden habits: secret spending, the wine to cope, the scrolling
+p: Jesus walked into the temple, the place that was supposed to be about God, and found it turned into a market. He made a whip of cords, drove out the sellers, dumped the money and flipped the tables. "Don't make my Father's house a marketplace!"
+p: Paul says your body is a temple of the Holy Spirit (1 Corinthians 6:19). So if Jesus walked into your temple today, which tables would he flip? The online cart you hide from your husband. The glass of wine that became a bottle because it's the only way you can unwind. The hours of scrolling that leave you empty. The romance novels or shows that make your real marriage feel dull. Those are tables, and Jesus doesn't leave them standing.
+p: But don't miss the other half of these chapters. Right before the temple, Jesus was at a wedding turning water into wine so a family wouldn't be shamed. The same Jesus who flips tables saves celebrations. He isn't against your joy. He's against the counterfeits stealing it.
+p: And John 1 shows how it starts: "Come and see." You don't clean the temple first and then come to Jesus. You come to Jesus, and he cleans the temple.
+out: Name the "table" in your life honestly, out loud to God. || Put one guardrail in place today: delete the shopping app, pour out the bottle, set a screen limit, or move the books. || Tell one trusted friend or your husband what you're fighting, and ask her or him to check on you this week.
+prayer: Jesus, walk into my temple. Flip whatever tables need flipping. I've been trying to fill myself with things that leave me empty. Drive them out, and give me the real joy only you give.
+
+## II Thes
+topic: 37
+title: Your Work Is Worship
+verse: 2TH.3.12-13
+issue: Work at home and away, unseen work
+p: Paul worked night and day while he was in Thessalonica so he wouldn't be a burden on anyone. He told the church to work quietly, earn their own bread and "not be weary in doing well."
+p: Some of the most faithful work in the world is never seen: wiping the same counter for the fourth time, sorting socks, answering the same question from a toddler fifty times, showing up to a job that pays the bills but doesn't feel like a calling. It's easy to feel like none of it counts.
+p: It counts. God gave work before sin entered the world. Proverbs 31 celebrates a woman who "works eagerly with her hands." Colossians 3:23 says whatever you do, work heartily, as for the Lord and not for people. Jesus sees the work no one thanks you for, and he'll reward it.
+p: Paul's warning has two edges: don't coast, and don't grow weary. Doing good, steadily, for the right audience, is how ordinary days become worship.
+out: Before you start your work today, pray, "Lord, I do this for you." || Do the task you've been avoiding first, and do it well. || Thank God for one piece of unseen work you did today, and leave it with him.
+prayer: Lord, thank you for work and for the strength to do it. Help me work heartily as for you, without needing applause. When I'm weary in doing good, renew me.
+
+## Lev 25-27
+topic: 43
+title: Rest Is Not Optional
+verse: LEV.25.4
+issue: Rest and Sabbath
+p: God told Israel that every seventh year the land itself was to rest. No planting, no pruning. Let the ground breathe. Then every fiftieth year, the Jubilee: debts canceled, land returned, slaves set free.
+p: Imagine telling farmers not to plant for a whole year. It took enormous trust. God promised that the sixth year would produce enough to carry them through. Rest was an act of faith: God, you provide, not just my hands.
+p: Many women live like rest is a reward for when everything is done, and everything is never done. So you push until you snap at your kids, cry in the shower or get sick. But your body and soul need fallow seasons too. God built rest into creation because he made you, and he knows your limits.
+p: Jesus is our Jubilee. He came "to proclaim liberty to the captives" (Luke 4:18). In him, the debt is canceled, and you can stop striving. Rest isn't laziness. It's trust.
+out: Block out a few hours this week for real rest: no chores, no catching up. || Ask your husband, a friend or a sitter for help so you can actually take it. || Go to bed thirty minutes earlier tonight and thank God that he never sleeps, so you can.
+prayer: Lord, you are my provider. Teach me to rest without guilt and trust you with what isn't done. Thank you that in Jesus my debt is canceled and I'm free.
+
+## I Chron 1-4
+topic: 35
+title: Don't Pass It On
+kind: fight
+verse: 1CH.4.10
+issue: Generational patterns: a mother's harshness, anxiety, coldness
+p: In the middle of nine chapters of names, the writer stops for one man. His mother named him Jabez, which sounds like "pain," because she bore him in pain. He grew up with a name that sounded like hurt. But he cried out to God: "Oh that you would bless me indeed... and that you would keep me from evil, that I may not cause pain!" And God granted his request.
+p: Many of us carry what our mothers or fathers handed us: the sharp tongue, the silent treatment, the anxiety that runs the house, the coldness, the yelling, the drinking. You swore you'd never be like her, and then you hear her voice come out of your mouth at bedtime.
+p: Jabez shows you don't have to pass it on. He didn't deny his story; he took it to God. Generational patterns are real, but they're not destiny. In Christ you are a new creation (2 Corinthians 5:17), and the Spirit can break chains your family has carried for generations.
+p: Your kids don't need a perfect mom. They need a mom who says, "This stops with me," and keeps running to Jesus.
+out: Name one pattern from your family you don't want to pass on. Write it down and pray over it. || When you see it come out, stop, apologize to your child and start again. || If the wounds run deep, talk to a Christian counselor. Healing is worth it.
+prayer: Father, keep me from causing pain. I don't want to pass on what was handed to me. Break the chains in my family line, and let my children inherit something better from me: you.
+
+## Psalms 93-95
+topic: 18
+title: A Heart Gone Numb
+kind: fight
+verse: PSA.95.7-8
+issue: Spiritual numbness from busyness, screens and survival mode
+p: Psalm 95 starts with joy: "Oh come, let's sing to the LORD!" Then it turns to a warning. "Today, oh that you would hear his voice! Don't harden your heart, as at Meribah." At Meribah, God's people had seen miracles, the sea split and bread from heaven, and still grumbled the minute they got thirsty.
+p: A hard heart doesn't usually come from one big rebellion. It comes from a thousand small distractions. You're in survival mode with work and kids, you scroll at night to decompress, you skip church when everyone's sick, and one day you realize you haven't felt anything toward God in months.
+p: Numbness is a warning light, not a verdict. The psalm says "today." Not when life slows down. God is still speaking, and he still invites you in. Hebrews quotes this psalm and then says, "Let's draw near with boldness to the throne of grace" (Hebrews 4:16).
+p: You don't fix numbness by trying to feel more. You fix it by showing up, again and again, until the soil softens.
+out: Turn your phone off for the first thirty minutes tomorrow morning and spend part of that time with God. || Sing or play one worship song today and pay attention to the words. || Tell God honestly, "I feel numb." He can work with honesty.
+prayer: Lord, I don't want a hard heart. I've let busyness and distraction dull me. Today I want to hear your voice. Soften me, and draw me near again.
+
+## Prov 16
+topic: 15
+title: Rule Your Spirit
+kind: fight
+verse: PRO.16.32
+issue: Mom rage, snapping at husband, irritability
+p: "One who is slow to anger is better than the mighty; one who rules his spirit, than he who takes a city." Proverbs says self-control is a greater victory than conquering a city.
+p: For many women, anger doesn't look like shouting at a stranger. It's snapping at your husband the minute he walks in. It's mom rage when the kids won't put their shoes on for the tenth time. It's slamming cupboards and the icy silence. Afterward comes the guilt.
+p: Anger often sits on top of something else: exhaustion, feeling unseen, overstimulation, hormones or hurt you've never talked about. Those are real, and they need care. But they're not an excuse to wound the people you love. James says "the anger of man doesn't produce the righteousness of God."
+p: Jesus is the Ruler of every spirit, and his Spirit grows self-control in you (Galatians 5:23). When you feel the heat rising, you're not alone. Pause, breathe and pray before you speak.
+out: Learn your warning signs (clenched jaw, raised voice, tight chest) and step away for sixty seconds when they come. || Repair quickly: "I was wrong to talk to you that way. Will you forgive me?" || Ask what's under the anger: exhaustion, loneliness, hurt. Bring that to God and to someone safe.
+prayer: Lord, I want to rule my spirit. When anger rises, slow me down. Heal what's underneath it, and give me self-control that comes from your Spirit, not my own strength.
+
+## Daniel 1-6
+topic: 41
+title: The King's Food
+kind: fight
+verse: DAN.1.8
+issue: Compromise to fit in, at work, with friends, online
+p: Daniel was a teenager, carried off to Babylon and trained to serve the king. The king gave him food from his own table. Daniel "purposed in his heart that he would not defile himself." He asked, politely and wisely, for another way, and God honored it.
+p: Babylon is always offering its table. The office culture where everyone pads expenses. The friend group that runs on gossip and wine. The social media world that rewards vanity and outrage. The quiet pressure to laugh at the joke, buy what everyone's buying and go along to get along.
+p: Notice Daniel's approach: he decided ahead of time, he stayed respectful, and he trusted God with the outcome. Later his friends faced a furnace and Daniel faced lions, and God met them there. Their faithfulness in small things prepared them for big ones.
+p: Jesus stood firm all the way to the cross, so you don't stand alone. His Spirit gives you courage to be different, kindly.
+out: Decide ahead of time where your line is, before you're in the moment. || Find one friend who shares your convictions and stand together. || When you say no, say it kindly and without judging others.
+prayer: Lord, give me Daniel's resolve. Help me purpose in my heart not to compromise, and to stay kind while I stand firm. I trust you with the outcome.
+
+## John 3-4
+topic: 9
+title: Born Again
+verse: JHN.3.3
+issue: Identity in Christ
+p: Nicodemus came at night: a respected teacher with all the right credentials. Jesus told him, "Unless one is born anew, he can't see God's Kingdom." In the very next chapter, Jesus sat with a Samaritan woman at a well, someone with no credentials at all and a messy past, and offered her living water.
+p: The religious expert and the outcast needed the same thing: new birth. Not a better version of themselves, but a brand-new life from God. You can't earn it by being a good church girl, and you can't lose it by being the woman with a past.
+p: Birth is something done to you, not by you. You didn't earn your first birth, and you don't earn the second one. "God so loved the world that he gave his one and only Son" (John 3:16). This is the ground of your identity: not your roles, your reputation or your track record, but God's love that made you new.
+out: Read John 3:16 slowly, putting your own name in place of "the world." || Write down the label you've been living under, then cross it out and write "born again, loved by God." || Tell someone today what Jesus has done for you, in one sentence.
+prayer: Jesus, thank you for giving me new birth. I couldn't earn it and I can't lose it. Let me live today as someone made new by your love.
+
+## I Tim 1-3
+topic: 30
+title: Shaping Your Home
+verse: 1TI.3.4-5
+issue: Influence at home
+p: When Paul lists the qualities of church leaders, he keeps pointing to home: how a person handles his household tells you how he'll care for God's church. What happens behind your front door matters to God.
+p: You have enormous influence on the culture of your home, whether you lead a household by yourself, share it with a husband or live alone. The tone of your voice at 7 a.m., the way you talk about other people, whether you pray when there's bad news, how you handle a mistake: all of it shapes the people around you.
+p: Paul's standards in this chapter are about character, not perfection: self-controlled, gentle, not quarrelsome, not a lover of money, faithful. That's the atmosphere God wants your home to have. Not perfect, but peaceful and pointed toward him.
+p: You can't do that on your own strength. But "the grace of our Lord abounded exceedingly" toward Paul, the former persecutor (1 Timothy 1:14), and it abounds for you too.
+out: Ask your family, "What makes our home feel peaceful? What makes it stressful?" Listen without defending yourself. || Pick one way to bring peace to your home this week: a calmer morning, a kinder tone, a shared prayer. || Pray over each room of your home tonight.
+prayer: Lord, let my home reflect your peace. Make me gentle, self-controlled and faithful. Build my household on your grace, not my perfection.
+
+## II Chron 34-35
+topic: 8
+title: Read It Out Loud
+verse: 2CH.34.30
+issue: Understanding Scripture
+p: While workers were repairing the temple, they found the Book of the Law, which had been lost and forgotten. When it was read to young King Josiah, he tore his clothes. He realized how far his people had drifted. So he gathered everyone, from the greatest to the least, and read the whole book out loud.
+p: Notice who Josiah's officials went to for a word from God: Huldah the prophetess (2 Chronicles 34:22). A woman, living in Jerusalem, who knew God's Word and spoke it with authority. The king's response to God's Word started with her.
+p: It's possible to have a Bible in every room and still lose it. It sits on the nightstand under a stack of library books. Josiah shows what happens when the Word is rediscovered: repentance, renewal and joy. Read it like it matters, because it does.
+out: Read today's chapter out loud, maybe to your kids or your husband. || Write down one verse that convicts you and one that comforts you. || Find a Huldah: an older woman who knows the Word, and ask her what's helped her read it.
+prayer: Lord, don't let your Word get lost in my house. Let it convict me, comfort me and change me. Make me a woman who knows your Word like Huldah did.
+
+## Zephaniah 1-3
+topic: 1
+title: He Sings Over You
+verse: ZEP.3.17
+issue: Intimacy with God
+p: Zephaniah spends most of his short book warning about judgment: the day of the LORD is coming, and it's serious. Then, at the very end, the tone changes completely. "The LORD, your God, is among you, a mighty one who will save. He will rejoice over you with joy. He will calm you in his love. He will rejoice over you with singing."
+p: Picture a mom singing over her baby at 2 a.m., rocking and humming until the crying stops. That's the picture God uses of himself. He's not just tolerating you. He delights in you. He quiets you.
+p: Many women know how to serve God. Far fewer believe he enjoys them. But the gospel says that because Jesus took the judgment Zephaniah warned about, all that remains for those in Christ is God's joy over them. Let him sing over you today.
+out: Read Zephaniah 3:17 out loud, putting your name in it. || Sit quietly for five minutes and picture God rejoicing over you. || Sing over your kids or hum a hymn tonight, and remember that's how God feels about you.
+prayer: Lord, it's hard to believe you rejoice over me with singing. Quiet me with your love. Let me rest in your delight today, not in my performance.
+
+## Jeremiah 1-4
+topic: 38
+title: Don't Say "I'm Only"
+verse: JER.1.7-8
+issue: Calling and insecurity
+p: When God called Jeremiah, he answered, "Ah, Lord GOD! Behold, I don't know how to speak; for I am a child." God answered, "Don't say, 'I am a child'... Don't be afraid... for I am with you."
+p: Women say "I'm only" all the time. I'm only a stay-at-home mom. I'm only a receptionist. I'm only a new believer. I'm only a single woman. I'm only good at helping in the background. God isn't impressed by our excuses, and he isn't limited by them.
+p: Mary was only a teenage girl from a nowhere town. Rahab was only a woman with a reputation. Lydia was only a businesswoman by a river. God used each of them because his power, not their résumé, made the difference. He says to you what he said to Jeremiah: I am with you.
+out: Notice when you say "I'm only" this week, and replace it with "God is with me." || Ask God what he's calling you to do in this season, and write down what comes to mind. || Take one small step of obedience you've been putting off.
+prayer: Lord, forgive me for hiding behind "I'm only." You formed me and called me. Give me courage to go where you send me, knowing that you are with me.
+
+## Jeremiah 5-8
+topic: 32
+title: You Don't Even Blush
+kind: fight
+verse: JER.5.7-8
+issue: Emotional affairs, fantasy, flirting, porn
+p: Through Jeremiah, God describes his people as unfaithful, chasing other lovers. Later he says, "They weren't at all ashamed, neither could they blush" (6:15). Sin had become so normal they didn't even notice it anymore.
+p: Unfaithfulness rarely starts with a big decision. It starts with a coworker who "really gets you," texts you delete, a reconnect with an ex on social media, the fantasy life you live in romance novels or shows, the porn you'd never admit to. It feels harmless, until you notice you don't even blush.
+p: God's anger in Jeremiah is the anger of a betrayed husband who still wants his bride back. "Return, faithless children, and I will heal your faithlessness" (3:22). Jesus is the faithful husband who gave his life for an unfaithful bride. There is grace here. But grace calls you home, not deeper into hiding.
+out: Name honestly what's pulling your heart away from your husband (or from purity if you're single). || Cut it off today: block the number, delete the app, end the private conversations. || Tell a trusted friend or counselor, and if you're married, pray about how to be honest with your husband.
+prayer: Lord, forgive me where my heart has wandered. Restore my ability to blush. Heal my faithlessness, guard my heart, and make me faithful to you and to my marriage.
+
+## Jeremiah 9-12
+topic: 7
+title: Honest With God
+verse: JER.12.1
+issue: Prayer as relationship
+p: Jeremiah doesn't hide his frustration: "You are righteous, LORD, when I contend with you; yet I would like to plead a case with you: Why does the way of the wicked prosper?" He trusted God enough to argue with him.
+p: Many women were taught to pray politely: sweet words, a smile and a tidy "Amen." But the Bible is full of raw prayers. Hannah wept so hard the priest thought she was drunk. David cried, "How long?" Jeremiah asked, "Why?" God didn't strike them down. He drew near.
+p: Real relationship can handle honesty. You can tell God you're angry at how things are going, confused by what he's allowing, or hurt by what someone did. He already knows. When you bring it to him rather than stuffing it down or venting to everyone else, you're trusting him.
+out: Write a "Jeremiah 12" prayer: tell God exactly what's bothering you, with no polish. || End it by naming one thing you know is true about God. || Notice whether you feel closer to him afterward.
+prayer: Lord, you are righteous, and you can handle my honesty. Here's what I really think and feel. I'm bringing it to you instead of hiding it, because I trust you.
+
+## Jeremiah 13-16
+topic: 45
+title: Alone
+verse: JER.15.16-17
+issue: Loneliness and friendship
+p: Jeremiah says God's words were his joy and delight, and then admits, "I didn't sit in the assembly of those who make merry... I sat alone because of your hand." God had told him not to marry, and his message made him unpopular. He was lonely.
+p: Loneliness is one of the quiet pains of women's lives. The new mom home with a baby all day. The wife whose husband works nights. The single woman at a church full of couples. The woman whose friends drifted when life got hard. You can be surrounded by people and still feel completely alone.
+p: Jeremiah's comfort was God's Word: "Your words were found, and I ate them." God was with him. But God also gives us one another. Jesus, in his loneliest hour, asked three friends to stay awake with him. Even he wanted company. It's not weak to want friends. It's human.
+out: Tell God honestly about your loneliness. || Reach out to one woman this week: a text, an invite or a phone call. || Look around for someone else who might be lonely, and include her.
+prayer: Lord, your Word is my delight, and you are with me when I feel alone. Thank you that I'm never really alone. Bring me faithful friends, and make me one to someone else.
+
+## Jeremiah 17-21
+topic: 26
+title: When You Want to Quit
+verse: JER.20.9
+issue: Suffering, wanting to give up
+p: Jeremiah was beaten and put in stocks overnight for preaching God's message. When he got out, he poured out his heart: he wished he'd never been born, and he decided to stop speaking for God. But then: "His word is in my heart like a burning fire shut up in my bones. I am weary with holding it in. I can't."
+p: There are seasons when you want to quit. Quit trying in your marriage. Quit praying for that prodigal. Quit serving at church because no one notices. Quit believing it matters. Jeremiah felt all of that, and God didn't scold him.
+p: What kept Jeremiah going wasn't his feelings. It was the fire God had put in him. If you belong to Jesus, his Spirit lives in you, and that fire doesn't go out. "He who began a good work in you will complete it" (Philippians 1:6). You may feel like quitting. He won't quit on you.
+out: Tell God honestly where you want to quit. || Ask him to rekindle the fire in that area, and remember why you started. || Ask one friend to pray for you this week to keep going.
+prayer: Lord, I'm weary. Some days I want to quit. But you've put your fire in me. Don't let it go out. Finish the good work you started in me.
+
+## II Kings 24
+topic: 46
+title: Heed the Warning
+verse: 2KI.24.3-4
+issue: Receiving correction
+p: Babylon finally came against Judah, and the writer explains why: it was the result of generations of sin, especially King Manasseh's, who "filled Jerusalem with innocent blood." God had sent warning after warning through his prophets, and the people wouldn't listen.
+p: Most of us don't love correction. A friend points out how you talk to your kids, or your husband says you've been distant, or a counselor names something you'd rather not see. The temptation is to defend, explain or get offended.
+p: Judah's story is a sober reminder that ignored warnings eventually catch up with us. But God's warnings are mercy: he warns because he wants to rescue. Proverbs says, "Whoever heeds reproof is prudent" (15:5). And in Jesus, even the consequences we deserve become a path home.
+out: Think of a correction you've received recently. Instead of defending yourself, ask God, "Is there truth in this?" || Thank the person who corrected you, even if it stung. || Take one step to act on what God shows you.
+prayer: Lord, thank you for your warnings. They're mercy. Give me a humble heart that can hear correction without getting defensive, and turn me back before I wander too far.
