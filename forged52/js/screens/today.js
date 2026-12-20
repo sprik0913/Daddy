@@ -102,7 +102,6 @@ export async function render(main) {
 
   <div id="tWord"></div>
 
-  <section class="sp-today rise" id="tSecret" aria-labelledby="tSecH"></section>
   <a class="slim-prog" href="#profile" aria-label="Your progress: ${streak} day streak, ${pct}% of the Bible, week ${curW} of 52">
     <span class="${streak ? 'lit' : ''}">${icon('flame')}<b class="num">${streak}</b> day streak</span>
     <span>${icon('book-open')}<b class="num">${pct}%</b> of the Bible</span>
@@ -166,6 +165,8 @@ export async function render(main) {
   </section>
 
   <section class="panel rise dv" id="tDevo" aria-label="Today’s devotional" hidden></section>
+
+  <section class="sp-today rise" id="tSecret" aria-labelledby="tSecH"></section>
 
   <div id="tTrack"></div>
 
@@ -359,9 +360,9 @@ export async function render(main) {
     const ob = r?.obey && OBEY_KINDS.find((x) => x[0] === r.obey.kind);
     el.classList.toggle('done', !!all);
     el.innerHTML = `<div class="sp-tk">Time with God · Six practices</div>
-      <h2 class="display sp-th" id="tSecH">${all ? 'You met with God today.' : k ? `Keep going. ${k} of 6.` : 'Meet with God first.'}</h2>
+      <h2 class="display sp-th" id="tSecH">${all ? 'You met with God today.' : k ? `Keep going. ${k} of 6.` : 'Now meet with God.'}</h2>
       ${all ? `<div class="sp-commit"><div class="sp-k">${esc(ob ? ob[1] : 'Obey')} · today</div><p>${esc(r.obey.text)}</p></div>`
-        : `<p class="sp-tl">Before the reading plan, before the checklist: be with Jesus. Short on time? Do what you can. Five honest minutes still count.</p>`}
+        : `<p class="sp-tl">You've read his Word. Now be with him: be still, worship, pray, listen and obey. Short on time? Do what you can. Five honest minutes still count.</p>`}
       <ol class="sp-steps">${STEPS.map((x) => `<li class="${r?.steps[x.key] ? 'done' : ''}"><span class="sp-sn">${r?.steps[x.key] ? icon('check') : x.n}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></li>`).join('')}</ol>
       <div class="sp-q"><div class="sp-qk">${icon('flame')} Today’s question</div><p>${esc(hardQuestion(now))}</p></div>
       <div class="acts"><a class="btn cc" href="#time">${icon(all ? 'rotate-ccw' : k ? 'play' : 'wind')} ${all ? 'Go back in' : k ? 'Continue' : 'Start time with God'}</a><a class="btn ghost" href="#time-practices">${icon('library')} Practices</a></div>`;
