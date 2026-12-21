@@ -48,9 +48,9 @@
 42 | Work, Home and Rest | Influence and responsibility | Using your influence at home, work and church to serve people, not manipulate or control them.
 43 | Work, Home and Rest | Rest and Sabbath | Accepting your limits and trusting God enough to stop.
 44 | Work, Home and Rest | Success and failure | Humble in prosperity, faithful when life doesn't go to plan.
-45 | Sisterhood and Kingdom | Friendship and confession | Honest friendships where hidden struggles come into the light.
-46 | Sisterhood and Kingdom | Receiving correction | Welcoming biblical rebuke without defensiveness or resentment.
-47 | Sisterhood and Kingdom | Courage and the fear of people | Staying faithful when following Christ brings criticism, rejection or disappointing people.
-48 | Sisterhood and Kingdom | Compassion and justice | Caring for the vulnerable and refusing to ignore suffering.
-49 | Sisterhood and Kingdom | Evangelism and discipleship | Sharing the gospel and investing in others in word and deed.
-50 | Sisterhood and Kingdom | Eternity and legacy | Weighing your priorities against eternity, not temporary achievements.
+45 | Friendship and Kingdom | Friendship and confession | Honest friendships where hidden struggles come into the light.
+46 | Friendship and Kingdom | Receiving correction | Welcoming biblical rebuke without defensiveness or resentment.
+47 | Friendship and Kingdom | Courage and the fear of people | Staying faithful when following Christ brings criticism, rejection or disappointing people.
+48 | Friendship and Kingdom | Compassion and justice | Caring for the vulnerable and refusing to ignore suffering.
+49 | Friendship and Kingdom | Evangelism and discipleship | Sharing the gospel and investing in others in word and deed.
+50 | Friendship and Kingdom | Eternity and legacy | Weighing your priorities against eternity, not temporary achievements.

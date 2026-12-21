@@ -31,7 +31,7 @@ refs: JER.29.11 ; ROM.8.28 ; EPH.2.10 ; MIC.6.8 ; MAT.28.19-20
 refs: MRK.10.43-45 ; 1PE.5.2-3 ; PRO.11.14 ; PHP.2.3-4 ; 1TI.3.2
 ## gospel | Salvation
 refs: JHN.3.16 ; ROM.3.23 ; ROM.6.23 ; ROM.5.8 ; EPH.2.8-9 ; 1CO.15.3-4
-## sisterhood | Friendship and sisterhood
+## friendship | Friendship
 refs: RUT.1.16 ; ECC.4.9-10 ; HEB.10.24-25 ; GAL.6.2 ; PRO.17.17
 ## faith | Faith
 refs: HEB.11.1 ; HEB.11.6 ; ROM.10.17 ; PRO.3.5-6 ; MRK.9.23-24 ; 2CO.5.7

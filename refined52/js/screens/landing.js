@@ -17,7 +17,7 @@ export async function render(root) {
     <div>
       ${from ? `<div class="badge accent" style="margin-bottom:16px">${icon('flag')} ${esc(from)} invited you to take the challenge</div>` : ''}
       <div class="eyebrow">${esc(BRAND.parent)} · A 52-week discipleship journey for women</div>
-      <h1 style="margin-top:12px">Faith.<br>Grace.<br><em>Sisterhood.</em></h1>
+      <h1 style="margin-top:12px">Faith.<br>Grace.<br><em>Strength.</em></h1>
       <p class="lead" style="margin-top:16px;font-size:1.15rem">Show up. Slow down. Walk with Christ. ${esc(BRAND.heroSupport)}</p>
       <div class="row-btns" style="margin-top:26px"><a class="btn primary" href="#start">${icon('sparkles')} Begin the journey</a><button class="btn" type="button" id="lInvite">${icon('user-plus')} Invite a friend</button></div>
       <p class="faint" style="margin-top:14px">Free. No ads. No account needed to begin.</p>
@@ -32,7 +32,7 @@ export async function render(root) {
     <div class="feat" style="margin-top:24px">${[
       ['book-open', 'The whole Bible', 'Read every book in 52 weeks, topical or chronological, with context for every chapter.'],
       ['sparkles', 'Real-life discipleship', 'A weekly theme, devotional and one small step: for marriage, motherhood, friendships, work and the overwhelmed days in between.'],
-      ['users', 'Sisterhood', 'Private circles of 2–12 women. Opt-in check-ins, shared prayer, encouragement. No comparison, no rankings.'],
+      ['users', 'Circles', 'Private groups of 2–12 women. Opt-in check-ins, shared prayer, encouragement. No comparison, no rankings.'],
       ['hand-heart', 'Prayer and journaling', 'Guided prayers, a private journal, prayer requests and a record of answered prayer.'],
       ['brain', 'Scripture memory', 'One verse a week with spaced repetition. A few minutes a day.'],
       ['clipboard-list', 'For churches and groups', 'Circle Leader guides for every week: discussion, prayer and a next step, ready to print for Bible study or a moms’ group.'],
@@ -45,8 +45,8 @@ export async function render(root) {
 
   <section class="land-sec"><div class="eyebrow">Our foundation</div><div class="feat" style="margin-top:18px" id="lVerses">${verses.map(([, , , , r]) => `<div class="card flat"><p class="serif muted" data-v="${r}">…</p><div class="faint" style="margin-top:8px">${r} (WEB)</div></div>`).join('')}</div></section>
 
-  <section class="land-sec"><div class="eyebrow">The mission</div><h2 class="h1" style="margin-top:8px">Refined by the Word.<br>Held by sisters.<br>Made new in Christ.</h2>
-    <p class="lead" style="margin-top:14px">We exist to help women be rooted in Scripture and devoted to Jesus Christ: wives who encourage, mothers who are patient and present, friends who are faithful, women at peace in the overwhelm, secure in who God says they are, strong in prayer, connected to sisters and ready to share the hope they have. Single, married, mom or not yet: there is a place for you here.</p>
+  <section class="land-sec"><div class="eyebrow">The mission</div><h2 class="h1" style="margin-top:8px">Refined by the Word.<br>Rooted in grace.<br>Made new in Christ.</h2>
+    <p class="lead" style="margin-top:14px">We exist to help women be rooted in Scripture and devoted to Jesus Christ: wives who encourage, mothers who are patient and present, friends who are faithful, women at peace in the overwhelm, secure in who God says they are, strong in prayer, connected to other believers and ready to share the hope they have. Single, married, mom or not yet: there is a place for you here.</p>
     <p class="muted" style="margin-top:12px">${esc(BRAND.grace)} ${BRAND.philosophy.map(esc).join(' ')}</p></section>
 
   <section class="land-sec"><div class="eyebrow">Women’s ministries and small groups</div><h2 class="h2" style="margin-top:8px">Read it together</h2><p class="lead" style="margin-top:10px">Use the weekly Circle Leader guide for a 45-minute Bible study, moms’ group or coffee with a few friends. Pair it with FORGED52, the men’s edition, and couples read the same Bible on the same day. Free for every church and group.</p><a class="btn" href="#start" style="margin-top:16px">${icon('users')} Get started</a></section>
@@ -56,7 +56,7 @@ export async function render(root) {
     ['Do I need an account?', 'No. Start reading right away. Your progress is saved on your device, and nothing you write leaves your phone unless you choose to share it.'],
     ['Which Bible translation?', 'The NLT is used where Tyndale’s public NLT service allows (until January 1, 2027). The World English Bible, a public-domain modern translation, is built in and works offline. An audio Bible will be added once a licensed NLT recording is available.'],
     ['How long does it take each day?', 'About 15 minutes of Scripture, or about 25 minutes for the full routine. Everything beyond Scripture is optional. On the days with a baby on your hip, read one chapter and pray one sentence. That counts.'],
-    ['Can my husband do it with me?', 'Yes. FORGED52 is the men’s edition at ' + BRAND.sisterUrl.replace('https://', '') + '. Both follow the same reading plan, so you read the same chapters on the same day and can talk about them at dinner.'],
+    ['Can my husband do it with me?', 'Yes. FORGED52 is the men’s edition at ' + BRAND.mensUrl.replace('https://', '') + '. Both follow the same reading plan, so you read the same chapters on the same day and can talk about them at dinner.'],
     ['What if I miss days?', 'Nothing is lost. Resume where you left off, catch up gradually, or pick a new start date. Grace, not guilt.'],
     ['Who sees my journal and prayers?', 'Only you. If you join a circle, it can see whether you read today, and only if you choose to share that. Shared prayer requests are only the ones you post to your circle.'],
     ['Is the devotional content reviewed?', 'Scripture is the authority. The devotional and study content was drafted for REFINED52 and is marked as a draft until reviewed by pastors. Test everything by the Word.'],

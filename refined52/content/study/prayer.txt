@@ -50,7 +50,7 @@ refs: PSA.34.18 ; JHN.11.35 ; 2CO.1.3-4
 summary: The Lord is near the brokenhearted.
 prompts: Tell God exactly how you feel. || Remember that Jesus wept. || Ask him to comfort you. || Ask him to bring people around you.
 
-## sisters | For your sisters
+## friends | For your friends
 refs: EPH.6.18 ; JAS.5.16 ; PHM.1.4-7
 summary: Pray for the women in your life and your circle.
 prompts: Pray for each friend by name. || Pray for their marriages, kids and families. || Pray for what's weighing on them right now. || Pray that they would know they're loved and finish strong.

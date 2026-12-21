@@ -21,7 +21,7 @@ export async function render(main) {
   main.innerHTML = `
   <div style="display:flex;gap:16px;align-items:center">
     <label class="avatar" for="pPhoto" style="width:72px;height:72px;font-size:1.6rem;cursor:pointer;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent);${p.photo ? `background-image:url(${p.photo})` : ''}" aria-label="Change profile photo">${p.photo ? '' : esc((store.name || 'F')[0].toUpperCase())}</label><input type="file" id="pPhoto" accept="image/*" class="sr">
-    <div style="flex:1;min-width:0"><div class="eyebrow" style="color:var(--accent)">Your growth</div><h1 class="h1" style="font-size:2rem">${esc(store.name || 'Sister')}</h1><div class="faint">Week ${P.weekOf(n)} of 52 · ${store.route === 'chrono' ? 'Chronological' : 'Topical'} plan</div></div>
+    <div style="flex:1;min-width:0"><div class="eyebrow" style="color:var(--accent)">Your growth</div><h1 class="h1" style="font-size:2rem">${esc(store.name || 'Welcome')}</h1><div class="faint">Week ${P.weekOf(n)} of 52 · ${store.route === 'chrono' ? 'Chronological' : 'Topical'} plan</div></div>
   </div>
   <p class="faint" style="margin-top:14px">Stats are here so they don’t crowd out time with Jesus. They measure what you did, not who you are.</p>
   ${growth(n, chDone, weeksFull, earned.length)}

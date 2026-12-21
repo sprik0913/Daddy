@@ -1,5 +1,5 @@
 // Optional cloud: anonymous Supabase session, backup/sync, crews, shared prayer, notifications.
-// Everything works locally without it; the cloud only adds sync and sisterhood.
+// Everything works locally without it; the cloud only adds sync and circles.
 import { SUPABASE, VAPID_PUBLIC, FLAGS } from '../config.js';
 import { store } from './store.js';
 

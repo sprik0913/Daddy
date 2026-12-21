@@ -1,4 +1,4 @@
-// TIME WITH GOD: content for daily time with God, guided spiritual practices and sisterhood conversations.
+// TIME WITH GOD: content for daily time with God, guided spiritual practices and circle conversations.
 // Scripture references are [USFM, chapter, firstVerse, lastVerse, label] and are validated against the WEB by
 // tools/build_forge.py. Draft content awaiting pastoral review.
 
@@ -179,7 +179,7 @@ export const PRACTICES = [
     prayer: 'Holy Spirit, I don’t want to grieve you. Lead me, convict me and make me more like Jesus.' },
 ];
 
-// Sisterhood: weekly heart-check conversation.
+// Circle: weekly heart-check conversation.
 export const CREW_QS = [
   'How is your heart, really?',
   'Where are you struggling spiritually?',

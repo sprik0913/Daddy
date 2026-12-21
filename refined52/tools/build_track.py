@@ -17,7 +17,7 @@ PHASES = [
     (8, 'Biblical Motherhood', 'Raising children to know Jesus, not just to behave: presence, patience and passing on faith.'),
     (9, 'Work, Wealth and Stewardship', 'Work as worship, money under God, generosity and ambition without idolatry.'),
     (10, 'Humility, Character and Integrity', 'Who you are when no one is watching: a gentle and quiet spirit that is strong in the Lord.'),
-    (11, 'Sisterhood and Accountability', 'Confession, real friendship, and women who sharpen one another.'),
+    (11, 'Friendship and Accountability', 'Confession, real friendship, and women who sharpen one another.'),
     (12, 'Evangelism and Making Disciples', 'Telling your story, sharing the gospel and investing in younger women (Titus 2).'),
     (13, 'Living Fully for the Kingdom', 'Finishing well, eternity, and a life spent on what lasts.'),
 ]

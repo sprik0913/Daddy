@@ -70,7 +70,7 @@ export async function route() {
     paintIcons(target);
     if (key !== route.last) { scrollTo(0, 0); if (!FULL.has(name)) main.focus({ preventScroll: true }); }
     route.last = key;
-    document.title = { today: 'Today', journey: 'Journey', week: 'Week ' + param, study: 'Study', crew: 'Sisterhood', lead: 'Circle Leader guide', profile: 'Profile', journal: 'Journal', memory: 'Scripture memory', word: 'Post a word', welcome: 'REFINED52', start: 'Get started', forge: 'Challenges', verse: 'Random verse', track: 'REFINE Track', achievements: 'Milestones', declare: 'Declarations', family: 'Family', reflect: 'Weekly reflection', morning: 'Morning Truth', secret: 'Time with God' }[name] + ' · REFINED52';
+    document.title = { today: 'Today', journey: 'Journey', week: 'Week ' + param, study: 'Study', crew: 'Circle', lead: 'Circle Leader guide', profile: 'Profile', journal: 'Journal', memory: 'Scripture memory', word: 'Post a word', welcome: 'REFINED52', start: 'Get started', forge: 'Challenges', verse: 'Random verse', track: 'REFINE Track', achievements: 'Milestones', declare: 'Declarations', family: 'Family', reflect: 'Weekly reflection', morning: 'Morning Truth', secret: 'Time with God' }[name] + ' · REFINED52';
   } catch (e) {
     console.error(e);
     main.innerHTML = `<div class="card"><div class="h3">Something went wrong</div><p class="muted" style="margin-top:8px">This screen couldn't load. Check your connection and try again.</p><button class="btn" style="margin-top:16px" onclick="location.reload()">Reload</button></div>`;

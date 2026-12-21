@@ -52,7 +52,7 @@ function renderCatchup(main) {
     main.innerHTML = `
     <header class="topbar"><a class="iconbtn" href="#journey" aria-label="Back to journey">${icon('chevron-left')}</a></header>
     <div class="eyebrow" style="color:var(--c-bro)">Catch-up center</div><h1 class="h1" style="margin-top:4px">${left.length ? 'Pick up any reading, any time' : 'You are all caught up'}</h1>
-    <p class="lead" style="margin-top:6px">${left.length ? `${left.length} reading${left.length === 1 ? '' : 's'} from earlier weeks. Read them in any order. Today's reading always stays on Today.` : 'Every reading up to today is complete. Well done, sister.'}</p>
+    <p class="lead" style="margin-top:6px">${left.length ? `${left.length} reading${left.length === 1 ? '' : 's'} from earlier weeks. Read them in any order. Today's reading always stays on Today.` : 'Every reading up to today is complete. Well done.'}</p>
     ${left.length ? `<section class="panel" data-c="bro">${icon('lightbulb')} <b>A gentle pace:</b> <span class="muted">one extra reading a day would catch you up in about ${left.length} days. Or turn on gradual catch-up and Today will add one for you.</span>
       <div class="acts"><button class="btn ${store.prefs.catchup === 'gradual' ? 'done' : 'cc'}" type="button" id="cuGrad">${store.prefs.catchup === 'gradual' ? icon('check') + ' Gradual catch-up is on' : icon('trending-up') + ' Turn on gradual catch-up'}</button></div></section>` : ''}
     ${Object.entries(byWeek).map(([w, ds]) => `<section class="panel quiet" data-c="word"><div class="pk"><span class="ic">${icon('calendar')}</span><span class="t">Week ${w} · ${esc(week(+w).theme)}</span><span class="r">${ds.length} left</span></div>

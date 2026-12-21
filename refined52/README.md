@@ -1,20 +1,20 @@
 # REFINED52
 
-**Refined by the Word. Held by sisters. Made new in Christ.**
+**Refined by the Word. Rooted in grace. Made new in Christ.**
 
 REFINED52 is the women's edition of FORGED52: a free 52-week Bible discipleship app for women. It covers the whole Bible in 52 weeks, with a weekly theme, devotional, mission, prayer, Scripture memory and 7-day challenges. It speaks to being a godly wife, encouraging and supporting a husband, motherhood, patience, overwhelm and overstimulation, communication (including husbands who fix when you need them to listen), identity and worth, friendship, rest, and what the Bible says about women. There are no ads and no subscriptions, and no account is needed to begin. The name comes from Malachi 3:3: he will sit as a refiner and purifier of silver.
 
-- **Live (production):** https://refined52.pages.dev, a Cloudflare Pages project (`refined52`). First deployed on 2026-12-21 as deployment `72721d62`.
-- **Sister app:** FORGED52 (men), https://forged52.pages.dev. Both follow the same reading plans, so couples read the same Bible on the same day.
+- **Live (production):** https://refined52.pages.dev, a Cloudflare Pages project (`refined52`). First deployed on 2026-12-21 as deployment `72721d62`; the plain-language update (no "sister" wording) is `991f157c`.
+- **Men's edition:** FORGED52, https://forged52.pages.dev. Both follow the same reading plans, so couples read the same Bible on the same day.
 - **Circles are off (`FLAGS.cloud = false`).** FORGED52's Supabase project holds men's crews, sync and push reminders. So women's circles never mix with the men's, the women's app does not sign in to it. Circles show "coming soon," reminders and device transfer are unavailable, and everything else works on the device. To turn circles on, create a separate Supabase project, apply `supabase/migrations/` and deploy the functions there, put its URL, anon key and VAPID key in `SUPABASE`/`VAPID_PUBLIC` in `js/config.js`, and set `FLAGS.cloud = true`.
 - **Licensed translations** (NLT, CSB, NIV) are still fetched through the `bible` edge function on FORGED52's Supabase project. It returns Scripture text only and stores nothing about the user. A separate project can host the same function later.
 
 ### What changed from FORGED52
 
-- **Brand:** REFINED52, "Faith. Grace. Sisterhood." New palette: plum-black, rose gold and warm gold (Velvet), linen and berry (Linen), Sage and High contrast. Headlines are set in Playfair Display. New icons, wordmark and social card are in `assets/`.
-- **Curriculum:** 52 new weeks in 12 phases: Foundation, Refining, At His Feet, The Wife, The Mother, The Overwhelmed, The Inner Life, The Servant, The Sister, Woman of Wisdom, Witness and Legacy. Every week has an alternate mission for single women and women without children.
+- **Brand:** REFINED52, "Faith. Grace. Strength." New palette: plum-black, rose gold and warm gold (Velvet), linen and berry (Linen), Sage and High contrast. Headlines are set in Playfair Display. New icons, wordmark and social card are in `assets/`.
+- **Curriculum:** 52 new weeks in 12 phases: Foundation, Refining, At His Feet, The Wife, The Mother, The Overwhelmed, The Inner Life, The Servant, The Friend, Woman of Wisdom, Witness and Legacy. Every week has an alternate mission for single women and women without children.
 - **Biblical womanhood** (Study): 27 topics, among them the wife, encouraging your husband, "when he fixes and you need him to listen," submission (with the main Christian views named and clear abuse caveats), intimacy, an unbelieving husband, motherhood, patience with kids, mom guilt, overwhelm and overstimulation, anxiety, rest, comparison, body image, emotions, the tongue, friendship, boundaries, Proverbs 31, work, singleness, loss, the praying woman and time with God.
-- **Challenges:** Prayer Life, Love Your Husband, Mothering with Grace, Peace in the Overwhelm, Worth Not Comparison, Sisters in Christ, Understanding Grace (7 days each).
+- **Challenges:** Prayer Life, Love Your Husband, Mothering with Grace, Peace in the Overwhelm, Worth Not Comparison, Faithful Friendships, Understanding Grace (7 days each).
 - **Daily:** 50 women's devotionals, daily recaps (108 chapters and 20 whole-day recaps), REFINE Track phase 1 (28 lessons), daily missions filtered by season of life, Morning Truth identity cards (66 cards in 11 decks), and secret-place questions.
 - **Safety:** wherever submission or a hard marriage comes up, the app says plainly that Scripture never asks a woman to stay in danger. The help sheet includes 988, the National Domestic Violence Hotline (1-800-799-7233) and the National Maternal Mental Health Hotline (1-833-TLC-MAMA).
 - **Kept for compatibility:** internal ids (`crew` routes, `brotherhood.js`, `forge.js`, `f52.*`/`forged.*` storage keys, `data-c` hooks, theme ids `carbon`/`daylight`/`venom`) are unchanged so the shared code stays easy to merge.
@@ -49,14 +49,14 @@ tests/                  unit tests (node:test) and a Playwright smoke test
 |---|---|
 | `#welcome` | Public landing page (first visit) |
 | `#start` | 7-step onboarding |
-| `#today` | Daily dashboard: the Word, today's lesson, the Mission, the Prayer, Sisterhood, Scripture memory, completion |
+| `#today` | Daily dashboard: the Word, today's lesson, the Mission, the Prayer, Circle, Scripture memory, completion |
 | `#journey`, `#week-N` | 12 phases and 52 weeks; each week's devotional, readings, questions, mission, discussion guide |
 | `#study`, `#study-<section>[-<id>]` | Understand the Bible (66 book intros, timeline, covenants, prophecies, genres, places, background), Biblical manhood (20 topics), Hard questions (21), Prayer room (16 guides), Scripture library (22 topics), My library, Study assistant (not configured) |
 | `#journey-catchup` | Catch-up center: every missed reading, read in any order |
 | `#forge`, `#forge-<id>` | Challenges: 7 complete 7-day challenges |
 | `#declare[-<id>]`, `#family`, `#reflect[-N]`, `#achievements` | Scripture declarations, family discipleship, weekly reflection, milestones |
 | `#journal-prayer`, `#journal-sermon`, `#journal-answered` | Prayer journal by category, sermon notes, answered-prayer timeline |
-| `#crew`, `#lead-N` | Sisterhood (circles; off until a backend exists) and the printable Circle Leader guide |
+| `#crew`, `#lead-N` | Circle (off until a backend exists) and the printable Circle Leader guide |
 | `#profile`, `#journal`, `#memory`, `#word` | Profile and settings, private journal, Scripture memory, posting the weekly word |
 
 The old app's links still work. `#challenge`, `#plan`, `#join` and `#why` redirect, and so does `?plan=topical&week=28&day=7`.
@@ -99,7 +99,7 @@ Warm and elegant: plum-black surfaces, Playfair Display headlines, rose-toned ph
 
 ## New content (draft, awaiting pastoral review)
 
-- `content/forge.txt` → `data/forge.json` (`python3 tools/build_forge.py`): 7 complete 7-day challenges (prayer, loving your husband, mothering, peace in the overwhelm, worth, sisterhood, grace). Each day has a WEB passage (exact text attached at build time), devotional, question, action step and prayer. No prosperity teaching. Longer 14/21/30-day challenges are not written yet and are not shown.
+- `content/forge.txt` → `data/forge.json` (`python3 tools/build_forge.py`): 7 complete 7-day challenges (prayer, loving your husband, mothering, peace in the overwhelm, worth, friendship, grace). Each day has a WEB passage (exact text attached at build time), devotional, question, action step and prayer. No prosperity teaching. Longer 14/21/30-day challenges are not written yet and are not shown.
 - `js/core/daily.js`: hero verses, 31 verses of the day, 31 daily missions with references, check-in Scripture and prayers (private; never treats struggle as a lack of faith; points to 988 and trusted people).
 - `js/core/growthdata.js`: declarations (Scripture shown verbatim, personal declarations labeled "Based on …"), family devotionals for each phase with questions for three age groups, bedtime prayers, traditions, conversation starters, weekly reflection questions.
 - `content/study/prayer.txt`: 24 guided prayers, adding morning, evening, spiritual warfare, gratitude, repentance, forgiveness, wisdom and surrender.

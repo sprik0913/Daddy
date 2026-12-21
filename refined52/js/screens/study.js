@@ -119,7 +119,7 @@ function assistant() {
     <p class="faint" style="margin-top:8px">Your question is sent to the AI service to answer it. It is not saved, and nothing from your journal is ever included.</p>
   </form>
   <div id="askOut" aria-live="polite"></div>
-  <p class="faint" style="margin-top:var(--s5)">Ask REFINED is an AI study helper, not a pastor and not an authority. It can be wrong. Test every answer by Scripture and talk with your pastor and trusted sisters. In a crisis, call or text 988 (US) or your local emergency number.</p>`;
+  <p class="faint" style="margin-top:var(--s5)">Ask REFINED is an AI study helper, not a pastor and not an authority. It can be wrong. Test every answer by Scripture and talk with your pastor and trusted friends. In a crisis, call or text 988 (US) or your local emergency number.</p>`;
 }
 
 async function wireAsk(main) {

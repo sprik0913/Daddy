@@ -1,6 +1,6 @@
 // TODAY: the dashboard women open every morning. Time with Jesus is the centerpiece, not performance.
 // Layout: greeting and Scripture, Time with God (six daily practices + today's hard question), week tracker,
-// today's reading, lesson, prayer, sisterhood, Morning Truth, mission, verse, challenges, check-in, memory.
+// today's reading, lesson, prayer, circle, Morning Truth, mission, verse, challenges, check-in, memory.
 // Streaks, statistics and milestones live in Profile.
 import { BRAND, FLAGS, phaseOf } from '../config.js';
 import { store, ls } from '../core/store.js';
@@ -23,7 +23,7 @@ import { STEPS, OBEY_KINDS } from '../core/secretdata.js';
 
 const ENCOURAGE = [
   'A new day to become the woman God has called you to be.', 'Before you pour out, let him fill you up.', 'Steady beats perfect. Show up today.',
-  'You are not earning his love. You are learning to live in it.', 'You don’t have to carry it all. Lean on your sisters.', 'Grace got you here. Grace will carry you on.',
+  'You are not earning his love. You are learning to live in it.', 'You don’t have to carry it all. Ask for help.', 'Grace got you here. Grace will carry you on.',
   'Love your home well by sitting at his feet first.', 'His mercies are new this morning. So is your reading.',
 ];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -190,7 +190,7 @@ export async function render(main) {
   <div id="tTrack"></div>
 
   <section class="panel quiet rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
-    ${pk('users', 'Sisterhood')}
+    ${pk('users', 'Circle')}
     <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">${FLAGS.cloud ? 'Start or join a circle' : 'Read with a friend'}</div><div class="muted" style="font-size:.94rem">${FLAGS.cloud ? 'Optional. Private groups of 2–12 women. We grow better together.' : 'Private circles are coming soon. Invite a friend to read the same plan with you.'}</div></div>${icon('chevron-right')}</a></div>
     <a class="sec-row" href="#crew" style="margin-top:10px"><div class="grow"><div class="eyebrow c">This week’s conversation</div><div class="muted" style="font-size:.94rem">How is your heart, really? Where are you weary? Call a friend or meet for coffee.</div></div>${icon('phone')}</a>
   </section>
@@ -286,7 +286,7 @@ export async function render(main) {
     clearTimeout(jt); const v = e.target.value; $('#tSaved').textContent = 'Saving…';
     jt = setTimeout(() => { const ex = store.dayEntry(n); if (ex) { if (v.trim()) store.updateEntry(ex.id, { body: v }); else store.deleteEntry(ex.id); } else if (v.trim()) store.addEntry({ type: 'reflection', title: 'Where I saw God', body: v, day: n, ref: r.ref, prompt: q, date: todayStr }); store.part(n, 'forge', !!v.trim()); $('#tSaved').textContent = 'Saved privately'; }, 600);
   });
-  $('#tMission').onclick = () => { store.setMission(w); if (store.missions.has(w)) { celebrate('var(--c-forge)'); toast('Mission done. Well done, sister.'); checkAchievements(); } rerender(); };
+  $('#tMission').onclick = () => { store.setMission(w); if (store.missions.has(w)) { celebrate('var(--c-forge)'); toast('Mission done. Well done.'); checkAchievements(); } rerender(); };
 
   // verse of the day
   main.querySelector('[aria-label="Verse actions"]').onclick = async (e) => {
@@ -421,9 +421,9 @@ export async function render(main) {
         const nm = await names([...new Set([...ps.map((x) => x.user_id), ...prs.slice(0, 3).map((x) => x.user_id)])]);
         $('#tBroBody').innerHTML = `<a class="sec-row" href="#crew"><div class="grow"><div class="h3">${esc(crew.name)}</div><div class="faint">${st.length} women · ${inToday} of ${sharing.length} sharing checked in today</div></div>${icon('chevron-right')}</a>
           <div class="eyebrow c" style="margin:var(--s4) 0 4px">This week's question</div><p class="q">${esc(wk.discuss[0])}</p>
-          ${ps.length ? `<div class="divider"></div>${ps.map((p) => `<div style="margin-bottom:10px"><span class="faint"><b style="color:var(--text)">${esc(nm[p.user_id] || 'Sister')}</b> · ${esc({ discussion: 'Discussion', encourage: 'Encouragement', testimony: 'Testimony', announcement: 'Announcement' }[p.kind])}</span><p style="margin-top:2px">${esc(p.body.slice(0, 160))}${p.body.length > 160 ? '…' : ''}</p></div>`).join('')}` : ''}`;
+          ${ps.length ? `<div class="divider"></div>${ps.map((p) => `<div style="margin-bottom:10px"><span class="faint"><b style="color:var(--text)">${esc(nm[p.user_id] || 'A friend')}</b> · ${esc({ discussion: 'Discussion', encourage: 'Encouragement', testimony: 'Testimony', announcement: 'Announcement' }[p.kind])}</span><p style="margin-top:2px">${esc(p.body.slice(0, 160))}${p.body.length > 160 ? '…' : ''}</p></div>`).join('')}` : ''}`;
         const open = prs.filter((x) => !x.answered).slice(0, 3);
-        if (open.length && $('#tCrewPrayers')) $('#tCrewPrayers').innerHTML = `<div class="divider"></div><div class="eyebrow c" style="margin-bottom:6px">Sisters' requests</div>${open.map((x) => `<p class="muted" style="margin-bottom:6px"><b style="color:var(--text)">${esc(nm[x.user_id] || 'Sister')}:</b> ${esc(x.body)}</p>`).join('')}`;
+        if (open.length && $('#tCrewPrayers')) $('#tCrewPrayers').innerHTML = `<div class="divider"></div><div class="eyebrow c" style="margin-bottom:6px">Circle requests</div>${open.map((x) => `<p class="muted" style="margin-bottom:6px"><b style="color:var(--text)">${esc(nm[x.user_id] || 'A friend')}:</b> ${esc(x.body)}</p>`).join('')}`;
         paintIcons($('#tBro'));
       }
     } catch (e) { console.warn(e); }

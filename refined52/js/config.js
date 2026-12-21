@@ -5,13 +5,13 @@ export const BRAND = {
   parent: 'REFINED',
   program: 'REFINED52',
   programShort: '52',
-  tagline: 'Faith. Grace. Sisterhood.',
-  taglineLines: ['Faith.', 'Grace.', 'Sisterhood.'],
-  promise: 'Refined by the Word. Held by sisters. Made new in Christ.',
+  tagline: 'Faith. Grace. Strength.',
+  taglineLines: ['Faith.', 'Grace.', 'Strength.'],
+  promise: 'Refined by the Word. Rooted in grace. Made new in Christ.',
   messages: ['Faith is built daily.', 'You are held, not hurried.', 'Come sit at his feet.', 'Strength and dignity.', 'You were never meant to carry it alone.', 'Refined by the Word.', 'Show up. Slow down. Walk with Christ.'],
   secondary: 'Don’t just spend a year reading the Bible. Spend a year letting God refine the woman you are.',
   heroHeadline: 'God’s Word. Your life. A deeper faith.',
-  heroSupport: 'Become a woman rooted in Scripture, at rest in Christ, loving her family well and surrounded by sisters who build her up.',
+  heroSupport: 'Become a woman rooted in Scripture, at rest in Christ, loving her family well and surrounded by friends who build her up.',
   philosophy: ['Conviction without condemnation.', 'Devotion without perfectionism.'],
   grace: 'We are not earning God’s love through spiritual accomplishments. We grow because of his grace, and there is grace for the days we miss.',
   org: 'Zeeland Fabrication',
@@ -19,11 +19,11 @@ export const BRAND = {
   logo: 'assets/logo.webp',
   icon: 'assets/icon.png',
   leaderTitle: 'Circle Leader',
-  sister: 'FORGED52',          // the men's program this one is paired with
-  sisterUrl: 'https://forged52.pages.dev',
+  mens: 'FORGED52',            // the men's program this one is paired with
+  mensUrl: 'https://forged52.pages.dev',
 };
 
-// Programs: REFINED52 is the women's program, the sister of FORGED52 (the men's). Same week, phase and curriculum shape.
+// Programs: REFINED52 is the women's program, paired with FORGED52 (the men's). Same week, phase and curriculum shape.
 export const PROGRAMS = [
   { id: 'refined52', name: 'REFINED52', subtitle: 'Bible-in-a-year discipleship for women', weeks: 52, plans: ['topical', 'chrono'], curriculum: 'data/curriculum.json', flagship: true },
 ];
@@ -63,14 +63,14 @@ export const PHASES = [
   { n: 6, name: 'The Overwhelmed', weeks: [21, 24], theme: 'Anxiety, overstimulation, weariness, rest and peace in the middle of it' },
   { n: 7, name: 'The Inner Life', weeks: [25, 28], theme: 'Worth, comparison, body image, emotions, the tongue and the battle of the mind' },
   { n: 8, name: 'The Servant', weeks: [29, 32], theme: 'Humility, forgiveness, hospitality and serving without losing yourself' },
-  { n: 9, name: 'The Sister', weeks: [33, 36], theme: 'Friendship, loneliness, encouragement and women who sharpen each other' },
+  { n: 9, name: 'The Friend', weeks: [33, 36], theme: 'Friendship, loneliness, encouragement and women who sharpen each other' },
   { n: 10, name: 'The Woman of Wisdom', weeks: [37, 40], theme: 'Proverbs 31, wisdom, work, money, the home and godly influence' },
   { n: 11, name: 'The Witness', weeks: [41, 44], theme: 'Your story, courage, hope and sharing Jesus where you already are' },
   { n: 12, name: 'The Legacy', weeks: [45, 52], theme: 'Seasons, suffering, perseverance, the next generation and eternity' },
 ];
 export const phaseOf = (w) => PHASES.find((p) => w >= p.weeks[0] && w <= p.weeks[1]) || PHASES[0];
 
-export const FOCUS_AREAS = ['Marriage', 'Motherhood', 'Prayer', 'Biblical understanding', 'Anxiety and overwhelm', 'Rest and peace', 'Worth and identity', 'Friendship and sisterhood', 'Work and the home', 'Spiritual discipline'];
+export const FOCUS_AREAS = ['Marriage', 'Motherhood', 'Prayer', 'Biblical understanding', 'Anxiety and overwhelm', 'Rest and peace', 'Worth and identity', 'Friendship and community', 'Work and the home', 'Spiritual discipline'];
 
 export const THEMES = [
   { id: 'carbon', name: 'Velvet', note: 'Dark' },
@@ -84,7 +84,7 @@ export const NOTIFY_CATEGORIES = [
   { id: 'memory', name: 'Weekly memory verse' },
   { id: 'prayer', name: 'Prayer reminder' },
   { id: 'mission', name: 'Weekly mission' },
-  { id: 'encourage', name: 'Sisterhood encouragement' },
+  { id: 'encourage', name: 'Circle encouragement' },
   { id: 'meeting', name: 'Circle meeting reminders' },
   { id: 'discussion', name: 'New circle discussion' },
   { id: 'prayers', name: 'Shared prayer requests' },

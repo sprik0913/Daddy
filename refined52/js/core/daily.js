@@ -35,7 +35,7 @@ export const VOTD = [
 // Daily missions: small, optional acts of obedience, each tied to a passage. [category, text, USFM ref, display ref]
 export const MISSIONS = [
   ['marriage', 'Pray for your husband today, by name, for something specific he is carrying.', 'COL.1.9', 'Colossians 1:9'],
-  ['sisterhood', 'Send a short message to encourage a woman you know is struggling.', 'HEB.3.13', 'Hebrews 3:13'],
+  ['friendship', 'Send a short message to encourage a woman you know is struggling.', 'HEB.3.13', 'Hebrews 3:13'],
   ['faith', 'Spend ten quiet minutes alone with God. No phone, no agenda, just listen and pray.', 'MRK.1.35', 'Mark 1:35'],
   ['character', 'Apologize to someone you have wronged, without excuses.', 'MAT.5.23-24', 'Matthew 5:23–24'],
   ['motherhood', 'Read a short passage of Scripture with your children, or tell them a Bible story.', 'DEU.6.6-7', 'Deuteronomy 6:6–7'],
@@ -44,7 +44,7 @@ export const MISSIONS = [
   ['work', 'Do your hardest task first today, and do it as work for the Lord.', 'COL.3.23', 'Colossians 3:23'],
   ['character', 'Go the whole day without complaining. When you feel like it, give thanks instead.', 'PHP.2.14-15', 'Philippians 2:14–15'],
   ['marriage', 'Ask your husband, “How can I pray for you this week?” and then do it.', 'GAL.6.2', 'Galatians 6:2'],
-  ['sisterhood', 'Thank a woman who has shaped your faith. Tell her specifically what she did.', 'PHP.1.3', 'Philippians 1:3'],
+  ['friendship', 'Thank a woman who has shaped your faith. Tell her specifically what she did.', 'PHP.1.3', 'Philippians 1:3'],
   ['marriage', 'Tell your husband one specific thing you’re proud of him for.', '1TH.5.11', '1 Thessalonians 5:11'],
   ['faith', 'Memorize one verse today and say it out loud three times before bed.', 'PSA.119.11', 'Psalm 119:11'],
   ['character', 'Before you speak in a tense moment, pause and listen first.', 'JAS.1.19', 'James 1:19'],
@@ -54,7 +54,7 @@ export const MISSIONS = [
   ['character', 'Refuse to repeat anything negative about someone who isn’t there, all day.', 'PRO.16.28', 'Proverbs 16:28'],
   ['rest', 'Go to bed thirty minutes earlier tonight, and thank God for sleep as a gift.', 'PSA.127.2', 'Psalm 127:2'],
   ['faith', 'Turn off the screen an hour early tonight and spend part of it in prayer.', 'PSA.4.4', 'Psalm 4:4'],
-  ['sisterhood', 'Tell a trusted friend one real struggle and ask her to pray with you.', 'JAS.5.16', 'James 5:16'],
+  ['friendship', 'Tell a trusted friend one real struggle and ask her to pray with you.', 'JAS.5.16', 'James 5:16'],
   ['worth', 'Each time you criticize yourself today, stop and thank God for one way he made you.', 'PSA.139.14', 'Psalm 139:14'],
   ['character', 'Forgive someone in your heart today, and pray for them by name.', 'EPH.4.32', 'Ephesians 4:32'],
   ['motherhood', 'Pray a blessing over your children before they sleep.', 'NUM.6.24-26', 'Numbers 6:24–26'],
@@ -63,14 +63,14 @@ export const MISSIONS = [
   ['faith', 'Write down three ways God has been faithful to you this year.', 'PSA.103.2', 'Psalm 103:2'],
   ['marriage', 'Do one thing for your husband today that makes his life easier, without being asked.', 'PHP.2.3-4', 'Philippians 2:3–4'],
   ['worth', 'Mute or unfollow one account that makes you feel “less than.”', 'PRO.4.23', 'Proverbs 4:23'],
-  ['sisterhood', 'Invite a friend to read the Bible with you this week.', 'ECC.4.9-10', 'Ecclesiastes 4:9–10'],
+  ['friendship', 'Invite a friend to read the Bible with you this week.', 'ECC.4.9-10', 'Ecclesiastes 4:9–10'],
   ['outreach', 'Give something away that you do not need to someone who does.', '2CO.9.7', '2 Corinthians 9:7'],
   ['rest', 'Write down everything on your plate. Hand each item to God, and pick the one thing that’s yours today.', '1PE.5.7', '1 Peter 5:7'],
   ['work', 'Write tomorrow’s top three tasks on paper tonight, before you go to bed.', 'HAB.2.2', 'Habakkuk 2:2'],
   ['worth', 'Say one honest “no” today, kindly and without over-explaining.', 'MAT.5.37', 'Matthew 5:37'],
   ['outreach', 'Invite someone over this week. Keep it simple on purpose.', 'ROM.12.13', 'Romans 12:13'],
 ];
-export const MISSION_COLOR = { marriage: 'marriage', motherhood: 'father', sisterhood: 'bro', faith: 'word', character: 'forge', work: 'lead', rest: 'pray', worth: 'lead', outreach: 'pray' };
+export const MISSION_COLOR = { marriage: 'marriage', motherhood: 'father', friendship: 'bro', faith: 'word', character: 'forge', work: 'lead', rest: 'pray', worth: 'lead', outreach: 'pray' };
 // Missions for the user's season of life: a woman who isn't married or has no kids at home doesn't get those missions.
 export const missionsFor = (season = {}) => MISSIONS.filter((m) => (m[0] !== 'marriage' || season.married !== false) && (m[0] !== 'motherhood' || season.kids !== false));
 

@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
       const { error } = await admin.from("nudges").insert({ crew_id, from_user: user.id, to_user });
       if (error) return json({ ok: false, already: true });
       const { data: p } = await admin.from("profiles").select("name").eq("id", user.id).maybeSingle();
-      const sent = await pushTo(to_user, "REFINED52", `${p?.name || "A sister"} is thinking of you. Today's reading is waiting.`, "/#today", "encourage");
+      const sent = await pushTo(to_user, "REFINED52", `${p?.name || "A friend"} is thinking of you. Today's reading is waiting.`, "/#today", "encourage");
       return json({ ok: true, delivered: sent > 0 });
     }
     if (action === "crew_notify") {
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
         admin.from("crews").select("name,owner").eq("id", crew_id).maybeSingle(),
       ]);
       if (kind === "announcement" && crew?.owner !== user.id) return json({ error: "Only the circle leader can announce" }, 403);
-      const who = p?.name || "A sister";
+      const who = p?.name || "A friend";
       const msg: Record<string, [string, string]> = {
         prayer: ["prayers", `${who} shared a prayer request.`],
         announcement: ["discussion", `${who} posted an announcement.`],

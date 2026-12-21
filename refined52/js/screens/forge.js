@@ -17,7 +17,7 @@ const ART = {
   users: '<path d="M6 40c0-7 5-12 12-12s12 5 12 12M30 28c6 0 12 5 12 12" fill="none" stroke="#fff" stroke-width="3"/><circle cx="18" cy="17" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="15" r="5" fill="none" stroke="#fff" stroke-width="3"/>',
   sparkles: '<path d="M24 6l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#fff"/><path d="M38 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff" opacity=".8"/>',
 };
-const PHOTO = { 'prayer-life': 'summit', 'love-your-husband': 'sunrise', 'mothering-with-grace': 'valley', 'peace-in-the-overwhelm': 'lake', 'worth-not-comparison': 'forge', 'sisters-in-christ': 'word', 'understanding-grace': 'sunrise' };
+const PHOTO = { 'prayer-life': 'summit', 'love-your-husband': 'sunrise', 'mothering-with-grace': 'valley', 'peace-in-the-overwhelm': 'lake', 'worth-not-comparison': 'forge', 'faithful-friendships': 'word', 'understanding-grace': 'sunrise' };
 const img = (x) => `--img:url(/assets/hero/${PHOTO[x.id] || 'summit'}.webp)`;
 const prog = (x, p) => { const k = p ? Object.keys(p.days || {}).length : 0; return { k, of: x.length, pct: Math.round((k / x.length) * 100) }; };
 
