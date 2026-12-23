@@ -1,6 +1,6 @@
 set -e
 D=$(mktemp -d)
-V=$(date -u +%y%m%d.%H%M)
+V=$(date -u +%y%m%d.%H%M%S)
 cd /home/user/Daddy/steelcalc && cp -r manifest.webmanifest sw.js _headers img $D/
 sed "s/__VER__/$V/" index.html > $D/index.html
 [ -n "$1" ] && sed -i "s#</body>#<!-- $1 --></body>#" $D/index.html
