@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Steel shop calc</title>
+<title>ZF Calc</title>
 <meta name="claude:search" content="A feet-inch-fraction calculator for steel fabricators: type or tap dimensions like 10' 6-1/2" and add, subtract, multiply or divide them, with a tape measure that slides to the answer and conversions to decimal inches, feet and millimetres. Black and lime green shop look with the ZF logo. Similar to a construction master calculator. A Builder tab adds stair, rafter, concrete and right-triangle calculators.">
 <meta name="theme-color" content="#0a0b09">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -621,7 +621,14 @@ BF.forEach(e=>{if(S.f[e.id]!==undefined)e.value=S.f[e.id];hint(e.id)});
 $('builder').addEventListener('input',e=>{const el=e.target;if(!el.id)return;S.f[el.id]=el.value;hint(el.id);showTool();save()});
 route();
 }
-try{if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+    setInterval(chk,30*60*1000);
+  }).catch(()=>{})}}catch(e){}
 </script>
 </body>
 </html>
