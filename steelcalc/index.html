@@ -65,6 +65,7 @@ input:focus,select:focus{border-color:var(--o)}
 .kv small{display:block;color:var(--mute);font-size:13px}
 .kv b{font:700 24px/1.15 var(--c)}
 .kv .hi b{color:var(--od)}
+.viz{width:100%;height:auto;display:block;background:#0d0f0b;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -173,6 +174,7 @@ tbody tr:hover{background:var(--pan2)}
         <div class="chips" id="stp" style="margin:0"><button data-p="7-3/4|10">Residential 7¾ / 10</button><button data-p="7|11">Commercial 7 / 11</button></div>
       </div>
       <div class="card">
+        <svg class="viz" id="st_svg" aria-label="Stair drawing"></svg>
         <div class="big" id="st_big">—</div><div class="help" id="st_sub"></div>
         <div class="kv" id="st_kv" style="margin-top:12px"></div>
         <p class="note">Check your local code. Treads = risers − 1 when the top landing is the floor.</p>
@@ -191,6 +193,7 @@ tbody tr:hover{background:var(--pan2)}
         </div>
       </div>
       <div class="card">
+        <svg class="viz" id="rf_svg" aria-label="Rafter drawing"></svg>
         <div class="big" id="rf_big">—</div><div class="help">Total rafter length, ridge to tail</div>
         <div class="kv" id="rf_kv" style="margin-top:12px"></div>
       </div>
@@ -216,6 +219,7 @@ tbody tr:hover{background:var(--pan2)}
         </div>
       </div>
       <div class="card">
+        <svg class="viz" id="cc_svg" aria-label="Concrete drawing"></svg>
         <div class="big" id="cc_big">—</div><div class="help">Cubic yards to order</div>
         <div class="kv" id="cc_kv" style="margin-top:12px"></div>
       </div>
@@ -236,7 +240,7 @@ tbody tr:hover{background:var(--pan2)}
         <p class="note" id="triNote"></p>
       </div>
       <div class="card">
-        <svg id="triSvg" viewBox="0 0 320 190" style="width:100%;height:auto;display:block" aria-label="Triangle drawing"></svg>
+        <svg class="viz" id="triSvg" aria-label="Triangle drawing"></svg>
         <div class="kv" id="tri_kv" style="margin-top:12px"></div>
       </div>
     </div>
@@ -438,6 +442,109 @@ function drawTape(){
 if(S.f.den)$('den').value=S.f.den;
 $('den').addEventListener('change',()=>{S.f.den=$('den').value;renderHist();renderCalc()});
 renderHist();renderCalc();
+/* ---------- drawings ---------- */
+const VC={g:'#7fbc03',ink:'#f1f2ec',mu:'#8f9588',ln:'#3a3f35',hi:'#ffffff'};
+const ff='font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700"';
+function tx(x,y,t,o={}){const{s=15,c=VC.ink,a='middle',r=0,bg=1}=o;
+  const w=String(t).length*s*.5+8;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})">${bg?`<rect x="${a==='middle'?-w/2:a==='end'?-w:0}" y="${-s*.72}" width="${w}" height="${s*1.05}" rx="3" fill="#0d0f0b" fill-opacity=".85"/>`:''}<text text-anchor="${a}" y="${s*.22}" ${ff} font-size="${s}" fill="${c}">${esc(t)}</text></g>`}
+function dim(x1,y1,x2,y2,t,off=14,c=VC.mu){ // dimension line offset perpendicular
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*off,ny=dx/L*off;
+  const a=x1+nx,b=y1+ny,e=x2+nx,f=y2+ny;let r=Math.atan2(dy,dx)*180/Math.PI;if(r>90)r-=180;if(r<-90)r+=180;
+  return `<path d="M${x1} ${y1}L${a+nx*.35} ${b+ny*.35}M${x2} ${y2}L${e+nx*.35} ${f+ny*.35}" stroke="${c}" stroke-width="1" opacity=".6"/>
+  <path d="M${a} ${b}L${e} ${f}" stroke="${c}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>`+tx((a+e)/2,(b+f)/2,t,{r,c:VC.ink})}
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${VC.mu}"/></marker>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="${VC.ln}" stroke-width="3"/></pattern>
+<pattern id="conc" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2b2e27"/><circle cx="3" cy="4" r="1.2" fill="#4a4f43"/><circle cx="10" cy="9" r="1.6" fill="#40453a"/><circle cx="7" cy="12" r=".9" fill="#555b4d"/></pattern></defs>`;
+const setV=(id,W,H,g)=>{const s=$(id);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=DEFS+g};
+
+function vizStairs(R,run,n,rh,t,ang){
+  const W=380,H=260,ml=62,mr=20,mt=24,mb=48;
+  const s=Math.min((W-ml-mr)/(run+t*.6),(H-mt-mb)/R),x0=ml,y0=H-mb;
+  let d=`M${x0} ${y0}`,x=x0,y=y0;
+  for(let i=0;i<n;i++){y-=rh*s;d+=`V${y.toFixed(1)}`;if(i<n-1){x+=t*s;d+=`H${x.toFixed(1)}`}}
+  const xt=x,yt=y;
+  // stringer underside parallel to nosing line
+  const th=Math.max(10,9.25*s*.5),sl=Math.atan2(R,run),off=th/Math.cos(sl);
+  let g=`<path d="M${x0-20} ${y0}H${W-6}" stroke="${VC.mu}" stroke-width="2"/><rect x="${x0-20}" y="${y0}" width="${W-x0+14}" height="10" fill="url(#hatch)"/>`;
+  g+=`<path d="M${xt} ${yt}H${W-6}" stroke="${VC.mu}" stroke-width="2"/><rect x="${xt}" y="${yt}" width="${W-6-xt}" height="10" fill="url(#hatch)"/>`;
+  g+=`<path d="${d}V${yt+off} L${x0+off/Math.tan(sl)} ${y0} Z" fill="${VC.g}" fill-opacity=".14" stroke="none"/>`;
+  g+=`<path d="M${x0+off/Math.tan(sl)} ${y0}L${xt} ${yt+off}" stroke="${VC.g}" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>`;
+  g+=`<path d="${d}" fill="none" stroke="${VC.g}" stroke-width="3" stroke-linejoin="round"/>`;
+  // nosing line
+  g+=`<path d="M${x0} ${y0}L${xt} ${yt}" stroke="${VC.hi}" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>`;
+  // highlight one riser + tread mid-flight
+  const k=Math.max(0,Math.floor(n/2)-1),rx=x0+k*t*s,ry=y0-(k+1)*rh*s;
+  g+=`<path d="M${rx} ${ry+rh*s}V${ry}H${rx+t*s}" fill="none" stroke="${VC.hi}" stroke-width="3.5"/>`;
+  g+=tx(rx-6,ry+rh*s/2,inch(rh,16),{a:'end',c:VC.hi,s:14});
+  g+=tx(rx+t*s/2,ry-9,inch(t,16),{c:VC.hi,s:14});
+  // overall dims
+  g+=dim(x0,y0,x0,yt,'Rise '+fif(R),-38);
+  g+=dim(x0,y0,xt,y0,'Run '+fif(run),28);
+  // angle arc
+  const ar=34;g+=`<path d="M${x0+ar} ${y0}A${ar} ${ar} 0 0 0 ${x0+ar*Math.cos(sl)} ${y0-ar*Math.sin(sl)}" fill="none" stroke="${VC.g}" stroke-width="1.5"/>`+tx(x0+ar+20,y0-10,num(ang,1)+'°',{c:VC.g,s:13,bg:0});
+  g+=tx(xt-4,yt-10,`${n} risers · ${n-1} treads`,{a:'end',c:VC.mu,s:13,bg:0});
+  setV('st_svg',W,H,g);
+}
+function vizRafter(p,span,o,run,k,ang,ridge){
+  const W=380,m=26,rise=(span/2)*p/12,orise=o*p/12;
+  const s=Math.min((W-2*m)/(span+2*o),300/(rise+orise)),H=Math.round((rise+orise)*s+150);
+  const cx=W/2,wy=H-84,wl=cx-span/2*s,wr=cx+span/2*s,ry=wy-rise*s,th=Math.max(7,5.5*s*.6);
+  const ex=o*s,ey=orise*s;
+  let g=`<path d="M${m-10} ${H-40}H${W-m+10}" stroke="${VC.mu}" stroke-width="2"/>`;
+  // walls
+  const ww=Math.max(10,5.5*s);
+  g+=`<rect x="${wl}" y="${wy}" width="${ww}" height="${H-40-wy}" fill="url(#hatch)" stroke="${VC.mu}"/><rect x="${wr-ww}" y="${wy}" width="${ww}" height="${H-40-wy}" fill="url(#hatch)" stroke="${VC.mu}"/>`;
+  g+=`<path d="M${wl} ${wy}H${wr}" stroke="${VC.mu}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  // rafters (right one dim, left one highlighted)
+  const raf=(sx,dir,c,op)=>`<path d="M${cx-dir*ridge/2*s} ${ry}L${sx-dir*ex} ${wy+ey}l0 ${th/Math.cos(ang*Math.PI/180)}L${cx-dir*ridge/2*s} ${ry+th/Math.cos(ang*Math.PI/180)}Z" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=raf(wr,-1,VC.mu,.15)+raf(wl,1,VC.g,.25);
+  g+=`<rect x="${cx-Math.max(2,ridge*s/2)}" y="${ry-6}" width="${Math.max(4,ridge*s)}" height="${th/Math.cos(ang*Math.PI/180)+14}" fill="${VC.ink}" opacity=".85"/>`;
+  // plumb & seat cut callouts
+  g+=`<path d="M${cx-ridge/2*s} ${ry-4}V${ry+th+18}" stroke="${VC.hi}" stroke-width="2.5"/>`+tx(cx+8,ry-18,'Plumb cut '+num(ang,1)+'°',{a:'start',c:VC.hi,s:13});
+  g+=`<path d="M${wl-6} ${wy}H${wl+ww+10}" stroke="${VC.hi}" stroke-width="2.5"/>`+tx(wl+ww+14,wy+13,'Seat cut '+num(90-ang,1)+'°',{a:'start',c:VC.hi,s:13});
+  // pitch triangle on left rafter
+  const px=wl+(cx-wl)*.62,py=wy-(wy-ry)*.62+th+36,u=26;
+  g+=`<path d="M${px} ${py}h${u}v${-u*p/12}" fill="none" stroke="${VC.g}" stroke-width="1.5"/>`+tx(px+u/2,py+11,'12',{c:VC.g,s:12,bg:0})+tx(px+u+10,py-u*p/24,String(p),{c:VC.g,s:12,bg:0,a:'start'});
+  // dims
+  g+=dim(wl,H-40,wr,H-40,'Span '+fif(span),20);
+  g+=dim(cx,wy,cx,ry+th+4,'Rise '+fif(run*p/12),26);
+  g+=dim(wl-ex,wy+ey,cx-ridge/2*s,ry,'Rafter '+fif((run+o)*k),-(th+16),VC.g);
+  if(o>0)g+=dim(wl-ex,wy+ey+th+6,wl,wy+ey+th+6,fif(o),14);
+  setV('rf_svg',W,H,g);
+}
+function vizSlab(L,Wd,T,q){
+  const W=380,H=240;const c=Math.cos(Math.PI/6),sn=.5;
+  const tv=Math.max(T,Math.max(L,Wd)*.06); // exaggerate thin slabs so they read
+  const s=Math.min(250/((L+Wd)*c),150/((L+Wd)*sn+tv));
+  const ox=W/2-(L-Wd)*c*s/2,oy=H/2+((L+Wd)*sn*s-tv*s)/2-6;
+  const P=(x,y,z)=>[ox+(x-y)*c*s,oy-(x+y)*sn*s-z*s],pt=a=>a.map(v=>v.toFixed(1)).join(' ');
+  const a=P(0,0,0),b=P(L,0,0),d=P(0,Wd,0),a2=P(0,0,tv),b2=P(L,0,tv),c2=P(L,Wd,tv),d2=P(0,Wd,tv);
+  let g=`<path d="M${pt(a)}L${pt(b)}L${pt(b2)}L${pt(a2)}Z" fill="url(#conc)" stroke="${VC.g}" stroke-width="2"/>`;
+  g+=`<path d="M${pt(a)}L${pt(d)}L${pt(d2)}L${pt(a2)}Z" fill="#23261f" stroke="${VC.g}" stroke-width="2"/>`;
+  g+=`<path d="M${pt(a2)}L${pt(b2)}L${pt(c2)}L${pt(d2)}Z" fill="${VC.g}" fill-opacity=".22" stroke="${VC.g}" stroke-width="2"/>`;
+  g+=dim(...a,...b,'L '+fif(L),18)+dim(...d,...a,'W '+fif(Wd),18)+dim(...b,...b2,'T '+inch(T,16),-24);
+  if(q>1)g+=tx(W-14,22,'× '+q,{a:'end',c:VC.g,s:20,bg:0});
+  setV('cc_svg',W,H,g);
+}
+function vizPier(D,Hh,q){
+  const W=380,H=240,mt=30,mb=24,s=Math.min(150/D,(H-mt-mb-20)/Hh),w=D*s,h=Hh*s,cx=W/2-20,y0=mt+12,ey=Math.max(6,w*.18);
+  let g=`<rect x="0" y="${y0}" width="${W}" height="${H-y0}" fill="url(#hatch)" opacity=".5"/><path d="M0 ${y0}H${W}" stroke="${VC.mu}" stroke-width="2"/>`+tx(14,y0-8,'Grade',{a:'start',c:VC.mu,s:12,bg:0});
+  g+=`<path d="M${cx-w/2} ${y0}V${y0+h}A${w/2} ${ey} 0 0 0 ${cx+w/2} ${y0+h}V${y0}" fill="url(#conc)" stroke="${VC.g}" stroke-width="2"/>`;
+  g+=`<ellipse cx="${cx}" cy="${y0}" rx="${w/2}" ry="${ey}" fill="${VC.g}" fill-opacity=".3" stroke="${VC.g}" stroke-width="2"/>`;
+  g+=dim(cx-w/2,y0-ey,cx+w/2,y0-ey,'Ø '+inch(D,16),-14)+dim(cx+w/2,y0,cx+w/2,y0+h,'Depth '+fif(Hh),-30);
+  if(q>1)g+=tx(W-14,22,'× '+q,{a:'end',c:VC.g,s:20,bg:0});
+  setV('cc_svg',W,H,g);
+}
+function vizTri(n,r,h,a){
+  const W=380,H=230,ml=60,mr=80,mt=24,mb=44,s=Math.min((W-ml-mr)/n,(H-mt-mb)/r),w=n*s,hh=r*s,x0=ml+(W-ml-mr-w)/2,y0=H-mb;
+  let g=`<path d="M${x0} ${y0}H${x0+w}V${y0-hh}Z" fill="${VC.g}" fill-opacity=".18" stroke="${VC.g}" stroke-width="3" stroke-linejoin="round"/>`;
+  g+=`<path d="M${x0+w-14} ${y0}v-14h14" fill="none" stroke="${VC.g}" stroke-width="1.5"/>`;
+  const ar=38,R=a*Math.PI/180;g+=`<path d="M${x0+ar} ${y0}A${ar} ${ar} 0 0 0 ${x0+ar*Math.cos(R)} ${y0-ar*Math.sin(R)}" fill="none" stroke="${VC.hi}" stroke-width="2"/>`+tx(x0+ar+22,y0-12,num(a,1)+'°',{c:VC.hi,s:14});
+  g+=dim(x0,y0,x0+w,y0,'Run '+fif(n),22)+dim(x0+w,y0,x0+w,y0-hh,'Rise '+fif(r),24)+dim(x0,y0,x0+w,y0-hh,'Diag '+fif(h),-20,VC.g);
+  setV('triSvg',W,H,g);
+}
+
 /* ================= BUILDER ================= */
 const TOOLS=[['stairs','Stairs'],['rafter','Rafters'],['concrete','Concrete'],['tri','Triangle']];
 $('bchips').innerHTML=TOOLS.map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');
@@ -454,6 +561,7 @@ function calcStairs(){
   $('st_big').textContent=`${n} risers @ ${inch(rh,16)}`;
   $('st_sub').textContent=`${tr} treads @ ${inch(t,16)} · exact riser ${num(rh,4)}"`;
   kv('st_kv',[['Riser height',inch(rh,16),1],['Treads',String(tr)],['Total run',fif(run)],['Diagonal (rise × run)',fif(Math.hypot(R,run)),1],['Stair angle',num(ang,1)+'°'],['Comfort 2R+T',num(c,2)+'"'+(c>=24&&c<=25.5?' ✓':' ✗')]]);
+  vizStairs(R,run,n,rh,t,ang);
 }
 $('stp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[m,t]=b.dataset.p.split('|');
   $('st_m').value=S.f.st_m=m;$('st_t').value=S.f.st_t=t;hint('st_m');hint('st_t');calcStairs();save()};
@@ -463,6 +571,7 @@ function calcRafter(){
   const k=Math.sqrt(1+(p/12)**2),run=s/2-g/2,main=run*k,tail=o*k,ang=Math.atan(p/12)*180/Math.PI;
   $('rf_big').textContent=fif(main+tail);
   kv('rf_kv',[['Ridge to wall',fif(main),1],['Tail (overhang)',fif(tail)],['Run',fif(run)],['Rise',fif(run*p/12)],['Plumb cut',num(ang,1)+'°',1],['Seat cut',num(90-ang,1)+'°'],['Length per ft of run',num(12*k,3)+'"']]);
+  vizRafter(p,s,o,run,k,ang,g);
 }
 function calcConc(){
   const sh=S.cc||'slab';
@@ -474,13 +583,14 @@ function calcConc(){
   const ft=v/1728*q*x,yd=ft/27;
   $('cc_big').textContent=num(yd,2)+' yd³';
   kv('cc_kv',[['Cubic yards',num(yd,2),1],['Cubic feet',num(ft,1)],['80 lb bags',String(Math.ceil(ft/.6))],['60 lb bags',String(Math.ceil(ft/.45))],['Weight ≈',num(ft*150/2000,2)+' tons']]);
+  if(sh==='slab')vizSlab(P($('cc_l').value),P($('cc_w').value),P($('cc_t').value),q);else vizPier(P($('cc_d').value),P($('cc_h').value),q);
 }
 $('cc_s').onclick=e=>{const b=e.target.closest('button');if(b){S.cc=b.dataset.s;calcConc();save()}};
 function calcTri(){
   let r=P($('tr').value),n=P($('tn').value),h=P($('th').value),a=parseFloat($('ta').value);const D=Math.PI/180;
   const has=[r>0,n>0,h>0,a>0&&a<90],cnt=has.filter(Boolean).length;
   $('triNote').textContent=cnt>2?'More than two filled in: using the first two (rise, run, diagonal, angle).':'';
-  if(cnt<2){kv('tri_kv',[['Fill in two','—']]);drawTri(4,3,0);return}
+  if(cnt<2){kv('tri_kv',[['Fill in two','—']]);return}
   if(has[0]&&has[1]){h=Math.hypot(r,n);a=Math.atan2(r,n)/D}
   else if(has[0]&&has[2]){if(h<=r)return kv('tri_kv',[['Diagonal must be longest','—']]);n=Math.sqrt(h*h-r*r);a=Math.asin(r/h)/D}
   else if(has[0]&&has[3]){n=r/Math.tan(a*D);h=r/Math.sin(a*D)}
@@ -488,7 +598,7 @@ function calcTri(){
   else if(has[1]&&has[3]){r=n*Math.tan(a*D);h=n/Math.cos(a*D)}
   else{r=h*Math.sin(a*D);n=h*Math.cos(a*D)}
   kv('tri_kv',[['Rise',fif(r)],['Run',fif(n)],['Diagonal',fif(h),1],['Angle',num(a,2)+'°',1],['Other angle',num(90-a,2)+'°'],['Pitch',num(r/n*12,2)+' in 12']]);
-  drawTri(n,r,a);
+  vizTri(n,r,h,a);
 }
 function drawTri(n,r,a){
   const W=320,Hh=190,m=36,s=Math.min((W-2*m-40)/n,(Hh-2*m)/r),w=n*s,h=r*s,x0=(W-w)/2-10,y0=Hh-m+6,c='#7fbc03',T='font-family="Barlow Condensed" font-weight="700" font-size="17" fill="currentColor"';
