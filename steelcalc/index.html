@@ -66,6 +66,14 @@ input:focus,select:focus{border-color:var(--o)}
 .kv b{font:700 24px/1.15 var(--c)}
 .kv .hi b{color:var(--od)}
 .viz{width:100%;height:auto;display:block;background:#0d0f0b;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.pad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0d0f0b;border-top:2px solid var(--y);padding:10px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -12px 30px rgba(0,0,0,.6)}
+.pad>*{max-width:620px;margin-left:auto;margin-right:auto}
+.padh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 15px var(--c);color:var(--mute)}
+.padh b{font:700 22px var(--c);color:var(--y)}
+.pad .keys button{height:52px}.pad .fr{margin-top:6px}
+body.padon{padding-bottom:380px}
+input.len{cursor:pointer;caret-color:transparent}
+input.len.act{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -166,10 +174,10 @@ tbody tr:hover{background:var(--pan2)}
   <div class="tool" data-t="stairs">
     <div class="grid two">
       <div class="card">
-        <label class="f"><span>Total rise, floor to floor <i id="o-st_r"></i></span><input type="text" id="st_r" value="9' 1-1/4" inputmode="decimal"></label>
+        <label class="f"><span>Total rise, floor to floor <i id="o-st_r"></i></span><input type="text" class="len" readonly id="st_r" value="9' 1-1/4"></label>
         <div class="row">
-          <label class="f"><span>Max riser <i id="o-st_m"></i></span><input type="text" id="st_m" value="7-3/4" inputmode="decimal"></label>
-          <label class="f"><span>Tread depth <i id="o-st_t"></i></span><input type="text" id="st_t" value="10" inputmode="decimal"></label>
+          <label class="f"><span>Max riser <i id="o-st_m"></i></span><input type="text" class="len" readonly id="st_m" value="7-3/4"></label>
+          <label class="f"><span>Tread depth <i id="o-st_t"></i></span><input type="text" class="len" readonly id="st_t" value="10"></label>
         </div>
         <div class="chips" id="stp" style="margin:0"><button data-p="7-3/4|10">Residential 7¾ / 10</button><button data-p="7|11">Commercial 7 / 11</button></div>
       </div>
@@ -186,10 +194,10 @@ tbody tr:hover{background:var(--pan2)}
     <div class="grid two">
       <div class="card">
         <div class="row">
-          <label class="f"><span>Pitch (rise per 12)</span><input type="number" id="rf_p" value="6" step="any" inputmode="decimal"></label>
-          <label class="f"><span>Span, outside walls <i id="o-rf_s"></i></span><input type="text" id="rf_s" value="24'" inputmode="decimal"></label>
-          <label class="f"><span>Overhang (level) <i id="o-rf_o"></i></span><input type="text" id="rf_o" value="12" inputmode="decimal"></label>
-          <label class="f"><span>Ridge thickness <i id="o-rf_g"></i></span><input type="text" id="rf_g" value="1-1/2" inputmode="decimal"></label>
+          <label class="f"><span>Pitch (rise per 12)</span><input type="number" id="rf_p" value="6" step="any"></label>
+          <label class="f"><span>Span, outside walls <i id="o-rf_s"></i></span><input type="text" class="len" readonly id="rf_s" value="24'"></label>
+          <label class="f"><span>Overhang (level) <i id="o-rf_o"></i></span><input type="text" class="len" readonly id="rf_o" value="12"></label>
+          <label class="f"><span>Ridge thickness <i id="o-rf_g"></i></span><input type="text" class="len" readonly id="rf_g" value="1-1/2"></label>
         </div>
       </div>
       <div class="card">
@@ -205,13 +213,13 @@ tbody tr:hover{background:var(--pan2)}
       <div class="card">
         <div class="chips" id="cc_s" style="margin-bottom:10px"><button data-s="slab">Slab / footing</button><button data-s="pier">Round pier</button></div>
         <div class="row" id="cc_slab">
-          <label class="f"><span>Length <i id="o-cc_l"></i></span><input type="text" id="cc_l" value="20'" inputmode="decimal"></label>
-          <label class="f"><span>Width <i id="o-cc_w"></i></span><input type="text" id="cc_w" value="12'" inputmode="decimal"></label>
-          <label class="f"><span>Thickness <i id="o-cc_t"></i></span><input type="text" id="cc_t" value="4" inputmode="decimal"></label>
+          <label class="f"><span>Length <i id="o-cc_l"></i></span><input type="text" class="len" readonly id="cc_l" value="20'"></label>
+          <label class="f"><span>Width <i id="o-cc_w"></i></span><input type="text" class="len" readonly id="cc_w" value="12'"></label>
+          <label class="f"><span>Thickness <i id="o-cc_t"></i></span><input type="text" class="len" readonly id="cc_t" value="4"></label>
         </div>
         <div class="row" id="cc_pier">
-          <label class="f"><span>Diameter <i id="o-cc_d"></i></span><input type="text" id="cc_d" value="12" inputmode="decimal"></label>
-          <label class="f"><span>Depth <i id="o-cc_h"></i></span><input type="text" id="cc_h" value="42" inputmode="decimal"></label>
+          <label class="f"><span>Diameter <i id="o-cc_d"></i></span><input type="text" class="len" readonly id="cc_d" value="12"></label>
+          <label class="f"><span>Depth <i id="o-cc_h"></i></span><input type="text" class="len" readonly id="cc_h" value="42"></label>
         </div>
         <div class="row">
           <label class="f"><span>How many</span><input type="number" id="cc_q" value="1" min="1" inputmode="numeric"></label>
@@ -231,10 +239,10 @@ tbody tr:hover{background:var(--pan2)}
       <div class="card">
         <p class="help" style="margin-top:0">Fill in any two. Leave the rest blank.</p>
         <div class="row">
-          <label class="f"><span>Rise <i id="o-tr"></i></span><input type="text" id="tr" value="3'" inputmode="decimal"></label>
-          <label class="f"><span>Run <i id="o-tn"></i></span><input type="text" id="tn" value="4'" inputmode="decimal"></label>
-          <label class="f"><span>Diagonal <i id="o-th"></i></span><input type="text" id="th" value="" inputmode="decimal"></label>
-          <label class="f"><span>Angle (°)</span><input type="number" id="ta" value="" step="any" inputmode="decimal"></label>
+          <label class="f"><span>Rise <i id="o-tr"></i></span><input type="text" class="len" readonly id="tr" value="3'"></label>
+          <label class="f"><span>Run <i id="o-tn"></i></span><input type="text" class="len" readonly id="tn" value="4'"></label>
+          <label class="f"><span>Diagonal <i id="o-th"></i></span><input type="text" class="len" readonly id="th" value=""></label>
+          <label class="f"><span>Angle (°)</span><input type="number" id="ta" value="" step="any"></label>
         </div>
         <button class="btn sm" id="triClr">Clear</button>
         <p class="note" id="triNote"></p>
@@ -248,6 +256,11 @@ tbody tr:hover{background:var(--pan2)}
 </section>
 </main>
 
+<div class="pad" id="pad" hidden>
+  <div class="padh"><span id="padL"></span><b id="padV"></b></div>
+  <div class="fr" id="padF"></div>
+  <div class="keys" id="padK"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -616,6 +629,37 @@ function route(){const v=location.hash==='#builder'?'builder':'calc';S.tab=v;
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   if(v==='builder')showTool();else drawTape();}
 addEventListener('hashchange',route);
+
+/* ---------- shop keypad for builder boxes ---------- */
+let act=null;
+const PK=[['7'],['8'],['9'],["'",'u','FT'],['⌫','ac'],['4'],['5'],['6'],['"','u','IN'],['C','ac','Clear'],['1'],['2'],['3'],['/','u','x/y'],[' ','u','space'],['0'],['.'],['ans','u','Calc ='],['ok','eq','Done']];
+$('padK').innerHTML=PK.map(([k,c='',l])=>`<button type="button" class="${c}" data-k="${esc(k)}">${esc(l||k)}</button>`).join('');
+$('padF').innerHTML=FR.map(([f,l])=>`<button type="button" data-k="f:${f}">${l}</button>`).join('');
+function padShow(el){if(act)act.classList.remove('act');act=el;el.classList.add('act');
+  $('padL').textContent=el.closest('label')?.querySelector('span')?.firstChild?.textContent.trim()||'';
+  $('pad').hidden=false;document.body.classList.add('padon');padPrev();
+  setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),50)}
+function padHide(){if(act)act.classList.remove('act');act=null;$('pad').hidden=true;document.body.classList.remove('padon')}
+function padPrev(){const v=act.value,q=parseQ(v);$('padV').textContent=!v.trim()?'':q?fif(q.v):'?'}
+function padKey(k){if(!act)return;let v=act.value;
+  if(k==='ok')return padHide();
+  if(k==='C')v='';else if(k==='⌫')v=v.slice(0,-1);
+  else if(k==='ans'){if(!S.ans||S.ans.d!==1)return toast('No length answer in Calc yet');v=toExpr(S.ans)}
+  else if(k.startsWith('f:'))v+=(/[\d'"]$/.test(v)?' ':'')+k.slice(2);
+  else if(k===' '){if(v&&!/\s$/.test(v))v+=' '}
+  else v+=k;
+  act.value=v;act.dispatchEvent(new Event('input',{bubbles:true}));padPrev()}
+$('pad').addEventListener('pointerdown',e=>e.preventDefault());
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)padKey(b.dataset.k)};
+document.querySelectorAll('input.len').forEach(el=>{
+  el.addEventListener('click',()=>padShow(el));
+  el.addEventListener('keydown',e=>{ // physical keyboard still works
+    if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();return padHide()}
+    if(e.key==='Backspace'){e.preventDefault();return padKey('⌫')}
+    if(e.key.length===1&&!e.metaKey&&!e.ctrlKey){e.preventDefault();padKey(e.key)}});
+});
+document.addEventListener('pointerdown',e=>{if(act&&!e.target.closest('#pad,input.len'))padHide()});
+addEventListener('hashchange',padHide);
 const BF=[...document.querySelectorAll('#builder input[id]')];
 BF.forEach(e=>{if(S.f[e.id]!==undefined)e.value=S.f[e.id];hint(e.id)});
 $('builder').addEventListener('input',e=>{const el=e.target;if(!el.id)return;S.f[el.id]=el.value;hint(el.id);showTool();save()});
