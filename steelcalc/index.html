@@ -163,7 +163,8 @@ tbody tr:hover{background:var(--pan2)}
       </div>
       <ul class="hist" id="hist"></ul>
       <p class="help" id="hempty">Results land here when you hit =. Tap one to reuse it.</p>
-      <p class="help" style="margin-top:16px">Keyboard works too: <code>'</code> feet, <code>"</code> inches, <code>/</code> fraction, Enter for =.</p>
+      <p class="help" style="margin-top:16px">Version <b id="ver"></b> · <button class="btn sm" id="upd" type="button">Check for update</button></p>
+      <p class="help" style="margin-top:8px">Keyboard works too: <code>'</code> feet, <code>"</code> inches, <code>/</code> fraction, Enter for =.</p>
     </div>
   </div>
 </section>
@@ -664,7 +665,21 @@ const BF=[...document.querySelectorAll('#builder input[id]')];
 BF.forEach(e=>{if(S.f[e.id]!==undefined)e.value=S.f[e.id];hint(e.id)});
 $('builder').addEventListener('input',e=>{const el=e.target;if(!el.id)return;S.f[el.id]=el.value;hint(el.id);showTool();save()});
 route();
-}
+/* ---------- updates ---------- */
+const VER='__VER__';$('ver').textContent=VER;
+async function hardRefresh(){try{const rs=await navigator.serviceWorker?.getRegistrations?.()||[];await Promise.all(rs.map(x=>x.unregister()));
+  const ks=await caches?.keys?.()||[];await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.replace(location.pathname+'?v='+Date.now()+location.hash)}
+async function checkVer(manual){
+  if(!/^https:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return manual&&toast('Up to date');
+  try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();
+    if(j.v&&j.v!==VER){let n=0;try{n=+sessionStorage.getItem('zfupd')||0}catch(e){}
+      if(n<2||manual){try{sessionStorage.setItem('zfupd',n+1)}catch(e){}toast('Updating…');return hardRefresh()}}
+    else if(manual)toast('Up to date')}catch(e){if(manual)toast('No signal')}}
+$('upd').onclick=()=>checkVer(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
+checkVer();
+if(location.search.includes('v='))history.replaceState(null,'',location.pathname+location.hash);
 try{if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
@@ -673,6 +688,7 @@ try{if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/claud
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
     setInterval(chk,30*60*1000);
   }).catch(()=>{})}}catch(e){}
+}
 </script>
 </body>
 </html>
