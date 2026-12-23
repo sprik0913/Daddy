@@ -666,7 +666,7 @@ BF.forEach(e=>{if(S.f[e.id]!==undefined)e.value=S.f[e.id];hint(e.id)});
 $('builder').addEventListener('input',e=>{const el=e.target;if(!el.id)return;S.f[el.id]=el.value;hint(el.id);showTool();save()});
 route();
 /* ---------- updates ---------- */
-const VER='__VER__';$('ver').textContent=VER;
+const VER='__VER__';$('ver').textContent=VER.startsWith('__')?'preview':VER;
 async function hardRefresh(){try{const rs=await navigator.serviceWorker?.getRegistrations?.()||[];await Promise.all(rs.map(x=>x.unregister()));
   const ks=await caches?.keys?.()||[];await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
   location.replace(location.pathname+'?v='+Date.now()+location.hash)}
