@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steel shop calc</title>
-<meta name="claude:search" content="A feet-inch-fraction calculator for steel fabricators: type or tap dimensions like 10' 6-1/2" and add, subtract, multiply or divide them, with a tape measure that slides to the answer and conversions to decimal inches, feet and millimetres. Black and lime green shop look with the ZF logo. Similar to a construction master calculator.">
+<meta name="claude:search" content="A feet-inch-fraction calculator for steel fabricators: type or tap dimensions like 10' 6-1/2" and add, subtract, multiply or divide them, with a tape measure that slides to the answer and conversions to decimal inches, feet and millimetres. Black and lime green shop look with the ZF logo. Similar to a construction master calculator. A Builder tab adds stair, rafter, concrete and right-triangle calculators.">
 <meta name="theme-color" content="#0a0b09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZF Calc">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -31,6 +36,10 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 .logo span{white-space:nowrap}.prec .help{white-space:nowrap}@media(max-width:420px){.prec .help{display:none}}
 .logo small{display:block;font-size:10px;color:var(--grey);letter-spacing:.18em;margin-top:3px}
 header .sp{flex:1}
+#tabs{display:flex;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:8px}
+#tabs a{padding:7px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font:700 16px var(--c);letter-spacing:.03em}
+#tabs a.on{background:var(--y);color:var(--on)}
+@media(max-width:480px){header{flex-wrap:wrap}#tabs{order:3;width:100%;margin:6px 0 0}#tabs a{flex:1;text-align:center}}
 main{max-width:1240px;margin:0 auto;padding:0 16px}
 section{display:none}section.on{display:block}
 h2{font:900 clamp(26px,5vw,40px)/.95 var(--w);font-stretch:125%;font-variation-settings:"wdth" 125;text-transform:uppercase;letter-spacing:-.02em;margin:10px 0 8px}
@@ -114,6 +123,7 @@ tbody tr:hover{background:var(--pan2)}
     <img src="img/zf-mark.png" alt="ZF">
     <span>Zeeland Fab<small>Shop calc</small></span>
   </div>
+  <nav id="tabs"><a href="#calc">Calc</a><a href="#builder">Builder</a></nav>
   <div class="sp"></div>
   <label class="prec"><span class="help">Round to</span>
     <select id="den" aria-label="Fraction precision">
@@ -148,6 +158,91 @@ tbody tr:hover{background:var(--pan2)}
     </div>
   </div>
 </section>
+
+<section id="builder">
+  <div class="chips" id="bchips"></div>
+
+  <div class="tool" data-t="stairs">
+    <div class="grid two">
+      <div class="card">
+        <label class="f"><span>Total rise, floor to floor <i id="o-st_r"></i></span><input type="text" id="st_r" value="9' 1-1/4" inputmode="decimal"></label>
+        <div class="row">
+          <label class="f"><span>Max riser <i id="o-st_m"></i></span><input type="text" id="st_m" value="7-3/4" inputmode="decimal"></label>
+          <label class="f"><span>Tread depth <i id="o-st_t"></i></span><input type="text" id="st_t" value="10" inputmode="decimal"></label>
+        </div>
+        <div class="chips" id="stp" style="margin:0"><button data-p="7-3/4|10">Residential 7¾ / 10</button><button data-p="7|11">Commercial 7 / 11</button></div>
+      </div>
+      <div class="card">
+        <div class="big" id="st_big">—</div><div class="help" id="st_sub"></div>
+        <div class="kv" id="st_kv" style="margin-top:12px"></div>
+        <p class="note">Check your local code. Treads = risers − 1 when the top landing is the floor.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="rafter">
+    <div class="grid two">
+      <div class="card">
+        <div class="row">
+          <label class="f"><span>Pitch (rise per 12)</span><input type="number" id="rf_p" value="6" step="any" inputmode="decimal"></label>
+          <label class="f"><span>Span, outside walls <i id="o-rf_s"></i></span><input type="text" id="rf_s" value="24'" inputmode="decimal"></label>
+          <label class="f"><span>Overhang (level) <i id="o-rf_o"></i></span><input type="text" id="rf_o" value="12" inputmode="decimal"></label>
+          <label class="f"><span>Ridge thickness <i id="o-rf_g"></i></span><input type="text" id="rf_g" value="1-1/2" inputmode="decimal"></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="big" id="rf_big">—</div><div class="help">Total rafter length, ridge to tail</div>
+        <div class="kv" id="rf_kv" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="concrete">
+    <div class="grid two">
+      <div class="card">
+        <div class="chips" id="cc_s" style="margin-bottom:10px"><button data-s="slab">Slab / footing</button><button data-s="pier">Round pier</button></div>
+        <div class="row" id="cc_slab">
+          <label class="f"><span>Length <i id="o-cc_l"></i></span><input type="text" id="cc_l" value="20'" inputmode="decimal"></label>
+          <label class="f"><span>Width <i id="o-cc_w"></i></span><input type="text" id="cc_w" value="12'" inputmode="decimal"></label>
+          <label class="f"><span>Thickness <i id="o-cc_t"></i></span><input type="text" id="cc_t" value="4" inputmode="decimal"></label>
+        </div>
+        <div class="row" id="cc_pier">
+          <label class="f"><span>Diameter <i id="o-cc_d"></i></span><input type="text" id="cc_d" value="12" inputmode="decimal"></label>
+          <label class="f"><span>Depth <i id="o-cc_h"></i></span><input type="text" id="cc_h" value="42" inputmode="decimal"></label>
+        </div>
+        <div class="row">
+          <label class="f"><span>How many</span><input type="number" id="cc_q" value="1" min="1" inputmode="numeric"></label>
+          <label class="f"><span>Extra for waste (%)</span><input type="number" id="cc_x" value="10" min="0" inputmode="numeric"></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="big" id="cc_big">—</div><div class="help">Cubic yards to order</div>
+        <div class="kv" id="cc_kv" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool" data-t="tri">
+    <div class="grid two">
+      <div class="card">
+        <p class="help" style="margin-top:0">Fill in any two. Leave the rest blank.</p>
+        <div class="row">
+          <label class="f"><span>Rise <i id="o-tr"></i></span><input type="text" id="tr" value="3'" inputmode="decimal"></label>
+          <label class="f"><span>Run <i id="o-tn"></i></span><input type="text" id="tn" value="4'" inputmode="decimal"></label>
+          <label class="f"><span>Diagonal <i id="o-th"></i></span><input type="text" id="th" value="" inputmode="decimal"></label>
+          <label class="f"><span>Angle (°)</span><input type="number" id="ta" value="" step="any" inputmode="decimal"></label>
+        </div>
+        <button class="btn sm" id="triClr">Clear</button>
+        <p class="note" id="triNote"></p>
+      </div>
+      <div class="card">
+        <svg id="triSvg" viewBox="0 0 320 190" style="width:100%;height:auto;display:block" aria-label="Triangle drawing"></svg>
+        <div class="kv" id="tri_kv" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
 
 <div class="toast" id="toast"></div>
 
@@ -305,7 +400,7 @@ $('fr').innerHTML=FR.map(([f,l])=>`<button data-k="f:${f}" aria-label="${f}">${l
 $('keys').onclick=$('fr').onclick=e=>{const b=e.target.closest('button');if(b)key(b.dataset.k)};
 $('conv').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.c!=='—')copy(b.dataset.c)};
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(S.tab==='builder'||e.metaKey||e.ctrlKey||e.altKey)return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))return;
   const m={'*':'×','x':'×','\\':'÷','-':'-','+':'+','Enter':'=','=':'=','Backspace':'⌫','Escape':'AC',"'":"'",'"':'"','/':'/','.':'.',' ':' ','m':'mm'};
   let k=/^\d$/.test(e.key)?e.key:m[e.key];
@@ -343,7 +438,80 @@ function drawTape(){
 if(S.f.den)$('den').value=S.f.den;
 $('den').addEventListener('change',()=>{S.f.den=$('den').value;renderHist();renderCalc()});
 renderHist();renderCalc();
+/* ================= BUILDER ================= */
+const TOOLS=[['stairs','Stairs'],['rafter','Rafters'],['concrete','Concrete'],['tri','Triangle']];
+$('bchips').innerHTML=TOOLS.map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');
+$('bchips').onclick=e=>{const b=e.target.closest('button');if(b){S.tool=b.dataset.t;showTool();save()}};
+function showTool(){S.tool=S.tool||'stairs';
+  document.querySelectorAll('#bchips button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tool));
+  document.querySelectorAll('.tool').forEach(t=>t.style.display=t.dataset.t===S.tool?'':'none');
+  ({stairs:calcStairs,rafter:calcRafter,concrete:calcConc,tri:calcTri})[S.tool]();}
+const dash=id=>{$(id).textContent='—'};
+function calcStairs(){
+  const R=P($('st_r').value),m=P($('st_m').value),t=P($('st_t').value);
+  if(!(R>0&&m>0&&t>0)){dash('st_big');$('st_sub').textContent='';kv('st_kv',[]);return}
+  const n=Math.ceil(R/m-1e-9),rh=R/n,tr=n-1,run=tr*t,str=Math.hypot(R,run),ang=Math.atan2(rh,t)*180/Math.PI,c=2*rh+t;
+  $('st_big').textContent=`${n} risers @ ${inch(rh,16)}`;
+  $('st_sub').textContent=`${tr} treads @ ${inch(t,16)} · exact riser ${num(rh,4)}"`;
+  kv('st_kv',[['Riser height',inch(rh,16),1],['Treads',String(tr)],['Total run',fif(run)],['Diagonal (rise × run)',fif(Math.hypot(R,run)),1],['Stair angle',num(ang,1)+'°'],['Comfort 2R+T',num(c,2)+'"'+(c>=24&&c<=25.5?' ✓':' ✗')]]);
 }
+$('stp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[m,t]=b.dataset.p.split('|');
+  $('st_m').value=S.f.st_m=m;$('st_t').value=S.f.st_t=t;hint('st_m');hint('st_t');calcStairs();save()};
+function calcRafter(){
+  const p=+$('rf_p').value,s=P($('rf_s').value),o=P($('rf_o').value)||0,g=P($('rf_g').value)||0;
+  if(!(p>0&&s>0)){dash('rf_big');kv('rf_kv',[]);return}
+  const k=Math.sqrt(1+(p/12)**2),run=s/2-g/2,main=run*k,tail=o*k,ang=Math.atan(p/12)*180/Math.PI;
+  $('rf_big').textContent=fif(main+tail);
+  kv('rf_kv',[['Ridge to wall',fif(main),1],['Tail (overhang)',fif(tail)],['Run',fif(run)],['Rise',fif(run*p/12)],['Plumb cut',num(ang,1)+'°',1],['Seat cut',num(90-ang,1)+'°'],['Length per ft of run',num(12*k,3)+'"']]);
+}
+function calcConc(){
+  const sh=S.cc||'slab';
+  document.querySelectorAll('#cc_s button').forEach(b=>b.classList.toggle('on',b.dataset.s===sh));
+  $('cc_slab').style.display=sh==='slab'?'':'none';$('cc_pier').style.display=sh==='pier'?'':'none';
+  const q=Math.max(1,+$('cc_q').value||1),x=1+(+$('cc_x').value||0)/100;
+  const v=sh==='slab'?P($('cc_l').value)*P($('cc_w').value)*P($('cc_t').value):Math.PI/4*P($('cc_d').value)**2*P($('cc_h').value);
+  if(!(v>0)){dash('cc_big');kv('cc_kv',[]);return}
+  const ft=v/1728*q*x,yd=ft/27;
+  $('cc_big').textContent=num(yd,2)+' yd³';
+  kv('cc_kv',[['Cubic yards',num(yd,2),1],['Cubic feet',num(ft,1)],['80 lb bags',String(Math.ceil(ft/.6))],['60 lb bags',String(Math.ceil(ft/.45))],['Weight ≈',num(ft*150/2000,2)+' tons']]);
+}
+$('cc_s').onclick=e=>{const b=e.target.closest('button');if(b){S.cc=b.dataset.s;calcConc();save()}};
+function calcTri(){
+  let r=P($('tr').value),n=P($('tn').value),h=P($('th').value),a=parseFloat($('ta').value);const D=Math.PI/180;
+  const has=[r>0,n>0,h>0,a>0&&a<90],cnt=has.filter(Boolean).length;
+  $('triNote').textContent=cnt>2?'More than two filled in: using the first two (rise, run, diagonal, angle).':'';
+  if(cnt<2){kv('tri_kv',[['Fill in two','—']]);drawTri(4,3,0);return}
+  if(has[0]&&has[1]){h=Math.hypot(r,n);a=Math.atan2(r,n)/D}
+  else if(has[0]&&has[2]){if(h<=r)return kv('tri_kv',[['Diagonal must be longest','—']]);n=Math.sqrt(h*h-r*r);a=Math.asin(r/h)/D}
+  else if(has[0]&&has[3]){n=r/Math.tan(a*D);h=r/Math.sin(a*D)}
+  else if(has[1]&&has[2]){if(h<=n)return kv('tri_kv',[['Diagonal must be longest','—']]);r=Math.sqrt(h*h-n*n);a=Math.acos(n/h)/D}
+  else if(has[1]&&has[3]){r=n*Math.tan(a*D);h=n/Math.cos(a*D)}
+  else{r=h*Math.sin(a*D);n=h*Math.cos(a*D)}
+  kv('tri_kv',[['Rise',fif(r)],['Run',fif(n)],['Diagonal',fif(h),1],['Angle',num(a,2)+'°',1],['Other angle',num(90-a,2)+'°'],['Pitch',num(r/n*12,2)+' in 12']]);
+  drawTri(n,r,a);
+}
+function drawTri(n,r,a){
+  const W=320,Hh=190,m=36,s=Math.min((W-2*m-40)/n,(Hh-2*m)/r),w=n*s,h=r*s,x0=(W-w)/2-10,y0=Hh-m+6,c='#7fbc03',T='font-family="Barlow Condensed" font-weight="700" font-size="17" fill="currentColor"';
+  $('triSvg').innerHTML=`<path d="M${x0} ${y0}H${x0+w}V${y0-h}z" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M${x0+w-12} ${y0}v-12h12" fill="none" stroke="${c}" stroke-width="1.5"/>
+  <text x="${x0+w/2}" y="${y0+22}" text-anchor="middle" ${T}>run</text><text x="${x0+w+8}" y="${y0-h/2}" ${T}>rise</text>
+  <text x="${x0+w/2-12}" y="${y0-h/2-8}" text-anchor="end" ${T}>diagonal</text>
+  ${a?`<text x="${x0+28}" y="${y0-6}" font-family="Barlow Condensed" font-weight="700" font-size="15" fill="${c}">${num(a,1)}°</text>`:''}`;
+}
+$('triClr').onclick=()=>{['tr','tn','th','ta'].forEach(i=>{$(i).value='';S.f[i]='';hint(i)});calcTri();save()};
+
+/* ---------- tabs ---------- */
+function route(){const v=location.hash==='#builder'?'builder':'calc';S.tab=v;
+  $('calc').classList.toggle('on',v==='calc');$('builder').classList.toggle('on',v==='builder');
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  if(v==='builder')showTool();else drawTape();}
+addEventListener('hashchange',route);
+const BF=[...document.querySelectorAll('#builder input[id]')];
+BF.forEach(e=>{if(S.f[e.id]!==undefined)e.value=S.f[e.id];hint(e.id)});
+$('builder').addEventListener('input',e=>{const el=e.target;if(!el.id)return;S.f[el.id]=el.value;hint(el.id);showTool();save()});
+route();
+}
+try{if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>
