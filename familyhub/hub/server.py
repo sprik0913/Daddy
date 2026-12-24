@@ -44,7 +44,7 @@ class Hub:
         host = socket.gethostname()
         today = dt.date.today()
         return {"docs": {c: {i: public(c, d) for i, d in self.store.all(c).items()} for c in self.store.docs},
-                "book": recipes.BOOK, "fun": assistant.FUN, "verse": assistant.verse(today), "today": today.isoformat(),
+                "book": recipes.BOOK, "fun": assistant.FUN, "prayers": assistant.PRAYERS, "verse": assistant.verse(today), "today": today.isoformat(),
                 "hasKey": assistant.has_key(), "voice": self.voice.ready(), "address": f"http://{host}.local:{PORT}"}
 
     def ask(self, text):

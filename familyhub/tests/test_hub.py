@@ -54,6 +54,16 @@ class Hub(unittest.TestCase):
         self.assertIn("make your bed", self.say("what chores are left"))
         self.assertEqual(self.say("how many stars does Ann have"), "Ann has 3 stars.")
 
+    def test_prayers(self):
+        self.assertIn("thank you for this food", self.say("say grace"))
+        self.assertIn("thank you for this food", self.say("pray for dinner"))
+        self.assertIn("Watch over this house", self.say("say a bedtime prayer"))
+        self.assertIn("Hallowed", self.say("say the lord's prayer"))
+        self.say("pray for grandpa's knee")
+        self.say("pray for grandpa's knee")
+        for ask in ("what are we praying for", "where we praying for", "who should we pray for"):
+            self.assertEqual(self.say(ask), "We're praying for Grandpa's knee.")
+
     def test_events_by_voice(self):
         self.say("add soccer practice tomorrow at four thirty for beth")
         (e,) = self.s.all("events").values()

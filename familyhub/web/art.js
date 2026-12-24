@@ -43,6 +43,9 @@ ${[.45, .62, .8].map((t, i) => { const a = at(M, t); return `<path d="M${pts([a]
 <path d="M${x} ${y} ${pts([...L.filter(p => p[1] < l[1]), l, ...line(l, m, 5, seed), m, ...M.filter(p => p[1] < m[1]).reverse()])}Z" fill="${snow}"/><path d="M${x} ${y} ${pts([...R.filter(p => p[1] < r[1]), r, ...line(r, m, 4, seed + 3), m, ...M.filter(p => p[1] < m[1]).reverse()])}Z" fill="${mix(snow, shade, .52)}"/>`;
 }
 
+// Rough-hewn timber, wedged into the rocks on the summit.
+const cross = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-3.200 4-2.800-47 2.600-47.500 3.400 4Z" fill="#2a1b12"/><path d="M-3.200 4-2.800-47-.8-47.200-1 4Z" fill="#7a5233"/><path d="M-16-36.500-15.700-31 16.200-31.400 15.800-37Z" fill="#2f1f15"/><path d="M-16-36.500 15.800-37 15.900-35-15.900-34.500Z" fill="#8a5d3a"/><path d="M-2.900-37.200 2.700-30.600M2.700-37.400-2.900-30.600" stroke="#b99a70" stroke-width=".9"/><path d="M-9 7-6 1-2 3 1-1 5 2 9 7Z" fill="#454c4e"/><path d="M1-1 5 2 9 7H2Z" fill="#23292b"/></g>`;
+
 function skyNow(h) {
   if (h < 5.5 || h >= 20.5) return ['#070b10', '#24384a', 'night'];
   if (h < 8) return ['#2f4658', '#e9a878', 'dawn'];
@@ -58,12 +61,14 @@ function scene(h, pines, code) {
   const hill = mix('#1f2f2b', low, night ? .04 : .12), wood = '#18231f';
   const ridge = [[60, 236], [250, 222], [420, 238], [600, 230], [760, 244], [930, 226], [1130, 236]];
   const hillAt = x => 262 - 12 * Math.sin(x / 130) - 7 * Math.sin(x / 47);
-  return `<svg class="scene" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk${id}" x2="0" y2="1"><stop offset=".25" stop-color="${top}"/><stop offset=".8" stop-color="${low}"/></linearGradient><linearGradient id="fog${id}" x2="0" y2="1"><stop stop-color="${low}" stop-opacity="0"/><stop offset="1" stop-color="${low}" stop-opacity=".5"/></linearGradient></defs>
+  return `<svg class="scene" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk${id}" x2="0" y2="1"><stop offset=".25" stop-color="${top}"/><stop offset=".8" stop-color="${low}"/></linearGradient><linearGradient id="fog${id}" x2="0" y2="1"><stop stop-color="${low}" stop-opacity="0"/><stop offset="1" stop-color="${low}" stop-opacity=".5"/></linearGradient><radialGradient id="halo${id}"><stop stop-color="#fff2d0" stop-opacity="${night ? .3 : .75}"/><stop offset="1" stop-color="#fff2d0" stop-opacity="0"/></radialGradient></defs>
 <path d="M0-400H1200V320H0Z" fill="url(#sk${id})"/>
-${night ? many(110, i => `<circle cx="${rand(i) * 1200}" cy="${-300 + rand(i + 90) * 500}" r="${.5 + rand(i + 40)}" fill="#fff" opacity="${.3 + rand(i + 7) * .7}"/>`) + '<circle cx="820" cy="146" r="13" fill="#e9e6da"/>' : `<circle cx="${mood === 'day' ? 440 : 455}" cy="${mood === 'day' ? 142 : 176}" r="15" fill="${mood === 'day' ? '#fff6df' : '#ffd9a0'}"/>`}
-<path d="M0 226 70 196 120 208 210 168 268 194 330 178 420 212 520 186 610 208 760 172 840 200 905 176 1000 202 1090 164 1150 188 1200 176V320H0Z" fill="${far}"/>
-${peak(300, 160, 190, 200, 4, mix(rock, far, .45), mix(shade, far, .45), mix(white, far, .3))}${peak(1010, 152, 220, 230, 33, mix(rock, far, .35), mix(shade, far, .35), mix(white, far, .22))}
-${peak(470, 150, 170, 190, 61, mix(rock, far, .15), mix(shade, far, .15), white)}${peak(655, 124, 250, 260, 17, rock, shade, white)}${peak(850, 166, 150, 190, 48, rock, shade, white)}
+${night ? many(110, i => `<circle cx="${rand(i) * 1200}" cy="${-300 + rand(i + 90) * 500}" r="${.5 + rand(i + 40)}" fill="#fff" opacity="${.3 + rand(i + 7) * .7}"/>`) + '' : ''}
+<circle cx="655" cy="124" r="95" fill="url(#halo${id})"/><circle cx="655" cy="124" r="${night ? 23 : 21}" fill="${night ? '#d9d9d0' : mood === 'day' ? '#fff3d2' : '#ffd38f'}"/>
+<g transform="translate(0 10)"><path d="M0 226 70 196 120 208 210 168 268 194 330 178 420 212 520 186 610 208 760 172 840 200 905 176 1000 202 1090 164 1150 188 1200 176V320H0Z" fill="${far}"/></g>
+${peak(300, 180, 190, 200, 4, mix(rock, far, .45), mix(shade, far, .45), mix(white, far, .3))}${peak(1010, 172, 220, 230, 33, mix(rock, far, .35), mix(shade, far, .35), mix(white, far, .22))}
+${peak(470, 178, 170, 190, 61, mix(rock, far, .15), mix(shade, far, .15), white)}${peak(655, 157, 250, 260, 17, rock, shade, white)}${peak(850, 184, 150, 190, 48, rock, shade, white)}
+${cross(655, 159)}
 <path d="M0 190H1200V320H0Z" fill="url(#fog${id})"/>
 <path d="M0 242 ${ridge.map(p => p.join(' ')).join(' ')} 1200 228V320H0Z" fill="${hill}"/>
 ${many(92, i => { const x = i * 13.2 + rand(i) * 9; return pine(x.toFixed(1), (250 + rand(i + 5) * 8).toFixed(1), (.42 + rand(i + 9) * .34).toFixed(2), mix(hill, '#0d1614', .35)); })}
@@ -75,6 +80,15 @@ ${snow ? many(90, i => `<circle cx="${rand(i) * 1200}" cy="${rand(i + 60) * 320}
 </svg>`;
 }
 
+const A = d => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`, SH = 'fill="#000" opacity=".3"';
+const armorArt = [
+  A(`<path d="M2 18H46V31H2Z"/><path d="M15 13H33V36H15Z"/><path d="M20 18H28V31H20Z" fill="#15181a"/><path d="M22 23H38V26H22Z"/><path d="M2 26H15V31H2ZM33 26H46V31H33Z" ${SH}/>`),
+  A(`<path d="M8 6 17 4 24 11 31 4 40 6 43 17 37 21 38 36 24 45 10 36 11 21 5 17Z"/><path d="M24 11V45L38 36 37 21 43 17 40 6 31 4Z" ${SH}/><path d="M22.500 17h3v6h6v3h-6v11h-3V26h-6v-3h6Z" fill="#15181a"/>`),
+  A(`<path d="M6 5H19V27L28 34V42H3V35L6 30Z"/><path d="M27 5H40V27L46 34V42H31V34L27 30Z"/><path d="M3 38H28V42H3ZM31 38H46V42H31ZM6 12H19V15H6ZM27 12H40V15H27ZM6 20H19V23H6ZM27 20H40V23H27Z" ${SH}/>`),
+  A(`<path d="M5 6 24 2 43 6V24Q41 38 24 46 7 38 5 24Z"/><path d="M24 2 43 6V24Q41 38 24 46Z" ${SH}/><path d="M22 10h4v8h8v4h-8v15h-4V22h-8v-4h8Z" fill="#15181a"/>`),
+  A(`<path d="M22 1h4l3 7h-10Z"/><path d="M7 25Q7 7 24 7T41 25V41L30 46V30H18V46L7 41Z"/><path d="M24 7Q41 7 41 25V41L30 46V30H24Z" ${SH}/><path d="M12 24H36V28H26V38H22V28H12Z" fill="#15181a"/>`),
+  A(`<path d="M24 1 29 8V31H19V8Z"/><path d="M24 1 29 8V31H24Z" ${SH}/><path d="M11 31H37V36H11ZM21.500 36h5v8h-5ZM20 43h8v4h-8Z"/>`)
+];
 const I = (p, f) => `<svg viewBox="0 0 24 24" class="i" aria-hidden="true" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f ? 0 : 2.2}" stroke-linecap="square" stroke-linejoin="miter">${p}</svg>`;
 const icon = {
   today: I('<path d="M3 11 12 4l9 7v9H14v-6h-4v6H3Z"/>'), calendar: I('<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 2v5M16 2v5"/>'),

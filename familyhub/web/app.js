@@ -66,6 +66,15 @@ function pines() {
   for (const [d, x] of Object.entries(D('days')).sort()) if (d >= from) for (const k of Object.keys(x.done || {}).sort()) out.push(D('people')[k.split('.').pop()]?.color || '#8394a1');
   return out;
 }
+// The armor of God, Ephesians 6:14-17. Each day this week with every chore finished earns the next piece.
+const ARMOR = [['Belt', 'the belt of truth'], ['Breastplate', 'the breastplate of righteousness'], ['Boots', 'the boots of the gospel of peace'], ['Shield', 'the shield of faith'], ['Helmet', 'the helmet of salvation'], ['Sword', 'the sword of the Spirit']];
+function armor(pid) {
+  const a = plus(today(), -day(today()).getDay());
+  let n = 0, any = false;
+  for (let d = a; d <= today(); d = plus(d, 1)) { const due = dueFor(pid, d); if (due.length) any = true; if (due.every(c => isDone(c.id, pid, d))) n++; }
+  return any ? Math.min(6, n) : 0;
+}
+const armorRow = (pid, big) => { const n = armor(pid); return `<span class="armor ${big ? 'big' : ''}" role="img" aria-label="${n} of 6 pieces of armor">${ARMOR.map(([a], i) => `<span class="${i < n ? 'on' : ''}">${armorArt[i]}${big ? a : ''}</span>`).join('')}</span>`; };
 function streak(pid) {
   let n = 0;
   for (let i = 0, d = today(); i < 366; i++, d = plus(d, -1)) {
@@ -81,7 +90,7 @@ async function tick(cid, pid, d) {
   if (!was) {
     const left = dueFor(pid, d).filter(x => x.id !== cid && !isDone(x.id, pid, d)).length;
     party(D('people')[pid].color, left ? 26 : 160);
-    if (!left) { toast(`${D('people')[pid].name} finished every chore.`); }
+    if (!left) { const n = armor(pid); toast(n === 6 ? `${D('people')[pid].name} has the whole armor of God!` : `${D('people')[pid].name} finished every chore and earned ${ARMOR[n - 1][1]}.`); }
   }
 }
 
@@ -101,7 +110,7 @@ function sky() {
   }
   $('.clock').innerHTML = clockText(n);
   $('.date').textContent = n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  $('.sun').innerHTML = wx ? `<b>${wx.now}°</b>${esc(wx.say)}<br>${wx.days[0].high}° / ${wx.days[0].low}°` : `<span>${esc(cfg().family ? `The ${cfg().family} family` : '')}</span>`;
+  $('.sun').innerHTML = (wx ? `<b>${wx.now}°</b>${esc(wx.say)}<br>${wx.days[0].high}° / ${wx.days[0].low}°` : `<span>${esc(cfg().family ? `The ${cfg().family} family` : '')}</span>`) + `<p class="creed">${esc(creed())}</p>`;
 }
 const clockText = n => `${n.getHours() % 12 || 12}:${pad(n.getMinutes())}<small>${n.getHours() < 12 ? 'AM' : 'PM'}</small>`;
 
@@ -123,17 +132,19 @@ function go(t, keep) { tab = t; draw(); if (!keep) scrollTo({ top: 0 }); if (loc
 const askBar = () => `<form data-form="ask" class="row tight ask-bar">
 <input id="ask" autocomplete="off" aria-label="Ask ${esc(name())}" placeholder="Ask ${esc(name())}: what's for dinner? Add milk to the list">
 <button class="btn icon" aria-label="Send">${icon.send}</button>${kiosk ? `<button type="button" class="btn go icon" data-act="listen" aria-label="Talk to ${esc(name())}">${icon.mic}</button>` : ''}</form>`;
+const creed = () => cfg().creed ?? 'As for me and my house, we will serve the LORD.';
+const praying = () => list('items').filter(i => i.list === 'prayer' && !i.done).sort((a, b) => a.at - b.at);
 const name = () => cfg().assistant || 'Maverick';
 
 function kidCard(p) {
   const due = dueFor(p.id, today()), n = due.filter(c => isDone(c.id, p.id, today())).length;
   return `<button class="kid" data-act="kid" data-id="${esc(p.id)}" style="--c:${p.color}"><span class="top">${animal(p.buddy, p.color)}<h3>${esc(p.name)}</h3>${starBadge(stars(p.id))}</span>
-${due.length ? `<span class="soft">${n === due.length ? 'All done today!' : `${n} of ${due.length} chores done`}</span><span class="bar" style="display:block"><i style="width:${n / due.length * 100}%"></i></span>` : '<span class="soft">No chores today</span>'}</button>`;
+${due.length ? `<span class="soft">${n === due.length ? 'All done today!' : `${n} of ${due.length} chores done`}</span>${armorRow(p.id)}<span class="bar" style="display:block"><i style="width:${n / due.length * 100}%"></i></span>` : '<span class="soft">No chores today</span>'}</button>`;
 }
 function verseCard() {
   const v = S.verse;
   return `<section class="card verse"><h2>Today's verse</h2><blockquote>${hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide ? `<span class="gap" data-act="peek">${esc(w)}</span>` : esc(w)).join(' ') : esc(v.text)}</blockquote>
-<p><b>${esc(v.ref)}</b> (KJV)</p><p style="margin:8px 0 14px">${esc(v.kids)}</p>
+<p><b>${esc(v.ref)}</b> (KJV)</p><p style="margin:6px 0 12px">${esc(v.kids)}</p>${praying().length ? `<button class="praying" data-act="tab" data-tab="lists"><b>Praying for:</b> ${esc(praying().slice(0, 5).map(i => i.text).join(', '))}</button>` : ''}
 <div class="row tight"><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref + '. ' + v.kids)}">${icon.speak}Read it</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more words' : 'Memory game'}</button></div></section>`;
 }
 const mealOf = (d, s) => D('meals')[d]?.[s];
@@ -150,9 +161,9 @@ ${next.map(d => `<h3 style="margin:18px 0 2px">${fmt(d, { weekday: 'long' })}</h
 <button class="btn" style="margin-top:14px" data-act="newevent" data-date="${t}">${icon.plus}Add event</button></section>
 <div class="stack" style="gap:18px">${kids.length ? `<section class="card stack"><h2 style="margin:0">Chores</h2>${kids.map(kidCard).join('')}</section>` : ''}
 ${counts.length ? `<section class="card"><h2>Counting down</h2><div class="count">${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div><b>${n}</b>${n === 1 ? 'day' : 'days'} to<br>${esc(e.title)}</div>`; }).join('')}</div></section>` : ''}</div>
-<div class="stack" style="gap:18px"><section class="card"><h2>Tonight's dinner</h2>${m ? `<button class="rec" style="width:100%" data-act="meal" data-date="${t}" data-slot="dinner"><h3 style="font-size:26px">${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Tap for the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
+<div class="stack" style="gap:18px">${verseCard()}<section class="card"><div class="row" style="margin-bottom:12px"><h2 style="flex:1">Tonight's dinner</h2><button class="btn" data-act="say" data-text="${esc(S.prayers.grace)}">${icon.speak}Say grace</button></div>${m ? `<button class="rec" style="width:100%" data-act="meal" data-date="${t}" data-slot="dinner"><h3 style="font-size:26px">${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Tap for the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
 <p style="margin-top:16px"><b>Talk about it:</b> ${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
-${verseCard()}${wx ? `<section class="card"><h2>${esc(cfg().town || 'Weather')}</h2><div class="wx">${wx.days.map(d => `<div>${fmt(d.date, { weekday: 'short' })}<b>${d.high}°</b><span class="soft">${d.low}°</span><br>${d.rain >= 20 ? d.rain + '%' : '&nbsp;'}</div>`).join('')}</div></section>` : ''}</div></div>`;
+${wx ? `<section class="card"><h2>${esc(cfg().town || 'Weather')}</h2><div class="wx">${wx.days.map(d => `<div>${fmt(d.date, { weekday: 'short' })}<b>${d.high}°</b><span class="soft">${d.low}°</span><br>${d.rain >= 20 ? d.rain + '%' : '&nbsp;'}</div>`).join('')}</div></section>` : ''}</div></div>`;
   },
 
   calendar() {
@@ -203,7 +214,7 @@ ${it.some(i => i.done) && l !== 'prayer' ? `<button class="btn" style="margin-to
     const c = cfg(), ph = list('photos');
     return `<div class="head"><h1>Settings</h1></div><div class="settings">
 <section class="card"><h2>Our family</h2>${people().map(p => `<div class="item"><button class="t" data-act="person" data-id="${esc(p.id)}">${animal(p.buddy, p.color)}${esc(p.name)}</button></div>`).join('')}<button class="btn go" data-act="person" style="margin-top:10px">${icon.plus}Person</button></section>
-<section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Town, for the weather<input id="s-town" value="${esc(c.town)}" placeholder="Town, State"></label>
+<section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Family verse<input id="s-creed" value="${esc(creed())}"></label><label>Town, for the weather<input id="s-town" value="${esc(c.town)}" placeholder="Town, State"></label>
 <label>Wake word<input id="s-assistant" value="${esc(name())}"></label><p class="soft">Say it, then ask. Pick one everyday word, like Maverick, Ranger or Diesel.</p><label>Food rules and allergies<input id="s-diet" value="${esc(c.diet)}" placeholder="No peanuts, no mushrooms"></label>
 <div class="two"><label>Screen dims at<input type="time" id="s-off" value="${esc(c.off || '21:30')}"></label><label>Wakes up at<input type="time" id="s-on" value="${esc(c.on || '06:30')}"></label></div>
 <label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><button class="btn go">Save</button></form></section>
@@ -284,8 +295,8 @@ function dayView(d) {
 function kidView(id) {
   const p = D('people')[id], s = stars(id), r = list('rewards').sort((a, b) => a.cost - b.cost), run = streak(id);
   if (!p) return dlg.close();
-  open(`${esc(p.name)}'s page`, `<div class="cols" style="--c:${p.color}"><div class="stack" style="justify-items:center;text-align:center"><div style="zoom:3.4">${animal(p.buddy, p.color)}</div><h2>${s} star${s === 1 ? '' : 's'}</h2>${run > 1 ? `<p><b>${run} days in a row!</b></p>` : ''}<p class="soft">Every chore plants a pine on the mountain.</p>
-<button class="btn" data-act="joke">Tell me a joke</button>${S.hasKey ? `<button class="btn" data-act="story" data-id="${esc(id)}">Bedtime story</button>` : ''}</div>
+  open(`${esc(p.name)}'s page`, `<div class="cols" style="--c:${p.color}"><div class="stack" style="justify-items:center;text-align:center"><div style="zoom:3.4">${animal(p.buddy, p.color)}</div><h2>${s} star${s === 1 ? '' : 's'}</h2>${run > 1 ? `<p><b>${run} days in a row!</b></p>` : ''}${armorRow(id, true)}<p class="soft">Finish every chore in a day to earn a piece of the armor of God. It starts over each Sunday. Ephesians 6:11</p>
+<button class="btn" data-act="say" data-text="${esc(S.prayers.bedtime)}">${icon.speak}Bedtime prayer</button><button class="btn" data-act="joke">Tell me a joke</button>${S.hasKey ? `<button class="btn" data-act="story" data-id="${esc(id)}">Bedtime story</button>` : ''}</div>
 <div class="stack">${choreList(id)}${r.length ? `<h3 style="margin-top:12px">Spend your stars</h3>${r.map(x => `<div class="item"><span style="flex:1"><b>${esc(x.title)}</b><span class="bar" style="display:block"><i style="width:${Math.max(0, Math.min(100, s / x.cost * 100))}%"></i></span></span>${starBadge(x.cost)}<button class="btn go" data-act="redeem" data-id="${esc(x.id)}" data-p="${esc(id)}" ${s < x.cost ? 'disabled' : ''}>Get it</button></div>`).join('')}` : ''}</div></div>`, true, () => kidView(id));
 }
 function rewardsView() {
@@ -387,7 +398,7 @@ const forms = {
   item: async f => { const i = $('input', f), t = i.value.trim(); if (!t) return; i.value = ''; await write(...(f.dataset.list === 'shopping' ? t.split(',') : [t]).map(x => x.trim()).filter(x => x && !list('items').some(o => o.list === f.dataset.list && !o.done && o.text.toLowerCase() === x.toLowerCase())).map((x, n) => ({ op: 'set', col: 'items', data: { list: f.dataset.list, text: x[0].toUpperCase() + x.slice(1), done: false, at: Date.now() / 1000 + n / 1000 } }))); },
   settings: async () => {
     const town = val('s-town'), w = val('s-assistant').split(/\s+/)[0] || 'Maverick', old = cfg().town;
-    await patch('settings', 'main', { family: val('s-family'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked });
+    await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked });
     events = {}; draw();
     if (town && town !== old) { await post('/api/town', { town }); weather(); }
     toast('Saved');
@@ -502,7 +513,7 @@ function frame(on) {
   const dark = asleep() && Date.now() - touched > 6e4, ph = list('photos'), n = new Date(), next = between(today(), today()).find(e => e.start && e.start > `${pad(n.getHours())}:${pad(n.getMinutes())}`);
   f.className = dark ? 'dark' : '';
   const p = !dark && ph.length ? ph[shot++ % ph.length] : null;
-  f.innerHTML = `${dark ? '' : p ? `<img src="/photos/${esc(p.file)}" alt="">` : scene(n.getHours() + n.getMinutes() / 60, pines(), wx?.code)}<div class="over"><div class="clock">${clockText(n)}</div>${dark ? '' : `${esc(n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}${wx ? `, ${wx.now}°` : ''}${next ? `<br>${esc(next.title)} at ${time12(next.start)}` : ''}`}</div>`;
+  f.innerHTML = `${dark ? '' : p ? `<img src="/photos/${esc(p.file)}" alt="">` : scene(n.getHours() + n.getMinutes() / 60, pines(), wx?.code)}<div class="over"><div class="clock">${clockText(n)}</div>${dark ? '' : `${esc(n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}${wx ? `, ${wx.now}°` : ''}${next ? `<br>${esc(next.title)} at ${time12(next.start)}` : ''}`}</div>${dark || p ? '' : `<div class="fverse ${S.verse.text.length > 110 ? 'long' : ''}">${esc(S.verse.text)}<small>${esc(S.verse.ref)}</small></div>`}`;
   f.hidden = false;
 }
 function wake() { touched = Date.now(); if (!$('#frame').hidden) frame(false); }

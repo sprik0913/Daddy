@@ -26,11 +26,11 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .row.tight{gap:8px}.end{margin-left:auto}
 .stack{display:grid;gap:12px}
 
-#sky{position:relative;height:clamp(240px,32vh,380px);overflow:hidden;color:#fff}
+#sky{position:relative;height:clamp(250px,33vh,390px);overflow:hidden;color:#fff}
 .scene{position:absolute;inset:0;width:100%;height:100%}
 body.slim #sky{height:clamp(118px,15vh,165px)}
-body.slim .clock{font-size:clamp(52px,5.4vw,92px)}body.slim .date{font-size:25px}body.slim .sun b{font-size:1.5em}
-body.slim .front{padding-top:14px}body.slim .scene{height:175%}
+body.slim #sky .clock{font-size:clamp(52px,5.4vw,92px)}body.slim .date{font-size:25px}body.slim .sun b{font-size:1.5em}
+body.slim .front{padding-top:14px}body.slim #sky .scene{height:175%}
 .settings{columns:350px;column-gap:18px}.settings .card{break-inside:avoid;margin-bottom:18px}
 .front{position:relative;max-width:1800px;margin:auto;padding:max(20px,env(safe-area-inset-top)) clamp(16px,2.4vw,40px);display:flex;justify-content:space-between;gap:20px;align-items:flex-start;text-shadow:0 1px 14px #0009,0 0 2px #0006}
 .clock{font:800 clamp(66px,10vw,160px)/.82 Cond;letter-spacing:-.01em}
@@ -159,6 +159,7 @@ dialog h2{font-size:38px}
 #kb .w{width:auto;padding:0 24px}#kb .sp{width:44vw}
 
 @media(max-width:700px){
+ .creed{display:none}
  body{font-size:16px}
  #nav button{font-size:16px;min-height:64px}
  .sun span{display:none}
@@ -177,3 +178,17 @@ body:not(.slim) main{padding-top:0}
 body:not(.slim) .ask-bar{position:relative;margin-top:-26px}
 body.slim #sky .cabin{display:none}
 .kid .soft{color:var(--ink)}
+.creed{text-wrap:balance;font:600 clamp(22px,1.85vw,34px)/1.1 Cond;max-width:15em;margin:6px 0 0 auto}
+body.slim .creed{display:none}
+body.slim #sky .scene{height:208%}
+body.slim #sky::after{content:"";position:absolute;inset:68% 0 0;background:linear-gradient(transparent,var(--bg))}
+body.slim .front{z-index:1}
+.armor{display:inline-flex;gap:5px;float:right;color:var(--line)}
+.armor svg{width:26px;height:26px;fill:currentColor;display:block}
+.armor .on{color:var(--c)}.kid .armor .on{color:color-mix(in srgb,var(--c) 60%,var(--ink))}.kid .armor{color:#0000006b}
+.armor.big{float:none;display:grid;grid-template-columns:repeat(3,92px);gap:14px 8px;margin:8px 0;font:600 20px/1 Cond;color:#4a5358;text-align:center}
+.armor.big svg{width:64px;height:64px;margin:0 auto 6px}
+.praying{display:block;text-align:left;margin:0 0 12px;min-height:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+#frame .fverse{position:absolute;left:4vw;right:4vw;top:6vh;max-width:24em;font:800 clamp(28px,3.4vw,66px)/1.05 Cond;text-shadow:0 2px 18px #0009}
+#frame .fverse small{display:block;font-weight:600;font-size:.55em;margin-top:.5em}
+#frame .fverse.long{max-width:38em;font-size:clamp(22px,2.3vw,44px)}
