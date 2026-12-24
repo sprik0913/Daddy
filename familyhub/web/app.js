@@ -1,0 +1,564 @@
+'use strict';
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const fmt = (s, o) => day(s).toLocaleDateString('en-US', o);
+const time12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + pad(m) : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+const kiosk = new URLSearchParams(location.search).has('kiosk');
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['chores', 'Chores'], ['meals', 'Meals'], ['lists', 'Lists'], ['settings', 'Settings']];
+const TINY = { headers: { 'Content-Type': 'application/json' }, method: 'POST' };
+
+let S = null, wx = null, tab = 'today', cal = { mode: 'month', at: today(), who: '' }, week = today(), mealsView = 'plan', events = {}, hide = 0, undoOps = null;
+
+// ---------- talking to the Pi ----------
+async function get(path) {
+  const r = await fetch(path), j = await r.json();
+  if (!r.ok) throw Error(j.error);
+  return j;
+}
+async function post(path, data) {
+  const r = await fetch(path, { ...TINY, body: JSON.stringify(data) }), j = await r.json();
+  if (!r.ok) throw Error(j.error);
+  return j;
+}
+const D = c => S.docs[c];
+const list = c => Object.entries(D(c)).map(([id, d]) => ({ id, ...d }));
+const cfg = () => D('settings').main || {};
+const people = () => list('people').sort((a, b) => (a.order || 0) - (b.order || 0));
+const write = (...ops) => !ops.length ? Promise.resolve({ ids: [] }) : post('/api/write', { ops }).catch(e => { toast(e.message || "That didn't save. Is the Pi on?"); throw e; });
+const put = (col, id, data) => write({ op: 'set', col, id, data });
+const patch = (col, id, data) => write({ op: 'merge', col, id, data });
+async function del(col, id, label) {
+  const old = D(col)[id];
+  await write({ op: 'delete', col, id });
+  toast(`${label} removed`, [{ op: 'set', col, id, data: old }]);
+}
+function toast(msg, undo) {
+  undoOps = undo;
+  $('#toast').innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-act="undo">Undo</button>' : ''}`;
+  $('#toast').hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => $('#toast').hidden = true, undo ? 8000 : 4500);
+}
+
+// ---------- calendar cache ----------
+async function load(a, b) {
+  const key = a + b;
+  try {
+    const got = await get(`/api/calendar?from=${a}&to=${b}`);
+    if (JSON.stringify(events[key]) !== JSON.stringify(got)) { events[key] = got; draw(); }
+  } catch { events[key] ??= []; }
+}
+const between = (a, b) => { if (!events[a + b]) { events[a + b] = []; load(a, b); } return events[a + b]; };
+const refreshCalendar = () => Object.keys(events).forEach(k => load(k.slice(0, 10), k.slice(10)));
+
+// ---------- chores ----------
+const dueFor = (pid, d) => list('chores').filter(c => c.who?.includes(pid) && (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(day(d).getDay()));
+const isDone = (cid, pid, d) => D('days')[d]?.done?.[`${cid}.${pid}`] != null;
+const stars = pid => Object.values(D('days')).reduce((n, d) => n + Object.entries(d.done || {}).reduce((m, [k, v]) => m + (k.endsWith('.' + pid) ? v : 0), 0), 0) - list('redeem').reduce((n, r) => n + (r.person === pid ? r.cost : 0), 0);
+function blooms() {
+  const from = plus(today(), -6), out = [];
+  for (const [d, x] of Object.entries(D('days')).sort()) if (d >= from) for (const k of Object.keys(x.done || {}).sort()) out.push(D('people')[k.split('.').pop()]?.color || '#e0366f');
+  return out;
+}
+function streak(pid) {
+  let n = 0;
+  for (let i = 0, d = today(); i < 366; i++, d = plus(d, -1)) {
+    const due = dueFor(pid, d);
+    if (!due.length) continue;
+    if (due.every(c => isDone(c.id, pid, d))) n++; else if (i) break;
+  }
+  return n;
+}
+async function tick(cid, pid, d) {
+  const c = D('chores')[cid], was = isDone(cid, pid, d);
+  await patch('days', d, { done: { [`${cid}.${pid}`]: was ? null : c.stars || 1 } });
+  if (!was) {
+    const left = dueFor(pid, d).filter(x => x.id !== cid && !isDone(x.id, pid, d)).length;
+    party(D('people')[pid].color, left ? 26 : 160);
+    if (!left) { toast(`${D('people')[pid].name} finished every chore!`); }
+  }
+}
+
+// ---------- drawing the page ----------
+const dots = who => who?.length ? `<span class="dots">${who.filter(w => D('people')[w]).map(w => `<i class="dot" style="--c:${D('people')[w].color}" title="${esc(D('people')[w].name)}"></i>`).join('')}</span>` : '';
+const evColor = e => e.holiday ? '#e8701a' : D('people')[e.who?.[0]]?.color || '#1f86d6';
+const evRow = e => `<button class="ev" ${e.id ? `data-act="event" data-id="${esc(e.id)}" data-on="${esc(e.on)}"` : 'disabled'}><time>${e.start ? time12(e.start) : 'All day'}</time><span><b>${esc(e.title)}${dots(e.who)}</b>${e.place || e.calendar ? `<span class="soft">${esc([e.place, e.calendar].filter(Boolean).join(', '))}</span>` : ''}</span></button>`;
+const starBadge = n => `<span class="stars">${icon.star}${n}</span>`;
+
+function sky() {
+  const n = new Date(), h = n.getHours() + n.getMinutes() / 60, night = skyNow(h)[2] === 'night';
+  document.documentElement.classList.toggle('night', night);
+  const flowers = blooms();
+  const key = [Math.floor(h * 4), flowers.join(), wx?.code].join();
+  if (sky.key !== key) {
+    sky.key = key;
+    $('#sky').innerHTML = scene(h, flowers, wx?.code) + `<div class="front"><div><div class="clock"></div><div class="date"></div></div><div class="sun"></div></div>`;
+  }
+  $('.clock').innerHTML = clockText(n);
+  $('.date').textContent = n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  $('.sun').innerHTML = wx ? `<b>${wx.now}°</b>${esc(wx.say)}<br>${wx.days[0].high}° / ${wx.days[0].low}°` : `<span>${esc(cfg().family ? `The ${cfg().family} family` : '')}</span>`;
+}
+const clockText = n => `${n.getHours() % 12 || 12}:${pad(n.getMinutes())}<small>${n.getHours() < 12 ? 'AM' : 'PM'}</small>`;
+
+function draw() {
+  if (!S) return;
+  sky();
+  const busy = document.activeElement?.closest?.('#main') && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (busy && draw.tab === tab && document.activeElement.value) { draw.later = true; return; }
+  const id = busy && draw.tab === tab && document.activeElement.id, scroll = $$('#main .scrollx').map(e => e.scrollLeft);
+  draw.tab = tab;
+  document.body.className = tab === 'today' ? '' : 'slim';
+  $('#main').innerHTML = views[tab]();
+  $$('#main .scrollx').forEach((e, i) => e.scrollLeft = scroll[i] || 0);
+  if (id) $('#' + id)?.focus({ preventScroll: true });
+  $('#nav').innerHTML = TABS.map(([t, n]) => `<button data-act="tab" data-tab="${t}" ${t === tab ? 'aria-current="page"' : ''}>${icon[t]}<span>${n}</span></button>`).join('');
+}
+function go(t, keep) { tab = t; draw(); if (!keep) scrollTo({ top: 0 }); if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t); }
+
+const askBar = () => `<form data-form="ask" class="row tight" style="background:var(--card);border-radius:99px;padding:7px;margin-bottom:18px;flex-wrap:nowrap;box-shadow:0 6px 0 #00000018">
+<input id="ask" style="border:0;border-radius:99px;font-size:19px" autocomplete="off" aria-label="Ask ${esc(name())}" placeholder="Ask ${esc(name())}: what's for dinner? Add milk to the list">
+<button class="btn icon" aria-label="Send">${icon.send}</button>${kiosk ? `<button type="button" class="btn go icon" data-act="listen" aria-label="Talk to ${esc(name())}">${icon.mic}</button>` : ''}</form>`;
+const name = () => cfg().assistant || 'Clover';
+
+function kidCard(p) {
+  const due = dueFor(p.id, today()), n = due.filter(c => isDone(c.id, p.id, today())).length;
+  return `<button class="kid" data-act="kid" data-id="${esc(p.id)}" style="--c:${p.color}"><span class="top">${buddy(p.buddy, p.color)}<h3>${esc(p.name)}</h3>${starBadge(stars(p.id))}</span>
+${due.length ? `<span class="soft">${n === due.length ? 'All done today!' : `${n} of ${due.length} chores done`}</span><span class="bar" style="display:block"><i style="width:${n / due.length * 100}%"></i></span>` : '<span class="soft">No chores today</span>'}</button>`;
+}
+function verseCard() {
+  const v = S.verse;
+  return `<section class="card verse"><h2>Today's verse</h2><blockquote>${hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide ? `<span class="gap" data-act="peek">${esc(w)}</span>` : esc(w)).join(' ') : esc(v.text)}</blockquote>
+<p><b>${esc(v.ref)}</b> (KJV)</p><p style="margin:8px 0 14px">${esc(v.kids)}</p>
+<div class="row tight"><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref + '. ' + v.kids)}">${icon.speak}Read it</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more words' : 'Memory game'}</button></div></section>`;
+}
+const mealOf = (d, s) => D('meals')[d]?.[s];
+const recipe = id => D('recipes')[id] || S.book.find(r => r.id === id);
+
+const views = {
+  today() {
+    const t = today(), ev = between(t, t), soon = between(plus(t, 1), plus(t, 3)), m = mealOf(t, 'dinner');
+    const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 4);
+    const kids = people().filter(p => p.kid), next = [...new Set(soon.map(e => e.date))];
+    return askBar() + `<div class="cols">
+<section class="card"><h2>Today</h2>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar. Enjoy it!</p>'}
+${next.map(d => `<h3 style="margin:18px 0 2px">${fmt(d, { weekday: 'long' })}</h3>${soon.filter(e => e.date === d).map(evRow).join('')}`).join('')}
+<button class="btn" style="margin-top:14px" data-act="newevent" data-date="${t}">${icon.plus}Add event</button></section>
+<div class="stack" style="gap:18px">${kids.length ? `<section class="card stack"><h2 style="margin:0">Chores</h2>${kids.map(kidCard).join('')}</section>` : ''}
+${counts.length ? `<section class="card"><h2>Counting down</h2><div class="count">${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div><b>${n}</b>${n === 1 ? 'day' : 'days'} to<br>${esc(e.title)}</div>`; }).join('')}</div></section>` : ''}</div>
+<div class="stack" style="gap:18px"><section class="card"><h2>Tonight's dinner</h2>${m ? `<button class="rec" style="width:100%" data-act="meal" data-date="${t}" data-slot="dinner"><h3 style="font-size:26px">${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Tap for the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
+<p style="margin-top:16px"><b>Talk about it:</b> ${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
+${verseCard()}${wx ? `<section class="card"><h2>${esc(cfg().town || 'Weather')}</h2><div class="wx">${wx.days.map(d => `<div>${fmt(d.date, { weekday: 'short' })}<b>${d.high}°</b><span class="soft">${d.low}°</span><br>${d.rain >= 20 ? d.rain + '%' : '&nbsp;'}</div>`).join('')}</div></section>` : ''}</div></div>`;
+  },
+
+  calendar() {
+    const first = cal.mode === 'month' ? cal.at.slice(0, 8) + '01' : cal.at, a = plus(first, -day(first).getDay());
+    let b = plus(a, 6);
+    if (cal.mode === 'month') { const end = day(first); end.setMonth(end.getMonth() + 1, 0); b = plus(ymd(end), 6 - end.getDay()); }
+    const ev = between(a, b).filter(e => !cal.who || e.holiday || !e.who?.length || e.who.includes(cal.who)), days = [];
+    for (let d = a; d <= b; d = plus(d, 1)) days.push(d);
+    const max = days.length > 35 ? 3 : 4;
+    const pill = e => `<span class="pill" style="--c:${evColor(e)}">${e.start ? `<b>${time12(e.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(e.title)}</span>`;
+    return `<div class="head"><h1>${cal.mode === 'month' ? fmt(first, { month: 'long', year: 'numeric' }) : `Week of ${fmt(a, { month: 'long', day: 'numeric' })}`}</h1>
+<button class="btn icon" data-act="move" data-n="-1" aria-label="Earlier">${icon.left}</button><button class="btn" data-act="move" data-n="0">Today</button><button class="btn icon" data-act="move" data-n="1" aria-label="Later">${icon.right}</button>
+<button class="btn" data-act="mode">${cal.mode === 'month' ? 'Week' : 'Month'}</button><button class="btn go" data-act="newevent" data-date="${cal.mode === 'month' && !today().startsWith(cal.at.slice(0, 7)) ? first : today()}">${icon.plus}Event</button></div>
+<div class="head chips"><button class="chip" aria-pressed="${!cal.who}" data-act="who" data-id="">Everyone</button>${people().map(p => `<button class="chip" style="--c:${p.color}" aria-pressed="${cal.who === p.id}" data-act="who" data-id="${esc(p.id)}"><i class="dot"></i>${esc(p.name)}</button>`).join('')}</div>
+<section class="card">${cal.mode === 'month' ? `<div class="month" style="--weeks:${days.length / 7}">${DOW.map(d => `<b>${d}</b>`).join('')}` : '<div class="week scrollx">'}${days.map(d => {
+      const e = ev.filter(x => x.date === d), few = cal.mode === 'week' ? e : e.slice(0, e.length > max ? max - 1 : max);
+      return `<button class="day ${d.slice(0, 7) !== first.slice(0, 7) && cal.mode === 'month' ? 'out' : ''} ${d === today() ? 'now' : ''}" data-act="day" data-date="${d}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${e.length} events"><span>${cal.mode === 'week' ? fmt(d, { weekday: 'short' }) + ' ' : ''}${+d.slice(8)}</span>${few.map(pill).join('')}${few.length < e.length ? `<span class="pill" style="background:none">+${e.length - few.length} more</span>` : ''}</button>`;
+    }).join('')}</div></section>`;
+  },
+
+  chores() {
+    const ps = people().filter(p => p.kid || dueFor(p.id, today()).length);
+    return `<div class="head"><h1>Chores and stars</h1><button class="btn" data-act="rewards">${icon.star}Rewards</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
+<div class="cols">${ps.map(p => `<section class="card stack" style="--c:${p.color}"><div class="row" style="flex-wrap:nowrap">${buddy(p.buddy, p.color)}<h2 style="flex:1">${esc(p.name)}</h2>${starBadge(stars(p.id))}</div>${choreList(p.id)}${p.kid ? `<button class="btn" data-act="kid" data-id="${esc(p.id)}">${esc(p.name)}'s page</button>` : ''}</section>`).join('') || `<section class="card"><p>Add your family in Settings to start giving out chores.</p></section>`}</div>`;
+  },
+
+  meals() {
+    const head = `<div class="head"><h1>${mealsView === 'plan' ? 'Meal plan' : 'Cookbook'}</h1><button class="chip" aria-pressed="${mealsView === 'plan'}" data-act="mv" data-v="plan">Plan</button><button class="chip" aria-pressed="${mealsView === 'book'}" data-act="mv" data-v="book">Recipes</button>`;
+    if (mealsView === 'book') return head + `<button class="btn go" data-act="newrecipe">${icon.plus}Recipe</button></div><section class="card"><form class="adder" data-form="findrecipe"><input id="rq" autocomplete="off" aria-label="Search recipes" placeholder="Search for a recipe"><button class="btn go">Search</button></form>${cookbook()}</section>`;
+    const a = plus(week, -day(week).getDay()), days = Array.from({ length: 7 }, (_, i) => plus(a, i));
+    return head + `<button class="btn icon" data-act="week" data-n="-7" aria-label="Last week">${icon.left}</button><button class="btn icon" data-act="week" data-n="7" aria-label="Next week">${icon.right}</button></div>
+<section class="card"><div class="row" style="margin-bottom:16px"><h2 style="flex:1">${fmt(a, { month: 'short', day: 'numeric' })} to ${fmt(days[6], { month: 'short', day: 'numeric' })}</h2><button class="btn" data-act="fill" data-date="${a}">Fill in our dinners</button><button class="btn go" data-act="shop" data-date="${a}">Make the shopping list</button></div>
+<div class="meals">${days.map(d => `<div class="mealrow"><div>${fmt(d, { weekday: 'long' })}<small>${d === today() ? 'Today' : fmt(d, { month: 'short', day: 'numeric' })}</small></div>${['breakfast', 'lunch', 'dinner'].map(s => { const m = mealOf(d, s); return `<button class="meal ${s} ${m ? '' : 'none'}" data-act="meal" data-date="${d}" data-slot="${s}">${m ? `<small class="soft">${s[0].toUpperCase() + s.slice(1)}</small>${esc(m.title)}` : s[0].toUpperCase() + s.slice(1)}</button>`; }).join('')}</div>`).join('')}</div></section>`;
+  },
+
+  lists() {
+    const one = (l, title, hint) => {
+      const it = list('items').filter(i => i.list === l).sort((a, b) => !!a.done - !!b.done || (l === 'shopping' ? aisle(a.text) - aisle(b.text) : 0) || a.at - b.at);
+      let last = null;
+      return `<section class="card"><h2>${title}</h2><form class="adder" data-form="item" data-list="${l}"><input id="add-${l}" autocomplete="off" aria-label="Add to ${title}" placeholder="${hint}"><button class="btn go icon" aria-label="Add">${icon.plus}</button></form>
+${it.map(i => { const k = aisle(i.text), h = l === 'shopping' && !i.done && k !== last ? `<p class="part">${AISLES[k][0]}</p>` : ''; last = k; return h + `<div class="item ${i.done ? 'done' : ''}"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="${!!i.done}"><span class="box">${icon.check}</span>${esc(i.text)}${l === 'prayer' && i.done ? ' (answered)' : ''}</button>${l === 'shopping' && !kiosk && !i.done ? `<a class="soft" target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=${encodeURIComponent(plain(i.text))}">Amazon</a>` : ''}<button class="btn icon" style="background:none" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.text)}">${icon.x}</button></div>`; }).join('') || '<p class="soft">Nothing here yet.</p>'}
+${it.some(i => i.done) && l !== 'prayer' ? `<button class="btn" style="margin-top:12px" data-act="cleardone" data-list="${l}">Clear checked</button>` : ''}</section>`;
+    };
+    return `<div class="head"><h1>Lists</h1></div><div class="cols">${one('shopping', 'Shopping', 'Milk, eggs, bread')}${one('todo', 'To do', 'Call the dentist')}${one('prayer', 'Prayers', 'Who can we pray for?')}</div>`;
+  },
+
+  settings() {
+    const c = cfg(), ph = list('photos');
+    return `<div class="head"><h1>Settings</h1></div><div class="settings">
+<section class="card"><h2>Our family</h2>${people().map(p => `<div class="item"><button class="t" data-act="person" data-id="${esc(p.id)}">${buddy(p.buddy, p.color)}${esc(p.name)}</button></div>`).join('')}<button class="btn go" data-act="person" style="margin-top:10px">${icon.plus}Person</button></section>
+<section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Town, for the weather<input id="s-town" value="${esc(c.town)}" placeholder="Town, State"></label>
+<label>Wake word<input id="s-assistant" value="${esc(name())}"></label><p class="soft">Say it, then ask. Pick one everyday word, like Clover, Daisy or Pepper.</p><label>Food rules and allergies<input id="s-diet" value="${esc(c.diet)}" placeholder="No peanuts, no mushrooms"></label>
+<div class="two"><label>Screen dims at<input type="time" id="s-off" value="${esc(c.off || '21:30')}"></label><label>Wakes up at<input type="time" id="s-on" value="${esc(c.on || '06:30')}"></label></div>
+<label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><button class="btn go">Save</button></form></section>
+<section class="card stack"><h2>Your phones</h2><p>On the home Wi-Fi, open this address on any phone, then add it to the home screen:</p><h3 style="overflow-wrap:anywhere">${esc(S.address)}</h3><p class="soft">Anyone on your Wi-Fi can open it and make changes.</p></section>
+<section class="card"><h2>Google, Apple or Outlook calendars</h2>${list('feeds').map(f => `<div class="item"><span style="flex:1"><b>${esc(f.name)}</b>${dots(f.who)}<br><span class="soft">${f.status === 'ok' ? `${f.count} events coming up` : esc(f.status)}</span></span><button class="btn icon" data-act="delfeed" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">${icon.x}</button></div>`).join('')}<button class="btn go" data-act="feed" style="margin-top:10px">${icon.plus}Calendar</button></section>
+<section class="card"><h2>Photo frame</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}Your photos play on the wall screen after five quiet minutes.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
+<section class="card stack"><h2>Ask anything</h2><p>${S.hasKey ? `${esc(name())} is connected to Claude and can answer questions, tell stories and write recipes.` : `${esc(name())} already handles the calendar, chores, meals, lists, timers and weather for free. Add a Claude API key to also ask anything, hear stories and get new recipes. Anthropic bills you for what you use.`}</p>
+<form data-form="key" class="adder"><input id="s-key" type="password" autocomplete="off" aria-label="Claude API key" placeholder="${S.hasKey ? 'Paste a new key' : 'Paste your key'}"><button class="btn go">Save</button></form>${S.hasKey ? '<button class="btn" data-act="nokey">Disconnect Claude</button>' : ''}</section></div>`;
+  }
+};
+
+function choreList(pid) {
+  const due = dueFor(pid, today()), parts = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Bedtime']];
+  return parts.map(([w, n]) => { const c = due.filter(x => (x.when || 'morning') === w); return c.length ? `<p class="part">${n}</p>` + c.map(x => { const d = isDone(x.id, pid, today()); return `<button class="chore ${d ? 'done' : ''}" data-act="tick" data-id="${esc(x.id)}" data-p="${esc(pid)}" aria-pressed="${d}"><span class="tick">${icon.check}</span><span>${esc(x.title)}</span>${starBadge(x.stars || 1)}</button>`; }).join('') : ''; }).join('') || '<p class="soft">No chores today.</p>';
+}
+const cookbook = () => { const mine = list('recipes').sort((a, b) => b.id < a.id ? -1 : 1), card = r => `<button class="rec" data-act="recipe" data-id="${esc(r.id)}"><h3>${esc(r.title)}</h3><span class="soft">${r.minutes ? mins(r.minutes) + ', ' : ''}serves ${esc(r.serves)}</span></button>`; return `${mine.length ? `<h3 style="margin:10px 0">Our recipes</h3><div class="book">${mine.map(card).join('')}</div>` : ''}<h3 style="margin:18px 0 10px">Family favorites</h3><div class="book">${S.book.map(card).join('')}</div>`; };
+const mins = m => m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
+const AISLES = [['Fruit and vegetables', /apple|banana|berr|grape|lemon|lime|orange|lettuce|tomato(?!.*(sauce|soup|crushed))|onion|garlic|potato|carrot|celery|broccoli|pepper(?!oni)|cucumber|spinach|avocado|bean(?=s$).*green|green bean|mushroom|corn$/i],
+['Meat and fish', /beef|chicken(?!.*broth)|pork|bacon|sausage|turkey|ham\b|salmon|fish|shrimp|steak|roast|pepperoni/i], ['Dairy and eggs', /milk|cheese|butter(?!.*peanut)|egg(?!.*noodle)|yogurt|cream/i], ['Bakery', /bread|bun|bagel|tortilla|roll|taco shell|dough/i], ['Frozen', /frozen|ice cream|popsicle/i],
+['Household', /paper|soap|detergent|trash|foil|shampoo|toothpaste|diaper|battery|batteries|clean/i], ['Pantry and everything else', /./]];
+const aisle = t => AISLES.findIndex(a => a[1].test(t));
+const UNITS = /^(cups?|tablespoons?|tbsps?|tbs|teaspoons?|tsps?|pounds?|lbs?|ounces?|oz|cloves?|cans?|jars?|packets?|packages?|slices?|stalks?|grams?|g|kg|ml|l|pinch|dash)\b\.?\s*(\([^)]*\)\s*)?(of\s+)?/i;
+const NUM = /^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.?\d+|[½⅓⅔¼¾⅛])/;
+const plain = t => t.replace(NUM, '').trim().replace(UNITS, '').split(',')[0].replace(/\(.*?\)/g, '').trim() || t;
+const VULGAR = { '½': .5, '⅓': 1 / 3, '⅔': 2 / 3, '¼': .25, '¾': .75, '⅛': .125 };
+function scale(line, k) {
+  if (k === 1) return line;
+  return line.replace(NUM, m => {
+    const t = m.trim(), v = (VULGAR[t] ?? t.split(/\s+/).reduce((n, x) => n + (x.includes('/') ? x.split('/')[0] / x.split('/')[1] : +x), 0)) * k, w = Math.floor(v + .02), f = v - w;
+    const near = [[0, ''], [.125, '1/8'], [.25, '1/4'], [1 / 3, '1/3'], [.5, '1/2'], [2 / 3, '2/3'], [.75, '3/4'], [1, '']].reduce((a, b) => Math.abs(b[0] - f) < Math.abs(a[0] - f) ? b : a);
+    return [near[0] === 1 ? w + 1 : w || '', near[1]].filter(x => x !== '').join(' ') || '0';
+  });
+}
+
+// ---------- pop-ups ----------
+const dlg = $('#dlg');
+let live = null; // redraws the open pop-up when something changes
+function open(title, body, wide, redraw) {
+  dlg.className = wide ? 'wide' : '';
+  $('#pop').innerHTML = `<div class="dhead"><h2>${title}</h2><button class="btn icon" data-act="close" aria-label="Close">${icon.x}</button></div>${body}`;
+  live = redraw || null;
+  if (!dlg.open) dlg.showModal();
+  floaters();
+}
+// An open pop-up covers the whole page, so things that float on top have to move into it, and back out after.
+const floaters = () => ['#timers', '#bubble', '#toast', '#kb', '#party'].forEach(x => { const el = $(x), home = dlg.open ? dlg : document.body; if (el.parentNode !== home) home.append(el); });
+dlg.addEventListener('close', () => { live = null; $('#kb').hidden = true; floaters(); });
+dlg.addEventListener('click', e => { if (e.target === dlg && !$('form', dlg)) dlg.close(); });
+const chip = (n, v, label, on, c, type = 'multi') => `<button type="button" class="chip" data-chip="${n}" data-v="${esc(v)}" data-type="${type}" aria-pressed="${!!on}" ${c ? `style="--c:${c}"` : ''}>${c ? '<i class="dot"></i>' : ''}${esc(label)}</button>`;
+const chosen = n => $$(`[data-chip="${n}"][aria-pressed=true]`, dlg).map(b => b.dataset.v);
+const whoChips = w => `<div class="chips">${people().map(p => chip('who', p.id, p.name, w?.includes(p.id), p.color)).join('')}</div>`;
+const val = id => $('#' + id).value.trim();
+
+function eventForm(e = {}, on) {
+  const R = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['biweekly', 'Every two weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
+  open(e.id ? 'Edit event' : 'New event', `<form class="stack" data-form="event" data-id="${esc(e.id)}" data-on="${esc(on)}"><label>What<input id="e-title" required value="${esc(e.title)}" placeholder="Soccer practice"></label>
+<label>Who</label>${whoChips(e.who)}<div class="two"><label>Day<input id="e-date" type="date" required value="${esc(e.date)}"></label><label>Last day, if longer<input id="e-enddate" type="date" value="${esc(e.endDate)}"></label></div>
+<div class="two"><label>Starts<input id="e-start" type="time" value="${esc(e.start)}"></label><label>Ends<input id="e-end" type="time" value="${esc(e.end)}"></label></div>
+<div class="two"><label>Repeats<select id="e-repeat">${R.map(([v, n]) => `<option value="${v}" ${e.repeat === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Until<input id="e-until" type="date" value="${esc(e.until)}"></label></div>
+<label>Where<input id="e-place" value="${esc(e.place)}"></label><label>Notes<textarea id="e-notes" rows="2">${esc(e.notes)}</textarea></label><label class="tog"><input id="e-count" type="checkbox" ${e.countdown ? 'checked' : ''}>Show a countdown on the Today page</label>
+<div class="row"><button class="btn go">Save</button>${e.id ? `${e.repeat && e.repeat !== 'none' ? '<button type="button" class="btn" data-act="skip">Skip just this day</button>' : ''}<button type="button" class="btn end" data-act="delevent">Delete</button>` : ''}</div></form>`);
+}
+function choreForm(c = {}) {
+  open(c.id ? 'Edit chore' : 'New chore', `<form class="stack" data-form="chore" data-id="${esc(c.id)}"><label>Chore<input id="c-title" required value="${esc(c.title)}" placeholder="Feed the dog"></label><label>Who</label>${whoChips(c.who)}
+<label>Which days</label><div class="chips">${DOW.map((d, i) => chip('days', i, d, (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(i))).join('')}</div><label>When</label><div class="chips">${[['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Bedtime']].map(([v, n]) => chip('when', v, n, (c.when || 'morning') === v, null, 'one')).join('')}</div>
+<label>Stars</label><div class="chips">${[1, 2, 3, 5, 10].map(n => chip('stars', n, n, (c.stars || 1) === n, null, 'one')).join('')}</div><div class="row"><button class="btn go">Save</button>${c.id ? '<button type="button" class="btn end" data-act="delchore">Delete</button>' : ''}</div></form>`);
+}
+function personForm(p = {}) {
+  const c = p.color || COLORS[people().length % COLORS.length], b = p.buddy || BUDDIES[people().length % BUDDIES.length];
+  open(p.id ? esc(p.name) : 'New person', `<form class="stack" data-form="person" data-id="${esc(p.id)}"><label>Name<input id="p-name" required value="${esc(p.name)}"></label><label>Color</label><div class="chips">${COLORS.map(x => `<button type="button" class="pick" style="--c:${x}" data-chip="color" data-type="one" data-v="${x}" aria-pressed="${x === c}" aria-label="Color ${x}"></button>`).join('')}</div>
+<label>Animal buddy</label><div class="chips">${BUDDIES.map(x => `<button type="button" class="face" data-chip="buddy" data-type="one" data-v="${x}" aria-pressed="${x === b}" aria-label="${x}">${buddy(x, c)}</button>`).join('')}</div>
+<label class="tog"><input id="p-kid" type="checkbox" ${p.kid ?? true ? 'checked' : ''}>Earns stars for chores</label><div class="row"><button class="btn go">Save</button>${p.id ? '<button type="button" class="btn end" data-act="delperson">Remove</button>' : ''}</div></form>`);
+}
+function dayView(d) {
+  const e = between(d, d);
+  open(fmt(d, { weekday: 'long', month: 'long', day: 'numeric' }), `${e.map(evRow).join('') || '<p class="soft">Nothing planned.</p>'}${mealOf(d, 'dinner') ? `<p style="margin-top:12px"><b>Dinner:</b> ${esc(mealOf(d, 'dinner').title)}</p>` : ''}<button class="btn go" style="margin-top:18px" data-act="newevent" data-date="${d}">${icon.plus}Add event</button>`, false, () => dayView(d));
+}
+function kidView(id) {
+  const p = D('people')[id], s = stars(id), r = list('rewards').sort((a, b) => a.cost - b.cost), run = streak(id);
+  if (!p) return dlg.close();
+  open(`${esc(p.name)}'s page`, `<div class="cols" style="--c:${p.color}"><div class="stack" style="justify-items:center;text-align:center"><div style="zoom:3.4">${buddy(p.buddy, p.color)}</div><h2>${s} star${s === 1 ? '' : 's'}</h2>${run > 1 ? `<p><b>${run} days in a row!</b></p>` : ''}<p class="soft">Every chore plants a flower on our hill.</p>
+<button class="btn" data-act="joke">Tell me a joke</button>${S.hasKey ? `<button class="btn" data-act="story" data-id="${esc(id)}">Bedtime story</button>` : ''}</div>
+<div class="stack">${choreList(id)}${r.length ? `<h3 style="margin-top:12px">Spend your stars</h3>${r.map(x => `<div class="item"><span style="flex:1"><b>${esc(x.title)}</b><span class="bar" style="display:block"><i style="width:${Math.max(0, Math.min(100, s / x.cost * 100))}%"></i></span></span>${starBadge(x.cost)}<button class="btn go" data-act="redeem" data-id="${esc(x.id)}" data-p="${esc(id)}" ${s < x.cost ? 'disabled' : ''}>Get it</button></div>`).join('')}` : ''}</div></div>`, true, () => kidView(id));
+}
+function rewardsView() {
+  const log = list('redeem').sort((a, b) => b.at - a.at).slice(0, 12);
+  open('Rewards', `<form class="adder" data-form="reward"><input id="r-title" required placeholder="Movie night pick" aria-label="Reward"><input id="r-cost" required type="number" min="1" max="999" inputmode="numeric" placeholder="Stars" aria-label="Stars" style="width:110px"><button class="btn go icon" aria-label="Add">${icon.plus}</button></form>
+${list('rewards').sort((a, b) => a.cost - b.cost).map(r => `<div class="item"><b style="flex:1">${esc(r.title)}</b>${starBadge(r.cost)}<button class="btn icon" data-act="delreward" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.title)}">${icon.x}</button></div>`).join('')}${log.length ? `<h3 style="margin:20px 0 6px">Cashed in</h3>${log.map(r => `<div class="item"><span style="flex:1">${esc(D('people')[r.person]?.name)}: ${esc(r.title)}</span><button class="btn" data-act="unredeem" data-id="${esc(r.id)}">Give stars back</button></div>`).join('')}` : ''}`, false, rewardsView);
+}
+function mealForm(d, s) {
+  const m = mealOf(d, s), r = m && recipe(m.recipe), all = [...list('recipes'), ...S.book].sort((a, b) => a.title.localeCompare(b.title));
+  open(`${fmt(d, { weekday: 'long' })} ${s}`, `${m ? `<div class="row" style="margin-bottom:16px"><h3 style="flex:1;font-size:26px">${esc(m.title)}</h3>${r ? `<button class="btn go" data-act="recipe" data-id="${esc(m.recipe)}">Open recipe</button>` : ''}<button class="btn" data-act="clearmeal" data-date="${d}" data-slot="${s}">Clear</button></div>` : ''}
+<form class="adder" data-form="meal" data-date="${d}" data-slot="${s}"><input id="m-title" required autocomplete="off" aria-label="Meal" placeholder="Leftovers, pizza night, Grandma's"><button class="btn go">Save</button></form><h3 style="margin:16px 0 10px">Or pick a recipe</h3><div class="book">${all.map(x => `<button class="rec" style="min-height:76px" data-act="setmeal" data-id="${esc(x.id)}" data-date="${d}" data-slot="${s}"><b>${esc(x.title)}</b>${x.minutes ? `<span class="soft">${mins(x.minutes)}</span>` : ''}</button>`).join('')}</div>`, true);
+}
+let cook = null;
+function recipeView(id, r = recipe(id)) {
+  if (!r) return;
+  if (cook?.id !== id) cook = { id, r, k: 1, did: new Set() };
+  const web = !id, mine = !!D('recipes')[id];
+  open(esc(r.title), `<div class="row" style="margin-bottom:16px"><span class="soft" style="flex:1">${r.minutes ? mins(r.minutes) + ', ' : ''}serves ${Math.round(r.serves * cook.k * 10) / 10}</span>${[.5, 1, 2, 3].map(k => `<button class="chip" aria-pressed="${cook.k === k}" data-act="scale" data-k="${k}">${k === .5 ? 'Half' : k + 'x'}</button>`).join('')}</div>
+<div class="cols"><div><h3>Ingredients</h3>${r.ingredients.map(i => `<div class="item">${esc(scale(i, cook.k))}</div>`).join('')}<button class="btn" style="margin-top:12px" data-act="shoprecipe">Add to shopping list</button></div>
+<div class="stack"><h3>Steps</h3>${r.steps.map((s, i) => { const t = s.match(/(\d+)(?: more)? (minute|hour)/); return `<button class="step ${cook.did.has(i) ? 'did' : ''}" data-act="step" data-i="${i}"><b>${i + 1}</b><span>${esc(s)}</span></button><div class="row tight"><button class="btn" data-act="say" data-text="${esc(s)}">${icon.speak}Read</button>${t ? `<button class="btn" data-act="steptimer" data-s="${t[1] * (t[2] === 'hour' ? 3600 : 60)}" data-label="${esc(r.title)}">${icon.timer}${t[1]} ${t[2]}${t[1] > 1 ? 's' : ''}</button>` : ''}</div>`; }).join('') || '<p class="soft">This one has no steps saved.</p>'}</div></div>
+<div class="row" style="margin-top:20px">${web ? '<button class="btn go" data-act="keeprecipe">Save to our cookbook</button>' : `<button class="btn go" data-act="tonight" data-id="${esc(id)}">Have it tonight</button>`}${mine ? `<button class="btn" data-act="editrecipe" data-id="${esc(id)}">Edit</button><button class="btn end" data-act="delrecipe" data-id="${esc(id)}">Delete</button>` : ''}${!kiosk && /^https?:\/\//.test(r.source) ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(r.source)}">Original page</a>` : ''}</div>`, true);
+}
+function recipeForm(r = {}) {
+  open(r.id ? 'Edit recipe' : 'Add a recipe', `${r.id ? '' : `<form class="adder" data-form="import"><input id="i-url" type="url" required aria-label="Recipe link" placeholder="Paste a link from any recipe website"><button class="btn go">Get it</button></form><h3 style="margin:18px 0 10px">Or type it in</h3>`}
+<form class="stack" data-form="recipe" data-id="${esc(r.id)}"><label>Name<input id="n-title" required value="${esc(r.title)}"></label><div class="two"><label>Minutes<input id="n-min" type="number" min="0" value="${esc(r.minutes)}"></label><label>Serves<input id="n-serves" type="number" min="1" value="${esc(r.serves || 4)}"></label></div>
+<label>Ingredients, one on each line<textarea id="n-ing" rows="6" required>${esc(r.ingredients?.join('\n'))}</textarea></label><label>Steps, one on each line<textarea id="n-steps" rows="6">${esc(r.steps?.join('\n'))}</textarea></label><button class="btn go">Save</button></form>`);
+}
+
+// first time: meet the family
+const START = [['Make your bed', 'morning', 1], ['Brush teeth', 'morning', 1], ['Clear your plate', 'afternoon', 1], ['Read for 20 minutes', 'afternoon', 2], ['Tidy your room', 'evening', 2], ['Brush teeth before bed', 'evening', 1], ['Say prayers', 'evening', 1]];
+let crew = [{ kid: false }, { kid: false }, { kid: true }, { kid: true }];
+function keepCrew() { $$('[data-crew]', dlg).forEach((el, i) => { crew[i].name = $('input', el).value; crew[i].kid = $('[type=checkbox]', el).checked; }); }
+function setup() {
+  crew.forEach((c, i) => { c.color ??= COLORS[i % 8]; c.buddy ??= BUDDIES[i % 8]; });
+  const was = { f: $('#w-family')?.value, t: $('#w-town')?.value, s: $('#w-start')?.checked ?? true };
+  open('Welcome! Who lives here?', `<form class="stack" data-form="setup">${crew.map((c, i) => `<div class="row" data-crew style="flex-wrap:nowrap"><button type="button" data-act="crewbuddy" data-i="${i}" aria-label="Change animal and color">${buddy(c.buddy, c.color)}</button><input id="w-n${i}" aria-label="Name" placeholder="${c.kid ? 'Daughter' : i ? 'Mom' : 'Dad'}" value="${esc(c.name)}"><label class="tog"><input type="checkbox" ${c.kid ? 'checked' : ''}>Kid</label></div>`).join('')}
+<p class="soft">Tap an animal to change it. Leave extra names blank.</p><button type="button" class="btn" data-act="crewadd">${icon.plus}Another person</button><div class="two"><label>Family name<input id="w-family" value="${esc(was.f)}"></label><label>Town, State<input id="w-town" value="${esc(was.t)}"></label></div>
+<label class="tog"><input type="checkbox" id="w-start" ${was.s ? 'checked' : ''}>Start the kids off with some everyday chores and rewards</label><button class="btn go">Let's go</button></form>`, false);
+}
+
+// ---------- what buttons do ----------
+const act = {
+  tab: d => go(d.tab), close: () => dlg.close(),
+  undo: async () => { if (undoOps) await write(...undoOps); $('#toast').hidden = true; },
+  hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
+  say: d => speak(d.text), listen: () => post('/api/listen', {}).then(() => bubble('Listening...', 7000)),
+  kid: d => kidView(d.id), tick: d => tick(d.id, d.p, today()),
+  event: d => { const e = D('events')[d.id]; if (e) eventForm({ id: d.id, ...e }, d.on); }, newevent: d => eventForm({ date: d.date }),
+  skip: async (d, el) => { const f = el.closest('form').dataset, e = D('events')[f.id]; dlg.close(); await patch('events', f.id, { skip: [...(e.skip || []), f.on] }); toast('Skipped for that day', [{ op: 'set', col: 'events', id: f.id, data: e }]); },
+  delevent: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('events', id, 'Event'); },
+  move: d => { const n = +d.n; if (!n) cal.at = today(); else if (cal.mode === 'week') cal.at = plus(cal.at, 7 * n); else { const x = day(cal.at.slice(0, 8) + '01'); x.setMonth(x.getMonth() + n); cal.at = ymd(x); } draw(); },
+  mode: () => { cal.mode = cal.mode === 'month' ? 'week' : 'month'; draw(); }, who: d => { cal.who = d.id; draw(); }, day: d => dayView(d.date),
+  newchore: () => choreForm(), chore: d => choreForm({ id: d.id, ...D('chores')[d.id] }),
+  delchore: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('chores', id, 'Chore'); },
+  allchores: () => open('All chores', list('chores').sort((a, b) => a.title.localeCompare(b.title)).map(c => `<div class="item"><button class="t" data-act="chore" data-id="${esc(c.id)}">${esc(c.title)}${dots(c.who)}</button>${starBadge(c.stars || 1)}</div>`).join('') || '<p>No chores yet.</p>', false, act.allchores),
+  rewards: rewardsView, delreward: d => del('rewards', d.id, 'Reward'), unredeem: d => del('redeem', d.id, 'Reward'),
+  redeem: async d => { const r = D('rewards')[d.id]; if (stars(d.p) < r.cost) return; const { ids } = await write({ op: 'set', col: 'redeem', data: { person: d.p, title: r.title, cost: r.cost, at: Date.now() } }); party(D('people')[d.p].color, 220); toast(`${D('people')[d.p].name} gets: ${r.title}`, [{ op: 'delete', col: 'redeem', id: ids[0] }]); },
+  person: d => personForm(d.id ? { id: d.id, ...D('people')[d.id] } : {}),
+  delperson: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('people', id, D('people')[id].name); },
+  crewadd: () => { keepCrew(); crew.push({ kid: true }); setup(); },
+  crewbuddy: d => { keepCrew(); const c = crew[d.i], n = BUDDIES.indexOf(c.buddy) + 1; c.buddy = BUDDIES[n % 8]; c.color = COLORS[(COLORS.indexOf(c.color) + 1) % 8]; setup(); },
+  mv: d => { mealsView = d.v; draw(); }, week: d => { week = plus(week, +d.n); draw(); }, meal: d => { const m = mealOf(d.date, d.slot); tab === 'today' && m && recipe(m.recipe) ? recipeView(m.recipe) : mealForm(d.date, d.slot); },
+  setmeal: d => { dlg.close(); return patch('meals', d.date, { [d.slot]: { title: recipe(d.id).title, recipe: d.id } }); }, clearmeal: d => { dlg.close(); return patch('meals', d.date, { [d.slot]: null }); },
+  tonight: d => { dlg.close(); toast(`${recipe(d.id).title} tonight!`); return patch('meals', today(), { dinner: { title: recipe(d.id).title, recipe: d.id } }); },
+  fill: async d => {
+    const all = [...list('recipes'), ...S.book].filter(r => !r.tags?.some(t => ['dessert'].includes(t))), week = Array.from({ length: 7 }, (_, i) => plus(d.date, i)), used = new Set(Array.from({ length: 21 }, (_, i) => mealOf(plus(d.date, i - 14), 'dinner')?.title));
+    let pool = all.filter(r => !used.has(r.title)).sort(() => Math.random() - .5);
+    const empty = week.filter(x => x >= today() && !mealOf(x, 'dinner')), before = empty.map(x => D('meals')[x] ? { op: 'set', col: 'meals', id: x, data: D('meals')[x] } : { op: 'delete', col: 'meals', id: x });
+    if (!empty.length) return toast('Every dinner is already planned.');
+    await write(...empty.map(x => { if (!pool.length) pool = [...all]; const i = Math.max(0, pool.findIndex(r => [0, 6].includes(day(x).getDay()) || r.minutes <= 45)), r = pool.splice(i, 1)[0]; return { op: 'merge', col: 'meals', id: x, data: { dinner: { title: r.title, recipe: r.id } } }; }));
+    toast(`Planned ${empty.length} dinner${empty.length === 1 ? '' : 's'}. Tap one to change it.`, before);
+  },
+  shop: d => { const r = Array.from({ length: 7 }, (_, i) => plus(d.date, i)).filter(x => x >= today()).flatMap(x => Object.values(D('meals')[x] || {})).map(m => recipe(m.recipe)).filter(Boolean); return r.length ? shop(r.flatMap(x => x.ingredients)) : toast('Plan some meals with recipes first.'); },
+  shoprecipe: () => shop(cook.r.ingredients.map(i => scale(i, cook.k))),
+  recipe: d => recipeView(d.id), scale: d => { cook.k = +d.k; recipeView(cook.id, cook.r); }, step: d => { const i = +d.i; cook.did.has(i) ? cook.did.delete(i) : cook.did.add(i); dlg.querySelectorAll('.step')[i].classList.toggle('did'); },
+  steptimer: d => timer(+d.s, d.label), stoptimer: d => write({ op: 'delete', col: 'timers', id: d.id }),
+  newrecipe: () => recipeForm(), editrecipe: d => recipeForm({ id: d.id, ...D('recipes')[d.id] }), delrecipe: d => { dlg.close(); del('recipes', d.id, 'Recipe'); },
+  webrecipe: d => { cook = null; recipeView('', found[d.i]); }, keeprecipe: async () => { const { ids } = await write({ op: 'set', col: 'recipes', data: cook.r }); toast('Saved to our cookbook'); recipeView(ids[0], cook.r); },
+  check: async d => { const i = D('items')[d.id]; await patch('items', d.id, { done: !i.done, doneAt: i.done ? null : Date.now() / 1000 }); }, delitem: d => del('items', d.id, D('items')[d.id].text),
+  cleardone: async d => { const it = list('items').filter(i => i.list === d.list && i.done); await write(...it.map(i => ({ op: 'delete', col: 'items', id: i.id }))); toast(`Cleared ${it.length}`, it.map(({ id, ...data }) => ({ op: 'set', col: 'items', id, data }))); },
+  feed: () => open('Add a calendar', `<form class="stack" data-form="feed"><label>Name<input id="f-name" required placeholder="Mom's calendar"></label><label>Whose is it?</label>${whoChips([])}<label>Private calendar link<input id="f-url" required placeholder="https://calendar.google.com/..."></label>
+<p><b>Google:</b> on a computer, open Google Calendar, then Settings, pick the calendar, and copy "Secret address in iCal format".</p><p><b>Apple:</b> share the calendar as a public calendar and copy the link.</p><p><b>Outlook:</b> Settings, Shared calendars, Publish a calendar, and copy the ICS link.</p><p class="soft">It's easiest to do this from a phone or computer, where you can paste. The link stays on your Pi. Events only come in; change them in the original app.</p><button class="btn go">Add</button></form>`),
+  delfeed: async d => { if (d.sure) { dlg.close(); await write({ op: 'delete', col: 'feeds', id: d.id }); } else open('Remove this calendar?', `<p>${esc(D('feeds')[d.id].name)} will disappear from the hub. The original calendar isn't touched.</p><div class="row" style="margin-top:18px"><button class="btn go" data-act="delfeed" data-sure="1" data-id="${esc(d.id)}">Remove</button><button class="btn" data-act="close">Keep it</button></div>`); },
+  nokey: async () => { await post('/api/key', {}); S.hasKey = false; draw(); },
+  photos: () => open('Photos', `<div class="book">${list('photos').map(p => `<div class="rec"><img src="/photos/${esc(p.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px"><button class="btn" data-act="delphoto" data-id="${esc(p.id)}">Delete</button></div>`).join('') || '<p>No photos yet.</p>'}</div>`, true, act.photos),
+  delphoto: async (d, el) => { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; return; } await write({ op: 'delete', col: 'photos', id: d.id }); },
+  frame: () => frame(true),
+  joke: () => { const [q, a] = S.fun.jokes[Math.floor(Math.random() * S.fun.jokes.length)]; bubble(q, 9000); speak(q).then(() => setTimeout(() => { bubble(a, 6000); speak(a); }, 1500)); },
+  story: d => ask(`Tell a gentle bedtime story, about two minutes long, starring ${D('people')[d.id].name} and a ${D('people')[d.id].buddy}, with a kind lesson that fits our faith.`)
+};
+let found = [];
+const forms = {
+  ask: () => { const t = val('ask'); if (!t) return; $('#ask').value = ''; $('#ask').blur(); return ask(t); },
+  event: f => { const id = f.dataset.id, start = val('e-start'), end = $('#e-enddate').value; const data = { ...(D('events')[id] || {}), title: val('e-title'), who: chosen('who'), date: val('e-date'), endDate: end > val('e-date') ? end : null, start: start || null, end: start && val('e-end') || null, repeat: val('e-repeat'), until: val('e-until') || null, place: val('e-place'), notes: val('e-notes'), countdown: $('#e-count').checked }; dlg.close(); return id ? put('events', id, data) : write({ op: 'set', col: 'events', data }); },
+  chore: f => { const data = { title: val('c-title'), who: chosen('who'), days: chosen('days').map(Number), when: chosen('when')[0] || 'morning', stars: +chosen('stars')[0] || 1 }; if (!data.who.length) return toast('Pick who does this chore.'); if (!data.days.length) return toast('Pick at least one day.'); dlg.close(); return write({ op: 'set', col: 'chores', ...(f.dataset.id && { id: f.dataset.id }), data }); },
+  person: f => { const id = f.dataset.id, data = { ...(D('people')[id] || { order: Date.now() }), name: val('p-name'), color: chosen('color')[0], buddy: chosen('buddy')[0], kid: $('#p-kid').checked }; dlg.close(); return write({ op: 'set', col: 'people', ...(id && { id }), data }); },
+  reward: () => { const data = { title: val('r-title'), cost: Math.max(1, +val('r-cost')) }; return write({ op: 'set', col: 'rewards', data }); },
+  meal: f => { const t = val('m-title'); dlg.close(); return patch('meals', f.dataset.date, { [f.dataset.slot]: { title: t, recipe: '' } }); },
+  item: async f => { const i = $('input', f), t = i.value.trim(); if (!t) return; i.value = ''; await write(...(f.dataset.list === 'shopping' ? t.split(',') : [t]).map(x => x.trim()).filter(x => x && !list('items').some(o => o.list === f.dataset.list && !o.done && o.text.toLowerCase() === x.toLowerCase())).map((x, n) => ({ op: 'set', col: 'items', data: { list: f.dataset.list, text: x[0].toUpperCase() + x.slice(1), done: false, at: Date.now() / 1000 + n / 1000 } }))); },
+  settings: async () => {
+    const town = val('s-town'), w = val('s-assistant').split(/\s+/)[0] || 'Clover', old = cfg().town;
+    await patch('settings', 'main', { family: val('s-family'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked });
+    events = {}; draw();
+    if (town && town !== old) { await post('/api/town', { town }); weather(); }
+    toast('Saved');
+  },
+  key: async () => { const { hasKey } = await post('/api/key', { key: val('s-key') }); $('#s-key').value = ''; S.hasKey = hasKey; toast('Connected to Claude'); draw(); },
+  feed: async () => { await post('/api/feed', { name: val('f-name'), url: val('f-url'), who: chosen('who') }); dlg.close(); },
+  recipe: async f => { const lines = id => val(id).split('\n').map(x => x.trim()).filter(Boolean), id = f.dataset.id; const data = { ...(D('recipes')[id] || {}), title: val('n-title'), minutes: +val('n-min') || 0, serves: +val('n-serves') || 4, ingredients: lines('n-ing'), steps: lines('n-steps') }; const { ids } = await write({ op: 'set', col: 'recipes', ...(id && { id }), data }); cook = null; recipeView(ids[0], data); },
+  import: async f => { $('.btn', f).disabled = true; try { const { id } = await post('/api/import', { url: val('i-url') }); const s = await get('/api/state'); S = s; recipeView(id); draw(); } finally { $('.btn', f) && ($('.btn', f).disabled = false); } },
+  findrecipe: async () => {
+    const q = val('rq'); if (!q) return;
+    const words = q.toLowerCase().split(/\s+/), mine = [...list('recipes'), ...S.book].filter(r => words.every(w => (r.title + r.ingredients.join()).toLowerCase().includes(w)));
+    $('#rq').blur();
+    found = await get('/api/recipes?q=' + encodeURIComponent(q)).catch(() => null);
+    const offline = !found; found ??= [];
+    open(`Recipes for "${esc(q)}"`, `<div class="book">${mine.map(r => `<button class="rec" data-act="recipe" data-id="${esc(r.id)}"><h3>${esc(r.title)}</h3><span class="soft">In our cookbook</span></button>`).join('')}${found.map((r, i) => `<button class="rec" data-act="webrecipe" data-i="${i}"><h3>${esc(r.title)}</h3><span class="soft">From TheMealDB</span></button>`).join('')}</div>${offline ? "<p style='margin-top:16px'>I couldn't search online just now. Try again in a minute.</p>" : mine.length + found.length ? '' : '<p>Nothing found. Try a simpler word, or paste a link from a recipe website.</p>'}${S.hasKey ? `<button class="btn go" style="margin-top:18px" data-act="askrecipe" data-q="${esc(q)}">Have ${esc(name())} write one</button>` : ''}`, true);
+  },
+  setup: async () => {
+    keepCrew();
+    const who = crew.filter(c => c.name?.trim()); if (!who.length) return toast('Add at least one name.');
+    const t = Date.now().toString(36), ops = who.map((c, i) => ({ op: 'set', col: 'people', id: `p${t}${i}`, data: { name: c.name.trim(), color: c.color, buddy: c.buddy, kid: c.kid, order: i } })), kids = ops.filter(o => o.data.kid).map(o => o.id), town = val('w-town');
+    ops.push({ op: 'merge', col: 'settings', id: 'main', data: { family: val('w-family'), ready: true } });
+    if (kids.length && $('#w-start').checked) {
+      START.forEach(([title, when, n], i) => ops.push({ op: 'set', col: 'chores', id: `c${t}${i}`, data: { title, when, stars: n, who: kids, days: [0, 1, 2, 3, 4, 5, 6] } }));
+      [['Pick the movie', 25], ['Ice cream trip', 40], ['Stay up 30 minutes late', 30], ['Date with Mom or Dad', 75]].forEach(([title, cost], i) => ops.push({ op: 'set', col: 'rewards', id: `r${t}${i}`, data: { title, cost } }));
+    }
+    await write(...ops); dlg.close(); party('#ffc933', 200);
+    if (town) await post('/api/town', { town }).then(weather);
+  }
+};
+act.askrecipe = d => ask(`Write and save a family-friendly recipe for ${d.q}.`);
+async function shop(lines) {
+  const have = new Map(list('items').filter(i => i.list === 'shopping' && !i.done).map(i => [plain(i.text).toLowerCase(), i])), seen = new Map();
+  for (const l of lines) { const k = plain(l).toLowerCase(); if (/^(water|salt)$/.test(k) || have.has(k)) continue; seen.has(k) ? seen.get(k).push(l.replace(plain(l), '').replace(/,.*$/, '').trim() || '1') : seen.set(k, [l]); }
+  if (!seen.size) return toast("It's all on the list already.");
+  const text = a => a[0] + (a.length > 1 ? ` (plus ${a.slice(1).join(', ')})` : '');
+  const { ids } = await write(...[...seen.values()].map((a, n) => ({ op: 'set', col: 'items', data: { list: 'shopping', text: text(a), done: false, at: Date.now() / 1000 + n / 1000 } })));
+  toast(`Added ${seen.size} things to the shopping list`, ids.map(id => ({ op: 'delete', col: 'items', id })));
+}
+const timer = (s, label = '') => write({ op: 'set', col: 'timers', data: { label, start: Date.now() / 1000, end: Date.now() / 1000 + s } });
+
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-chip]');
+  if (c) { if (c.dataset.type === 'one') $$(`[data-chip="${c.dataset.chip}"]`, dlg).forEach(x => x.setAttribute('aria-pressed', x === c)); else c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); return; }
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) try { await act[b.dataset.act](b.dataset, b); } catch (x) { toast(x.message || "That didn't work."); }
+});
+document.addEventListener('submit', async e => { e.preventDefault(); $('#kb').hidden = true; try { await forms[e.target.dataset.form](e.target); } catch (x) { toast(x.message || "That didn't work."); } });
+document.addEventListener('focusout', () => setTimeout(() => { if (draw.later) { draw.later = false; draw(); } }, 250));
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'photo') return;
+  const files = [...e.target.files]; let n = 0;
+  for (const f of files) try {
+    toast(`Adding photo ${n + 1} of ${files.length}`);
+    const img = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86));
+    const r = await fetch('/api/photo', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob }); if (r.ok) n++;
+  } catch { /* skip files that aren't pictures */ }
+  toast(n === files.length ? `Added ${n} photo${n === 1 ? '' : 's'}` : `Added ${n} of ${files.length}. The others couldn't be read.`);
+});
+
+// ---------- the helper ----------
+function bubble(text, ms = 9000) { const b = $('#bubble'); b.textContent = text; b.hidden = false; clearTimeout(bubble.t); if (ms) bubble.t = setTimeout(() => b.hidden = true, ms); }
+let sound = null;
+function speak(text) {
+  sound?.pause();
+  return new Promise(done => {
+    const browser = () => { if (!window.speechSynthesis) return done(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.onend = u.onerror = done; speechSynthesis.speak(u); };
+    if (!S.voice) return browser();
+    sound = new Audio('/api/speech?text=' + encodeURIComponent(text));
+    sound.onended = sound.onpause = done; sound.onerror = browser;
+    sound.play().catch(done);
+  });
+}
+async function ask(text) { bubble('Thinking...', 0); try { const r = await post('/api/ask', { text }); result(r); speak(r.say); } catch (e) { bubble(e.message || "I can't reach the Pi."); } }
+async function result(r) {
+  bubble(r.say, Math.max(6000, r.say.length * 80));
+  wake();
+  if (r.show && r.show !== tab) { if (dlg.open && r.show !== 'photos') dlg.close(); r.show === 'photos' ? frame(true) : go(r.show); }
+  if (r.recipe) { if (!recipe(r.recipe)) S = await get('/api/state'); recipeView(r.recipe); }
+  if (r.cheer) party(D('people')[r.cheer]?.color, 120);
+}
+
+// ---------- timers ----------
+let audio;
+function beep() {
+  try { audio ??= new AudioContext(); audio.resume(); [0, .18, .36].forEach((t, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = [784, 988, 1175][i]; o.connect(g).connect(audio.destination); g.gain.setValueAtTime(.25, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .3); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .32); }); } catch { /* no sound here */ }
+}
+function timers() {
+  const now = Date.now() / 1000, t = list('timers').filter(x => x.end > now - 600).sort((a, b) => a.end - b.end);
+  const html = t.map(x => { const s = Math.max(0, Math.ceil(x.end - now)); return `<div class="tm ${s ? '' : 'ring'}"><small>${esc(x.label || 'Timer')}</small>${s ? `${s >= 3600 ? Math.floor(s / 3600) + ':' : ''}${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : 'Time!'}<button class="btn icon" data-act="stoptimer" data-id="${esc(x.id)}" aria-label="Stop timer">${icon.x}</button></div>`; }).join('');
+  if (timers.html !== html) $('#timers').innerHTML = timers.html = html;
+  if (t.some(x => x.end <= now)) { wake(); if (Math.floor(now) % 2 === 0) beep(); }
+}
+
+// ---------- confetti ----------
+let bits = [];
+function party(color, n) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = $('#party'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  for (let i = 0; i < n; i++) bits.push({ x: innerWidth * (.2 + Math.random() * .6), y: innerHeight * .55, vx: (Math.random() - .5) * 17, vy: -8 - Math.random() * 13, c: [color, '#ffc933', '#7cc8f0', '#fff', '#ff8fb5'][i % 5], r: Math.random() * 6, s: 6 + Math.random() * 8 });
+  if (party.on) return; party.on = true;
+  (function step() { x.clearRect(0, 0, c.width, c.height); bits = bits.filter(b => b.y < c.height + 20); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .42; b.r += .15; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); x.restore(); } if (bits.length) requestAnimationFrame(step); else { x.clearRect(0, 0, c.width, c.height); party.on = false; } })();
+}
+
+// ---------- quiet screen: photos by day, a dim clock at night ----------
+let touched = Date.now(), shot = 0;
+const asleep = () => { const n = new Date(), t = `${pad(n.getHours())}:${pad(n.getMinutes())}`, off = cfg().off || '21:30', on = cfg().on || '06:30'; return off > on ? t >= off || t < on : t >= off && t < on; };
+function frame(on) {
+  const f = $('#frame'); if (!on) { f.hidden = true; return; }
+  if (dlg.open) dlg.close();
+  const dark = asleep() && Date.now() - touched > 6e4, ph = list('photos'), n = new Date(), next = between(today(), today()).find(e => e.start && e.start > `${pad(n.getHours())}:${pad(n.getMinutes())}`);
+  f.className = dark ? 'dark' : '';
+  const p = !dark && ph.length ? ph[shot++ % ph.length] : null;
+  f.innerHTML = `${dark ? '' : p ? `<img src="/photos/${esc(p.file)}" alt="">` : scene(n.getHours() + n.getMinutes() / 60, blooms(), wx?.code)}<div class="over"><div class="clock">${clockText(n)}</div>${dark ? '' : `${esc(n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}${wx ? `, ${wx.now}°` : ''}${next ? `<br>${esc(next.title)} at ${time12(next.start)}` : ''}`}</div>`;
+  f.hidden = false;
+}
+function wake() { touched = Date.now(); if (!$('#frame').hidden) frame(false); }
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, e => { const covered = !$('#frame').hidden; wake(); if (covered) { e.preventDefault(); e.stopPropagation(); swallow = Date.now(); } }, true);
+let swallow = 0;
+addEventListener('click', e => { if (Date.now() - swallow < 600) { swallow = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+
+// ---------- on-screen keyboard for the wall ----------
+let shift = true, sym = false, field = null;
+function keys() {
+  const rows = sym ? ['1234567890', '-/:;()$&@', '.,?!\'"%+='] : ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  $('#kb').innerHTML = rows.map((r, i) => `<div>${i === 2 ? `<button class="w" data-k="shift">${sym ? '' : shift ? 'ABC' : 'abc'}</button>` : ''}${[...r].map(k => `<button data-k="${esc(k)}">${esc(shift && !sym ? k.toUpperCase() : k)}</button>`).join('')}${i === 2 ? '<button class="w" data-k="back">Delete</button>' : ''}</div>`).join('') + `<div><button class="w" data-k="sym">${sym ? 'abc' : '123'}</button><button data-k=",">,</button><button class="sp" data-k=" " aria-label="Space"></button><button class="w" data-k="enter">${field?.tagName === 'TEXTAREA' ? 'New line' : 'Enter'}</button><button class="w" data-k="hide">Hide</button></div>`;
+}
+if (kiosk) {
+  document.documentElement.style.cursor = 'default';
+  document.addEventListener('focusin', e => { const t = e.target; if (t.matches('textarea,input:not([type=checkbox]):not([type=date]):not([type=time]):not([type=file])')) { field = t; shift = !t.value && t.type !== 'password' && t.type !== 'url'; sym = t.type === 'number'; keys(); $('#kb').hidden = false; setTimeout(() => t.scrollIntoView({ block: 'center' }), 60); } else if (!t.closest('#kb')) $('#kb').hidden = true; });
+  $('#kb').addEventListener('pointerdown', e => {
+    e.preventDefault(); const k = e.target.closest('[data-k]')?.dataset.k; if (k == null || !field) return;
+    const put = s => { if (field.type === 'number') field.value += s; else field.setRangeText(s, field.selectionStart, field.selectionEnd, 'end'); field.dispatchEvent(new Event('input', { bubbles: true })); };
+    if (k === 'shift') shift = !shift; else if (k === 'sym') sym = !sym; else if (k === 'hide') { field.blur(); $('#kb').hidden = true; return; }
+    else if (k === 'enter') { if (field.tagName === 'TEXTAREA') put('\n'); else field.form?.requestSubmit(); return; }
+    else if (k === 'back') { if (field.type === 'number') field.value = field.value.slice(0, -1); else { const a = field.selectionStart, b = field.selectionEnd; if (b) field.setRangeText('', a === b ? a - 1 : a, b, 'end'); } }
+    else { put(shift && !sym ? k.toUpperCase() : k); shift = false; }
+    keys();
+  });
+}
+
+// ---------- start ----------
+const weather = () => get('/api/weather').then(w => { wx = w; draw(); }).catch(() => { });
+let drawSoon;
+function onChange(changes) {
+  for (const c of changes) c.data ? D(c.col)[c.id] = c.data : delete D(c.col)[c.id];
+  if (changes.some(c => ['events', 'feeds', 'settings'].includes(c.col))) refreshCalendar();
+  clearTimeout(drawSoon);
+  drawSoon = setTimeout(() => { draw(); timers(); if (live && !(document.activeElement?.closest('#dlg') && document.activeElement.value)) { const y = dlg.scrollTop; live(); dlg.scrollTop = y; } }, 30);
+}
+async function refresh() { S = await get('/api/state'); refreshCalendar(); draw(); if (!Object.keys(D('people')).length && !cfg().ready && !dlg.open) setup(); }
+function connect() {
+  const es = new EventSource('/api/live');
+  let first = true;
+  es.onopen = () => { if (!first) refresh().catch(() => { }); first = false; };
+  es.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'change') onChange(m.changes);
+    if (m.type === 'calendar') refreshCalendar();
+    if (m.type === 'voice' && kiosk) { if (m.state === 'idle') { if (/^(Listening|Thinking)/.test($('#bubble').textContent)) $('#bubble').hidden = true; } else if (m.state === 'answer') result(m.result); else { wake(); bubble(m.state === 'thinking' ? m.text : 'Listening...', 20000); } }
+  };
+}
+(async function start() {
+  try { await refresh(); } catch { $('#main').innerHTML = '<section class="card"><h2>Waking up...</h2><p>Waiting for the Pi. This page will load by itself.</p></section>'; setTimeout(start, 2500); return; }
+  const h = location.hash.slice(1); if (views[h]) go(h);
+  weather(); connect(); timers();
+  setInterval(() => { timers(); sky(); }, 1000);
+  setInterval(weather, 6e5);
+  setInterval(() => { if (S.today !== today()) { hide = 0; events = {}; week = cal.at = today(); refresh().catch(() => { }); } }, 20000);
+  if (kiosk) setInterval(() => { const quiet = Date.now() - touched; if (dlg.open && cook && $('.step', dlg) && quiet < 36e5) return; if (list('timers').length) return; if (quiet > (asleep() ? 6e4 : 3e5)) { frame(true); if (quiet > 36e5 && tab !== 'today') go('today'); } }, 15000);
+})();
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (views[h]) go(h); });

@@ -1,0 +1,153 @@
+"""Run: python -m unittest discover tests   (from the familyhub folder)"""
+import datetime as dt, os, sys, tempfile, unittest
+from pathlib import Path
+
+os.environ["FAMILYHUB_DATA"] = tempfile.mkdtemp()
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from hub import assistant, calendars, net, recipes, store, weather
+
+T = dt.date.today()
+
+
+class Hub(unittest.TestCase):
+    def setUp(self):
+        self.s = store.Store(":memory:")
+        self.s.write([{"op": "set", "col": "people", "id": "a", "data": {"name": "Ann", "kid": True}},
+                      {"op": "set", "col": "people", "id": "b", "data": {"name": "Beth", "kid": True}},
+                      {"op": "set", "col": "chores", "id": "bed", "data": {"title": "Make your bed", "who": ["a", "b"], "days": list(range(7)), "stars": 2}},
+                      {"op": "set", "col": "chores", "id": "dog", "data": {"title": "Feed the dog", "who": ["a"], "days": list(range(7)), "stars": 1}}])
+        self.cal = calendars.Calendars(self.s)
+        self.a = assistant.Assistant(self.s, self.cal, weather.Weather(self.s))
+
+    def say(self, t):
+        r = self.a.quick(t)
+        return r and r["say"]
+
+    def items(self, l="shopping"):
+        return sorted(i["text"] for i in self.s.all("items").values() if i["list"] == l)
+
+    def test_lists(self):
+        self.say("Add milk, eggs and bread to the shopping list.")
+        self.assertEqual(self.items(), ["Bread", "Eggs", "Milk"])
+        self.assertIn("already", self.say("add milk to the grocery list"))
+        self.say("we need paper towels")
+        self.assertIn("Paper towels", self.items())
+        self.say("add grandma to the prayer list")
+        self.assertEqual(self.items("prayer"), ["Grandma"])
+        self.say("add call the dentist and the bank to the to do list")
+        self.assertEqual(self.items("todo"), ["Call the dentist and the bank"])
+
+    def test_timers(self):
+        for text, sec, label in [("set a timer for ten minutes", 600, ""), ("set a timer for twenty five minutes for pasta", 1500, "Pasta"),
+                                 ("set a pasta timer for one hour and thirty minutes", 5400, "Pasta"), ("timer for half an hour", 1800, ""), ("set a 5 minute timer", 300, ""),
+                                 ("set a timer for an hour", 3600, "")]:
+            self.say(text)
+            (i, t), = self.s.all("timers").items()
+            self.assertEqual((round(t["end"] - t["start"]), t["label"]), (sec, label), text)
+            self.assertEqual(self.say("stop the timer"), "Timer stopped.")
+
+    def test_chores(self):
+        self.assertIn("Way to go, Ann", self.say("Ann fed the dog"))
+        self.assertIn("Way to go, Ann", self.say("Ann made her bed"))
+        self.assertEqual(self.a.stars("a"), 3)
+        self.assertEqual(self.say("what chores does Ann have"), "Ann is all done!")
+        self.assertIn("make your bed", self.say("what chores are left"))
+        self.assertEqual(self.say("how many stars does Ann have"), "Ann has 3 stars.")
+
+    def test_events_by_voice(self):
+        self.say("add soccer practice tomorrow at four thirty for beth")
+        (e,) = self.s.all("events").values()
+        self.assertEqual((e["title"], e["date"], e["start"], e["who"]), ("Soccer practice", (T + dt.timedelta(1)).isoformat(), "16:30", ["b"]))
+        self.assertIn("Soccer practice for Beth at 4:30 PM", self.say("what's on the calendar tomorrow"))
+        self.say("schedule dentist on march third at 9 am")
+        self.assertTrue(any(e["date"].endswith("03-03") and e["start"] == "09:00" for e in self.s.all("events").values()))
+
+    def test_meals(self):
+        self.assertIn("Nothing is planned", self.say("what's for dinner"))
+        self.say("let's have tacos for dinner")
+        self.assertIn("Taco night", self.say("what's for dinner tonight"))
+        self.say("we're having leftovers for dinner tomorrow")
+        self.assertIn("Leftovers", self.say("what's for dinner tomorrow"))
+        self.assertEqual(self.a.quick("how do i make pancakes")["recipe"], "book-pancakes")
+        self.assertEqual(self.a.quick("show me the recipe for mac and cheese")["recipe"], "book-macncheese")
+
+    def test_small_talk(self):
+        self.assertRegex(self.say("how many days until christmas"), "Christmas")
+        self.assertEqual(self.a.quick("show me the calendar")["show"], "calendar")
+        self.assertEqual(self.a.quick("open photos")["show"], "photos")
+        self.assertTrue(self.say("read the bible verse"))
+        self.assertTrue(self.say("good night"))
+        self.assertTrue(self.say("good morning"))
+        self.assertIsNone(self.a.quick("why is the sky blue"))
+        self.assertIsNone(self.a.quick("tell me a story about a dragon"))
+
+    def test_repeats(self):
+        d = dt.date
+        on = lambda ev, a, b: [e["date"] for e in self.cal.between(a, b) if not e.get("holiday")]
+        def one(**ev):
+            for i in self.s.all("events"):
+                self.s.write([{"op": "delete", "col": "events", "id": i}])
+            self.s.add("events", {"title": "x", **ev})
+        one(date="2027-01-31", repeat="monthly")
+        self.assertEqual(on(0, d(2027, 1, 1), d(2027, 4, 30)), ["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"])
+        one(date="2027-01-04", repeat="biweekly", skip=["2027-01-18"])
+        self.assertEqual(on(0, d(2027, 1, 1), d(2027, 2, 2)), ["2027-01-04", "2027-02-01"])
+        one(date="2027-03-01", endDate="2027-03-03")
+        self.assertEqual(on(0, d(2027, 3, 2), d(2027, 3, 9)), ["2027-03-02", "2027-03-03"])
+        one(date="2028-02-29", repeat="yearly")
+        self.assertEqual(on(0, d(2029, 1, 1), d(2029, 12, 31)), ["2029-02-28"])
+
+    def test_holidays(self):
+        h = {v: k for k, v in calendars.holidays(2027).items()}
+        self.assertEqual((h["Easter Sunday"], h["Thanksgiving"], h["Mother's Day"], h["Memorial Day"]),
+                         (dt.date(2027, 3, 28), dt.date(2027, 11, 25), dt.date(2027, 5, 9), dt.date(2027, 5, 31)))
+
+    def test_google_calendar(self):
+        try:
+            import recurring_ical_events  # noqa
+        except ImportError:
+            self.skipTest("calendar packages not installed")
+        a = T + dt.timedelta(1)
+        raw = f"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:x
+BEGIN:VEVENT
+UID:1
+DTSTART;VALUE=DATE:{a:%Y%m%d}
+DTEND;VALUE=DATE:{a + dt.timedelta(2):%Y%m%d}
+SUMMARY:Camp
+END:VEVENT
+BEGIN:VEVENT
+UID:2
+DTSTART:{a:%Y%m%d}T150000
+DTEND:{a:%Y%m%d}T160000
+RRULE:FREQ=WEEKLY;COUNT=3
+EXDATE:{a + dt.timedelta(7):%Y%m%d}T150000
+SUMMARY:Piano
+END:VEVENT
+END:VCALENDAR
+""".replace("\n", "\r\n").encode()
+        ev = self.cal.read_feed("f", {"name": "Mom", "who": ["a"]}, raw)
+        self.assertEqual(sorted((e["title"], e["date"], e.get("start")) for e in ev), sorted([
+            ("Camp", a.isoformat(), None), ("Camp", (a + dt.timedelta(1)).isoformat(), None),
+            ("Piano", a.isoformat(), "15:00"), ("Piano", (a + dt.timedelta(14)).isoformat(), "15:00")]))
+
+    def test_recipe_page(self):
+        page = """<script type="application/ld+json">{"@graph":[{"@type":["Recipe"],"name":"Mom&#39;s Soup","recipeYield":["6 bowls"],"totalTime":"PT1H15M",
+        "recipeIngredient":["1 cup rice"],"recipeInstructions":[{"@type":"HowToSection","itemListElement":[{"@type":"HowToStep","text":"Boil <b>it</b>."}]}]}]}</script>"""
+        r = recipes.from_page(page, "https://x.test/")
+        self.assertEqual((r["title"], r["serves"], r["minutes"], r["steps"]), ("Mom's Soup", 6, 75, ["Boil it ."]))
+
+    def test_private_links_stay_private(self):
+        self.assertNotIn("url", store.public("feeds", {"name": "x", "url": "secret"}))
+        for bad in ("http://127.0.0.1/", "http://192.168.1.1/", "file:///etc/passwd", "http://localhost:8080/"):
+            with self.assertRaises(ValueError):
+                net.check_public(bad)
+
+    def test_verses(self):
+        self.assertEqual(assistant.verse(dt.date(2026, 12, 24))["ref"], "Luke 2:11")
+        self.assertEqual(assistant.verse(dt.date(2027, 3, 28))["ref"], "Matthew 28:6")
+
+
+if __name__ == "__main__":
+    unittest.main()

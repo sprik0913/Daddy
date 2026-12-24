@@ -1,0 +1,71 @@
+# Family Hub
+
+A touchscreen family calendar and voice helper for the kitchen, running on a Raspberry Pi 5. No subscription.
+Everything the family saves stays on the Pi.
+
+![The Today screen](../docs/familyhub-today.png)
+
+| Page | What it does |
+|---|---|
+| **Today** | Schedule, each kid's chores, dinner, Bible verse with a memory game, countdowns, weather, a dinner-table question |
+| **Calendar** | Month and week, a color per person, repeating events, holidays, plus your Google, Apple or Outlook calendars |
+| **Chores** | Tap to finish, earn stars, spend them on rewards you choose. Every chore plants a flower on the hill |
+| **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
+| **Lists** | Shopping (sorted by aisle), to-do and prayers. On phones, each shopping item links to Amazon |
+| **Quiet screen** | Your photos after five minutes, a dim clock at night |
+
+## What you need
+- Raspberry Pi 5 with its power supply and microSD card, and the touchscreen
+- **HDMI cable** (Pi's small HDMI port nearest the power plug, to the screen)
+- **USB cable from the screen to the Pi**. This one carries touch; HDMI alone doesn't
+- **USB microphone**, for the wake word
+- **Speaker**: the screen's own if it has one, or a USB speaker. The Pi 5 has no headphone jack
+- A keyboard and mouse for the first setup only
+
+## Setup
+1. Put the Pi together, with the active cooler on, and plug everything in. Power goes in last.
+2. Follow the welcome screens: pick your country and time zone, join your Wi-Fi.
+   (No welcome screen? The card needs Raspberry Pi OS, 64-bit, from https://www.raspberrypi.com/software/)
+3. Open **Terminal** (the black icon at the top) and paste:
+   ```
+   git clone -b claude/confident-hamilton-boawp4 https://github.com/sprik0913/Daddy.git
+   cd Daddy/familyhub && ./install.sh
+   ```
+4. When it finishes, type `sudo reboot`. The hub opens full screen and asks who lives in your house.
+5. On your phones, open the address shown in **Settings** and add it to the home screen.
+
+## Talking to it
+Say **"Clover"**, then ask. You can change the name in Settings.
+
+- "Add milk and eggs to the shopping list"
+- "Set a pasta timer for ten minutes"
+- "What's for dinner tomorrow?" / "Let's have tacos for dinner"
+- "How do I make pancakes?"
+- "Add soccer practice Friday at four"
+- "Lily fed the dog" / "What chores does Lily have?" / "How many stars does Lily have?"
+- "What's on the calendar today?" / "How many days until Christmas?"
+- "Read the Bible verse" / "Tell me a joke" / "Do I need a coat?"
+- "Good morning" / "Good night"
+
+Those are free. For anything else (questions, bedtime stories, brand-new recipes), add a Claude API key from
+https://platform.claude.com in Settings. Anthropic bills for what you use, so set a monthly limit there.
+Those questions, along with names, the next two weeks of events, meals and the shopping list, are then sent to Claude.
+
+It doesn't play music, control lights or place orders. Keep an Echo for those if you use them.
+
+## Good to know
+- The microphone's sound never leaves the Pi. Only the words of a question sent to Claude do.
+- Anyone on your home Wi-Fi can open the hub and change things. Don't open port 8080 to the internet.
+- Google and the others only send events in. Change those events in their own app. Google can take a few hours to pass on a change.
+- A copy of your data is saved each day in `~/.familyhub/backups`, for the last seven days.
+- **Update:** `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
+- **Leave full screen:** plug in a keyboard and press Alt+F4 (it reopens in two seconds). To stop it for good, delete `~/.config/autostart/familyhub.desktop` and restart.
+- **Something wrong?** `journalctl --user -u familyhub -u familyhub-voice -n 50`
+- **It can't hear you:** run `arecord -l` to see the microphones. To choose one, run `systemctl --user edit familyhub-voice`, add `[Service]` and `Environment=FAMILYHUB_MIC=plughw:2,0` (use your card number), then restart.
+
+## For whoever works on it next
+`hub/` is the Python server (standard library plus `requirements.txt`), `web/` is the page with no build step.
+Run it anywhere with `python -m hub.server` and open http://localhost:8080. Tests: `python -m unittest discover tests`.
+
+Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, speech by Vosk and Piper.
+Fonts: Grandstander and Nunito (SIL Open Font License, in `web/fonts`).
