@@ -27,10 +27,11 @@ const screens = {
   reflect: () => import('./screens/growth.js'),
   morning: () => import('./screens/growth.js'),
   secret: () => import('./screens/secret.js'),
+  scripture: () => import('./screens/sj.js'),
 };
 const FULL = new Set(['welcome', 'start']);
-const ALIAS = { time: 'secret', challenge: 'welcome', why: 'welcome', plan: 'journey', join: 'profile', you: 'profile', setup: 'profile' };
-const TAB = { today: 'today', journey: 'journey', week: 'journey', study: 'study', crew: 'crew', lead: 'crew', profile: 'profile', journal: 'profile', memory: 'today', word: 'profile', forge: 'today', verse: 'today', track: 'journey', achievements: 'profile', declare: 'today', family: 'today', reflect: 'today', morning: 'today', secret: 'today' };
+const ALIAS = { time: 'secret', journaling: 'scripture', sj: 'scripture', challenge: 'welcome', why: 'welcome', plan: 'journey', join: 'profile', you: 'profile', setup: 'profile' };
+const TAB = { today: 'today', journey: 'journey', week: 'journey', study: 'study', crew: 'crew', lead: 'crew', profile: 'profile', journal: 'profile', memory: 'today', word: 'profile', forge: 'today', verse: 'today', track: 'journey', achievements: 'profile', declare: 'today', family: 'today', reflect: 'today', morning: 'today', secret: 'today', scripture: 'study' };
 
 export function applyTheme() {
   document.documentElement.setAttribute('data-theme', ({ iron: 'carbon', forest: 'carbon', bone: 'daylight', linen: 'daylight' })[store.prefs.theme] || store.prefs.theme || 'carbon');
@@ -70,7 +71,7 @@ export async function route() {
     paintIcons(target);
     if (key !== route.last) { scrollTo(0, 0); if (!FULL.has(name)) main.focus({ preventScroll: true }); }
     route.last = key;
-    document.title = { today: 'Today', journey: 'Journey', week: 'Week ' + param, study: 'Study', crew: 'Brotherhood', lead: 'Point Man guide', profile: 'Profile', journal: 'Journal', memory: 'Scripture memory', word: 'Post a word', welcome: 'FORGED52', start: 'Get started', forge: 'The Forge', verse: 'Random verse', track: 'FORGE Track', achievements: 'Milestones', declare: 'Declarations', family: 'Family', reflect: 'Weekly reflection', morning: 'Morning Forge', secret: 'Time with God' }[name] + ' · FORGED52';
+    document.title = { today: 'Today', journey: 'Journey', week: 'Week ' + param, study: 'Study', crew: 'Brotherhood', lead: 'Point Man guide', profile: 'Profile', journal: 'Journal', memory: 'Scripture memory', word: 'Post a word', welcome: 'FORGED52', start: 'Get started', forge: 'The Forge', verse: 'Random verse', track: 'FORGE Track', achievements: 'Milestones', declare: 'Declarations', family: 'Family', reflect: 'Weekly reflection', morning: 'Morning Forge', secret: 'Time with God', scripture: 'Scripture journaling' }[name] + ' · FORGED52';
   } catch (e) {
     console.error(e);
     main.innerHTML = `<div class="card"><div class="h3">Something went wrong</div><p class="muted" style="margin-top:8px">This screen couldn't load. Check your connection and try again.</p><button class="btn" style="margin-top:16px" onclick="location.reload()">Reload</button></div>`;

@@ -25,5 +25,13 @@ export function booksDone(chaptersRead, canon) {
 // Activity per calendar date from the private activity log: {"2026-11-29": {read, prayer, mission, memory, challenge}}
 export function activityLevel(entry) {
   if (!entry) return 0;
-  return ['read', 'prayer', 'mission', 'memory', 'challenge', 'journal', 'track', 'secret'].filter((k) => entry[k]).length;
+  return ['read', 'prayer', 'mission', 'memory', 'challenge', 'journal', 'track', 'secret', 'sj'].filter((k) => entry[k]).length;
+}
+// Consecutive calendar days with any recorded time with God, ending today (or yesterday, so the streak isn't
+// shown as broken before today's time). Used for men on the journaling or devotional path.
+export function dateStreak(log, todayIso) {
+  const day = (d) => d.toISOString().slice(0, 10);
+  const d = new Date(todayIso + 'T12:00:00Z'); if (!activityLevel(log[todayIso])) d.setUTCDate(d.getUTCDate() - 1);
+  let k = 0; while (activityLevel(log[day(d)])) { k++; d.setUTCDate(d.getUTCDate() - 1); }
+  return k;
 }

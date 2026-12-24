@@ -1,0 +1,13 @@
+id: start
+title: Start Here: Meet Jesus
+sub: 5 days in John
+tag: Start here
+color: word
+about: Before you study the Bible, meet the One it's about. Five short passages from John: who Jesus is, what he came to do, and what he does with men who fail him. Perfect first week for a new group.
+== The One It's All About
+group: What did you think about Jesus before this week, and what changed? || Which passage hit you hardest, and why? || Peter failed Jesus and got restored. Where do you need that kind of restoration?
+JHN.1.1-14 | The Word Became Flesh | JHN.1.14 | look: Everything John says Jesus was before he was born, and what changed when he "became flesh." | ask: If the God who made everything moved into the neighborhood, what does that say about how far he'll go to reach you?
+JHN.3.1-17 | Born Again | JHN.3.16 | look: Nicodemus was a respected religious leader, and Jesus still told him he had to start over. | ask: Have you been trying to improve yourself, or have you actually been born again? How do you know?
+JHN.10.7-18 | The Good Shepherd | JHN.10.11 | look: The difference between the thief, the hired hand and the shepherd. Count how many times Jesus says "I lay down my life." | ask: Who or what have you been following that takes from you instead of giving you life?
+JHN.19.17-30 | It Is Finished | JHN.19.30 | look: Every detail of the crucifixion, and the last word Jesus says. "Finished" was a word used for a debt paid in full. | ask: What are you still trying to pay for that Jesus already called finished?
+JHN.21.15-19 | Do You Love Me? | JHN.21.17 | look: Peter denied Jesus three times. Count how many times Jesus asks him the question, and what he gives Peter after each answer. | ask: What failure makes you think Jesus is done with you? What does this passage say back?

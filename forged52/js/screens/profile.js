@@ -38,6 +38,7 @@ export async function render(main) {
 
   <section class="section"><h2 class="h2">Reading</h2>
     <div class="panel quiet" style="margin-top:12px">
+      <div class="label">How you meet God in his Word</div><div class="seg" id="pPath">${[['year', 'Bible in a year'], ['journal', 'Journaling'], ['devo', 'Devotional']].map(([k, l]) => `<button type="button" data-pa="${k}" aria-pressed="${(store.prefs.path || 'year') === k}">${l}</button>`).join('')}</div>
       <div class="label">Plan</div><div class="seg" id="pPlan"><button type="button" data-p="topical" aria-pressed="${store.route === 'topical'}">Topical</button><button type="button" data-p="chrono" aria-pressed="${store.route === 'chrono'}">Chronological</button></div>
       <div class="field"><label class="label" for="pStart">Start date</label><input class="input" type="date" id="pStart" value="${esc(store.start)}"></div>
       <div class="field"><div class="label">Pick up where you are</div><div style="display:flex;gap:8px"><select class="select" id="pWeek" aria-label="Week">${Array.from({ length: 52 }, (_, i) => `<option value="${i + 1}" ${P.weekOf(n) === i + 1 ? 'selected' : ''}>Week ${i + 1}</option>`).join('')}</select><select class="select" id="pDay" aria-label="Day">${P.DAYS.map((d, i) => `<option value="${i + 1}" ${((n - 1) % 7) === i ? 'selected' : ''}>${P.DAYNAME(d)}</option>`).join('')}</select><button class="btn" type="button" id="pSync">Set</button></div><label class="check" style="margin-top:8px"><input type="checkbox" id="pMark" checked><span class="faint">Mark earlier days complete</span></label></div>
@@ -82,6 +83,7 @@ export async function render(main) {
   $('#pMarried').onchange = (e) => { store.prefs.season.married = e.target.checked; store.write(); };
   $('#pKids').onchange = (e) => { store.prefs.season.kids = e.target.checked; store.write(); };
   $('#pFocus').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; const set = new Set(store.prefs.focus); set.has(f) ? set.delete(f) : set.add(f); store.prefs.focus = [...set]; store.write(); b.setAttribute('aria-pressed', set.has(f)); };
+  $('#pPath').onclick = (e) => { const b = e.target.closest('[data-pa]'); if (!b) return; store.setPref('path', b.dataset.pa); re(); };
   $('#pPlan').onclick = async (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === store.route) return; if (await confirmSheet('Switch reading plan?', 'Your completed days stay completed.', 'Switch')) { store.route = b.dataset.p; store.write(); re(); } };
   $('#pStart').onchange = (e) => { if (!e.target.value) return; store.start = e.target.value; store.write(); toast('Start date saved'); };
   $('#pSync').onclick = () => { const w = +$('#pWeek').value, d = +$('#pDay').value, k = (w - 1) * 7 + d; store.start = P.startFor(k); if ($('#pMark').checked) for (let i = 1; i < k; i++) store.done.add(i); store.st.onboarded = true; store.write(); toast(`Today is now Day ${P.scheduledDay(store.start)}`); re(); };

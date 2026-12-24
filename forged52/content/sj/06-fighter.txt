@@ -1,0 +1,27 @@
+id: fighter
+title: Psalms of a Fighter
+sub: 15 days · 3 weeks
+tag: Prayer and worship
+color: pray
+about: The Psalms were written by warriors, kings, failures and worshipers. They teach you how to talk to God when you're afraid, ashamed, thirsty or under attack. Read slowly. Pray them back to God in your own words.
+== My Rock
+group: Which psalm describes where you are right now? || What does it mean to you that God trains your hands for war? || What are you afraid of, honestly?
+PSA.1.1-6 | Two Roads | PSA.1.1-2 | look: Walk, stand, sit: the slow slide into the wrong crowd. Then the tree planted by water. | ask: Who are you walking with, standing with and sitting with?
+PSA.18.1-6 | My Rock | PSA.18.2 | look: Count the names David gives God in verse 2. Then what happens when he cries out. | ask: Which of those names do you need God to be for you today?
+PSA.18.30-36 | He Trains My Hands | PSA.18.32 | look: God arms him, trains him, steadies his feet. Strength comes from God, not instead of him. | ask: Where are you trying to fight in your own strength?
+PSA.23.1-6 | The Lord Is My Shepherd | PSA.23.4 | look: What the shepherd provides, and where David is in verse 4. The valley is part of the path. | ask: What valley are you walking through, and do you know he's with you in it?
+PSA.27.1-6 | Whom Shall I Fear? | PSA.27.1 | look: Armies camped against David, and the one thing he asks for. | ask: What's the "one thing" you're seeking? Be honest.
+== When I Kept Silent
+group: David says his bones wasted away when he kept silent about his sin. What happens to you when you hide sin? || How have you tasted and seen that the Lord is good? || What are you fretting about?
+PSA.27.7-14 | Wait for the Lord | PSA.27.14 | look: David's honest requests, the fear of being forsaken, and the command at the end, given twice. | ask: What are you waiting on God for right now?
+PSA.32.1-7 | When I Kept Silent | PSA.32.5 | look: What happened to David's body while he hid his sin, and what happened when he confessed. | ask: What have you been keeping silent about?
+PSA.34.1-10 | Taste and See | PSA.34.8 | look: David wrote this after pretending to be insane to escape a king (see the title). He was scared, and he still praised. | ask: When has God delivered you from your fears?
+PSA.34.15-22 | Near the Brokenhearted | PSA.34.18 | look: The righteous still have many troubles. Notice where God is. | ask: Where is your heart broken right now? Can you let him near it?
+PSA.37.1-11 | Don't Fret | PSA.37.4-5 | look: Trust, delight, commit, be still, wait. Five verbs that replace worry. | ask: What are you fretting about that you need to commit to him?
+== Create in Me a Clean Heart
+group: Psalm 51 was written after David's adultery and murder. What gives you hope in it? || What are you thirsty for? || Psalm 139 says God knows everything about you. Is that comforting or scary?
+PSA.51.1-9 | Wash Me | PSA.51.3-4 | look: David's sin with Bathsheba was exposed by the prophet Nathan (2 Samuel 12). Notice what he asks for and what he doesn't make excuses for. | ask: What do you need to stop excusing and start confessing?
+PSA.51.10-19 | Create in Me a Clean Heart | PSA.51.10 | look: A new heart, a right spirit, restored joy, and the sacrifice God won't despise. | ask: What would a broken and contrite heart look like for you today?
+PSA.63.1-8 | Thirsty | PSA.63.1 | look: David in the wilderness, maybe running from his own son. Thirsty, but not for water. | ask: What have you been trying to drink from instead of God?
+PSA.139.1-12 | You Know Me | PSA.139.7 | look: God knows when you sit and stand, before you speak. There is nowhere to run from him. | ask: Where have you been trying to hide from God?
+PSA.139.13-24 | Search Me | PSA.139.23-24 | look: Made in the womb, every day written, and then David's dangerous prayer at the end. | ask: Will you pray verses 23-24 and mean it?

@@ -7,7 +7,7 @@ import { store, ls } from '../core/store.js';
 import { D, today, started, reading, week, dateFor, minutes, recapFor, bookInfo, missionFor, loadForge, loadDailyRecap, P } from '../core/data.js';
 import { verseText } from '../core/bible.js';
 import { HEROES, HERO_VERSES, VOTD, MISSIONS, MISSION_COLOR, MOODS, CHECKIN_NOTE, pick } from '../core/daily.js';
-import { currentStreak, longestStreak, prayerDays } from '../core/stats.js';
+import { currentStreak, longestStreak, prayerDays, dateStreak } from '../core/stats.js';
 import { cloud, onCloud, latestWord, myCrews, crewStatus, posts, prayers, names } from '../core/cloud.js';
 import { $, esc, icon, toast, fmt, greeting, sheet, sheetHead, paintIcons, share, celebrate } from '../core/ui.js';
 import { openReader } from './reader.js';
@@ -19,6 +19,7 @@ import { todaysMix, forgeSession } from './growth.js';
 import { cover } from './forge.js';
 import { dayRec, hardQuestion } from './secret.js';
 import { devoFor, mountDevo } from './devo.js';
+import { todayCard } from './sj.js';
 import { STEPS, OBEY_KINDS } from '../core/secretdata.js';
 
 const ENCOURAGE = [
@@ -29,7 +30,7 @@ const ENCOURAGE = [
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // Which plan day the reading panel shows. null = the calendar's today. Set by tapping the week tracker.
-let viewDay = null, viewStamp = '';
+let viewDay = null, viewStamp = '', showYear = false;
 let offCloud = null; // one cloud listener at a time, however often Today re-renders
 
 const ring = (c, frac, mid, lab, sub = '') => {
@@ -54,7 +55,8 @@ export async function render(main) {
   const extra = gradual && isToday ? P.gradualToday(store.done, store.start).filter((x) => x !== n) : [];
   const pct = Math.round((store.done.size / 364) * 100);
   const chDone = P.chaptersDone(D.plans, store.route, store.done);
-  const streak = isStarted ? currentStreak(store.done, cal) : 0, best = longestStreak(store.done);
+  const path = store.prefs.path || 'year', hideYear = path !== 'year' && !viewDay && !showYear;
+  const streak = path !== 'year' ? dateStreak(store.st.log, todayStr) : isStarted ? currentStreak(store.done, cal) : 0, best = longestStreak(store.done);
   const pray = prayerDays(store.st.dayParts, isStarted ? cal : 1);
   const entry = store.dayEntry(n);
   const mins = minutes(r.ref);
@@ -109,6 +111,10 @@ export async function render(main) {
   </a>
 
 
+  ${path === 'journal' ? '<div id="tSJ"></div>' : ''}
+  ${path === 'devo' ? `<section class="panel rise dv" id="tDevo" aria-label="Today’s devotional" hidden></section>` : ''}
+  ${path !== 'year' ? `<button class="sec-row panel quiet" type="button" id="tYearToggle" aria-expanded="${!hideYear}" style="width:100%;text-align:left"><div class="grow"><div class="eyebrow c">Bible in a year · optional</div><div class="muted" style="font-size:.94rem">Today's reading: ${esc(P.nice(r.ref))}${done ? ' · read' : ''}</div></div>${icon(hideYear ? 'chevron-down' : 'chevron-up')}</button>` : ''}
+  <div id="tYear" ${hideYear ? 'hidden' : ''}>
   <nav class="tracker" aria-label="Week ${w}">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const dn = wkStart + i, d = dateFor(dn), isDone = store.done.has(dn);
     const st = !isStarted ? (isDone ? 'ahead' : 'up') : dn === cal ? (isDone ? 'done' : 'today') : dn > cal ? (isDone ? 'ahead' : 'up') : isDone ? 'done' : 'missed';
@@ -164,7 +170,9 @@ export async function render(main) {
     </details>
   </section>
 
-  <section class="panel rise dv" id="tDevo" aria-label="Today’s devotional" hidden></section>
+  </div>
+
+  ${path !== 'devo' ? `<section class="panel rise dv" id="tDevo" aria-label="Today’s devotional" hidden></section>` : ''}
 
   <section class="sp-today rise" id="tSecret" aria-labelledby="tSecH"></section>
 
@@ -354,6 +362,8 @@ export async function render(main) {
 
   // Daily devotional for this reading
   devoFor(r.ref).then((e) => mountDevo($('#tDevo'), e, { eyebrow: isToday ? 'Today’s devotional' : 'Devotional' }));
+  todayCard($('#tSJ'));
+  $('#tYearToggle')?.addEventListener('click', () => { showYear = !showYear; rerender(); });
 
   // Time with God is the centerpiece of Today
   (() => {

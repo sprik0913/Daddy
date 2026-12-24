@@ -1,0 +1,34 @@
+id: mount
+title: The Sermon on the Mount
+sub: 20 days · 4 weeks · Matthew 5-7
+tag: Words of Jesus
+color: lead
+about: The greatest sermon ever preached, from the King himself. Jesus turns everything upside down: who's blessed, what counts as sin, how to pray, what to do with money and worry. Not a ladder to climb, but a portrait of the man his grace makes.
+== Upside Down
+group: Which beatitude is hardest for you to believe? || Where are you salt and light, and where have you lost your saltiness? || Jesus puts anger next to murder. Who do you need to reconcile with?
+MAT.5.1-6 | Blessed Are the Poor | MAT.5.3 | look: Who Jesus calls blessed. None of them are the winners by the world's standards. | ask: Do you see yourself as spiritually poor, or spiritually doing pretty well?
+MAT.5.7-12 | Blessed Are the Pure | MAT.5.8 | look: The merciful, the pure in heart, the peacemakers and the persecuted, and what each one is promised. | ask: Which of these describes you least right now?
+MAT.5.13-16 | Salt and Light | MAT.5.16 | look: What salt does, what light does, and why both are useless if they hide. | ask: Where in your life are you hiding your faith?
+MAT.5.17-20 | Not to Abolish | MAT.5.17 | look: Jesus didn't come to cancel the law but to fulfill it. And a righteousness greater than the most religious men in town. | ask: Are you trying to be good enough, or trusting the One who fulfilled it for you?
+MAT.5.21-26 | Anger | MAT.5.23-24 | look: Jesus moves murder from the hand to the heart. Then he tells you to leave your offering and go make it right. | ask: Who is the brother you need to go to before you bring God anything else?
+== The Heart Behind It
+group: Jesus deals with lust at the heart level. What's one practical step that's helped you? || When has your yes not meant yes? || Who is the enemy you need to pray for?
+MAT.5.27-30 | Lust | MAT.5.28 | look: Adultery in the heart, and how serious Jesus is about cutting off what causes you to sin. | ask: What do you need to cut off, not just cut back on?
+MAT.5.31-37 | Your Word | MAT.5.37 | look: Divorce and oaths. Jesus wants men whose commitments hold. | ask: Is there a promise you've made, to your wife, your kids or someone else, that you've let slide?
+MAT.5.38-42 | The Other Cheek | MAT.5.39 | look: An insult, a lawsuit, a soldier's demand, a borrower. Jesus' answer to each is beyond fair. | ask: Where are you insisting on your rights when Jesus is asking you to go the extra mile?
+MAT.5.43-48 | Love Your Enemies | MAT.5.44 | look: Why loving people who love you back is nothing special, and how the Father treats the evil and the good. | ask: Name your enemy. Will you pray for him today by name?
+MAT.6.1-4 | Give in Secret | MAT.6.3-4 | look: Who's watching when you give, and the reward that comes from the one who sees in secret. | ask: What good thing do you do mostly to be seen?
+== The Secret Place
+group: How has your prayer life been, honestly? || Which line of the Lord's Prayer do you most need to pray right now? || What do you worry about most?
+MAT.6.5-8 | Pray in Secret | MAT.6.6 | look: The showy prayer, the babbling prayer, and the closed door. | ask: When was the last time you prayed where no one but God could see or hear?
+MAT.6.9-15 | Our Father | MAT.6.9-10 | look: Take the prayer line by line. Notice what comes before your needs, and the only line Jesus comments on afterward. | ask: Who do you need to forgive so you can pray this prayer honestly?
+MAT.6.16-18 | When You Fast | MAT.6.17-18 | look: Jesus says "when," not "if." And again, the Father who sees in secret. | ask: What could you go without this week to make room for God? (If you have health concerns, talk to a doctor before fasting from food.)
+MAT.6.19-24 | Treasure | MAT.6.21 | look: Moths, rust and thieves. The eye as a lamp. Two masters. | ask: Look at your bank statement and your calendar. Where is your treasure?
+MAT.6.25-34 | Don't Worry | MAT.6.33 | look: The birds, the flowers, and the question: can worry add an hour to your life? | ask: What worry do you need to trade for seeking his kingdom first today?
+== Build on the Rock
+group: Where have you been judging others while ignoring your own log? || What are you asking God for right now? || What's one thing from this study you're going to build your life on?
+MAT.7.1-6 | The Log in Your Eye | MAT.7.5 | look: Jesus doesn't say never help your brother with his speck. He says deal with your log first. | ask: What's the log in your eye that you've been ignoring while pointing at someone else?
+MAT.7.7-12 | Ask, Seek, Knock | MAT.7.11 | look: The father who gives his son bread, not a stone. And how much more your Father gives. | ask: What have you stopped asking God for?
+MAT.7.13-20 | The Narrow Gate | MAT.7.13-14 | look: Two gates, two roads, and trees known by their fruit. | ask: What fruit is your life actually producing?
+MAT.7.21-23 | Lord, Lord | MAT.7.21 | look: People who did religious things and never knew Jesus. The key word is "knew." | ask: Do you know Jesus, or do you know about him?
+MAT.7.24-29 | The Rock | MAT.7.24 | look: Two builders, the same storm, different foundations. The difference is hearing and doing. | ask: When the next storm hits your life, what will it find your house built on?

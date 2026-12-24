@@ -2,6 +2,7 @@
 import { BRAND, FOCUS_AREAS } from '../config.js';
 export const GOALS = ['Grow closer to Jesus', 'Read the entire Bible', 'Become a better husband', 'Become a better father', 'Strengthen my prayer life', 'Develop spiritual discipline', 'Overcome temptation', 'Become a better leader', 'Find Christian brotherhood'];
 import { store, ls } from '../core/store.js';
+import { PATHS } from './sj.js';
 import { P } from '../core/data.js';
 import * as C from '../core/cloud.js';
 import { esc, icon, paintIcons, toast, fmt } from '../core/ui.js';
@@ -9,12 +10,12 @@ import { esc, icon, paintIcons, toast, fmt } from '../core/ui.js';
 const STEPS = 7;
 export async function render(root) {
   let step = 0;
-  const st = { goals: [...(store.prefs.goals || [])], theme: store.prefs.theme, route: store.route, start: store.done.size ? 'keep' : 'today', date: store.start, focus: [...store.prefs.focus], time: store.prefs.readTime, remind: false, crew: ls.get('f52.pendingCrew') ? 'join' : 'solo', name: store.name, code: ls.get('f52.pendingCrew') || '', married: store.prefs.season.married, kids: store.prefs.season.kids };
+  const st = { path: store.prefs.path || 'year', goals: [...(store.prefs.goals || [])], theme: store.prefs.theme, route: store.route, start: store.done.size ? 'keep' : 'today', date: store.start, focus: [...store.prefs.focus], time: store.prefs.readTime, remind: false, crew: ls.get('f52.pendingCrew') ? 'join' : 'solo', name: store.name, code: ls.get('f52.pendingCrew') || '', married: store.prefs.season.married, kids: store.prefs.season.kids };
   const opt = (sel, val, ic, title, sub) => `<button class="option" type="button" data-${sel}="${val}" aria-pressed="${st[sel] === val}">${icon(ic)}<span><b>${title}</b><span>${sub}</span></span></button>`;
   const draw = () => {
     const bodies = [
       () => `<div class="hero" style="margin:0 0 22px;min-height:220px;border-radius:28px"><img src="assets/hero/forge.webp" alt="A blacksmith's hammer over glowing iron" width="960" height="600"><div class="in"><span class="brandmark"><b>FORGED<span>52</span></b></span></div></div><div class="eyebrow" style="color:var(--accent)">Welcome</div><h1 class="h1" style="margin-top:8px">You weren’t called to walk alone.</h1><p class="lead" style="margin-top:12px">${esc(BRAND.program)} is designed to help you grow in faith, develop discipline and become the man God has called you to be.</p><p class="eyebrow" style="margin-top:14px;color:var(--accent)">${esc(BRAND.tagline)}</p><div class="panel quiet" style="margin-top:18px"><p class="muted">${esc(BRAND.grace)}</p></div>`,
-      () => `<div class="eyebrow">Step 2</div><h1 class="h1">Choose your reading plan</h1><p class="lead" style="margin-top:8px">Both read the entire Bible in 52 weeks. You can switch anytime without losing progress.</p>${opt('route', 'topical', 'layout-grid', 'Topical', 'Each weekday covers a different part of the Bible: Letters, Foundations, The Story, Prayer & Worship, Wisdom, The Prophets and Jesus.')}${opt('route', 'chrono', 'history', 'Chronological', 'The Bible in the order events happened, from Creation to Revelation.')}`,
+      () => `<div class="eyebrow">Step 2</div><h1 class="h1">How do you want to meet God in his Word?</h1><p class="lead" style="margin-top:8px">Pick what fits your season. You can switch anytime.</p>${PATHS.map((x) => opt('path', x.id, x.icon, x.title, x.sub)).join('')}<h2 class="h2" style="margin-top:26px">Your Bible-in-a-year plan</h2><p class="lead" style="margin-top:8px">Both read the entire Bible in 52 weeks. You can switch anytime without losing progress.</p>${opt('route', 'topical', 'layout-grid', 'Topical', 'Each weekday covers a different part of the Bible: Letters, Foundations, The Story, Prayer & Worship, Wisdom, The Prophets and Jesus.')}${opt('route', 'chrono', 'history', 'Chronological', 'The Bible in the order events happened, from Creation to Revelation.')}`,
       () => `<div class="eyebrow">Step 3</div><h1 class="h1">When do you start?</h1>${store.done.size ? opt('start', 'keep', 'check-circle-2', 'Keep my current progress', `You're on Day ${P.scheduledDay(store.start)} with ${store.done.size} readings done.`) : ''}${opt('start', 'today', 'sunrise', 'Start today', fmt(new Date(), { weekday: 'long', month: 'long', day: 'numeric' }))}${opt('start', 'sunday', 'calendar', 'Start this Sunday', fmt(P.nextSunday(), { weekday: 'long', month: 'long', day: 'numeric' }) + ' (weeks run Sunday to Saturday)')}${opt('start', 'pick', 'calendar-days', 'Pick a date', '')}<div ${st.start === 'pick' ? '' : 'hidden'} style="margin-top:10px"><label class="sr" for="oDate">Start date</label><input class="input" type="date" id="oDate" value="${esc(st.date)}"></div>`,
       () => `<div class="eyebrow">Step 4 · optional</div><h1 class="h1">What are your goals?</h1><p class="lead" style="margin-top:8px">Pick any that fit. We’ll shape your dashboard and suggestions around them. Stays private.</p>
       <div class="chips" style="margin-top:16px" id="oGoals">${GOALS.map((g) => `<button class="chip" type="button" data-g="${esc(g)}" aria-pressed="${st.goals.includes(g)}">${esc(g)}</button>`).join('')}</div>
@@ -28,7 +29,7 @@ export async function render(root) {
       <div class="onb-body rise">${bodies[step]()}</div>
       <div class="onb-foot"><button class="btn ghost" type="button" id="oBack" ${step ? '' : 'style="visibility:hidden"'}>${icon('arrow-left')} Back</button><div class="row-btns">${step < STEPS - 1 ? '<button class="btn ghost" type="button" id="oSkip">Skip</button>' : ''}<button class="btn primary" type="button" id="oNext">${step === STEPS - 1 ? 'Open Today' : step === 0 ? 'Get started' : 'Next'} ${icon('arrow-right')}</button></div></div></div>`;
     paintIcons(root);
-    root.querySelectorAll('[data-route],[data-start],[data-crew]').forEach((b) => b.onclick = () => { const k = Object.keys(b.dataset)[0]; st[k] = b.dataset[k]; draw(); });
+    root.querySelectorAll('[data-path],[data-route],[data-start],[data-crew]').forEach((b) => b.onclick = () => { const k = Object.keys(b.dataset)[0]; st[k] = b.dataset[k]; draw(); });
     root.querySelector('#oGoals')?.addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (!b) return; const s2 = new Set(st.goals); s2.has(b.dataset.g) ? s2.delete(b.dataset.g) : s2.add(b.dataset.g); st.goals = [...s2]; b.setAttribute('aria-pressed', s2.has(b.dataset.g)); });
     root.querySelector('#oTheme')?.addEventListener('click', (e) => { const b = e.target.closest('[data-th]'); if (!b) return; st.theme = b.dataset.th; store.prefs.theme = st.theme; document.documentElement.setAttribute('data-theme', st.theme); root.querySelectorAll('#oTheme [data-th]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
     root.querySelector('#oFocus')?.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; const s = new Set(st.focus); s.has(b.dataset.f) ? s.delete(b.dataset.f) : s.add(b.dataset.f); st.focus = [...s]; b.setAttribute('aria-pressed', s.has(b.dataset.f)); });
@@ -53,7 +54,7 @@ export async function render(root) {
   const finish = async () => {
     store.route = st.route;
     if (st.start === 'today') store.start = P.iso(new Date()); else if (st.start === 'sunday') store.start = P.iso(P.nextSunday()); else if (st.start === 'pick') store.start = st.date;
-    Object.assign(store.prefs, { focus: st.focus, goals: st.goals, theme: st.theme || store.prefs.theme, readTime: st.time, season: { married: st.married, kids: st.kids } });
+    Object.assign(store.prefs, { path: st.path, focus: st.focus, goals: st.goals, theme: st.theme || store.prefs.theme, readTime: st.time, season: { married: st.married, kids: st.kids } });
     if (st.name) store.name = st.name;
     store.st.onboarded = true; store.write();
     if (st.remind) C.enablePush().catch(() => toast('Turn on reminders later in Profile'));

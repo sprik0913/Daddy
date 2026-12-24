@@ -27,8 +27,8 @@ const openRef = (u, c, a) => openReader({ chapters: [{ usfm: u, name: P.BOOKNAME
 
 // ---------- silence timer (shared) ----------
 let active = null; // the running timer, stopped on navigation
-function stopTimer() { if (active) { active.stop(); active = null; } }
-function timer(el, mins, { onDone, choices = [2, 5, 10] } = {}) {
+export function stopTimer() { if (active) { active.stop(); active = null; } }
+export function timer(el, mins, { onDone, choices = [2, 5, 10] } = {}) {
   let total = mins * 60000, left = total, end = 0, iv = 0, lock = null;
   const draw = () => {
     const s = Math.max(0, Math.ceil(left / 1000)); const f = total ? 1 - left / total : 0;

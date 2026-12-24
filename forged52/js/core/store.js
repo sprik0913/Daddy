@@ -33,12 +33,13 @@ const defaults = () => ({
   track: { done: {}, notes: {}, entries: {} }, // FORGE Track lessons (private)
   identity: { cards: [], days: {}, rep: {} }, // Morning Forge identity cards (private)
   secret: { days: {}, practices: {} }, // Time with God: daily time with God and practices (private)
+  sj: { active: '', s: {} }, // Scripture journaling: {active, s: {seriesId: {started, days: {n: {o,r,l,g,e,f,wrote,done,date,at}}}}} (private)
   reflections: {},      // weekly reflection answers by plan week: {"29": {taught, struggle, ..., at}}
   prefs: {
     theme: 'carbon', translation: 'nlt', readerMode: 'dark', font: 'sans', size: 1.2, lh: 1.75,
     readTime: '06:00', focus: [], season: { married: true, kids: true },
     notify: { reading: true, memory: true, prayer: false, mission: true, encourage: true, meeting: true, discussion: true, prayers: true },
-    shareCheckins: true, big: false, photo: '',
+    shareCheckins: true, big: false, photo: '', path: 'year', // path: year | journal | devo (what leads Today)
   },
   seenAch: [],
   onboarded: false,

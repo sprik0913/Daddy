@@ -1191,3 +1191,70 @@ body{letter-spacing:-.005em}
 .dv-out ol{margin:10px 0 0;padding-left:20px;display:grid;gap:10px;line-height:1.5;color:var(--text)}
 .dv-out li::marker{color:var(--accent);font-weight:800}
 .dv-help{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:600}
+
+/* ---------- Scripture journaling ---------- */
+.sj-hero{padding:22px 0 6px}
+.sj-hero .display{font-size:clamp(2.5rem,11vw,4rem);line-height:.92;margin-top:8px}
+.sj-paths{margin-top:6px}
+.sj-method{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.sj-method li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card)}
+.sj-method li b{display:block}
+.sj-method li span span{display:block;font-size:var(--t-small);color:var(--text-3)}
+.sj-k{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;background:var(--accent);color:var(--accent-ink)}
+.sj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
+.sj-card{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:20px;background:var(--card);border-top:4px solid var(--cc,var(--accent));color:var(--text);text-decoration:none;min-height:150px}
+.sj-card b{font-family:var(--font-display);text-transform:uppercase;font-size:1.15rem;line-height:1.02}
+.sj-card .prog{margin-top:auto}
+.sj-tag{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cc,var(--accent))}
+.sj-cont{display:block;text-decoration:none;color:var(--text);border-left:4px solid var(--cc,var(--accent))}
+.sj-banner{display:flex;gap:12px;align-items:center;padding:16px;border-radius:20px;background:rgba(var(--accent-rgb),.09);border:1px solid rgba(var(--accent-rgb),.35);color:var(--text);text-decoration:none}
+.sj-banner .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.sj-banner .eyebrow{color:var(--accent)}
+.sj-banner b{display:block;margin-top:2px}
+.sj-banner .faint{display:block;font-size:.86rem}
+.sj-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.82rem;background:var(--card-2);color:var(--text-3)}
+.sj-n.on{background:var(--accent);color:var(--accent-ink)}
+.sj-n .lucide{width:16px;height:16px}
+.sj-group{margin-top:10px}
+.sj-sess{max-width:680px;margin:0 auto;padding-bottom:40px}
+.sj-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 4px}
+.sj-top .sp-dot{border:0}
+.sj-body{margin-top:16px}
+.sj-look{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(var(--accent-rgb),.09);line-height:1.5;color:var(--text-2)}
+.sj-look .lucide{flex:none;margin-top:3px;color:var(--accent);width:18px;height:18px}
+.sj-passage{margin-top:16px;padding:16px;border-radius:18px;background:var(--card)}
+.sj-ptext{font-family:var(--font-serif,Georgia,serif);font-size:1.12rem;line-height:1.75;color:var(--text)}
+.sj-ptext sup{font-family:var(--font-sans,system-ui);font-size:.62em;font-weight:800;color:var(--accent);margin:0 3px 0 6px}
+.sj-write{margin-top:18px;padding:16px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.55)}
+.sj-wv{margin-top:8px;font-size:1.2rem;line-height:1.6;color:var(--text)}
+.sj-check{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600}
+.sj-check input{width:22px;height:22px;accent-color:var(--accent)}
+.sj-ta{min-height:110px;margin-top:12px}
+.sj-qs{margin:14px 0 10px;padding-left:20px;display:grid;gap:6px;color:var(--text-2);line-height:1.5}
+.sj-ask{margin-top:14px;padding:14px;border-radius:16px;background:rgba(var(--flame-rgb),.1);border-left:3px solid var(--flame);font-weight:600;font-size:1.06rem;line-height:1.45;color:var(--text)}
+.sj-sub{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:1.05rem}
+.sj-sub .lucide{color:var(--accent)}
+.sj-entry summary{list-style:none;cursor:pointer}
+.sj-entry summary::-webkit-details-marker{display:none}
+.sj-today .ref-big{font-size:clamp(1.8rem,8vw,2.4rem)}
+/* printable journal pages */
+.pj{margin-top:18px}
+.pj-page{background:#fff;color:#111;border-radius:14px;padding:28px;margin-bottom:18px;font-family:Georgia,serif}
+.pj-page h2{font-family:var(--font-display);text-transform:uppercase;font-size:1.6rem;margin-top:10px;color:#111}
+.pj-page h3{font-family:system-ui,sans-serif;font-size:.86rem;font-weight:800;margin-top:16px;color:#111}
+.pj-page p,.pj-page li{color:#222;line-height:1.5}
+.pj-page .faint{color:#555}
+.pj-head{display:flex;justify-content:space-between;gap:10px;font-family:system-ui,sans-serif;font-size:.72rem;color:#555;border-bottom:2px solid #111;padding-bottom:6px}
+.pj-ref{font-family:system-ui,sans-serif;color:#444;margin-top:2px}
+.pj-look{margin-top:8px;font-size:.92rem}
+.pj-text{margin-top:10px;font-size:.95rem}
+.pj-text .sj-ptext{font-size:.98rem;line-height:1.6;color:#111}
+.pj-text .sj-ptext sup{color:#111}
+.pj-note{font-size:.9rem}
+.pj-lines i{display:block;height:30px;border-bottom:1px solid #bbb}
+@media print{
+  body{background:#fff!important}
+  #nav,.no-print,.topbar,.toast{display:none!important}
+  #main{padding:0!important;max-width:none!important}
+  .pj-page{border-radius:0;margin:0;padding:0 0 10px;break-after:page;page-break-after:always}
+}
