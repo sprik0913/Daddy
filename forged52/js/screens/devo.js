@@ -21,6 +21,8 @@ export function devoHTML(e, { eyebrow = 'Today’s devotional' } = {}) {
     <div class="dv-b">${e.p.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
     ${e.out ? `<div class="dv-out"><div class="dv-ok">${icon(e.fight ? 'door-open' : 'footprints')} ${e.fight ? 'The way out' : 'Live it today'}</div><ol>${e.out.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
       ${e.fight || e.help ? `<button class="link dv-help" type="button" data-dv-help>${icon('life-buoy')} ${e.fight ? 'Need help getting out?' : 'Need someone to talk to?'} You're not alone.</button>` : ''}</div>` : ''}
+    ${e.push ? `<div class="dv-push"><div class="dv-pk">${icon('flame')} The challenge</div><p>${esc(e.push)}</p></div>` : ''}
+    ${e.more ? `<button class="dv-more" type="button" data-dv-more><span class="grow"><span class="dv-mk">Hungry for more?</span><b>Read ${esc(e.more.label)}</b><span class="faint">${esc(e.more.why)}</span></span>${icon('arrow-right')}</button>` : ''}
     <p class="dv-pr">${esc(e.prayer)}</p>
     ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:12px;font-size:.8rem">Original FORGED52 devotional, a draft awaiting pastoral review. Scripture is the authority.</p>'}`;
 }
@@ -33,7 +35,7 @@ export function fillVerse(root, e) {
     if (t) t.textContent = r.verses.map((x) => x.t).join(' '); if (f) f.textContent = `${v.label} · ${r.translation}`;
   }).catch(() => {});
 }
-export function mountDevo(el, e, opts) { if (!el || !e) return; el.innerHTML = devoHTML(e, opts); el.hidden = false; paintIcons(el); fillVerse(el, e); el.querySelector('[data-dv-help]')?.addEventListener('click', helpSheet); }
+export function mountDevo(el, e, opts) { if (!el || !e) return; el.innerHTML = devoHTML(e, opts); el.hidden = false; paintIcons(el); fillVerse(el, e); el.querySelector('[data-dv-help]')?.addEventListener('click', helpSheet); el.querySelector('[data-dv-more]')?.addEventListener('click', () => { const m = e.more; import('./reader.js').then((R) => R.openReader({ chapters: [{ usfm: m.u, name: P.BOOKNAME[m.u], ch: m.c }], startV: m.a, title: `${P.BOOKNAME[m.u]} ${m.c}` })); }); }
 
 // Real help for men who are stuck. Shown from every devotional. Nothing here is tracked.
 export function helpSheet() {

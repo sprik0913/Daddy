@@ -49,6 +49,25 @@ for path in sorted(glob.glob(os.path.join(S.ROOT, 'content/devo/batch*.txt'))):
         elif k == 'out': cur['out'] = [x.strip() for x in v.split('||') if x.strip()]
         else: S.problems.append(f'{where}: unknown field {k!r}')
 
+# growth layer: "The challenge" and "Hungry for more?" for every devotional
+cur = None
+for n, raw in enumerate(open(os.path.join(S.ROOT, 'content/devo/grow.txt'), encoding='utf-8'), 1):
+    line = raw.rstrip('\n'); where = f'grow.txt:{n}'
+    if not line.strip() or (line.startswith('#') and not line.startswith('## ')): continue
+    if line.startswith('## '):
+        key = line[3:].strip(); cur = out.get(key)
+        if cur is None: S.problems.append(f'{where}: no devotional for "{key}"')
+        continue
+    k, _, v = line.partition(':'); k = k.strip(); v = v.strip()
+    if cur is None: continue
+    if k == 'push': cur['push'] = v
+    elif k == 'more':
+        r, _, why = v.partition('|'); x = S.ref(r.strip(), where)
+        if x: cur['more'] = {**x, 'why': why.strip()}
+    else: S.problems.append(f'{where}: unknown field {k!r}')
+for key, e in out.items():
+    if not e.get('push') or not e.get('more'): S.problems.append(f'{key}: needs a challenge (push) and a go-deeper passage (more) in grow.txt')
+
 seen = {}
 count = defaultdict(lambda: defaultdict(list))   # plan -> topic -> [(day, key)]
 for key, e in out.items():

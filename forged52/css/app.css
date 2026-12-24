@@ -1258,3 +1258,12 @@ body{letter-spacing:-.005em}
   #main{padding:0!important;max-width:none!important}
   .pj-page{border-radius:0;margin:0;padding:0 0 10px;break-after:page;page-break-after:always}
 }
+.dv-push{margin-top:16px;padding:16px;border-radius:18px;background:rgba(var(--flame-rgb),.12);border-left:4px solid var(--flame)}
+.dv-pk{display:flex;gap:6px;align-items:center;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--flame)}
+.dv-pk .lucide{width:15px;height:15px}
+.dv-push p{margin-top:8px;font-weight:600;font-size:1.04rem;line-height:1.5;color:var(--text)}
+.dv-more{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border-radius:18px;background:var(--card-2);color:var(--text)}
+.dv-more b{display:block;margin-top:2px}
+.dv-more .faint{display:block;font-size:.86rem;margin-top:2px}
+.dv-mk{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dv-more .lucide{color:var(--accent);flex:none}
