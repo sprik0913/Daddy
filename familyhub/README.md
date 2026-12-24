@@ -9,7 +9,7 @@ Everything the family saves stays on the Pi.
 |---|---|
 | **Today** | Schedule, each kid's chores, dinner, Bible verse with a memory game, countdowns, weather, a dinner-table question |
 | **Calendar** | Month and week, a color per person, repeating events, holidays, plus your Google, Apple or Outlook calendars |
-| **Chores** | Tap to finish, earn stars, spend them on rewards you choose. Every chore plants a flower on the hill |
+| **Chores** | Tap to finish, earn stars, spend them on rewards you choose. Every chore plants a pine on the mountain |
 | **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
 | **Lists** | Shopping (sorted by aisle), to-do and prayers. On phones, each shopping item links to Amazon |
 | **Quiet screen** | Your photos after five minutes, a dim clock at night |
@@ -35,7 +35,7 @@ Everything the family saves stays on the Pi.
 5. On your phones, open the address shown in **Settings** and add it to the home screen.
 
 ## Talking to it
-Say **"Clover"**, then ask. You can change the name in Settings.
+Say **"Maverick"**, then ask. You can change the name in Settings.
 
 - "Add milk and eggs to the shopping list"
 - "Set a pasta timer for ten minutes"
@@ -68,4 +68,4 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 Run it anywhere with `python -m hub.server` and open http://localhost:8080. Tests: `python -m unittest discover tests`.
 
 Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, speech by Vosk and Piper.
-Fonts: Grandstander and Nunito (SIL Open Font License, in `web/fonts`).
+Fonts: Barlow and Barlow Condensed (SIL Open Font License, in `web/fonts`).

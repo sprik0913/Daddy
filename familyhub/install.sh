@@ -32,11 +32,12 @@ if ! ls -d "$MODELS"/vosk-model* >/dev/null 2>&1; then
   mv "$tmp/vosk-model-small-en-us-0.15" "$MODELS/"
   rm -r "$tmp"
 fi
-VOICE=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx
-if [ ! -f "$MODELS/en_US-amy-medium.onnx" ]; then
-  curl -fL --retry 3 -o "$MODELS/en_US-amy-medium.onnx.json" "$VOICE.json"
+VOICE=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx
+rm -f "$MODELS"/en_US-amy-medium.onnx*
+if [ ! -f "$MODELS/en_US-joe-medium.onnx" ]; then
+  curl -fL --retry 3 -o "$MODELS/en_US-joe-medium.onnx.json" "$VOICE.json"
   curl -fL --retry 3 -o "$MODELS/voice.part" "$VOICE"
-  mv "$MODELS/voice.part" "$MODELS/en_US-amy-medium.onnx"
+  mv "$MODELS/voice.part" "$MODELS/en_US-joe-medium.onnx"
 fi
 
 say "4 of 5: Making it start by itself"

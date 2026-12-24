@@ -47,8 +47,8 @@ class Hub(unittest.TestCase):
             self.assertEqual(self.say("stop the timer"), "Timer stopped.")
 
     def test_chores(self):
-        self.assertIn("Way to go, Ann", self.say("Ann fed the dog"))
-        self.assertIn("Way to go, Ann", self.say("Ann made her bed"))
+        self.assertIn("Nice work, Ann", self.say("Ann fed the dog"))
+        self.assertIn("Nice work, Ann", self.say("Ann made her bed"))
         self.assertEqual(self.a.stars("a"), 3)
         self.assertEqual(self.say("what chores does Ann have"), "Ann is all done!")
         self.assertIn("make your bed", self.say("what chores are left"))

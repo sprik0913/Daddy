@@ -200,7 +200,7 @@ class Assistant:
                 if what:
                     rid, r = recipes.best(self.s, what)
                     self.s.write([{"op": "merge", "col": "meals", "id": d.isoformat(), "data": {slot: {"title": r["title"] if r else what.capitalize(), "recipe": rid or ""}}}])
-                    return {"say": f"{(r['title'] if r else what).capitalize()} for {slot} {self.day_name(d)}. Yum.", "show": "meals"}
+                    return {"say": f"{(r['title'] if r else what).capitalize()} for {slot} {self.day_name(d)}.", "show": "meals"}
             if has(r"what|having"):
                 meal = self.s.get("meals", d.isoformat()).get(slot)
                 return {"say": f"{meal['title']} for {slot} {self.day_name(d)}." if meal else f"Nothing is planned for {slot} {self.day_name(d)} yet.", "show": "meals"}
@@ -234,7 +234,7 @@ class Assistant:
                     self.finish(pid, c, today)
                 n = sum(c["stars"] for c in hits)
                 more = sum(not c["done"] for c in self.chores_for(pid, today))
-                return {"say": f"Way to go, {person['name']}! That's {n} star{'s' * (n != 1)}. " + (f"{more} to go today." if more else "You're all done today!"), "show": "chores", "cheer": pid}
+                return {"say": f"Nice work, {person['name']}. That's {n} star{'s' * (n != 1)}. " + (f"{more} to go today." if more else "You're all done today!"), "show": "chores", "cheer": pid}
         if has(r"\bchores?\b|\bjobs\b"):
             d = when_day(t, today)[0] or today
             say = []
@@ -280,7 +280,7 @@ class Assistant:
                 return {"say": f"Added {rest} {self.day_name(d)}{' at ' + clock(at) if at else ''}.", "show": "calendar"}
         if has(r"^good ?night"):
             v = verse(today)
-            return {"say": f"Good night! {self.say_events(today + dt.timedelta(1), 'tomorrow')} {v['kids']} Sleep tight."}
+            return {"say": f"Good night! {self.say_events(today + dt.timedelta(1), 'tomorrow')} {v['kids']} Sleep well."}
         if has(r"^good ?morning"):
             w = self.weather.get()
             meal = self.s.get("meals", today.isoformat()).get("dinner")
@@ -389,8 +389,8 @@ class Assistant:
             effect["show"] = "meals"
             return "saved and shown on the screen"
 
-        name = self.s.get("settings", "main").get("assistant", "Clover")
-        system = (f"You are {name}, the friendly helper on a Christian family's kitchen wall screen. Children use you, so keep everything suitable for them; "
+        name = self.s.get("settings", "main").get("assistant", "Maverick")
+        system = (f"You are {name}, the steady, plain-spoken helper on a Christian family's kitchen wall screen. Children use you, so keep everything suitable for them; "
                   "for grown-up or worrying topics, kindly suggest talking to Mom or Dad. Your reply is read aloud: use plain spoken sentences with no markdown, "
                   "lists or links, and keep it to three sentences unless asked for a story. Use the tools to make changes, and only say something was changed "
                   "after its tool succeeded. Respect the family's food rules in every recipe and meal. You can't control lights, play music or make purchases. "

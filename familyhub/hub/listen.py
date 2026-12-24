@@ -1,5 +1,5 @@
 """Listens for the wake word and passes what you say to the hub. Everything heard stays on the Pi;
-only the words of a question that Clover can't answer itself go to Claude, and only if you added a key.
+only the words of a question that Maverick can't answer itself go to Claude, and only if you added a key.
 Run: python -m hub.listen"""
 import collections, io, json, logging, math, os, re, struct, subprocess, threading, time, urllib.parse, urllib.request, wave
 from .store import DATA
@@ -137,7 +137,7 @@ def follow(listener):
                     if msg["type"] == "listen":
                         listener.pressed.set()
                     for c in msg.get("changes", []):
-                        if c["col"] == "settings" and c["data"] and c["data"].get("assistant", "Clover").lower() != listener.name:
+                        if c["col"] == "settings" and c["data"] and c["data"].get("assistant", "Maverick").lower() != listener.name:
                             os._exit(0)  # systemd starts us again with the new name
         except OSError:
             time.sleep(3)
@@ -151,13 +151,13 @@ def main():
     while True:
         try:
             with urllib.request.urlopen(HUB + "/api/state", timeout=10) as r:
-                name = json.loads(r.read())["docs"]["settings"].get("main", {}).get("assistant") or "Clover"
+                name = json.loads(r.read())["docs"]["settings"].get("main", {}).get("assistant") or "Maverick"
             break
         except OSError:
             time.sleep(2)
     if model.vosk_model_find_word(name.lower()) < 0:
-        log.warning("%r isn't a word the recognizer knows; using Clover", name)
-        name = "Clover"
+        log.warning("%r isn't a word the recognizer knows; using Maverick", name)
+        name = "Maverick"
     listener = Listener(model, name)
     threading.Thread(target=follow, args=(listener,), daemon=True).start()
     log.info("listening for %s", name)
