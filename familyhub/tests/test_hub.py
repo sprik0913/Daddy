@@ -50,9 +50,9 @@ class Hub(unittest.TestCase):
         self.assertIn("Nice work, Ann", self.say("Ann fed the dog"))
         self.assertIn("Nice work, Ann", self.say("Ann made her bed"))
         self.assertEqual(self.a.stars("a"), 3)
-        self.assertEqual(self.say("what chores does Ann have"), "Ann is all done!")
+        self.assertEqual(self.say("what chores does Ann have"), "Ann is done.")
         self.assertIn("make your bed", self.say("what chores are left"))
-        self.assertEqual(self.say("how many stars does Ann have"), "Ann has 3 stars.")
+        self.assertEqual(self.say("how many stars does Ann have"), "Ann has 3 points.")
 
     def test_prayers(self):
         self.assertIn("thank you for this food", self.say("say grace"))

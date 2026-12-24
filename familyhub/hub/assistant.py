@@ -233,9 +233,9 @@ class Assistant:
                 if found:
                     return {"say": f"I found {found[0]['title']}.", "show": "meals", "recipe": self.s.add("recipes", found[0])}
 
-        if has(r"\bstars?\b") and has(r"how many|does|do i"):
+        if has(r"\b(?:stars?|points?)\b") and has(r"how many|does|do i"):
             who = [(pid, person)] if pid else [(i, p) for i, p in self.people().items() if p.get("kid")]
-            return {"say": listing(f"{p['name']} has {self.stars(i)} star{'s' * (self.stars(i) != 1)}" for i, p in who) + "." if who else "Nobody has stars yet.", "show": "chores"}
+            return {"say": listing(f"{p['name']} has {self.stars(i)} point{'s' * (self.stars(i) != 1)}" for i, p in who) + "." if who else "Nobody has points yet.", "show": "chores"}
         if pid and (m := has(r"(?:finished|done|did|completed|made|fed|cleaned|brushed|set|read|took|cleared|put)\b(.*)")):
             words = {w[:4] for w in re.findall(r"[a-z]+", t)} - {w[:4] for w in person["name"].lower().split()} - {"the", "her", "his"}
             left = [c for c in self.chores_for(pid, today) if not c["done"]]
@@ -249,19 +249,19 @@ class Assistant:
                     self.finish(pid, c, today)
                 n = sum(c["stars"] for c in hits)
                 more = sum(not c["done"] for c in self.chores_for(pid, today))
-                return {"say": f"Nice work, {person['name']}. That's {n} star{'s' * (n != 1)}. " + (f"{more} to go today." if more else "You're all done today!"), "show": "chores", "cheer": pid}
+                return {"say": f"Nice work, {person['name']}. That's {n} point{'s' * (n != 1)}. " + (f"{more} to go today." if more else "That's everything for today."), "show": "chores", "cheer": pid}
         if has(r"\bchores?\b|\bjobs\b"):
             d = when_day(t, today)[0] or today
             say = []
             for i, p in ([(pid, person)] if pid else self.people().items()):
                 left = [c["title"].lower() for c in self.chores_for(i, d) if not c["done"]]
                 if left or pid:
-                    say.append(f"{p['name']} still has {listing(left)}." if left else f"{p['name']} is all done!")
-            return {"say": " ".join(say) or "All the chores are done!", "show": "chores"}
+                    say.append(f"{p['name']} still has {listing(left)}." if left else f"{p['name']} is done.")
+            return {"say": " ".join(say) or "All the chores are done.", "show": "chores"}
 
         if has(r"\b(?:bible )?verse\b|\bscripture\b"):
             v = verse(today)
-            return {"say": f"{v['text']} {v['ref']}. {v['kids']}", "show": "today"}
+            return {"say": f"{v['text']} {v['ref']}.", "show": "today"}
         if has(r"\bjoke\b"):
             q, a = random.choice(FUN["jokes"])
             return {"say": f"{q} ... {a}"}
@@ -295,11 +295,11 @@ class Assistant:
                 return {"say": f"Added {rest} {self.day_name(d)}{' at ' + clock(at) if at else ''}.", "show": "calendar"}
         if has(r"^good ?night"):
             v = verse(today)
-            return {"say": f"Good night! {self.say_events(today + dt.timedelta(1), 'tomorrow')} {v['kids']} {PRAYERS['bedtime']}"}
+            return {"say": f"Good night! {self.say_events(today + dt.timedelta(1), 'tomorrow')} {PRAYERS['bedtime']}"}
         if has(r"^good ?morning"):
             w = self.weather.get()
             meal = self.s.get("meals", today.isoformat()).get("dinner")
-            return {"say": f"Good morning! {f'''It's {w['now']} degrees and {w['say']}. ''' if w else ''}{self.say_events(today, 'today')}{' Dinner is ' + meal['title'] + '.' if meal else ''} {verse(today)['kids']}", "show": "today"}
+            return {"say": f"Good morning! {f'''It's {w['now']} degrees and {w['say']}. ''' if w else ''}{self.say_events(today, 'today')}{' Dinner is ' + meal['title'] + '.' if meal else ''} {verse(today)['text']} {verse(today)['ref']}.", "show": "today"}
         if has(r"this week|the week"):
             ev = [e for e in self.cal.between(today, today + dt.timedelta(6))]
             return {"say": " ".join(f"{dt.date.fromisoformat(e['date']):%A}, {e['title']}." for e in ev[:10]) or "Nothing on the calendar this week.", "show": "calendar"}

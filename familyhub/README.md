@@ -7,12 +7,12 @@ Everything the family saves stays on the Pi.
 
 | Page | What it does |
 |---|---|
-| **Today** | The day's Bible verse with a memory game, who you're praying for, schedule, each kid's chores, dinner, countdowns, weather, a dinner-table question |
+| **Today** | The day's Bible verse, with help memorizing it, who you're praying for, schedule, each kid's chores, dinner, countdowns, weather, a dinner-table question |
 | **Calendar** | Month and week, a color per person, repeating events, holidays, plus your Google, Apple or Outlook calendars |
-| **Chores** | Tap to finish, earn stars, spend them on rewards you choose. Every chore plants a pine on the mountain. Every day with all chores finished earns a piece of the armor of God (Ephesians 6), starting over on Sunday |
+| **Chores** | Tap to finish, earn points, spend them on rewards you choose. Every day with all chores finished earns a piece of the armor of God (Ephesians 6), starting over on Sunday |
 | **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
 | **Lists** | Shopping (sorted by aisle), to-do and prayers. On phones, each shopping item links to Amazon |
-| **Quiet screen** | Your photos after five minutes, a dim clock at night |
+| **Quiet screen** | After five minutes: your photos, or mountain photographs with the day's verse. A dim clock at night |
 
 ## What you need
 - Raspberry Pi 5 with its power supply and microSD card, and the touchscreen
@@ -42,7 +42,7 @@ Say **"Maverick"**, then ask. You can change the name in Settings.
 - "What's for dinner tomorrow?" / "Let's have tacos for dinner"
 - "How do I make pancakes?"
 - "Add soccer practice Friday at four"
-- "Lily fed the dog" / "What chores does Lily have?" / "How many stars does Lily have?"
+- "Lily fed the dog" / "What chores does Lily have?" / "How many points does Lily have?"
 - "What's on the calendar today?" / "How many days until Christmas?"
 - "Say grace" / "Bedtime prayer" / "The Lord's prayer"
 - "Pray for Grandpa" / "What are we praying for?"
@@ -70,4 +70,9 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 Run it anywhere with `python -m hub.server` and open http://localhost:8080. Tests: `python -m unittest discover tests`.
 
 Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, speech by Vosk and Piper.
-Fonts: Barlow and Barlow Condensed (SIL Open Font License, in `web/fonts`).
+Fonts: Newsreader and Barlow (SIL Open Font License, in `web/fonts`).
+
+The photographs in `web/img` are from the Library of Congress, which lists no known restrictions on publication.
+Cropped, and converted to black and white:
+- `holy-cross.jpg`: Mount of the Holy Cross in the clouds, Colorado. Detroit Photographic Co., [item 2008676335](https://www.loc.gov/pictures/item/2008676335/)
+- `teton-*.jpg`: the Teton Range, Wyoming. Carol M. Highsmith, [Highsmith Archive](https://www.loc.gov/pictures/collection/highsm/), images 48167, 38176, 38180 and 48179
