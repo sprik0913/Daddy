@@ -171,14 +171,34 @@ function draw() {
   const id = busy && draw.tab === tab && document.activeElement.id, scroll = $$('#main .scrollx').map(e => e.scrollLeft);
   draw.tab = tab;
   if (tab === 'kid' && !D('people')[kidAt]) tab = 'today';
-  document.body.className = 'on-' + tab;
+  document.body.className = 'on-' + tab + (onWall() ? ' wall' : '');
   if (draw.was !== tab + kidAt) { draw.was = tab + kidAt; const m = $('#main'); m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
   $('#main').innerHTML = views[tab]();
   sky();
   $$('#main .scrollx').forEach((e, i) => e.scrollLeft = scroll[i] || 0);
   if (id) $('#' + id)?.focus({ preventScroll: true });
   $('#nav').innerHTML = TABS.map(([t, n]) => `<button data-act="tab" data-tab="${t}" ${t === tab ? 'aria-current="page"' : ''}>${icon[t]}<span>${n}</span></button>`).join('');
+  fit();
 }
+// On the wall nothing should need scrolling. Today hides the last rows of a full card and says how many; other pages shrink a little.
+const onWall = () => kiosk && innerWidth > 1100;
+function fit() {
+  const m = $('#main'), over = () => document.documentElement.scrollHeight > innerHeight + 1;
+  m.style.zoom = ''; m.style.setProperty('--z', 1);
+  if (!onWall() || !$('#kb').hidden) return;
+  const word = tab === 'today' && $('.home .word', m), verse = word && $('blockquote', word);
+  if (word) { verse.style.fontSize = ''; for (let px = parseFloat(getComputedStyle(verse).fontSize); word.scrollHeight > word.clientHeight + 1 && px > 16; px--) verse.style.fontSize = px + 'px'; }
+  if (tab === 'today') for (const card of $$('.cols>.card', m)) {
+    const rows = $$('.ev,.item,.count', card), more = $('.more', card), full = () => card.scrollHeight > card.clientHeight + 1;
+    let gone = +more?.dataset.n || 0;
+    while (full() && rows.length > 1) { rows.pop().hidden = true; if (more) { more.hidden = false; more.textContent = `${++gone} more`; } }
+    if (full()) for (const p of $$('.table', card)) p.hidden = true;
+  }
+  for (const z of [1, .95, .9, .85, .8, .75]) { m.style.zoom = z; m.style.setProperty('--z', z); if (!over()) return; }
+  m.style.zoom = ''; m.style.setProperty('--z', 1); // a very long list or the recipe book: leave it readable and let it scroll
+}
+addEventListener('resize', () => draw());
+document.fonts?.ready.then(() => S && fit());
 function go(t, keep) { tab = t; draw(); if (!keep) scrollTo({ top: 0 }); if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t); }
 
 const askBar = () => `<form data-form="ask" class="row tight ask-bar">
@@ -262,17 +282,17 @@ const views = {
   today() {
     const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner'), ph = hero();
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
-    const kids = people().filter(isKid), p = praying();
-    return alarm() + `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" style="background-image:url('${esc(ph || stock())}')">${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><button class="btn glass" data-act="newnote">Leave a note</button></div></section>
+    const kids = people().filter(isKid), p = praying(), few = onWall() ? 1 : 2;
+    return alarm() + `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" style="background-image:url('${esc(ph || stock())}')">${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><span class="row tight">${onWall() ? '<button class="btn glass" data-act="askopen">Ask</button>' : ''}<button class="btn glass" data-act="newnote">Leave a note</button></span></div></section>
 ${scripture('<button class="btn" data-act="tab" data-tab="faith">Devotional</button>')}
 <section class="w sky"><button class="nowx" data-act="tab" data-tab="weather">${wx ? `${wxIcon(wx.code)}<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button>${inReach() ? radar(0, true) : ''}</section></div>
 ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(kids.length / 2) : kids.length}">${kids.map(kidCard).join('')}</div>` : ''}
-<div class="cols" style="--min:290px"><section class="card"><div class="row"><h2>Schedule</h2><button class="btn icon end" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}</section>
+<div class="cols" style="--min:290px"><section class="card"><div class="row"><h2>Schedule</h2><button class="btn icon end" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}<button class="more soft" data-act="day" data-date="${t}" hidden></button></section>
 <section class="card"><div class="row"><h2>Dinner</h2><button class="btn icon end" data-act="say" data-text="${esc(S.prayers.grace)}" aria-label="Say grace">${icon.speak}</button></div>${m ? `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Open the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
-<p class="later">At the table</p><p>${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
-<section class="card"><div class="row"><h2>To do</h2><button class="btn icon end" data-act="tab" data-tab="lists" aria-label="Open the lists">${icon.plus}</button></div>${todo.slice(0, 4).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('') || '<p class="soft">All caught up.</p>'}${todo.length > 4 ? `<p class="soft">${todo.length - 4} more</p>` : ''}</section>
+<p class="later table">At the table</p><p class="table">${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
+<section class="card"><div class="row"><h2>To do</h2><button class="btn icon end" data-act="tab" data-tab="lists" aria-label="Open the lists">${icon.plus}</button></div>${todo.slice(0, 4).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('') || '<p class="soft">All caught up.</p>'}<button class="more soft" data-act="tab" data-tab="lists" data-n="${Math.max(0, todo.length - 4)}" ${todo.length > 4 ? '' : 'hidden'}>${todo.length - 4} more</button></section>
 <section class="card"><div class="row"><h2>${counts.length ? 'Coming up' : 'Prayer'}</h2></div>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span><b>${n}</b> day${n === 1 ? '' : 's'}</span></div>`; }).join('')}<button class="praying" data-act="tab" data-tab="faith">${p.length ? `<span class="soft">Praying for</span> ${esc(p.slice(0, 4).map(i => i.text).join(', '))}` : '<span class="soft">Add a prayer request</span>'}</button></section></div>
-<section class="six" aria-label="The next six days">${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d), din = mealOf(d, 'dinner'); return `<button data-act="day" data-date="${d}"><span class="dname">${fmt(d, { weekday: 'long' })}${w ? `<small>${w.high}°</small>` : ''}</span>${e.slice(0, 2).map(x => `<span class="pill" style="--c:${evColor(x)}">${x.start ? `<b>${time12(x.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(x.title)}</span>`).join('')}${e.length > 2 ? `<span class="soft">${e.length - 2} more</span>` : ''}${din ? `<span class="din soft">${esc(din.title)}</span>` : ''}</button>`; }).join('')}</section>` + askBar();
+<section class="six" aria-label="The next six days">${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d), din = mealOf(d, 'dinner'); return `<button data-act="day" data-date="${d}"><span class="dname">${fmt(d, { weekday: 'long' })}${w ? `<small>${w.high}°</small>` : ''}</span>${e.slice(0, few).map(x => `<span class="pill" style="--c:${evColor(x)}">${x.start ? `<b>${time12(x.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(x.title)}</span>`).join('')}${e.length > few ? `<span class="soft">${e.length - few} more</span>` : ''}${din && !(few === 1 && e.length > few) ? `<span class="din soft">${esc(din.title)}</span>` : ''}</button>`; }).join('')}</section>` + (onWall() ? '' : askBar());
   },
 
   faith() {
@@ -506,10 +526,10 @@ function setup() {
 // ---------- what buttons do ----------
 const act = {
   gather: () => gather(0), gstep: d => gather(+d.n), gend: () => gather(-1), answered: async d => { await patch('items', d.id, { done: true, doneAt: Date.now() / 1000 }); gather(2); },
-  tab: d => go(d.tab), zoom: d => { zoom = +d.n; draw(); }, sheet: d => { sheet = d.k; tock = 0; draw(); if (!totals[sheet] && (sheet === 'snow' || sheet === 'rain')) getTotals(); }, alerts: alertsOpen, close: () => dlg.close(),
+  tab: d => go(d.tab), zoom: d => { zoom = +d.n; draw(); }, sheet: d => { sheet = d.k; tock = 0; draw(); if (!totals[sheet] && (sheet === 'snow' || sheet === 'rain')) getTotals(); }, alerts: alertsOpen, askopen: () => open('Ask ' + name(), askBar()), close: () => dlg.close(),
   undo: async () => { if (undoOps) await write(...undoOps); $('#toast').hidden = true; },
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
-  say: d => speak(d.text), listen: () => post('/api/listen', {}).then(() => bubble('Listening...', 7000)),
+  say: d => speak(d.text), listen: () => (dlg.open && dlg.close(), post('/api/listen', {})).then(() => bubble('Listening...', 7000)),
   kid: d => { kidAt = d.id; dlg.close(); go('kid'); }, style: d => styleView(d.id), wear: d => patch('people', d.id, { [d.k]: d.v }),
   newnote: noteForm, note: d => noteView(d.id), delnote: async d => { dlg.close(); await write({ op: 'delete', col: 'notes', id: d.id }); }, tick: d => tick(d.id, d.p, today()), pick: d => pick(d.id), cheered: nextCheer, raceform: raceForm, townform: () => open('Change town', `<form class="stack" data-form="town"><label>Town and state, or ZIP code<input id="wx-town" required autocomplete="off" placeholder="${esc(cfg().town)}"></label><p class="late" id="wx-no"></p><div class="row"><button class="btn go big">Save</button></div></form>`), teamform: teamForm, delteam: async () => { dlg.close(); await patch('settings', 'main', { team: null }); },
   race: async d => { dlg.close(); go('chores'); play([523, 784], .15); const now = Date.now() / 1000; await write({ op: 'set', col: 'timers', data: { label: 'Race the clock', race: true, by: me, base: doneOn(today()), need: people().reduce((n, p) => n + dueToday(p.id), 0), start: now, end: now + d.m * 60 } }); },
@@ -567,7 +587,7 @@ const forms = {
   goal: f => { const data = { person: f.dataset.p, title: val('g-title'), cents: Math.round(val('g-cost') * 100) }; dlg.close(); return write({ op: 'set', col: 'goals', ...(f.dataset.id && { id: f.dataset.id }), data }); },
   money: async f => { const d = +chosen('dir')[0], data = { person: f.dataset.id, cents: d * Math.round(val('m-amt') * 100), note: val('m-note') || (d > 0 ? 'Added' : 'Spent'), date: today() }; $('#m-amt').value = $('#m-note').value = ''; document.activeElement?.blur(); await write({ op: 'set', col: 'money', data }); },
   allowance: async f => { const id = f.dataset.id, allowance = Math.round(val('a-amt') * 100) || 0, payday = +val('a-day'); document.activeElement?.blur(); await patch('people', id, { allowance, payday, payFrom: today() }); toast(allowance ? `${bucks(allowance)} every ${DAYS[payday]}` : 'Allowance is off.'); },
-  ask: () => { const t = val('ask'); if (!t) return; $('#ask').value = ''; $('#ask').blur(); return ask(t); },
+  ask: () => { const t = val('ask'); if (!t) return; $('#ask').value = ''; $('#ask').blur(); if (dlg.open) dlg.close(); return ask(t); },
   event: f => { const id = f.dataset.id, start = val('e-start'), end = $('#e-enddate').value; const data = { ...(D('events')[id] || {}), title: val('e-title'), who: chosen('who'), date: val('e-date'), endDate: end > val('e-date') ? end : null, start: start || null, end: start && val('e-end') || null, repeat: val('e-repeat'), until: val('e-until') || null, place: val('e-place'), kind: chosen('kind')[0] || '', notes: val('e-notes'), countdown: $('#e-count').checked }; dlg.close(); return id ? put('events', id, data) : write({ op: 'set', col: 'events', data }); },
   chore: f => { const data = { title: val('c-title'), who: chosen('who'), days: chosen('days').map(Number), when: chosen('when')[0] || 'morning', stars: 1, pay: +chosen('pay')[0] || 0 }; if (!data.who.length) return toast('Pick who does this chore.'); if (!data.days.length) return toast('Pick at least one day.'); dlg.close(); return write({ op: 'set', col: 'chores', ...(f.dataset.id && { id: f.dataset.id }), data }); },
   ages: async () => {

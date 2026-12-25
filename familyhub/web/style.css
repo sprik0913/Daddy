@@ -290,3 +290,11 @@ body:has(#kb:not([hidden])) #main{padding-bottom:calc(min(32vh,256px) + 60px)} /
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.wxp:not(.alone)>section:first-child .radar{aspect-ratio:4/5!important}.sheets{left:10px;right:10px;top:10px;justify-content:space-between}.sheets .chip{padding:0 14px}.zooms{top:68px;bottom:auto;right:10px}.radar .when{left:10px;right:10px;bottom:10px}.key{width:100%}.key.dots{flex-wrap:wrap;gap:4px 14px}.alarm{flex-wrap:wrap;gap:2px 12px;padding:10px 16px}}
+.more{display:block;padding:8px 0;text-align:left;font-weight:600}.cols [hidden]{display:none!important}
+/* on the wall every page fits the glass */
+body.wall{padding-bottom:90px}
+.wall.on-today #main{box-sizing:border-box;height:calc((100vh - 90px)/var(--z,1));display:flex;flex-direction:column}
+.wall.on-today #main>*{flex:none}.wall.on-today #main>.cols{flex:1 1 0;min-height:190px;align-items:stretch;grid-template-rows:minmax(0,1fr)}.wall.on-today .cols>.card{overflow:hidden;min-height:0}
+.wall div.home{height:clamp(240px,27.500vh,340px)}.wall .home .w{padding:20px 24px}.wall .home .w.sky{padding:0}.wall .photo .clock{font-size:92px}.wall .photo .date{margin-top:8px}.wall .photo .over{flex-wrap:nowrap}
+.wall .people{margin:14px 0}.wall .person{padding:9px 16px}.wall .six{margin-top:14px}.wall .six button{min-height:0;padding:10px 14px;gap:3px}.wall .six .din{padding-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wall .settings{columns:4}.wall .alarm~.six{display:none}
+.wall .day{min-height:clamp(60px,calc((100vh - 600px)/var(--weeks,5)),160px)}.wall .week .day{min-height:440px}.wall .meal{min-height:66px}
