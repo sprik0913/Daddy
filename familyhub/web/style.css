@@ -197,6 +197,25 @@ body:has(#kb:not([hidden])) #main{padding-bottom:calc(min(32vh,256px) + 60px)} /
 .dname small{font:600 16px/1 var(--big);color:var(--soft)}
 .six .din{font-size:17px;line-height:1.25;margin-top:auto;padding-top:4px}
 
+/* making chores fun */
+.fill{position:relative;overflow:hidden;isolation:isolate}
+.fill::before{content:"";position:absolute;inset:auto 0 0;height:var(--p);z-index:-1;background:linear-gradient(color-mix(in srgb,var(--c) 34%,var(--card)),color-mix(in srgb,var(--c) 16%,var(--card)));border-top:2px solid color-mix(in srgb,var(--c) 70%,var(--card))}
+.fill[style*="--p:0%"]::before{display:none}
+.fill.up::before{animation:fill .8s cubic-bezier(.2,.8,.2,1)}@keyframes fill{from{height:var(--was)}}
+.kbar{display:flex;align-items:center;gap:10px}.kbar .khead{flex:1}.khead>span:last-child{flex:1}.khead h2{line-height:1.1;padding-bottom:2px}
+.chore.lit{background:var(--c);color:#fff;border-radius:16px;box-shadow:0 0 0 8px var(--c);border-color:transparent}.chore.lit .box{border-color:#fff}
+.team{flex:0 1 420px;display:grid;padding:8px 20px 12px;border-radius:24px;background:var(--card);text-align:left}.team>span:first-child{display:flex;justify-content:space-between;gap:14px}.team .bar{height:12px;border-radius:6px;margin-top:6px}.team .bar i{border-radius:6px}
+.head h1.race{font-size:clamp(52px,5vw,84px);line-height:.9;font-variant-numeric:tabular-nums;margin:0}.racing{font-size:28px;font-weight:600;margin-right:auto;padding-left:12px}.hurry{color:var(--late)}
+.btn.big{min-height:76px;border-radius:38px;font-size:22px;padding:0 28px}
+#win{position:fixed;inset:0;z-index:12;display:grid;place-content:center;justify-items:center;text-align:center;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 28%,color-mix(in srgb,var(--c) 40%,#161815) 75%);cursor:pointer;animation:winin .4s}
+@keyframes winin{from{opacity:0}}
+#win i{position:absolute;left:50%;top:42%;width:40vmax;height:40vmax;margin:-20vmax;border-radius:50%;border:3px solid #ffffffb3;animation:ring 3s cubic-bezier(.1,.6,.3,1) infinite}#win i:nth-child(2){animation-delay:.5s}#win i:nth-child(3){animation-delay:1s}
+@keyframes ring{from{transform:scale(.1);opacity:.9}to{transform:scale(3.400);opacity:0}}
+#win img,.seal{width:min(36vh,60vw);height:min(36vh,60vw);border-radius:50%;object-fit:cover;object-position:50% 30%;border:8px solid #fff;animation:land .7s cubic-bezier(.3,1.500,.5,1)}
+.seal{display:grid;place-items:center;border-color:#fff}.seal .i{width:55%;height:55%;stroke-width:2.400;stroke-dasharray:30;animation:drawn .7s .25s backwards}@keyframes drawn{from{stroke-dashoffset:30}}
+@keyframes land{from{transform:scale(.3);opacity:0}}
+#win h1{font-size:clamp(56px,11vh,130px);letter-spacing:-.055em;margin-top:4vh;padding:0 20px;overflow-wrap:anywhere}#win p{font-size:clamp(22px,3.800vh,40px);font-weight:500;margin-top:1vh;padding:0 20px}
+
 /* made for small hands: anything wider than a phone */
 .free{margin-top:20px}
 @media(min-width:701px){
@@ -205,7 +224,7 @@ body:has(#kb:not([hidden])) #main{padding-bottom:calc(min(32vh,256px) + 60px)} /
  #timers{bottom:calc(108px + env(safe-area-inset-bottom))}#bubble,#toast{bottom:calc(112px + env(safe-area-inset-bottom))}
  .on-chores .cols .card{padding:14px 16px}.chore{min-height:62px;padding:4px 0;font-size:22px;font-weight:500;gap:13px;line-height:1.2}.chorelist .part{margin-top:10px}.chore .box{width:44px;height:44px;border-width:3px}.chore .box .i{width:26px;height:26px}
  .chore:active{transform:scale(.98)}
- .khead h2{font-size:30px}.khead .mark{width:60px;height:60px;font-size:28px}.khead .soft{font-size:24px;font-weight:600}
+ .khead h2{font-size:30px}.khead .mark{width:60px;height:60px;font-size:28px}.khead .soft{font-size:19px}
  .item .box{width:38px;height:38px}.item .t{min-height:62px}
  .who b{font-size:27px}.who{font-size:17px}.person{gap:10px;padding:12px}.ring .mark{width:68px;height:68px;font-size:30px}
 }

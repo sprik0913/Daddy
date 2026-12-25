@@ -82,10 +82,70 @@ function streak(pid) {
   return n;
 }
 async function tick(cid, pid, d) {
-  const c = D('chores')[cid], was = isDone(cid, pid, d), k = `${cid}.${pid}`;
-  popped = was ? '' : cid + pid; setTimeout(() => popped = '', 600);
+  const c = D('chores')[cid], p = D('people')[pid], was = isDone(cid, pid, d), k = `${cid}.${pid}`, due = dueFor(pid, d), n = due.filter(x => isDone(x.id, pid, d)).length;
+  const team = cfg().team, before = team && teamCount(), race = list('timers').find(x => x.race), rest = people().reduce((a, x) => a + dueToday(x.id), 0);
+  popped = was ? '' : cid + pid; setTimeout(() => popped = '', 900);
+  const all = !was && n + 1 === due.length;
+  if (!was) play(all ? [523, 659, 784, 1047, 1319] : [SCALE[Math.min(Math.round((n + 1) / due.length * 7), 6)]], .09); // the note climbs as the list gets shorter
   await patch('days', d, { done: { [k]: was ? null : c.stars || 1 }, paid: { [k]: was || !c.pay ? null : c.pay } });
-  if (!was && dueFor(pid, d).every(x => x.id === cid || isDone(x.id, pid, d))) { const n = streak(pid); toast(`${D('people')[pid].name} is done for the day.${n > 2 ? ` ${n} days in a row.` : ''}`); }
+  if (was) return;
+  if (all) { const run = streak(pid) + (isDone(cid, pid, d) ? 0 : 1); cheer(p.name, run > 1 ? `Done for the day, ${run} days in a row` : 'Done for the day', p.color, photo(p.photo)); }
+  if (team && before < team.n && before + 1 >= team.n) cheer(team.title, `You earned it together, ${team.n} chores`, '#5f7359');
+  if (race && rest === 1) endRace(race, true);
+}
+
+// ---------- making chores fun: sound, a finish worth finishing for, a race and a family goal ----------
+const SCALE = [392, 440, 523, 587, 659, 784, 880];
+const doneOn = d => Object.values(D('days')[d]?.done || {}).filter(v => v != null).length;
+const teamCount = () => { const t = cfg().team; return Math.max(0, Object.keys(D('days')).filter(d => d >= t.from).reduce((n, d) => n + doneOn(d), 0) - t.base); };
+const clock = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+const cheers = [];
+function cheer(big, small, color, pic) {
+  cheers.push([big, small, color, pic]);
+  if ($('#win').hidden) nextCheer();
+}
+function nextCheer() {
+  const w = $('#win'), c = cheers.shift();
+  clearTimeout(nextCheer.t);
+  if (!c) { w.hidden = true; return; }
+  const [big, small, color, pic] = c;
+  w.style.setProperty('--c', color);
+  w.innerHTML = `<i></i><i></i><i></i>${pic ? `<img src="${esc(pic)}" alt="">` : `<span class="seal">${icon.check}</span>`}<h1>${esc(big)}</h1><p>${esc(small)}</p>`;
+  w.hidden = false;
+  play([523, 659, 784, 1047, 1319], .11);
+  if (kiosk) speak(`${big}. ${small}.`);
+  nextCheer.t = setTimeout(nextCheer, 6500);
+}
+function endRace(r, early) {
+  if (raced.has(r.id)) return;
+  raced.add(r.id);
+  write({ op: 'delete', col: 'timers', id: r.id });
+  const n = doneOn(today()) - r.base + (early && doneOn(today()) - r.base < r.need ? 1 : 0), best = cfg().raceBest || 0, left = Math.round(r.end - Date.now() / 1000);
+  if (n > best) patch('settings', 'main', { raceBest: n });
+  if (kiosk || r.by === me) cheer(early ? 'All done' : "Time's up", early ? `Everything finished with ${clock(Math.max(0, left))} to spare` : `${n} chore${n === 1 ? '' : 's'} finished${n > best && n > 0 ? ', a new record' : best ? `, the record is ${best}` : ''}`, '#5f7359');
+}
+const raced = new Set(), me = Math.random().toString(36).slice(2);
+// Flick through what she has left, slower and slower, then land on one and say it out loud.
+function pick(pid) {
+  const left = dueFor(pid, today()).filter(c => !isDone(c.id, pid, today())), p = D('people')[pid];
+  if (!left.length || pick.busy) return;
+  pick.busy = true;
+  const land = Math.floor(Math.random() * left.length), steps = left.length === 1 ? 0 : left.length * 2 + land;
+  const mark = c => { $$('.chore.lit').forEach(e => e.classList.remove('lit')); const e = $$('.chore').find(x => x.dataset.p === pid && x.dataset.id === c.id); e?.classList.add('lit'); };
+  const step = i => {
+    mark(left[i % left.length]);
+    if (i < steps) { play([330], 0, .06); setTimeout(() => step(i + 1), 70 + 260 * (i / steps) ** 3); return; }
+    play([659, 880], .12); speak(`${p.name}. ${left[i % left.length].title}.`);
+    setTimeout(() => { pick.busy = false; $$('.chore.lit').forEach(e => e.classList.remove('lit')); }, 5000);
+  };
+  step(0);
+}
+function raceForm() {
+  open('Race the clock', `<p style="margin-bottom:18px">Everyone grabs a chore. See how many you can finish before time runs out.${cfg().raceBest ? ` The record is ${cfg().raceBest}.` : ''}</p><div class="row">${[3, 5, 10, 15].map(m => `<button class="btn go big" data-act="race" data-m="${m}">${m} minutes</button>`).join('')}</div>`);
+}
+function teamForm() {
+  const t = cfg().team, each = people().reduce((n, p) => n + dueFor(p.id, today()).length, 0);
+  open('Family goal', `<form class="stack" data-form="team"><p>Everyone's chores count toward one thing you all get.</p><label>What you're working for<input id="t-title" required autocomplete="off" value="${esc(t?.title)}" placeholder="Movie night"></label><label>How many chores<input id="t-n" type="number" min="1" max="9999" required inputmode="numeric" value="${t?.n || Math.max(20, each * 5)}"></label>${each ? `<p class="soft">Your family has ${each} chores today.</p>` : ''}<div class="row"><button class="btn go">${t ? 'Save and start over' : 'Start'}</button>${t ? '<button type="button" class="btn end" data-act="delteam">Remove</button>' : ''}</div></form>`);
 }
 
 // ---------- drawing the page ----------
@@ -217,8 +277,11 @@ ${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' 
 
   chores() {
     const ps = people().filter(p => dueFor(p.id, today()).length), free = people().filter(p => isKid(p) && !dueFor(p.id, today()).length);
-    return `<div class="head"><h1>Chores</h1><button class="btn" data-act="ages">Chores by age</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
-<div class="cols" style="--min:${ps.length > 4 ? 270 : 330}px">${ps.map(p => `<section class="card" style="--c:${p.color}"><button class="khead" data-act="kid" data-id="${esc(p.id)}">${face(p)}<h2>${esc(p.name)}</h2><span class="soft">${dueToday(p.id) || (dueFor(p.id, today()).length ? 'Done' : '')}</span></button>${choreList(p.id)}</section>`).join('') || `<section class="card"><p>${people().length ? 'No chores today. Tap Chores by age to fill in a good set for each girl or boy.' : 'Add your family in Settings to start giving out chores.'}</p></section>`}</div>${ps.length && free.length ? `<div class="row free"><span class="soft">Nothing today</span>${free.map(p => `<button class="btn" data-act="kid" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}`;
+    const race = list('timers').find(x => x.race), team = cfg().team, got = team ? teamCount() : 0;
+    const mid = race ? `<h1 class="race"><span id="race">${clock(Math.max(0, Math.ceil(race.end - Date.now() / 1000)))}</span></h1><span class="racing">${doneOn(today()) - race.base} done</span><button class="btn" data-act="stoptimer" data-id="${esc(race.id)}">Stop</button>`
+      : `<h1>Chores</h1>${ps.length ? `${team ? `<button class="team" data-act="teamform"><span><b>${esc(team.title)}</b><span class="soft">${got >= team.n ? 'You earned it' : `${got} of ${team.n}`}</span></span><span class="bar"><i style="width:${Math.min(100, got / team.n * 100)}%"></i></span></button>` : '<button class="btn" data-act="teamform">Family goal</button>'}<button class="btn" data-act="raceform">${icon.timer}Race</button>` : ''}`;
+    return `<div class="head">${mid}<button class="btn" data-act="ages">Chores by age</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
+<div class="cols" style="--min:${ps.length > 4 ? 270 : 330}px">${ps.map(p => { const all = dueFor(p.id, today()).length, left = dueToday(p.id), up = popped.endsWith(p.id); return `<section class="card fill ${up ? 'up' : ''}" style="--c:${p.color};--p:${(all - left) / all * 100}%;--was:${(all - left - 1) / all * 100}%"><div class="kbar"><button class="khead" data-act="kid" data-id="${esc(p.id)}">${face(p)}<span><h2>${esc(p.name)}</h2><span class="soft">${left ? `${left} left` : 'Done'}</span></span></button>${left ? `<button class="btn" data-act="pick" data-id="${esc(p.id)}" aria-label="Pick a chore for ${esc(p.name)}">Pick</button>` : ''}</div>${choreList(p.id)}</section>`; }).join('') || `<section class="card"><p>${people().length ? 'No chores today. Tap Chores by age to fill in a good set for each girl or boy.' : 'Add your family in Settings to start giving out chores.'}</p></section>`}</div>${ps.length && free.length ? `<div class="row free"><span class="soft">Nothing today</span>${free.map(p => `<button class="btn" data-act="kid" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}`;
   },
 
   kid() {
@@ -409,7 +472,8 @@ const act = {
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
   say: d => speak(d.text), listen: () => post('/api/listen', {}).then(() => bubble('Listening...', 7000)),
   kid: d => { kidAt = d.id; dlg.close(); go('kid'); }, style: d => styleView(d.id), wear: d => patch('people', d.id, { [d.k]: d.v }),
-  newnote: noteForm, note: d => noteView(d.id), delnote: async d => { dlg.close(); await write({ op: 'delete', col: 'notes', id: d.id }); }, tick: d => tick(d.id, d.p, today()),
+  newnote: noteForm, note: d => noteView(d.id), delnote: async d => { dlg.close(); await write({ op: 'delete', col: 'notes', id: d.id }); }, tick: d => tick(d.id, d.p, today()), pick: d => pick(d.id), cheered: nextCheer, raceform: raceForm, teamform: teamForm, delteam: async () => { dlg.close(); await patch('settings', 'main', { team: null }); },
+  race: async d => { dlg.close(); go('chores'); play([523, 784], .15); const now = Date.now() / 1000; await write({ op: 'set', col: 'timers', data: { label: 'Race the clock', race: true, by: me, base: doneOn(today()), need: people().reduce((n, p) => n + dueToday(p.id), 0), start: now, end: now + d.m * 60 } }); },
   event: d => { const e = D('events')[d.id]; if (e) eventForm({ id: d.id, ...e }, d.on); }, newevent: d => eventForm({ date: d.date, who: d.who ? [d.who] : [] }),
   skip: async (d, el) => { const f = el.closest('form').dataset, e = D('events')[f.id]; dlg.close(); await patch('events', f.id, { skip: [...(e.skip || []), f.on] }); toast('Skipped for that day', [{ op: 'set', col: 'events', id: f.id, data: e }]); },
   delevent: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('events', id, 'Event'); },
@@ -460,6 +524,7 @@ async function upload(path, blob) { const r = await fetch(path, { method: 'POST'
 const forms = {
   note: async () => { const from = chosen('from')[0], text = val('n-text'); if (!from) return toast('Tap who it is from.'); dlg.close(); await write({ op: 'set', col: 'notes', data: { from, text, at: Date.now() } }); toast("It's up on the wall."); },
   homework: () => { const who = chosen('hw')[0], text = val('h-text'); if (!who) return toast('Tap whose homework it is.'); dlg.close(); return write({ op: 'set', col: 'items', data: { list: 'homework', who, text, due: val('h-due') || null, done: false, at: Date.now() / 1000 } }); },
+  team: () => { const team = { title: val('t-title'), n: +val('t-n'), from: today(), base: doneOn(today()) }; dlg.close(); return patch('settings', 'main', { team }); },
   goal: f => { const data = { person: f.dataset.p, title: val('g-title'), cents: Math.round(val('g-cost') * 100) }; dlg.close(); return write({ op: 'set', col: 'goals', ...(f.dataset.id && { id: f.dataset.id }), data }); },
   money: async f => { const d = +chosen('dir')[0], data = { person: f.dataset.id, cents: d * Math.round(val('m-amt') * 100), note: val('m-note') || (d > 0 ? 'Added' : 'Spent'), date: today() }; $('#m-amt').value = $('#m-note').value = ''; document.activeElement?.blur(); await write({ op: 'set', col: 'money', data }); },
   allowance: async f => { const id = f.dataset.id, allowance = Math.round(val('a-amt') * 100) || 0, payday = +val('a-day'); document.activeElement?.blur(); await patch('people', id, { allowance, payday, payFrom: today() }); toast(allowance ? `${bucks(allowance)} every ${DAYS[payday]}` : 'Allowance is off.'); },
@@ -595,11 +660,20 @@ function gather(n) {
 
 // ---------- timers ----------
 let audio;
+// A soft bell for each note, one after another.
+function play(notes, gap, loud = .2) {
+  try {
+    audio ??= new AudioContext(); audio.resume();
+    notes.forEach((hz, i) => [[1, loud], [2.01, loud / 4]].forEach(([m, v]) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * gap; o.frequency.value = hz * m; o.connect(g).connect(audio.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.start(t); o.stop(t + .95); }));
+  } catch { /* no sound here */ }
+}
 function beep() {
   try { audio ??= new AudioContext(); audio.resume(); [0, .18, .36].forEach((t, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = [784, 988, 1175][i]; o.connect(g).connect(audio.destination); g.gain.setValueAtTime(.25, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .3); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .32); }); } catch { /* no sound here */ }
 }
 function timers() {
-  const now = Date.now() / 1000, t = list('timers').filter(x => x.end > now - 600).sort((a, b) => a.end - b.end);
+  const now = Date.now() / 1000, race = list('timers').find(x => x.race && !raced.has(x.id));
+  if (race) { const s = Math.max(0, Math.ceil(race.end - now)); if ($('#race')) { $('#race').textContent = clock(s); $('#race').className = s <= 10 ? 'hurry' : ''; } if (s && s <= 5 && timers.s !== s && kiosk) play([440], 0, .12); timers.s = s; if (!s) endRace(race); }
+  const t = list('timers').filter(x => !(x.race && (tab === 'chores' || x.end <= now)) && x.end > now - 600).sort((a, b) => a.end - b.end);
   const html = t.map(x => { const s = Math.max(0, Math.ceil(x.end - now)); return `<div class="tm ${s ? '' : 'ring'}"><small>${esc(x.label || 'Timer')}</small>${s ? `${s >= 3600 ? Math.floor(s / 3600) + ':' : ''}${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : 'Time!'}<button class="btn icon" data-act="stoptimer" data-id="${esc(x.id)}" aria-label="Stop timer">${icon.x}</button></div>`; }).join('');
   if (timers.html !== html) $('#timers').innerHTML = timers.html = html;
   if (t.some(x => x.end <= now)) { wake(); if (Math.floor(now) % 2 === 0) beep(); }
