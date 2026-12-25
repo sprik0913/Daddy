@@ -293,8 +293,9 @@ const foodPic = r => r?.pic || (r?.id && S.book.find(x => x.covers === r.id)?.pi
 const tops = () => S.book.filter(r => r.stars && r.pic);
 const isDinner = r => !r.tags?.some(t => ['dessert', 'breakfast', 'bread'].includes(t));
 const dinners = () => { const t = tops().filter(isDinner); return t.length > 9 ? t : S.book.filter(isDinner); };
+const soonEnough = () => dinners().filter(r => (r.minutes || 0) <= 90); // no 16 hour pizza at five o'clock
 const mixed = a => a.map(r => [[...r.id].reduce((n, c) => (n * 31 + c.charCodeAt()) % 9973, 7), r]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-const idea = d => { const a = mixed(dinners()); return a[Math.round(day(d) / 864e5) % a.length]; }; // something new to try on a night with nothing planned
+const idea = d => { const a = mixed(soonEnough()); return a[Math.round(day(d) / 864e5) % a.length]; }; // something new to try on a night with nothing planned
 const stars = r => r.stars ? `<span class="stars">${icon.star}${r.stars.toFixed(2)}</span>` : '';
 const img = src => src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '';
 const food = (r, act, more = '', note = '') => `<button class="food" data-act="${act}" ${more}>${img(foodPic(r))}${stars(r)}<span class="fname"><b>${esc(r.title)}</b>${note || r.minutes ? `<small>${note || mins(r.minutes)}</small>` : ''}</span></button>`;
@@ -306,7 +307,7 @@ function night(d, small) {
 }
 // Every dish flies past, slower and slower, and one stops in the middle.
 function spin(on = today()) {
-  const all = dinners().slice().sort(() => Math.random() - .5), n = 26, row = Array.from({ length: n + 4 }, (_, i) => all[i % all.length]), win = row[n], W = 316;
+  const all = soonEnough().sort(() => Math.random() - .5), n = 26, row = Array.from({ length: n + 4 }, (_, i) => all[i % all.length]), win = row[n], W = 316;
   open("What's for dinner?", `<div class="reel"><div class="strip">${row.map(r => `<div class="food">${img(foodPic(r))}${stars(r)}<span class="fname"><b>${esc(r.title)}</b></span></div>`).join('')}</div></div><div class="row spun" style="justify-content:center;margin-top:22px"><button class="btn big go" data-act="tonight" data-id="${esc(win.id)}" data-date="${on}">Have it ${nightName(on)}</button><button class="btn big" data-act="recipe" data-id="${esc(win.id)}" data-date="${on}">See the recipe</button><button class="btn big" data-act="spin" data-date="${on}">Spin again</button></div>`, true);
   dlg.classList.add('stage');
   const reel = $('.reel', dlg), strip = $('.strip', dlg), end = n * W - (reel.clientWidth - 300) / 2; let last = 0, t0;
@@ -326,7 +327,7 @@ const nightName = d => d === today() ? 'tonight' : fmt(d, { weekday: 'long' });
 let poll = null;
 function vote(on = today()) {
   if (!people().length) return toast('Add your family in Settings first.');
-  poll = { on, c: dinners().slice().sort(() => Math.random() - .5).slice(0, 3), got: [] }; voteView();
+  poll = { on, c: soonEnough().sort(() => Math.random() - .5).slice(0, 3), got: [] }; voteView();
 }
 function voteView() {
   const left = people().slice(poll.got.length), now = left[0];
