@@ -488,7 +488,7 @@ const cookbook = () => {
 <div class="chips shelves">${Object.entries({ ...FOODS, ...(mine.length ? { mine: 'Ours' } : {}) }).map(([k, n]) => `<button class="chip" aria-pressed="${shelf === k}" data-act="shelf" data-k="${k}">${n}</button>`).join('')}</div></div>
 ${top.length < S.foods ? `<p class="soft getting">Getting the best recipes and their photos: ${top.length} of ${S.foods}. This happens once and takes a few minutes.</p>` : ''}
 <div class="kitchen">${star ? `<button class="food star" data-act="recipe" data-id="${esc(star.id)}">${img(foodPic(star))}<span class="fname">${star.stars ? `<span class="stars">${icon.star}${star.stars.toFixed(2)}</span><small>${star.votes.toLocaleString()} ratings</small>` : ''}<b>${esc(star.title)}</b>${star.minutes ? `<small>${mins(star.minutes)}, serves ${esc(star.serves)}</small>` : ''}</span></button>` : ''}
-<div class="shelf scrollx">${all.filter(r => r !== star).map(r => food(r, 'recipe', `data-id="${esc(r.id)}"`)).join('') || '<p class="soft">Nothing here yet.</p>'}</div></div>`;
+<div class="shelfbox"><button class="btn icon slide" data-act="slide" data-n="-1" aria-label="Slide back">${icon.left}</button><button class="btn icon slide fwd" data-act="slide" data-n="1" aria-label="More recipes">${icon.right}</button><div class="shelf scrollx">${all.filter(r => r !== star).map(r => food(r, 'recipe', `data-id="${esc(r.id)}"`)).join('') || '<p class="soft">Nothing here yet.</p>'}</div></div></div>`;
 };
 const mins = m => m >= 1440 ? `${Math.round(m / 1440)} day${m >= 2160 ? 's' : ''}` : m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
 const AISLES = [['Fruit and vegetables', /apple|banana|berr|grape|lemon|lime|orange|lettuce|tomato(?!.*(sauce|soup|crushed))|onion|garlic|potato|carrot|celery|broccoli|pepper(?!oni)|cucumber|spinach|avocado|bean(?=s$).*green|green bean|mushroom|corn$/i],
@@ -641,7 +641,7 @@ const act = {
   crewadd: () => { keepCrew(); crew.push({ kid: true }); setup(); },
   crewbuddy: d => { keepCrew(); const c = crew[d.i]; c.color = COLORS[(COLORS.indexOf(c.color) + 1) % 8]; setup(); },
   mv: d => { mealsView = d.v; draw(); }, week: d => { week = plus(week, +d.n); draw(); }, meal: d => { const m = mealOf(d.date, d.slot); const id = d.slot === 'dinner' && (m ? m.recipe : d.idea); id && recipe(id) ? recipeView(id, recipe(id), d.date) : mealForm(d.date, d.slot); }, mealform: d => mealForm(d.date, 'dinner'),
-  spin: d => spin(d.date), vote: d => vote(d.date), cast: d => cast(+d.i), shelf: d => { shelf = d.k; draw(); $('.shelf').scrollLeft = 0; },
+  spin: d => spin(d.date), vote: d => vote(d.date), cast: d => cast(+d.i), shelf: d => { shelf = d.k; draw(); $('.shelf').scrollLeft = 0; }, slide: d => { const e = $('.shelf'); e.scrollBy({ left: d.n * Math.max(250, e.clientWidth - 250), behavior: 'smooth' }); },
   setmeal: d => { dlg.close(); return patch('meals', d.date, { [d.slot]: { title: recipe(d.id).title, recipe: d.id } }); }, clearmeal: d => { dlg.close(); return patch('meals', d.date, { [d.slot]: null }); },
   tonight: d => { const on = d.date || today(); dlg.close(); toast(`${recipe(d.id).title} ${on === today() ? 'tonight' : 'on ' + nightName(on)}.`); return patch('meals', on, { dinner: { title: recipe(d.id).title, recipe: d.id } }); },
   fill: async d => {
@@ -903,6 +903,42 @@ $('#dial').addEventListener('click', e => {
 if (kiosk) {
   document.addEventListener('mousedown', e => { if (e.target.closest?.(picks)) e.preventDefault(); }, true);
   document.addEventListener('click', e => { const el = e.target.closest?.(picks) || e.target.closest?.('label')?.querySelector(picks); if (el && !e.target.closest('button')) { e.preventDefault(); if (!$('#dial').open) openDial(el); } }, true);
+}
+
+// ---------- slide with a finger ----------
+// Many touchscreens tell the Pi they are a mouse, and a mouse can't drag a page. So on the wall we do it: anything that scrolls follows the finger.
+if (kiosk) {
+  let d = null, slid = false, glide = 0;
+  const scroller = (el, x) => { for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) { const c = getComputedStyle(el); if (/auto|scroll/.test(x ? c.overflowX : c.overflowY) && (x ? el.scrollWidth > el.clientWidth + 1 : el.scrollHeight > el.clientHeight + 1)) return el; if (el.tagName === 'DIALOG') return null; } return x ? null : document.scrollingElement; };
+  const stop = () => { cancelAnimationFrame(glide); glide = 0; };
+  addEventListener('dragstart', e => e.preventDefault());
+  addEventListener('pointerdown', e => {
+    stop(); slid = false; d = null;
+    if (e.pointerType === 'touch' || e.button || e.target.closest('input:not([data-dial]),textarea,select')) return;
+    d = { el: e.target, x: e.clientX, y: e.clientY, at: e.timeStamp, v: 0 };
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!d) return;
+    if (!e.buttons) { d = null; return; }
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+      d.side = Math.abs(dx) > Math.abs(dy); d.on = scroller(d.el, d.side);
+      if (!d.on) { d = null; return; }
+      slid = true; d.on.style.scrollSnapType = 'none';
+    }
+    const by = d.side ? dx : dy, t = Math.max(1, e.timeStamp - d.at);
+    d.on[d.side ? 'scrollLeft' : 'scrollTop'] -= by;
+    d.v = d.v * .4 + by / t * .6; d.x = e.clientX; d.y = e.clientY; d.at = e.timeStamp;
+  }, true);
+  const end = e => {
+    if (!d?.on) { d = null; return; }
+    const { on, side } = d; let v = e.timeStamp - d.at > 80 ? 0 : d.v, last = performance.now(); d = null;
+    const roll = t => { const ms = Math.min(40, t - last); last = t; on[side ? 'scrollLeft' : 'scrollTop'] -= v * ms; v *= Math.exp(-ms / 260); if (Math.abs(v) > .03) glide = requestAnimationFrame(roll); else on.style.scrollSnapType = ''; };
+    glide = requestAnimationFrame(roll);
+  };
+  addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+  addEventListener('click', e => { if (slid) { slid = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true); // letting go after a slide is not a tap
 }
 
 // ---------- start ----------
