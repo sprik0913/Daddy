@@ -10,10 +10,10 @@ const fmt = (s, o) => day(s).toLocaleDateString('en-US', o);
 const time12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + pad(m) : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const kiosk = new URLSearchParams(location.search).has('kiosk');
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['chores', 'Chores'], ['meals', 'Meals'], ['lists', 'Lists'], ['settings', 'Settings']];
+const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['chores', 'Chores'], ['meals', 'Meals'], ['weather', 'Weather'], ['lists', 'Lists'], ['settings', 'Settings']];
 const TINY = { headers: { 'Content-Type': 'application/json' }, method: 'POST' };
 
-let S = null, wx = null, tab = 'today', cal = { mode: 'month', at: today(), who: '' }, week = today(), mealsView = 'plan', events = {}, hide = 0, undoOps = null;
+let S = null, wx = null, tab = 'today', cal = { mode: 'month', at: today(), who: '' }, week = today(), mealsView = 'plan', events = {}, hide = 0, undoOps = null, zoom = 0;
 
 // ---------- talking to the Pi ----------
 async function get(path) {
@@ -101,7 +101,7 @@ function sky() {
   $('#photo-bg').style.backgroundImage = `url(img/${VIEWS[view][0]}.jpg)`;
   $('.clock').innerHTML = clockText(n);
   $('.date').textContent = n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  $('.sun').innerHTML = (wx ? `<b>${wx.now}°</b>${esc(wx.say)}<br>${wx.days[0].high}° / ${wx.days[0].low}°` : `<span>${esc(cfg().family ? `The ${cfg().family} family` : '')}</span>`) + `<p class="creed">${esc(creed())}</p>`;
+  $('.sun').innerHTML = (wx ? `<b>${wx.now}°</b>${esc(wx.say)}<br> ${wx.days[0].high}° / ${wx.days[0].low}°` : `<span>${esc(cfg().family ? `The ${cfg().family} family` : '')}</span>`) + `<p class="creed">${esc(creed())}</p>`;
 }
 const clockText = n => `${n.getHours() % 12 || 12}:${pad(n.getMinutes())}<small>${n.getHours() < 12 ? 'AM' : 'PM'}</small>`;
 
@@ -136,21 +136,53 @@ function verseBlock() {
   return `<section class="verse"><blockquote class="${v.text.length > 110 ? 'long' : ''}">${hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide ? `<span class="gap" data-act="peek">${esc(w)}</span>` : esc(w)).join(' ') : esc(v.text)}</blockquote>
 <p>${esc(v.ref)}</p><div class="row" style="margin-top:16px"><button class="btn go" data-act="gather">Gather the family</button><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref)}">${icon.speak}Read aloud</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more words' : 'Memorize'}</button>${p.length ? `<button class="praying" data-act="tab" data-tab="lists"><span class="soft">Praying for</span> ${esc(p.slice(0, 4).map(i => i.text).join(', '))}</button>` : ''}</div></section>`;
 }
+const wxIcon = c => icon[c < 2 ? 'sun' : c < 51 ? 'weather' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain'];
+const inReach = () => { const { lat, lon } = cfg(); return lat >= 24 && lat <= 50 && lon >= -126 && lon <= -66; }; // the lower 48
+// The last hour of radar, newest first so the current picture loads before the rest.
+const shots = () => { const t = Math.floor((Date.now() / 1000 - 240) / 300) * 300; return Array.from({ length: 12 }, (_, i) => t - i * 300); };
+const layers = z => `<img class="base" src="radar/${z}/map" alt="">` + shots().map((t, i) => `<img class="shot ${i ? '' : 'on'}" data-t="${t}" src="radar/${z}/${t}" alt="">`).join('') + '<i class="home"></i><span class="when"></span>';
+const radar = (z, small) => `<${small ? 'button data-act="tab" data-tab="weather"' : 'div'} class="radar" data-z="${z}" data-t="${shots()[0]}" aria-label="Weather radar">${layers(z)}</${small ? 'button' : 'div'}>`;
+let tock = 0;
+function playRadar() {
+  if (document.hidden || !$('#frame').hidden) return;
+  const step = Math.max(0, 11 - tock++ % 18); // twelve pictures, then hold on the newest
+  for (const r of $$('.radar')) {
+    if (+r.dataset.t !== shots()[0]) { r.dataset.t = shots()[0]; r.innerHTML = layers(r.dataset.z); }
+    const s = $$('.shot', r), now = s[step];
+    if (!now?.complete || !now.naturalWidth) continue;
+    s.forEach(x => x.classList.toggle('on', x === now));
+    const d = new Date(now.dataset.t * 1000);
+    $('.when', r).textContent = step ? time12(`${d.getHours()}:${pad(d.getMinutes())}`) : 'Now';
+  }
+}
+document.addEventListener('error', e => { if (e.target.matches?.('.radar img')) e.target.style.visibility = 'hidden'; }, true);
 const mealOf = (d, s) => D('meals')[d]?.[s];
 const recipe = id => D('recipes')[id] || S.book.find(r => r.id === id);
 
 const views = {
   today() {
     const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner');
-    const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 4);
+    const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 2), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
     const kids = people().filter(p => p.kid);
-    return verseBlock() + `<div class="cols">
+    return `<div class="hero">${verseBlock()}${inReach() ? radar(0, true) : ''}</div><div class="cols">
 <section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Today</h2><button class="btn icon" style="border:0" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}</section>
 ${kids.length ? `<section class="card ${kids.length > 3 ? 'many' : ''}"><h2>Chores</h2>${kids.map(kidCard).join('')}</section>` : ''}
 <section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Dinner</h2><button class="btn" data-act="say" data-text="${esc(S.prayers.grace)}">${icon.speak}Say grace</button></div>${m ? `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Open the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
 <p class="later">At the table</p><p style="margin-top:4px">${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
-${counts.length ? `<section class="card"><h2>Ahead</h2>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span class="soft">${n === 1 ? 'Tomorrow' : n + ' days'}</span></div>`; }).join('')}</section>` : ''}</div>
+<section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">To do</h2><button class="btn icon" style="border:0" data-act="tab" data-tab="lists" aria-label="Open the lists">${icon.plus}</button></div>${todo.slice(0, 5).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('') || '<p class="soft">All caught up.</p>'}${todo.length > 5 ? `<p class="soft">${todo.length - 5} more</p>` : ''}
+${counts.length ? `<p class="later">Ahead</p>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span class="soft">${n === 1 ? 'Tomorrow' : n + ' days'}</span></div>`; }).join('')}` : ''}</section></div>
 <section class="six" aria-label="The next six days">${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d), din = mealOf(d, 'dinner'); return `<button data-act="day" data-date="${d}"><span class="dname">${fmt(d, { weekday: 'long' })}${w ? `<small>${w.high}° / ${w.low}°</small>` : ''}</span>${e.slice(0, 3).map(x => `<span class="pill" style="--c:${evColor(x)}">${x.start ? `<b>${time12(x.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(x.title)}</span>`).join('')}${e.length > 3 ? `<span class="soft">${e.length - 3} more</span>` : ''}${din ? `<span class="din"><span class="soft">Dinner</span> ${esc(din.title)}</span>` : ''}</button>`; }).join('')}</section>` + askBar();
+  },
+
+  weather() {
+    if (!cfg().town) return `<div class="head"><h1>Weather</h1></div><section class="card"><form class="adder" data-form="town"><input id="wx-town" required autocomplete="off" aria-label="Town, State" placeholder="Your town, like Austin, TX"><button class="btn go">Show my weather</button></form></section>`;
+    const map = inReach() ? `<section>${radar(zoom)}<div class="row" style="margin-top:14px"><button class="btn ${zoom ? '' : 'go'}" data-act="zoom" data-n="0">Close to home</button><button class="btn ${zoom ? 'go' : ''}" data-act="zoom" data-n="1">Zoomed out</button><span class="soft">Blue is light, green is steady, yellow and red are heavy</span></div></section>` : '';
+    if (!wx) return `<div class="wxp ${map ? '' : 'alone'}">${map}<section><h2>${esc(cfg().town)}</h2><p class="soft" style="margin-top:10px">The forecast isn't answering. It will show up here when it does.</p></section></div>`;
+    const top = Math.max(...wx.days.map(d => d.high)), low = Math.min(...wx.days.map(d => d.low)), span = top - low || 1;
+    return `<div class="wxp ${map ? '' : 'alone'}">${map}
+<section><div class="wnow">${wxIcon(wx.code)}<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">${esc(cfg().town)}</span></span></div>
+<p class="wnext">${wx.wet ? `${wx.wet.snow ? 'Snow' : 'Rain'} likely ${+wx.wet.at.slice(0, 2) === new Date().getHours() ? 'right now' : 'around ' + time12(wx.wet.at)}` : 'Probably dry for the next 12 hours'}</p>
+${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' }) : 'Today'}</b>${wxIcon(d.code)}<span class="soft">${d.rain >= 20 ? d.rain + '%' : ''}</span><span>${d.low}°</span><i><i style="left:${(d.low - low) / span * 100}%;right:${(top - d.high) / span * 100}%"></i></i><span>${d.high}°</span></div>`).join('')}</section></div>`;
   },
 
   calendar() {
@@ -338,7 +370,7 @@ function setup() {
 // ---------- what buttons do ----------
 const act = {
   gather: () => gather(0), gstep: d => gather(+d.n), gend: () => gather(-1), answered: async d => { await patch('items', d.id, { done: true, doneAt: Date.now() / 1000 }); gather(2); },
-  tab: d => go(d.tab), close: () => dlg.close(),
+  tab: d => go(d.tab), zoom: d => { zoom = +d.n; draw(); }, close: () => dlg.close(),
   undo: async () => { if (undoOps) await write(...undoOps); $('#toast').hidden = true; },
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
   say: d => speak(d.text), listen: () => post('/api/listen', {}).then(() => bubble('Listening...', 7000)),
@@ -410,6 +442,7 @@ const forms = {
   reward: () => { const data = { title: val('r-title'), cost: Math.max(1, +val('r-cost')) }; return write({ op: 'set', col: 'rewards', data }); },
   meal: f => { const t = val('m-title'); dlg.close(); return patch('meals', f.dataset.date, { [f.dataset.slot]: { title: t, recipe: '' } }); },
   item: async f => { const i = $('input', f), t = i.value.trim(); if (!t) return; i.value = ''; await write(...(f.dataset.list === 'shopping' ? t.split(',') : [t]).map(x => x.trim()).filter(x => x && !list('items').some(o => o.list === f.dataset.list && !o.done && o.text.toLowerCase() === x.toLowerCase())).map((x, n) => ({ op: 'set', col: 'items', data: { list: f.dataset.list, text: x[0].toUpperCase() + x.slice(1), done: false, at: Date.now() / 1000 + n / 1000 } }))); },
+  town: async () => { await post('/api/town', { town: val('wx-town') }); return weather(); },
   settings: async () => {
     const town = val('s-town'), w = val('s-assistant').split(/\s+/)[0] || 'Maverick', old = cfg().town;
     await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked });
@@ -597,6 +630,8 @@ function connect() {
   weather(); connect(); timers();
   setInterval(() => { timers(); sky(); }, 1000);
   setInterval(weather, 6e5);
+  setInterval(() => { if (!wx && cfg().town) weather(); }, 60000);
+  setInterval(playRadar, 400);
   setInterval(() => { if (S.today !== today()) { hide = 0; events = {}; week = cal.at = today(); refresh().catch(() => { }); } }, 20000);
   if (kiosk) setInterval(() => { const quiet = Date.now() - touched; if (dlg.open && cook && $('.step', dlg) && quiet < 36e5) return; if (!$('#gather').hidden) { if (quiet < 36e5) return; gather(-1); } if (list('timers').length) return; if (quiet > (asleep() ? 6e4 : 3e5)) { frame(true); if (quiet > 36e5 && tab !== 'today') go('today'); } }, 15000);
 })();

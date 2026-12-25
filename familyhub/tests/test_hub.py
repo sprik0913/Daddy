@@ -1,5 +1,6 @@
 """Run: python -m unittest discover tests   (from the familyhub folder)"""
-import datetime as dt, os, sys, tempfile, unittest
+import datetime as dt, os, sys, tempfile, time, unittest
+from unittest import mock
 from pathlib import Path
 
 os.environ["FAMILYHUB_DATA"] = tempfile.mkdtemp()
@@ -157,6 +158,26 @@ END:VCALENDAR
         for bad in ("http://127.0.0.1/", "http://192.168.1.1/", "file:///etc/passwd", "http://localhost:8080/"):
             with self.assertRaises(ValueError):
                 net.check_public(bad)
+
+    def test_radar(self):
+        r = weather.Radar(self.s)
+        with self.assertRaises(ValueError):
+            r.box(0)  # no town yet
+        self.s.write([{"op": "merge", "col": "settings", "id": "main", "data": {"town": "Austin", "lat": 30.27, "lon": -97.74}}])
+        a, b, c, d = map(float, r.box(0).split(","))
+        self.assertAlmostEqual((c - a) / (d - b), 1.6, 2)
+        self.assertTrue(a < -10880000 < c and b < 3539000 < d)
+        now = int(time.time()) // 300 * 300
+        for bad in (now + 300, now - 9000, now - 1):
+            with self.assertRaises(ValueError):
+                r.picture(0, bad)
+        with mock.patch.object(weather, "fetch", return_value=b"\x89PNG") as f:
+            r.picture(0, now), r.picture(0, now)
+            self.assertEqual(f.call_count, 1)
+        self.s.write([{"op": "merge", "col": "settings", "id": "main", "data": {"lat": 51.5, "lon": -0.1}}])
+        with self.assertRaises(ValueError):
+            r.box(0)
+        self.assertEqual(self.a.quick("show me the radar")["show"], "weather")
 
     def test_verses(self):
         self.assertEqual(assistant.verse(dt.date(2026, 12, 24))["ref"], "Luke 2:11")

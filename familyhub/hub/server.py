@@ -52,6 +52,7 @@ class Hub:
         PHOTOS.mkdir(exist_ok=True)
         self.calendars = Calendars(self.store)
         self.weather = weather.Weather(self.store)
+        self.radar = weather.Radar(self.store)
         self.assistant = assistant.Assistant(self.store, self.calendars, self.weather)
         self.voice = Voice(DATA / "models")
         self.thinking = threading.Lock()
@@ -142,6 +143,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(hub.calendars.between(a, b))
             if u.path == "/api/weather":
                 return self.reply(hub.weather.get())
+            if m := re.fullmatch(r"/radar/([01])/(map|\d{10})", u.path):
+                zoom, part = int(m[1]), m[2]
+                body, kind = (hub.radar.map(zoom), "image/jpeg") if part == "map" else (hub.radar.picture(zoom, int(part)), "image/png")
+                return self.reply(body, kind=kind, headers=[("Cache-Control", "max-age=7200")])
             if u.path == "/api/recipes":
                 return self.reply(recipes.search_web(q.get("q", "")))
             if u.path == "/api/speech":

@@ -7,7 +7,8 @@ Everything the family saves stays on the Pi.
 
 | Page | What it does |
 |---|---|
-| **Today** | The day's Bible verse, with help memorizing it, who you're praying for, schedule, each kid's chores, dinner, countdowns, weather, a dinner-table question |
+| **Today** | The day's Bible verse, with help memorizing it, who you're praying for, schedule, each kid's chores, dinner, to-do list, countdowns, radar, a dinner-table question |
+| **Weather** | Live radar around your town, when rain or snow is likely, and the week ahead |
 | **Gather** | One button turns the screen into family devotions: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
 | **Calendar** | Month and week, a color per person, repeating events, holidays, plus your Google, Apple or Outlook calendars |
 | **Chores** | Tap to finish, earn points, spend them on rewards you choose. Every day with all chores finished earns a piece of the armor of God (Ephesians 6), starting over on Sunday. **Chores by age** fills in a good set for each child |
@@ -71,7 +72,7 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 `hub/` is the Python server (standard library plus `requirements.txt`), `web/` is the page with no build step.
 Run it anywhere with `python -m hub.server` and open http://localhost:8080. Tests: `python -m unittest discover tests`.
 
-Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, speech by Vosk and Piper.
+Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, radar by the National Weather Service (lower 48 states), the radar's map by the US Geological Survey, speech by Vosk and Piper.
 Fonts: Newsreader and Barlow (SIL Open Font License, in `web/fonts`).
 
 The photographs in `web/img` are from the Library of Congress, which lists no known restrictions on publication.

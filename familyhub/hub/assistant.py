@@ -277,6 +277,8 @@ class Assistant:
                 if want in e["title"].lower().replace("'s", "").replace("'", ""):
                     n = (dt.date.fromisoformat(e["date"]) - today).days
                     return {"say": f"{e['title']} is {'today!' if n == 0 else 'tomorrow!' if n == 1 else f'in {n} days.'}"}
+        if has(r"\bradar\b"):
+            return {"say": "Here's the radar.", "show": "weather"}
         if has(r"\bweather\b|\brain(?:ing)?\b|\bsnow(?:ing)?\b|\bcoat\b|\bumbrella\b|how (?:hot|cold|warm)") and not has(r"^add "):
             w = self.weather.get()
             if not w:
@@ -285,7 +287,7 @@ class Assistant:
             x = next((x for x in w["days"] if x["date"] == d.isoformat()), None)
             if x:
                 rain = f", {x['rain']} percent chance of rain or snow" if x["rain"] >= 20 else ""
-                return {"say": (f"It's {w['now']} degrees and {w['say']}. " if d == today else "") + f"{self.day_name(d).capitalize()}: {x['say']}, high {x['high']}, low {x['low']}{rain}."}
+                return {"say": (f"It's {w['now']} degrees and {w['say']}. " if d == today else "") + f"{self.day_name(d).capitalize()}: {x['say']}, high {x['high']}, low {x['low']}{rain}.", "show": "weather"}
 
         if m := has(r"^(?:add|put|schedule|create)\s+(?:an? )?(?:event )?(.+)$"):
             d, rest = when_day(m[1], today)
