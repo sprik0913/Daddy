@@ -1,5 +1,5 @@
 """Weather from Open-Meteo, radar from the National Weather Service, map from the US Geological Survey. All free, no accounts."""
-import datetime as dt, math, threading, time
+import datetime as dt, difflib, math, re, threading, time
 from .net import fetch, fetch_json
 from .store import DATA
 
@@ -12,16 +12,34 @@ SAY = {0: "clear", 1: "mostly sunny", 2: "partly cloudy", 3: "cloudy", 45: "fogg
 SNOW = {71, 73, 75, 77, 85, 86}
 
 
+STATES = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming"}
+
+
 def find_town(text):
-    """'Holland, Michigan' or 'Holland, MI' or '49423' -> place, or None."""
-    name, _, region = (p.strip() for p in text.partition(","))
-    found = fetch_json("https://geocoding-api.open-meteo.com/v1/search", {"name": name, "count": 20}).get("results") or []
-    states = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming"}
-    region = states.get(region.upper(), region).lower()
-    if region:
-        found = [p for p in found if region in (p.get("admin1", "").lower(), p.get("country", "").lower(), p.get("country_code", "").lower())]
-    p = found[0] if found else None
-    return p and {"town": ", ".join(x for x in (p["name"], p.get("admin1")) if x), "lat": p["latitude"], "lon": p["longitude"]}
+    """'Holland, Michigan', 'holland mi', 'Holland, MI 49423' or '49423' -> place, or None."""
+    text = " ".join(text.replace(".", " ").split()).strip(" ,")
+    code = re.search(r"\b(\d{5})(-\d{4})?$", text)
+    text = re.sub(r"[ ,]+(usa|us|united states)$", "", text[:code.start()].strip(" ,") if code else text, flags=re.I)
+    tries, words = [], text.replace(",", " ").split()
+    for n in (2, 1):  # the state may follow a comma or just a space
+        state = " ".join(words[-n:])
+        full = STATES.get(state.upper()) or next((x for x in STATES.values() if x.lower() == state.lower()), None)
+        if full and len(words) > n:
+            tries.append((" ".join(words[:-n]), full))
+    if not tries and "," in text:
+        name, region = (p.strip() for p in text.split(",", 1))
+        near = difflib.get_close_matches(region.title(), STATES.values(), 1, 0.75)
+        tries += [(name, region)] + [(name, n) for n in near]
+    elif text and not tries:
+        tries.append((text, ""))
+    if code:
+        tries.append((code[1], "us"))
+    for name, region in tries:
+        for spelled in dict.fromkeys((name, re.sub(r"^(saint|st) ", "St. ", name, flags=re.I))):
+            found = fetch_json("https://geocoding-api.open-meteo.com/v1/search", {"name": spelled, "count": 20}).get("results") or []
+            for p in found:
+                if not region or region.lower() in (p.get(k, "").lower() for k in ("admin1", "country", "country_code")):
+                    return {"town": ", ".join(x for x in (p["name"], p.get("admin1")) if x), "lat": p["latitude"], "lon": p["longitude"]}
 
 
 class Weather:

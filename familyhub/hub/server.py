@@ -170,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
         kind = {".woff2": "font/woff2", ".js": "text/javascript; charset=utf-8", ".webmanifest": "application/manifest+json"}.get(f.suffix) or mimetypes.guess_type(f.name)[0] or "application/octet-stream"
         extra = [("Cache-Control", "max-age=31536000" if root == PHOTOS or f.suffix == ".woff2" else "no-cache")]
         if f.suffix == ".html":
-            extra.append(("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'"))
+            extra.append(("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'self'"))
             kind += "; charset=utf-8"
         self.reply(f.read_bytes(), kind=kind, headers=extra)
 
@@ -260,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/town":
             place = weather.find_town(str(d["town"]))
             if not place:
-                raise ValueError("I couldn't find that town.")
+                raise ValueError("I couldn't find that town. Try the ZIP code.")
             hub.store.write([{"op": "merge", "col": "settings", "id": "main", "data": place}])
             return place
         if path == "/api/key":

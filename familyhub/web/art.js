@@ -1,7 +1,10 @@
 'use strict';
 // Colors, initials, photographs and icons.
 const COLORS = ['#a2604a', '#7d6c94', '#557a92', '#8d6f36', '#5f7359', '#96596a', '#3f7773', '#66685f'];
-const FIRST = ['#b8644f', '#8f86ad', '#6d95b0', '#bd9a5c', '#6f9a86', '#a87c62', '#93985f', '#a3a8ac']; // the first version's colors, too pale for this one
+const FIRST = [ // colors from earlier versions, swapped for the matching new ones
+  '#b8644f', '#8f86ad', '#6d95b0', '#bd9a5c', '#6f9a86', '#a87c62', '#93985f', '#a3a8ac',
+  '#c9364f', '#8c6fd0', '#3d8fc9', '#d97a2b', '#2b9c8b', '#b9452f', '#8f9b36', '#8394a1',
+  '#e0366f', '#8a4fd3', '#1f86d6', '#e8701a', '#0f9488', '#c43d2f', '#6b7a12', '#5a6472'];
 const mark = (n, c, pic) => `<span class="mark" style="--c:${c}${pic ? `;background-image:url(${esc(pic)})` : ''}">${pic ? '' : esc((n || '').trim().slice(0, 1).toUpperCase())}</span>`;
 const VIEWS = [['holy-cross', '50% 20%'], ['teton-clouds', '50% 45%'], ['teton-storm', '50% 70%'], ['teton-dusk', '50% 70%'], ['teton-sky', '50% 60%']];
 

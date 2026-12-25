@@ -27,7 +27,7 @@ async function post(path, data) {
   return j;
 }
 const D = c => S.docs[c];
-const freshen = p => { const i = FIRST.indexOf(p?.color); if (i >= 0) p.color = COLORS[i]; return p; };
+const freshen = p => { const i = FIRST.indexOf(p?.color); if (i >= 0) p.color = COLORS[i % 8]; return p; };
 const photo = id => D('photos')[id] && `/photos/${D('photos')[id].file}`;
 const face = p => mark(p.name, p.color, photo(p.photo));
 const stock = () => { const h = new Date().getHours(); return `img/${VIEWS[wx && wx.code >= 51 ? 2 : h >= 17 && h < 20 ? 3 : 0][0]}.jpg`; };
@@ -65,6 +65,7 @@ const refreshCalendar = () => Object.keys(events).forEach(k => load(k.slice(0, 1
 
 // ---------- chores ----------
 const dueFor = (pid, d) => list('chores').filter(c => c.who?.includes(pid) && (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(day(d).getDay()));
+const isKid = p => p.kid && !/^(mom|mommy|mama|dad|daddy|papa)$/i.test(p.name.trim());
 const dueToday = pid => dueFor(pid, today()).filter(c => !isDone(c.id, pid, today())).length;
 const isDone = (cid, pid, d) => D('days')[d]?.done?.[`${cid}.${pid}`] != null;
 const bucks = c => (c < 0 ? '-' : '') + '$' + (Math.abs(c) / 100).toFixed(c % 100 ? 2 : 0);
@@ -164,7 +165,7 @@ const views = {
   today() {
     const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner'), ph = hero();
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
-    const kids = people().filter(p => p.kid), p = praying();
+    const kids = people().filter(isKid), p = praying();
     return `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" style="background-image:url('${esc(ph || stock())}')">${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><button class="btn glass" data-act="newnote">Leave a note</button></div></section>
 ${scripture('<button class="btn" data-act="tab" data-tab="faith">Devotional</button>')}
 <section class="w sky"><button class="nowx" data-act="tab" data-tab="weather">${wx ? `${wxIcon(wx.code)}<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button>${inReach() ? radar(0, true) : ''}</section></div>
@@ -215,9 +216,9 @@ ${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' 
   },
 
   chores() {
-    const ps = people().filter(p => p.kid || dueFor(p.id, today()).length);
+    const ps = people().filter(p => dueFor(p.id, today()).length), free = people().filter(p => isKid(p) && !dueFor(p.id, today()).length);
     return `<div class="head"><h1>Chores</h1><button class="btn" data-act="ages">Chores by age</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
-<div class="cols" style="--min:${ps.length > 4 ? 270 : 330}px">${ps.map(p => `<section class="card" style="--c:${p.color}"><button class="khead" data-act="kid" data-id="${esc(p.id)}">${face(p)}<h2>${esc(p.name)}</h2><span class="soft">${dueToday(p.id) || (dueFor(p.id, today()).length ? 'Done' : '')}</span></button>${choreList(p.id)}</section>`).join('') || `<section class="card"><p>Add your family in Settings to start giving out chores.</p></section>`}</div>`;
+<div class="cols" style="--min:${ps.length > 4 ? 270 : 330}px">${ps.map(p => `<section class="card" style="--c:${p.color}"><button class="khead" data-act="kid" data-id="${esc(p.id)}">${face(p)}<h2>${esc(p.name)}</h2><span class="soft">${dueToday(p.id) || (dueFor(p.id, today()).length ? 'Done' : '')}</span></button>${choreList(p.id)}</section>`).join('') || `<section class="card"><p>${people().length ? 'No chores today. Tap Chores by age to fill in a good set for each girl or boy.' : 'Add your family in Settings to start giving out chores.'}</p></section>`}</div>${ps.length && free.length ? `<div class="row free"><span class="soft">Nothing today</span>${free.map(p => `<button class="btn" data-act="kid" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}`;
   },
 
   kid() {
@@ -254,8 +255,9 @@ ${it.some(i => i.done) ? `<button class="btn" style="margin-top:12px" data-act="
   settings() {
     const c = cfg(), ph = list('photos');
     return `<div class="head"><h1>Settings</h1></div><div class="settings">
+<section class="card"><h2>Weather town</h2><form data-form="town" class="adder"><input id="wx-town" value="${esc(c.town)}" placeholder="Town, State" aria-label="Town, for the weather"><button class="btn go">Save</button></form></section>
 <section class="card"><h2>Our family</h2>${people().map(p => `<div class="item"><button class="t" data-act="person" data-id="${esc(p.id)}">${face(p)}${esc(p.name)}</button></div>`).join('')}<button class="btn go" data-act="person" style="margin-top:10px">${icon.plus}Person</button></section>
-<section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Family verse<input id="s-creed" value="${esc(creed())}"></label><label>Town, for the weather<input id="s-town" value="${esc(c.town)}" placeholder="Town, State"></label>
+<section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Family verse<input id="s-creed" value="${esc(creed())}"></label>
 <label>Wake word<input id="s-assistant" value="${esc(name())}"></label><p class="soft">Say it, then ask. Pick one everyday word, like Maverick, Ranger or Diesel.</p><label>Food rules and allergies<input id="s-diet" value="${esc(c.diet)}" placeholder="No peanuts, no mushrooms"></label>
 <div class="two"><label>Screen dims at<input type="time" id="s-off" value="${esc(c.off || '21:30')}"></label><label>Wakes up at<input type="time" id="s-on" value="${esc(c.on || '06:30')}"></label></div>
 <label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><label class="tog"><input type="checkbox" id="s-light" ${c.light ? 'checked' : ''}>Light colors</label><button class="btn go">Save</button></form></section>
@@ -481,12 +483,11 @@ const forms = {
   person: f => { const id = f.dataset.id, data = { ...(D('people')[id] || { order: Date.now() }), name: val('p-name'), color: chosen('color')[0], kid: $('#p-kid').checked }; dlg.close(); return write({ op: 'set', col: 'people', ...(id && { id }), data }); },
   meal: f => { const t = val('m-title'); dlg.close(); return patch('meals', f.dataset.date, { [f.dataset.slot]: { title: t, recipe: '' } }); },
   item: async f => { const i = $('input', f), t = i.value.trim(); if (!t) return; i.value = ''; await write(...(f.dataset.list === 'shopping' ? t.split(',') : [t]).map(x => x.trim()).filter(x => x && !list('items').some(o => o.list === f.dataset.list && !o.done && o.text.toLowerCase() === x.toLowerCase())).map((x, n) => ({ op: 'set', col: 'items', data: { list: f.dataset.list, text: x[0].toUpperCase() + x.slice(1), done: false, at: Date.now() / 1000 + n / 1000 } }))); },
-  town: async () => { await post('/api/town', { town: val('wx-town') }); return weather(); },
+  town: async () => { const town = val('wx-town'); if (!town) return; toast('Looking for ' + town); const p = await post('/api/town', { town }); toast('Weather is set to ' + p.town); await weather(); draw(); },
   settings: async () => {
-    const town = val('s-town'), w = val('s-assistant').split(/\s+/)[0] || 'Maverick', old = cfg().town;
+    const w = val('s-assistant').split(/\s+/)[0] || 'Maverick';
     await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, light: $('#s-light').checked });
     events = {}; draw();
-    if (town && town !== old) { await post('/api/town', { town }); weather(); }
     toast('Saved');
   },
   key: async () => { const { hasKey } = await post('/api/key', { key: val('s-key') }); $('#s-key').value = ''; S.hasKey = hasKey; toast('Connected to Claude'); draw(); },

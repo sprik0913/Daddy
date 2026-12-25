@@ -193,6 +193,18 @@ END:VCALENDAR
             r.box(0)
         self.assertEqual(self.a.quick("show me the radar")["show"], "weather")
 
+    def test_find_town(self):
+        towns = [{"name": "Richmond", "admin1": a, "country": "United States", "country_code": "US", "latitude": 1, "longitude": 2} for a in ("Indiana", "Virginia")]
+        def fake(url, q):
+            return {"results": towns if q["name"].lower() == "richmond" else towns[1:] if q["name"] == "23220" else []}
+        real, weather.fetch_json = weather.fetch_json, fake
+        try:
+            for text in ("Richmond, Virginia", "richmond virginia", "Richmond VA", "richmond,va", "Richmond, VA 23220", "23220", "Richmond, Virgina", "Richmond, VA, USA"):
+                self.assertEqual(weather.find_town(text)["town"], "Richmond, Virginia", text)
+            self.assertIsNone(weather.find_town("Nowhere, Virginia"))
+        finally:
+            weather.fetch_json = real
+
     def test_verses(self):
         self.assertEqual(assistant.verse(dt.date(2026, 12, 24))["ref"], "Luke 2:11")
         self.assertEqual(assistant.verse(dt.date(2027, 3, 28))["ref"], "Matthew 28:6")
