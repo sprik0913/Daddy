@@ -166,6 +166,8 @@ function sky() {
   scene(n);
   put('.clock', clockText(n));
   put('.date', n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+  $$('.soon').forEach(e => { e.textContent = until(e.dataset.at); });
+  if (tab === 'today' && $('.sheet') && nextShown && nextShown !== nextKey()) draw();
   put('.sun', wx ? `<b>${wx.now}°</b> ${esc(wx.say)}` : '');
 }
 const clockText = n => `${n.getHours() % 12 || 12}:${pad(n.getMinutes())}<small>${n.getHours() < 12 ? 'AM' : 'PM'}</small>`;
@@ -218,8 +220,8 @@ const ring = (p, n) => `<span class="ring" style="--c:${p.color}"><svg viewBox="
 function kidCard(p) {
   const t = today(), due = dueFor(p.id, t).length, left = dueToday(p.id), hw = homework(p.id).filter(i => !i.done && i.due && i.due <= plus(t, 1)).length;
   const n = new Date(), now = `${pad(n.getHours())}:${pad(n.getMinutes())}`, next = between(t, t).find(e => e.who?.includes(p.id) && (!e.start || (e.end || e.start) >= now));
-  const line = [left ? `${left} to do` : due ? 'All done' : '', hw ? `${hw} homework` : ''].filter(Boolean).join(', ') || 'Free day';
-  return `<button class="person" style="--c:${p.color}" data-act="kid" data-id="${esc(p.id)}">${ring(p, due ? (due - left) / due * 100 : 0)}<span class="who"><b>${esc(p.name)}</b><span>${line}</span>${next ? `<span class="soft">${esc(next.title)}${next.start ? ', ' + time12(next.start) : ''}</span>` : ''}</span></button>`;
+  const line = left ? `${left} to do` : due ? 'All done' : hw ? '' : 'Free day';
+  return `<button class="person" style="--c:${p.color}" data-act="kid" data-id="${esc(p.id)}">${ring(p, due ? (due - left) / due * 100 : 0)}<span class="who"><b>${esc(p.name)}</b>${line ? `<span>${line}</span>` : ''}${hw ? `<span>${hw} homework</span>` : ''}${next ? `<span class="soft">${next.start ? time12(next.start) + ' ' : ''}${esc(next.title)}</span>` : ''}</span></button>`;
 }
 const notes = () => list('notes').filter(n => Date.now() - n.at < 3 * 864e5).sort((a, b) => b.at - a.at);
 const noteCard = n => { const p = D('people')[n.from]; return `<button class="note" style="--c:${p?.color || '#66685f'}" data-act="note" data-id="${esc(n.id)}"><span>${esc(n.text)}</span><small>${esc(p?.name || 'Someone')}</small></button>`; };
@@ -302,9 +304,24 @@ const food = (r, act, more = '', note = '') => `<button class="food" data-act="$
 // One night: the top half opens the day, the picture opens dinner.
 function night(d, small) {
   const m = mealOf(d, 'dinner'), r = m ? recipe(m.recipe) : idea(d), e = small ? between(d, d) : [], w = wx?.days.find(x => x.date === d);
-  return `<div class="night ${m ? '' : 'maybe'} ${d === today() ? 'now' : ''}">${img(foodPic(r && { id: m?.recipe, ...r }))}<button class="nday" data-act="day" data-date="${d}"><b>${fmt(d, { weekday: small ? 'short' : 'long' })}</b><time>${fmt(d, { month: 'short', day: 'numeric' })}${w ? `, ${w.high}°` : ''}</time>${e.slice(0, 1).map(x => `<span class="nev"><i class="dot" style="--c:${evColor(x)}"></i><span>${esc(x.title)}</span>${e.length > 1 ? `<small>+${e.length - 1}</small>` : ''}</span>`).join('')}</button>
+  if (small) return `<div class="dayt"><button class="nday" data-act="day" data-date="${d}"><b>${fmt(d, { weekday: 'long' })}</b><time>${fmt(d, { month: 'short', day: 'numeric' })}${w ? `, ${w.high}°` : ''}</time>${e.slice(0, 2).map((x, i) => `<span class="nev"><i class="dot" style="--c:${evColor(x)}"></i><span>${esc(x.title)}${x.start ? ` <span class="soft">${time12(x.start)}</span>` : ''}</span>${i && e.length > 2 ? `<small>+${e.length - 2}</small>` : ''}</span>`).join('') || '<span class="nev soft">Nothing planned</span>'}</button>
+<button class="dish1" data-act="meal" data-date="${d}" data-slot="dinner" ${m ? '' : `data-idea="${esc(r?.id)}"`}>${img(foodPic(r && { id: m?.recipe, ...r })) || `<i>${icon.meals}</i>`}<b>${m || !r ? '' : '<span class="soft">Idea:</span> '}${esc(m ? m.title : r?.title || 'Pick dinner')}</b></button></div>`;
+  return `<div class="night ${m ? '' : 'maybe'} ${d === today() ? 'now' : ''}">${img(foodPic(r && { id: m?.recipe, ...r }))}<button class="nday" data-act="day" data-date="${d}"><b>${fmt(d, { weekday: 'long' })}</b><time>${fmt(d, { month: 'short', day: 'numeric' })}${w ? `, ${w.high}°` : ''}</time></button>
 <button class="ndin" data-act="meal" data-date="${d}" data-slot="dinner" ${m ? '' : `data-idea="${esc(r?.id)}"`}><small>${m ? (d === today() ? 'Tonight' : 'Dinner') : 'How about'}</small><b>${esc(m ? m.title : r?.title || 'Pick dinner')}</b></button></div>`;
 }
+// Tonight gets the big picture.
+function tonight() {
+  const t = today(), m = mealOf(t, 'dinner'), r = m ? recipe(m.recipe) : idea(t), pic = foodPic(r && { id: m?.recipe, ...r });
+  return `<section class="card tonight"><button data-act="meal" data-date="${t}" data-slot="dinner" ${m ? '' : `data-idea="${esc(r?.id)}"`}>${img(pic) || `<i>${icon.meals}</i>`}<small>${m ? "Tonight's dinner" : 'Dinner idea for tonight'}</small><b>${esc(m ? m.title : r?.title || 'Pick dinner')}</b></button><div class="row tight"><button class="btn" data-act="spin">${icon.dice}Spin</button><button class="btn" data-act="vote">${icon.vote}Vote</button></div></section>`;
+}
+// Today's events, with what's next on top and what's over at the bottom.
+const clockNow = () => { const n = new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; };
+const isOver = e => !!e.start && (e.end && e.end > e.start ? e.end : plusHour(e.start)) <= clockNow();
+const plusHour = t => { const h = +t.slice(0, 2) + 1; return h > 23 ? '24:00' : pad(h) + t.slice(2); };
+const upNext = () => between(today(), today()).filter(e => e.start > clockNow()).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+const until = t => { const n = new Date(), m = +t.slice(0, 2) * 60 + +t.slice(3) - n.getHours() * 60 - n.getMinutes(); return m < 1 ? 'now' : m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} hr${m % 60 && m < 240 ? ` ${m % 60} min` : ''}`; };
+const nextKey = () => tab === 'today' && S ? today() + (upNext()?.start || '') + between(today(), today()).filter(isOver).length : '';
+let nextShown = '';
 // Every dish flies past, slower and slower, and one stops in the middle.
 function spin(on = today()) {
   const all = soonEnough().sort(() => Math.random() - .5), n = 26, row = Array.from({ length: n + 4 }, (_, i) => all[i % all.length]), win = row[n], W = 316;
@@ -348,14 +365,16 @@ const views = {
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
     const kids = people().filter(isKid), p = praying();
     const add = (act, label, more = '') => `<button class="btn icon end" data-act="${act}" ${more} aria-label="${label}">${icon.plus}</button>`;
-    return alarm() + `<div class="home"><section class="hero ${ph ? 'pic' : ''}" ${ph ? `style="background-image:url('${esc(ph)}')"` : ''}><div class="clock"></div><div class="date"></div>${notes().slice(0, 1).map(noteCard).join('')}</section>
+    const next = upNext(), over = ev.filter(isOver), open = ev.filter(e => !isOver(e)).sort((a, b) => (b === next) - (a === next)); nextShown = nextKey();
+    const row = (e, cls) => evRow(e).replace('class="ev"', `class="ev ${cls}" style="--c:${evColor(e)}"`).replace('</time>', e === next ? `<em class="soon" data-at="${e.start}">${until(e.start)}</em></time>` : '</time>');
+    return `<div class="home"><section class="hero ${ph ? 'pic' : ''}" ${ph ? `style="background-image:url('${esc(ph)}')"` : ''}><div class="clock"></div><div class="date"></div>${notes().slice(0, 1).map(noteCard).join('')}</section>
 ${scripture('<button class="btn" data-act="tab" data-tab="faith">Devotional</button>')}
-<section class="w sky">${inReach() ? radar(0, true) : ''}<button class="nowx" data-act="tab" data-tab="weather">${wx ? `<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button></section></div>
+<section class="w sky">${inReach() ? radar(0, true) : ''}${alarm()}<button class="nowx" data-act="tab" data-tab="weather">${wx ? `<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button></section></div>
 ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(kids.length / 2) : kids.length}">${kids.map(kidCard).join('')}</div>` : ''}
-<div class="cols sheet" style="--min:290px"><section class="card"><div class="row"><h2>Today</h2>${add('newevent', 'Add event', `data-date="${t}"`)}</div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}<button class="more soft" data-act="day" data-date="${t}" hidden></button></section>
-<section class="card nights" aria-label="The next seven days">${[t, ...week].map(d => night(d, true)).join('')}</section>
-<section class="card"><div class="row"><h2>To do</h2>${add('tab', 'Open the lists', 'data-tab="lists"')}</div>${todo.slice(0, 4).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('') || '<p class="soft">All caught up.</p>'}<button class="more soft" data-act="tab" data-tab="lists" data-n="${Math.max(0, todo.length - 4)}" ${todo.length > 4 ? '' : 'hidden'}>${todo.length - 4} more</button></section></div>
-<div class="line">${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<span><b>${n}</b> day${n === 1 ? '' : 's'} to ${esc(e.title)}</span>`; }).join('')}<button data-act="tab" data-tab="faith">${p.length ? `Praying for <b>${esc(p.slice(0, 3).map(i => i.text).join(', '))}</b>` : 'Add a prayer request'}</button><span class="end row tight"><button class="btn" data-act="spin">${icon.dice}Spin dinner</button><button class="btn" data-act="vote">${icon.vote}Vote</button>${onWall() ? '<button class="btn" data-act="askopen">Ask</button>' : ''}<button class="btn" data-act="newnote">Leave a note</button></span></div>` + (onWall() ? '' : askBar());
+<div class="cols sheet" style="--min:290px">${tonight()}
+<section class="card agenda"><div class="row"><h2>Today</h2>${add('newevent', 'Add event', `data-date="${t}"`)}</div>${open.map(e => row(e, e === next ? 'next' : '')).join('') || `<p class="soft">${ev.length ? "That's everything for today." : 'Nothing on the calendar.'}</p>`}${todo.slice(0, 3).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('')}${over.map(e => row(e, 'past')).join('')}<button class="more soft" data-act="day" data-date="${t}" hidden></button></section>
+<section class="nights" aria-label="The next six days">${week.map(d => night(d, true)).join('')}</section></div>
+<div class="line">${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<span class="count"><b>${n}</b><span>day${n === 1 ? '' : 's'} to<br>${esc(e.title)}</span></span>`; }).join('')}<button data-act="tab" data-tab="faith">${p.length ? `Praying for <b>${esc(p.slice(0, 3).map(i => i.text).join(', '))}</b>` : 'Add a prayer request'}</button><span class="end row tight"><button class="btn" data-act="tab" data-tab="lists">${todo.length ? `${todo.length} to do` : 'Lists'}</button>${onWall() ? '<button class="btn" data-act="askopen">Ask</button>' : ''}<button class="btn" data-act="newnote">Leave a note</button></span></div>` + (onWall() ? '' : askBar());
   },
 
   faith() {
