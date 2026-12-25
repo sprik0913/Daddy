@@ -184,6 +184,11 @@ END:VCALENDAR
             self.assertEqual(recipes.rating(bad), {})  # never make up a rating
         self.assertEqual(recipes.image([{"url": "https://x.test/a.jpg"}]), "https://x.test/a.jpg")
         self.assertEqual(recipes.image("javascript:x"), "")
+        n = {"calories": "583 calories", "proteinContent": "60 g", "carbohydrateContent": "57.4g", "fatContent": "9 g", "servingSize": "for 1/4th of recipe"}
+        self.assertEqual(recipes.macros({"nutrition": n}), {"cal": 583, "protein": 60, "carbs": 57, "fat": 9, "size": "1/4th of recipe"})
+        self.assertEqual(recipes.macros({"nutrition": {"calories": "1,050 kcal", "servingSize": "1 serving"}}), {"cal": 1050})
+        for bad in ({}, {"nutrition": None}, {"nutrition": "x"}, {"nutrition": {"calories": "2000 kJ", "servingSize": "1 cup"}}):
+            self.assertEqual(recipes.macros(bad), {})  # never make up a number
         ids = [b["id"] for b in recipes.Best.LIST]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(b["url"].startswith("https://") and b["title"] and b["kind"] for b in recipes.Best.LIST))
@@ -194,7 +199,7 @@ END:VCALENDAR
             seen.append(url)
             if len(seen) == 1:
                 raise OSError("offline")
-            return {"title": "x", "source": url, "pic": "/photos/a.jpg", "stars": 5, "votes": 3}
+            return {"title": "x", "source": url, "pic": "/photos/a.jpg", "stars": 5, "votes": 3, "macros": {}}
         try:
             recipes.from_url = once
             self.assertEqual(best.collect(0), 1)  # one page was down

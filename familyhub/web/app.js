@@ -293,15 +293,17 @@ const FOODS = { all: 'Everything', pasta: 'Pasta', chicken: 'Chicken', burgers: 
 const SITES = { 'www.recipetineats.com': 'RecipeTin Eats', 'www.kingarthurbaking.com': 'King Arthur Baking', 'www.themealdb.com': 'TheMealDB' };
 const site = r => { try { const h = new URL(r.source).hostname; return SITES[h] || h.replace(/^www\./, ''); } catch { return ''; } };
 const foodPic = r => r?.pic || (r?.id && S.book.find(x => x.covers === r.id)?.pic) || '';
-const tops = () => S.book.filter(r => r.stars && r.pic);
+const tops = () => S.book.filter(r => (r.stars || r.ours) && r.pic);
 const isDinner = r => !r.tags?.some(t => ['dessert', 'breakfast', 'bread'].includes(t));
 const dinners = () => { const t = tops().filter(isDinner); return t.length > 9 ? t : S.book.filter(isDinner); };
 const soonEnough = () => dinners().filter(r => (r.minutes || 0) <= 90); // no 16 hour pizza at five o'clock
 const mixed = a => a.map(r => [[...r.id].reduce((n, c) => (n * 31 + c.charCodeAt()) % 9973, 7), r]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const idea = d => { const a = mixed(soonEnough()); return a[Math.round(day(d) / 864e5) % a.length]; }; // something new to try on a night with nothing planned
+const macros = r => r.macros?.cal ? r.macros : S.book.find(b => r.source && b.source === r.source)?.macros || {};
+const cals = r => { const m = macros(r); return m.cal ? `${m.cal} cal${m.protein != null ? `, ${m.protein}g protein` : ''}` : ''; };
 const stars = r => r.stars ? `<span class="stars">${icon.star}${r.stars.toFixed(2)}</span>` : '';
 const img = src => src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '';
-const food = (r, act, more = '', note = '') => `<button class="food" data-act="${act}" ${more}>${img(foodPic(r))}${stars(r)}<span class="fname"><b>${esc(r.title)}</b>${note || r.minutes ? `<small>${note || mins(r.minutes)}</small>` : ''}</span></button>`;
+const food = (r, act, more = '', note = '') => `<button class="food" data-act="${act}" ${more}>${img(foodPic(r))}${stars(r)}<span class="fname"><b>${esc(r.title)}</b>${note || r.minutes ? `<small>${note || mins(r.minutes)}</small>` : ''}${cals(r) ? `<small>${cals(r)}</small>` : ''}</span></button>`;
 // One night: the top half opens the day, the picture opens dinner.
 function night(d, small) {
   const m = mealOf(d, 'dinner'), r = m ? recipe(m.recipe) : idea(d), e = small ? between(d, d) : [], w = wx?.days.find(x => x.date === d);
@@ -313,7 +315,7 @@ function night(d, small) {
 // Tonight gets the big picture.
 function tonight() {
   const t = today(), m = mealOf(t, 'dinner'), r = m ? recipe(m.recipe) : idea(t), pic = foodPic(r && { id: m?.recipe, ...r });
-  return `<section class="card tonight"><button data-act="meal" data-date="${t}" data-slot="dinner" ${m ? '' : `data-idea="${esc(r?.id)}"`}>${img(pic) || `<i>${icon.meals}</i>`}<small>${m ? "Tonight's dinner" : 'Dinner idea for tonight'}</small><b>${esc(m ? m.title : r?.title || 'Pick dinner')}</b></button><div class="row tight"><button class="btn" data-act="spin">${icon.dice}Spin</button><button class="btn" data-act="vote">${icon.vote}Vote</button></div></section>`;
+  return `<section class="card tonight"><button data-act="meal" data-date="${t}" data-slot="dinner" ${m ? '' : `data-idea="${esc(r?.id)}"`}>${img(pic) || `<i>${icon.meals}</i>`}<small>${m ? "Tonight's dinner" : 'Dinner idea for tonight'}</small><b>${esc(m ? m.title : r?.title || 'Pick dinner')}</b>${r && cals(r) ? `<small>${cals(r)} per serving</small>` : ''}</button><div class="row tight"><button class="btn" data-act="spin">${icon.dice}Spin</button><button class="btn" data-act="vote">${icon.vote}Vote</button></div></section>`;
 }
 // Today's events, with what's next on top and what's over at the bottom.
 const clockNow = () => { const n = new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; };
@@ -483,12 +485,12 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const hwRow = (i, named) => { const p = named && D('people')[i.who]; return `<div class="item ${i.done ? 'done' : ''}"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="${!!i.done}"><span class="box">${icon.check}</span><span>${esc(i.text)}${p || i.due ? `<br><span class="${!i.done && i.due < today() ? 'late' : 'soft'}">${esc([p?.name, i.due && (i.due < today() && !i.done ? 'Was due ' : 'Due ') + when(i.due).replace('To', 'to')].filter(Boolean).join(', '))}</span>` : ''}</span></button><button class="btn icon bare" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.text)}">${icon.x}</button></div>`; };
 let shelf = 'all', newBook;
 const cookbook = () => {
-  const top = tops(), mine = list('recipes').sort((a, b) => b.id < a.id ? -1 : 1), base = top.length > 9 ? top : [...top, ...S.book.filter(r => !r.stars)];
-  const all = shelf === 'mine' ? mine : shelf === 'all' ? [...mine, ...mixed(base)] : base.filter(r => r.kind === shelf), star = all.filter(r => r.pic).sort((a, b) => (b.votes || 0) - (a.votes || 0))[shelf === 'all' ? Math.round(day(today()) / 864e5) % 12 : 0] || all[0];
+  const top = tops(), own = list('recipes').sort((a, b) => b.id < a.id ? -1 : 1), mine = [...own, ...top.filter(r => r.ours && !own.some(o => o.source === r.source))], base = top.length > 9 ? top : [...top, ...S.book.filter(r => !r.stars && !r.ours)];
+  const all = shelf === 'mine' ? mine : shelf === 'all' ? [...mine, ...mixed(base.filter(r => !r.ours))] : base.filter(r => r.kind === shelf), star = all.filter(r => r.pic).sort((a, b) => (b.votes || 0) - (a.votes || 0))[shelf === 'all' ? Math.round(day(today()) / 864e5) % 12 : 0] || all[0];
   return `<div class="find"><form class="adder finder" data-form="findrecipe"><input id="rq" autocomplete="off" aria-label="Search recipes" placeholder="Search or paste a link"><button class="btn go">Search</button></form>
 <div class="chips shelves">${Object.entries({ all: FOODS.all, ...(mine.length ? { mine: 'Ours' } : {}), ...FOODS }).map(([k, n]) => `<button class="chip" aria-pressed="${shelf === k}" data-act="shelf" data-k="${k}">${n}</button>`).join('')}</div></div>
 ${top.length < S.foods ? `<p class="soft getting">Getting the best recipes and their photos: ${top.length} of ${S.foods}. This happens once and takes a few minutes.</p>` : ''}
-<div class="kitchen">${star ? `<button class="food star" data-act="recipe" data-id="${esc(star.id)}">${img(foodPic(star))}<span class="fname">${star.stars ? `<span class="stars">${icon.star}${star.stars.toFixed(2)}</span><small>${star.votes.toLocaleString()} ratings</small>` : ''}<b>${esc(star.title)}</b>${star.minutes ? `<small>${mins(star.minutes)}, serves ${esc(star.serves)}</small>` : ''}</span></button>` : ''}
+<div class="kitchen">${star ? `<button class="food star" data-act="recipe" data-id="${esc(star.id)}">${img(foodPic(star))}<span class="fname">${star.stars ? `<span class="stars">${icon.star}${star.stars.toFixed(2)}</span><small>${star.votes.toLocaleString()} ratings</small>` : ''}<b>${esc(star.title)}</b>${star.minutes ? `<small>${mins(star.minutes)}, serves ${esc(star.serves)}</small>` : ''}${cals(star) ? `<small>${cals(star)} per serving</small>` : ''}</span></button>` : ''}
 <div class="shelfbox"><button class="btn icon slide" data-act="slide" data-n="-1" aria-label="Slide back">${icon.left}</button><button class="btn icon slide fwd" data-act="slide" data-n="1" aria-label="More recipes">${icon.right}</button><div class="shelf scrollx">${all.filter(r => r !== star).map(r => food(r, 'recipe', `data-id="${esc(r.id)}"`)).join('') || '<p class="soft">Nothing here yet.</p>'}</div></div></div>`;
 };
 const mins = m => m >= 1440 ? `${Math.round(m / 1440)} day${m >= 2160 ? 's' : ''}` : m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
@@ -581,11 +583,16 @@ function mealForm(d, s) {
 <form class="adder" data-form="meal" data-date="${d}" data-slot="${s}"><input id="m-title" required autocomplete="off" aria-label="Meal" placeholder="Leftovers, pizza night, Grandma's"><button class="btn go">Save</button></form><h3 style="margin:16px 0 10px">Or pick one</h3><div class="book">${all.map(x => food(x, 'setmeal', `data-id="${esc(x.id)}" data-date="${d}" data-slot="${s}"`)).join('')}</div>`, true);
 }
 let cook = null;
+const facts = r => {
+  const m = macros(r), one = (k, n, u = '') => m[k] == null ? '' : `<div><b>${m[k]}${u}</b><span>${n}</span></div>`;
+  return m.cal || m.protein ? `<section class="facts"><h3>Per serving${m.size ? `<small>${esc(m.size)}</small>` : ''}</h3><div>${one('cal', 'Calories')}${one('protein', 'Protein', 'g')}${one('carbs', 'Carbs', 'g')}${one('fat', 'Fat', 'g')}</div></section>` : '';
+};
 function recipeView(id, r = recipe(id), on) {
   if (!r) return;
   if (cook?.id !== id || on) cook = { id, r, k: 1, did: new Set(), on: on || today() };
   const web = !id, mine = !!D('recipes')[id], pic = foodPic({ id, ...r }), planned = id && mealOf(cook.on, 'dinner')?.recipe === id;
   open(esc(r.title), `<div class="dish ${pic ? '' : 'plain'}">${img(pic)}<div>${r.stars ? `<p class="rated">${stars(r)} from ${r.votes.toLocaleString()} ratings on ${esc(site(r))}</p>` : ''}<p>${r.minutes ? mins(r.minutes) + ', ' : ''}serves ${Math.round(r.serves * cook.k * 10) / 10}</p><div class="row tight">${[.5, 1, 2, 3].map(k => `<button class="chip" aria-pressed="${cook.k === k}" data-act="scale" data-k="${k}">${k === .5 ? 'Half' : k + 'x'}</button>`).join('')}</div>${web || planned ? '' : `<button class="btn big go" data-act="tonight" data-id="${esc(id)}" data-date="${cook.on}">Have it ${nightName(cook.on)}</button>`}${planned ? `<button class="btn" data-act="mealform" data-date="${cook.on}">Pick something else</button>` : ''}</div></div>
+${facts(r)}
 <div class="cols"><div><h3>Ingredients</h3>${r.ingredients.map(i => `<div class="item">${esc(scale(i, cook.k))}</div>`).join('')}<button class="btn" style="margin-top:12px" data-act="shoprecipe">Add to shopping list</button></div>
 <div class="stack"><h3>Steps</h3>${r.steps.map((s, i) => { const t = s.match(/(\d+)(?: more)? (minute|hour)/); return `<button class="step ${cook.did.has(i) ? 'did' : ''}" data-act="step" data-i="${i}"><b>${i + 1}</b><span>${esc(s)}</span></button><div class="row tight">${t ? `<button class="btn" data-act="steptimer" data-s="${t[1] * (t[2] === 'hour' ? 3600 : 60)}" data-label="${esc(r.title)}">${icon.timer}${t[1]} ${t[2]}${t[1] > 1 ? 's' : ''}</button>` : ''}</div>`; }).join('') || '<p class="soft">This one has no steps saved.</p>'}</div></div>
 <div class="row" style="margin-top:20px">${web ? '<button class="btn go" data-act="keeprecipe">Save to our cookbook</button>' : ''}${mine ? `<button class="btn" data-act="editrecipe" data-id="${esc(id)}">Edit</button><button class="btn end" data-act="delrecipe" data-id="${esc(id)}">Delete</button>` : ''}${!kiosk && /^https?:\/\//.test(r.source) ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(r.source)}">Original page</a>` : ''}</div>`, true);

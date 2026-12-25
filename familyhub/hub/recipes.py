@@ -68,6 +68,21 @@ def rating(r):
     return {"stars": round(stars, 2), "votes": votes} if 0 < stars <= 5 and votes > 0 else {}
 
 
+def macros(r):
+    """Calories, protein, carbs and fat in one serving, only as the recipe itself gives them. Never worked out or guessed."""
+    n = r.get("nutrition")
+    n = n[0] if isinstance(n, list) and n else n
+    if not isinstance(n, dict):
+        return {}
+    out = {}
+    for k, name in (("cal", "calories"), ("protein", "proteinContent"), ("carbs", "carbohydrateContent"), ("fat", "fatContent")):
+        m = re.match(r"\s*(\d+(?:\.\d+)?)\s*(\w*)", str(n.get(name) or "").replace(",", ""))
+        if m and m[2].lower() in (("", "cal", "cals", "kcal", "calorie", "calories") if k == "cal" else ("", "g", "gram", "grams")):
+            out[k] = round(float(m[1]))
+    size = re.sub(r"^for ", "", clean(n.get("servingSize")), flags=re.I)[:60]
+    return {**out, **({"size": size} if size and not re.fullmatch(r"1?\s*servings?", size, re.I) else {})} if out else {}
+
+
 def image(x):
     x = x[0] if isinstance(x, list) and x else x
     x = x.get("url") if isinstance(x, dict) else x
@@ -107,7 +122,7 @@ def from_page(page, url):
             return {"title": clean(r.get("name")) or "Recipe", "minutes": minutes(r.get("totalTime")) or
                     minutes(r.get("prepTime")) + minutes(r.get("cookTime")), "serves": int(n[0]) if n else 4,
                     "ingredients": [ingredient(i) for i in r["recipeIngredient"]],
-                    "steps": steps(r.get("recipeInstructions")), "source": url, "image": image(r.get("image")), **rating(r)}
+                    "steps": steps(r.get("recipeInstructions")), "source": url, "image": image(r.get("image")), "macros": macros(r), **rating(r)}
     raise ValueError("I couldn't find a recipe on that page. You can still type it in.")
 
 
@@ -142,7 +157,7 @@ class Best:
         missed = 0
         for b in self.LIST:
             old = self.got.get(b["id"])
-            if old and old.get("source") == b["url"] and old.get("pic") and time.time() - old["at"] < self.AGE:
+            if old and old.get("source") == b["url"] and old.get("pic") and "macros" in old and time.time() - old["at"] < self.AGE:
                 continue
             try:
                 self.got = {**self.got, b["id"]: {**from_url(b["url"]), "at": time.time()}}
