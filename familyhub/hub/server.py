@@ -28,14 +28,20 @@ def version():
 
 
 def update():
-    """Fetch the newest hub. If anything changed, restart both services a moment after replying."""
+    """Fetch the newest hub. If it passes its own tests, restart both services a moment after replying; if not, go back."""
     old = git("rev-parse", "HEAD")
     git("pull", "--ff-only")
     changed = git("diff", "--name-only", old, "HEAD")
     if not changed:
         return {"updated": False}
-    if "requirements.txt" in changed:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-r", str(WEB.parent / "requirements.txt")], check=True, timeout=600)
+    try:
+        if "requirements.txt" in changed:
+            subprocess.run([sys.executable, "-m", "pip", "install", "-r", str(WEB.parent / "requirements.txt")], check=True, timeout=600)
+        for check in (["-c", "import hub.server, hub.listen"], ["-m", "unittest", "discover", "-s", "tests"]):
+            subprocess.run([sys.executable, *check], cwd=WEB.parent, check=True, capture_output=True, timeout=300)
+    except Exception:
+        git("reset", "--keep", old)
+        raise
     threading.Timer(1, lambda: subprocess.run(["systemctl", "--user", "--no-block", "restart", "familyhub", "familyhub-voice"])).start()
     return {"updated": True}
 
@@ -66,6 +72,12 @@ class Hub:
                     self.store.write([{"op": "delete", "col": "timers", "id": i} for i in old] + [{"op": "delete", "col": "items", "id": i} for i in old_items])
             except Exception:
                 log.exception("housekeeping")
+            # The Pi updates itself overnight. INVOCATION_ID is only set when systemd runs the hub.
+            if 2 <= dt.datetime.now().hour <= 4 and os.environ.get("INVOCATION_ID") and not self.store.all("timers"):
+                try:
+                    update()
+                except Exception:
+                    log.exception("overnight update")
             time.sleep(3600)
 
     def state(self):

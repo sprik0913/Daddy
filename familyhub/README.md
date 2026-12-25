@@ -62,7 +62,7 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 - Anyone on your home Wi-Fi can open the hub and change things. Don't open port 8080 to the internet.
 - Google and the others only send events in. Change those events in their own app. Google can take a few hours to pass on a change.
 - A copy of your data is saved each day in `~/.familyhub/backups`, for the last seven days.
-- **Update:** tap **Get the latest version** in Settings. If that ever fails: `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
+- **Updates** install themselves between 2 and 5 in the morning, and one that fails its tests is taken back out. To update right away, tap **Get the latest version** in Settings. If that ever fails: `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
 - **Leave full screen:** plug in a keyboard and press Alt+F4 (it reopens in two seconds). To stop it for good, delete `~/.config/autostart/familyhub.desktop` and restart.
 - **Something wrong?** `journalctl --user -u familyhub -u familyhub-voice -n 50`
 - **It can't hear you:** run `arecord -l` to see the microphones. To choose one, run `systemctl --user edit familyhub-voice`, add `[Service]` and `Environment=FAMILYHUB_MIC=plughw:2,0` (use your card number), then restart.
