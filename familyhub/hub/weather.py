@@ -1,4 +1,4 @@
-"""Weather from Open-Meteo, radar from the National Weather Service, map from the US Geological Survey. All free, no accounts."""
+"""Weather from Open-Meteo, radar from the National Weather Service. Both free, no accounts."""
 import datetime as dt, difflib, math, re, threading, time
 from .net import fetch, fetch_json
 from .store import DATA
@@ -62,12 +62,13 @@ class Weather:
             try:
                 w = fetch_json("https://api.open-meteo.com/v1/forecast", {
                     "latitude": key[0], "longitude": key[1], "current": "temperature_2m,weather_code",
-                    "hourly": "precipitation_probability,weather_code", "forecast_hours": 12,
+                    "hourly": "temperature_2m,precipitation_probability,weather_code", "forecast_hours": 12,
                     "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
                     "temperature_unit": "celsius" if key[2] == "c" else "fahrenheit", "timezone": "auto", "forecast_days": 7})
                 d, h12 = w["daily"], w["hourly"]
                 wet = next(({"at": t[11:16], "snow": c in SNOW} for t, r, c in zip(h12["time"], h12["precipitation_probability"], h12["weather_code"]) if (r or 0) >= 50), None)
-                self.cache = {"wet": wet, "now": round(w["current"]["temperature_2m"]), "code": w["current"]["weather_code"],
+                hours = [{"at": t[11:16], "temp": round(x), "code": c, "rain": r or 0} for t, x, c, r in zip(h12["time"], h12["temperature_2m"], h12["weather_code"], h12["precipitation_probability"])]
+                self.cache = {"wet": wet, "hours": hours, "now": round(w["current"]["temperature_2m"]), "code": w["current"]["weather_code"],
                               "say": SAY.get(w["current"]["weather_code"], "mixed"),
                               "days": [{"date": a, "code": c, "say": SAY.get(c, "mixed"), "high": round(h), "low": round(l), "rain": r or 0}
                                        for a, c, h, l, r in zip(d["time"], d["weather_code"], d["temperature_2m_max"], d["temperature_2m_min"], d["precipitation_probability_max"])]}
@@ -83,10 +84,9 @@ def in_reach(lat, lon):
 
 
 class Radar:
-    """Pictures centered on the family's town: a map that never changes, and what the radar saw every five minutes."""
+    """Pictures centered on the family's town: what the radar saw every five minutes. web/map.js draws the map under them."""
     WIDE = (480_000, 1_500_000)  # meters across: close up, and the bigger picture
     NOAA = "https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?service=WMS&version=1.1.1&request=GetMap&layers=conus_bref_qcd&styles=&srs=EPSG:3857&width=800&height=500&format=image/png&transparent=true"
-    USGS = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/export?bboxSR=3857&imageSR=3857&size=1200,750&format=jpg&f=image"
 
     def __init__(self, store):
         self.store, self.seen, self.few = store, {}, threading.Semaphore(3)
@@ -98,18 +98,6 @@ class Radar:
         r, lat = 6378137, math.radians(s["lat"])
         x, y, w = r * math.radians(s["lon"]), r * math.log(math.tan(math.pi / 4 + lat / 2)), self.WIDE[zoom] / math.cos(lat)
         return ",".join(str(round(v, -2)) for v in (x - w / 2, y - w * 5 / 16, x + w / 2, y + w * 5 / 16))
-
-    def map(self, zoom):
-        box = self.box(zoom)
-        f = DATA / "maps" / f"{box}.jpg"
-        if not f.exists():
-            body = fetch(f"{self.USGS}&bbox={box}", timeout=40)
-            if not body.startswith(b"\xff\xd8"):
-                raise RuntimeError("no map")
-            f.parent.mkdir(exist_ok=True)
-            f.with_suffix(".new").write_bytes(body)
-            f.with_suffix(".new").replace(f)
-        return f.read_bytes()
 
     def picture(self, zoom, at):
         now = time.time()

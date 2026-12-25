@@ -10,7 +10,7 @@ Everything the family saves stays on the Pi.
 | **Today** | A family photo with the time, the day's Scripture, live radar, a card for each kid (chores left, homework, what's next), schedule, dinner, to-dos, countdowns, notes to each other, and the week ahead |
 | **Each kid's page** | Tap a name: their photo, responsibilities, week, homework, weekly allowance and savings goals |
 | **Faith** | The day's Scripture, a short devotional written for that verse, something to talk about, and prayer requests you can mark answered |
-| **Weather** | Live radar around your town, when rain or snow is likely, and the week ahead |
+| **Weather** | Live radar around your town, the next 12 hours and the week ahead. **Change town** takes a town or a ZIP code |
 | **Gather** | Family devotions, full screen: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
 | **Calendar** | Month and week, a color per person, school, sports and church schedules, repeating events, holidays, plus your Google, Apple or Outlook calendars |
 | **Chores** | Each person's responsibilities for the day. Any chore can pay extra on top of allowance. **Chores by age** fills in a good set for each child. **Pick** chooses one and says it out loud for kids who don't read yet, **Race** is a timed sprint with a family record, and a **Family goal** counts everyone's chores toward something you all get |
@@ -74,7 +74,7 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 `hub/` is the Python server (standard library plus `requirements.txt`), `web/` is the page with no build step.
 Run it anywhere with `python -m hub.server` and open http://localhost:8080. Tests: `python -m unittest discover tests`.
 
-Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, radar by the National Weather Service (lower 48 states), the radar's map by the US Geological Survey, speech by Vosk and Piper.
+Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, radar by the National Weather Service (lower 48 states), the radar's map from US Census outlines (us-atlas), speech by Vosk and Piper.
 Fonts: Inter and Newsreader (SIL Open Font License, in `web/fonts`).
 
 The photographs in `web/img` are from the Library of Congress, which lists no known restrictions on publication.

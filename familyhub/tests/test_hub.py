@@ -193,6 +193,16 @@ END:VCALENDAR
             r.box(0)
         self.assertEqual(self.a.quick("show me the radar")["show"], "weather")
 
+    def test_hourly_weather(self):
+        self.s.write([{"op": "merge", "col": "settings", "id": "main", "data": {"town": "Austin", "lat": 30.27, "lon": -97.74}}])
+        answer = {"current": {"temperature_2m": 30.4, "weather_code": 71},
+                  "hourly": {"time": ["2026-12-25T07:00", "2026-12-25T08:00"], "temperature_2m": [30.4, 28.6], "precipitation_probability": [10, 80], "weather_code": [3, 71]},
+                  "daily": {"time": ["2026-12-25"], "weather_code": [71], "temperature_2m_max": [33.2], "temperature_2m_min": [21.1], "precipitation_probability_max": [80]}}
+        with mock.patch.object(weather, "fetch_json", return_value=answer):
+            w = weather.Weather(self.s).get()
+        self.assertEqual(w["hours"][1], {"at": "08:00", "temp": 29, "code": 71, "rain": 80})
+        self.assertEqual(w["wet"], {"at": "08:00", "snow": True})
+
     def test_find_town(self):
         towns = [{"name": "Richmond", "admin1": a, "country": "United States", "country_code": "US", "latitude": 1, "longitude": 2} for a in ("Indiana", "Virginia")]
         def fake(url, q):

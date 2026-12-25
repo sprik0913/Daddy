@@ -1,7 +1,7 @@
 @font-face{font-family:Inter;src:url(fonts/inter-latin.woff2);font-weight:100 900}
 @font-face{font-family:News;src:url(fonts/newsreader-latin.woff2);font-weight:200 800}
-:root{--bg:#161815;--card:#232622;--ink:#efece1;--soft:#a9ac9f;--line:#efece11c;--tint:#343830;--sage:#647a5d;--deep:#36442f;--well:#2b2f29;--sel:#3b4835;--selink:#dfe8d7;--field:#1a1c18;--edge:#4a4f45;--ringed:#73786b;--glass:#1d201bbf;--bar:#1c1f1af2;--keys:#0f100e;--late:#e39a80;--mix:42%;--map:invert(1) hue-rotate(180deg) saturate(.4) brightness(.95);color-scheme:dark;--big:Inter,system-ui,sans-serif;--serif:News,Georgia,serif;--r:24px;--gap:clamp(12px,1vw,20px);--pad:clamp(14px,1.500vw,30px)}
-.light{--bg:#f1eee5;--card:#fcfbf7;--ink:#2b2e2a;--soft:#676a60;--line:#2b2e2a1a;--tint:#e8e5da;--sage:#5f7359;--deep:#43523f;--well:#f4f2ea;--sel:#dbe2d4;--selink:#43523f;--field:#fff;--edge:#d6d3c6;--ringed:#b5b7aa;--glass:#fcfbf7d9;--bar:#fcfbf7f2;--keys:#dedbd0;--late:#a24a32;--mix:20%;--map:saturate(.75);color-scheme:light}
+:root{--bg:#161815;--card:#232622;--ink:#efece1;--soft:#a9ac9f;--line:#efece11c;--tint:#343830;--sage:#647a5d;--deep:#36442f;--well:#2b2f29;--sel:#3b4835;--selink:#dfe8d7;--field:#1a1c18;--edge:#4a4f45;--ringed:#73786b;--glass:#1d201bbf;--bar:#1c1f1af2;--keys:#0f100e;--late:#e39a80;--mix:42%;color-scheme:dark;--big:Inter,system-ui,sans-serif;--serif:News,Georgia,serif;--r:24px;--gap:clamp(12px,1vw,20px);--pad:clamp(14px,1.500vw,30px)}
+.light{--bg:#f1eee5;--card:#fcfbf7;--ink:#2b2e2a;--soft:#676a60;--line:#2b2e2a1a;--tint:#e8e5da;--sage:#5f7359;--deep:#43523f;--well:#f4f2ea;--sel:#dbe2d4;--selink:#43523f;--field:#fff;--edge:#d6d3c6;--ringed:#b5b7aa;--glass:#fcfbf7d9;--bar:#fcfbf7f2;--keys:#dedbd0;--late:#a24a32;--mix:20%;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
@@ -249,19 +249,24 @@ body:has(#kb:not([hidden])) #main{padding-bottom:calc(min(32vh,256px) + 60px)} /
 /* weather */
 .radar{position:relative;display:block;width:100%;aspect-ratio:8/5;overflow:hidden;background:var(--tint);border-radius:22px;padding:0;color:var(--ink)}
 .radar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.radar .base{filter:var(--map)}
-.radar .shot{opacity:0}.radar .shot.on{opacity:.8}
+.radar svg{position:absolute;inset:0;width:100%;height:100%}.radar{--water:#12161a;--land:#262a27;--rule:#ffffff0f;--state:#ffffff40}.light .radar{--water:#d5dde0;--land:#f4f2ea;--rule:#2b2e2a14;--state:#2b2e2a66}
+.radar .base{background:var(--water)}.land{fill:var(--land)}.county,.state,.coast{fill:none;stroke:var(--rule);stroke-width:.8}.state{stroke:var(--state);stroke-width:1.200}.coast{stroke:var(--state);stroke-width:.7}
+.names{fill:var(--ink);opacity:.8;font-family:var(--big);font-weight:500;pointer-events:none;paint-order:stroke;stroke:var(--land);stroke-width:2.500px;stroke-linejoin:round}
+.radar .shot{opacity:0}.radar .shot.on{opacity:.72}.radar .shot{filter:saturate(.62) blur(.7px)}.light .radar .shot{filter:saturate(.8) blur(.7px)}
 .radar .home{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--sage);border:4px solid #fff;box-shadow:0 1px 6px #0008}
+.radar .here{position:absolute;left:50%;top:50%;translate:18px -50%;font-size:18px;font-weight:650;text-shadow:0 0 5px var(--land),0 0 5px var(--land),0 0 9px var(--land)}
 .radar .when{position:absolute;left:10px;bottom:10px;background:var(--card);border-radius:16px;padding:4px 13px;font-weight:600;font-size:18px}.radar .when:empty{display:none}
 .wxp{display:grid;grid-template-columns:minmax(0,1.700fr) minmax(0,1fr);gap:clamp(16px,1.600vw,30px);align-items:start}.wxp.alone{grid-template-columns:minmax(0,760px)}
-.wxp>section:first-child .radar{max-height:calc(100vh - 330px);aspect-ratio:auto;height:62vw}
-.wxp>section:last-child{background:var(--card);border-radius:var(--r);padding:26px}
+.wxp{align-items:stretch!important}.wxp>section:first-child{position:relative}.wxp:not(.alone)>section:first-child .radar{height:100%;min-height:460px;aspect-ratio:auto}.zooms{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}.zooms .chip:not([aria-pressed=true]){background:var(--card)}
+@media(min-width:1101px){.on-weather .wd{min-height:45px}.on-weather .wnow b{font-size:80px}.on-weather .wnext{margin:12px 0 8px}.on-weather .head{margin-bottom:12px}.wxp:not(.alone)>section:first-child .radar{min-height:420px}.wxp>section:last-child{padding:16px 24px 10px}}
+.hours{display:grid;grid-template-columns:repeat(12,minmax(64px,1fr));overflow-x:auto;margin-top:var(--gap);padding:12px 12px 8px}.hours div{display:grid;justify-items:center;gap:3px;font-size:17px;white-space:nowrap}.hours b{font-size:23px}.hours small{font-size:15px;color:#8fb3c4;min-height:20px}.light .hours small{color:#41697d}
+.wxp>section:last-child{padding:22px 26px}
 .wnow{display:flex;align-items:center;gap:18px;font-weight:600;font-size:clamp(20px,1.350vw,26px);line-height:1.3}.wnow .i{width:64px;height:64px}
 .wnow b{font:600 clamp(72px,6vw,116px)/.9 var(--big);letter-spacing:-.05em}
 .wnext{font:600 clamp(22px,1.600vw,31px)/1.15 var(--big);margin:18px 0 12px}
 .wd{display:grid;grid-template-columns:minmax(0,1.500fr) 34px 52px 48px minmax(40px,1fr) 48px;gap:10px;align-items:center;min-height:56px;border-top:1px solid var(--line);font-size:clamp(19px,1.250vw,24px)}
 .wd .i{width:32px;height:32px}.wd>i{position:relative;height:10px;border-radius:5px;background:var(--tint)}.wd>i i{position:absolute;inset:0;border-radius:5px;background:linear-gradient(90deg,#7d9aa8,#b98a5a)}
-@media(max-width:1100px){.wxp{grid-template-columns:minmax(0,1fr);gap:18px}.home{height:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.photo{grid-column:1/-1;min-height:320px}.w.sky .radar{min-height:200px}.portrait{min-height:220px}.me{grid-template-columns:repeat(2,minmax(0,1fr))}.wxp>section:first-child .radar{height:auto;aspect-ratio:8/6;max-height:none}}
+@media(max-width:1100px){.wxp{grid-template-columns:minmax(0,1fr);gap:18px}.home{height:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.photo{grid-column:1/-1;min-height:320px}.w.sky .radar{min-height:200px}.portrait{min-height:220px}.me{grid-template-columns:repeat(2,minmax(0,1fr))}.wxp:not(.alone)>section:first-child .radar{height:auto;min-height:0;aspect-ratio:8/6}}
 @media(max-width:700px){
  .home,.people,.me{grid-template-columns:minmax(0,1fr)}.person{padding:11px 14px}.word blockquote{margin-top:22px}.front .sun{display:none}
  .six{grid-template-columns:1fr}.six button{min-height:0}

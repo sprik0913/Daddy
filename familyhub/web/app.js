@@ -202,14 +202,14 @@ const wxIcon = c => icon[c < 2 ? 'sun' : c < 51 ? 'weather' : c >= 95 ? 'storm' 
 const inReach = () => { const { lat, lon } = cfg(); return lat >= 24 && lat <= 50 && lon >= -126 && lon <= -66; }; // the lower 48
 // The last hour of radar, newest first so the current picture loads before the rest.
 const shots = () => { const t = Math.floor((Date.now() / 1000 - 240) / 300) * 300; return Array.from({ length: 12 }, (_, i) => t - i * 300); };
-const layers = z => `<img class="base" src="radar/${z}/map" alt="">` + shots().map((t, i) => `<img class="shot ${i ? '' : 'on'}" data-t="${t}" src="radar/${z}/${t}" alt="">`).join('') + '<i class="home"></i><span class="when"></span>';
-const radar = (z, small) => `<${small ? 'button data-act="tab" data-tab="weather"' : 'div'} class="radar" data-z="${z}" data-t="${shots()[0]}" aria-label="Weather radar">${layers(z)}</${small ? 'button' : 'div'}>`;
+const layers = (z, small) => { const [base, names = ''] = mapSvg(cfg().lat, cfg().lon, +z, small, cfg().town).split('|'); return base + shots().map((t, i) => `<img class="shot ${i ? '' : 'on'}" data-t="${t}" src="radar/${z}/${t}" alt="">`).join('') + names + `<i class="home"></i><b class="here">${esc((cfg().town || '').split(',')[0])}</b><span class="when"></span>`; };
+const radar = (z, small) => `<${small ? 'button data-act="tab" data-tab="weather"' : 'div'} class="radar" data-z="${z}" data-t="${shots()[0]}" aria-label="Weather radar">${layers(z, small)}</${small ? 'button' : 'div'}>`;
 let tock = 0;
 function playRadar() {
   if (document.hidden || !$('#frame').hidden) return;
   const step = Math.max(0, 11 - tock++ % 18); // twelve pictures, then hold on the newest
   for (const r of $$('.radar')) {
-    if (+r.dataset.t !== shots()[0]) { r.dataset.t = shots()[0]; r.innerHTML = layers(r.dataset.z); }
+    if (+r.dataset.t !== shots()[0]) { r.dataset.t = shots()[0]; r.innerHTML = layers(r.dataset.z, r.matches('button')); }
     const s = $$('.shot', r), now = s[step];
     if (!now?.complete || !now.naturalWidth) continue;
     s.forEach(x => x.classList.toggle('on', x === now));
@@ -247,14 +247,16 @@ ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(ki
   },
 
   weather() {
-    if (!cfg().town) return `<div class="head"><h1>Weather</h1></div><section class="card"><form class="adder" data-form="town"><input id="wx-town" required autocomplete="off" aria-label="Town, State" placeholder="Your town, like Austin, TX"><button class="btn go">Show my weather</button></form></section>`;
-    const map = inReach() ? `<section>${radar(zoom)}<div class="row" style="margin-top:14px"><button class="btn ${zoom ? '' : 'go'}" data-act="zoom" data-n="0">Close to home</button><button class="btn ${zoom ? 'go' : ''}" data-act="zoom" data-n="1">Zoomed out</button><span class="soft">Blue is light, green is steady, yellow and red are heavy</span></div></section>` : '';
-    if (!wx) return `<div class="wxp ${map ? '' : 'alone'}">${map}<section><h2>${esc(cfg().town)}</h2><p class="soft" style="margin-top:10px">The forecast isn't answering. It will show up here when it does.</p></section></div>`;
+    if (!cfg().town) return `<div class="head"><h1>Weather</h1></div><section class="card"><form class="adder" data-form="town"><input id="wx-town" required autocomplete="off" aria-label="Town, State" placeholder="Your town or ZIP code"><button class="btn go">Show my weather</button></form></section>`;
+    const head = `<div class="head"><h1>${esc(cfg().town)}</h1><button class="btn go" data-act="townform">Change town</button></div>`;
+    const map = inReach() ? `<section>${radar(zoom)}<div class="zooms"><button class="chip" aria-pressed="${!zoom}" data-act="zoom" data-n="0">Near</button><button class="chip" aria-pressed="${!!zoom}" data-act="zoom" data-n="1">Far</button></div></section>` : '';
+    if (!wx) return head + `<div class="wxp ${map ? '' : 'alone'}">${map}<section class="card"><p class="soft">The forecast isn't answering. It will show up here when it does.</p></section></div>`;
     const top = Math.max(...wx.days.map(d => d.high)), low = Math.min(...wx.days.map(d => d.low)), span = top - low || 1;
-    return `<div class="wxp ${map ? '' : 'alone'}">${map}
-<section><div class="wnow">${wxIcon(wx.code)}<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">${esc(cfg().town)}</span></span></div>
-<p class="wnext">${wx.wet ? `${wx.wet.snow ? 'Snow' : 'Rain'} likely ${+wx.wet.at.slice(0, 2) === new Date().getHours() ? 'right now' : 'around ' + time12(wx.wet.at)}` : 'Probably dry for the next 12 hours'}</p>
-${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' }) : 'Today'}</b>${wxIcon(d.code)}<span class="soft">${d.rain >= 20 ? d.rain + '%' : ''}</span><span>${d.low}°</span><i><i style="left:${(d.low - low) / span * 100}%;right:${(top - d.high) / span * 100}%"></i></i><span>${d.high}°</span></div>`).join('')}</section></div>`;
+    return head + `<div class="wxp ${map ? '' : 'alone'}">${map}
+<section class="card"><div class="wnow"><b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span></div>
+<p class="wnext">${wx.wet ? `${wx.wet.snow ? 'Snow' : 'Rain'} likely ${+wx.wet.at.slice(0, 2) === new Date().getHours() ? 'right now' : 'around ' + time12(wx.wet.at)}` : 'Dry for the next 12 hours'}</p>
+${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' }) : 'Today'}</b>${wxIcon(d.code)}<span class="soft">${d.rain >= 20 ? d.rain + '%' : ''}</span><span class="soft">${d.low}°</span><i><i style="left:${(d.low - low) / span * 100}%;right:${(top - d.high) / span * 100}%"></i></i><span>${d.high}°</span></div>`).join('')}</section></div>
+${wx.hours?.length ? `<section class="card hours">${wx.hours.map((h, i) => `<div><span class="soft">${i ? time12(h.at) : 'Now'}</span>${wxIcon(h.code)}<b>${h.temp}°</b><small>${h.rain >= 20 ? h.rain + '%' : ''}</small></div>`).join('')}</section>` : ''}`;
   },
 
   calendar() {
@@ -472,7 +474,7 @@ const act = {
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
   say: d => speak(d.text), listen: () => post('/api/listen', {}).then(() => bubble('Listening...', 7000)),
   kid: d => { kidAt = d.id; dlg.close(); go('kid'); }, style: d => styleView(d.id), wear: d => patch('people', d.id, { [d.k]: d.v }),
-  newnote: noteForm, note: d => noteView(d.id), delnote: async d => { dlg.close(); await write({ op: 'delete', col: 'notes', id: d.id }); }, tick: d => tick(d.id, d.p, today()), pick: d => pick(d.id), cheered: nextCheer, raceform: raceForm, teamform: teamForm, delteam: async () => { dlg.close(); await patch('settings', 'main', { team: null }); },
+  newnote: noteForm, note: d => noteView(d.id), delnote: async d => { dlg.close(); await write({ op: 'delete', col: 'notes', id: d.id }); }, tick: d => tick(d.id, d.p, today()), pick: d => pick(d.id), cheered: nextCheer, raceform: raceForm, townform: () => open('Change town', `<form class="stack" data-form="town"><label>Town and state, or ZIP code<input id="wx-town" required autocomplete="off" placeholder="${esc(cfg().town)}"></label><p class="late" id="wx-no"></p><div class="row"><button class="btn go big">Save</button></div></form>`), teamform: teamForm, delteam: async () => { dlg.close(); await patch('settings', 'main', { team: null }); },
   race: async d => { dlg.close(); go('chores'); play([523, 784], .15); const now = Date.now() / 1000; await write({ op: 'set', col: 'timers', data: { label: 'Race the clock', race: true, by: me, base: doneOn(today()), need: people().reduce((n, p) => n + dueToday(p.id), 0), start: now, end: now + d.m * 60 } }); },
   event: d => { const e = D('events')[d.id]; if (e) eventForm({ id: d.id, ...e }, d.on); }, newevent: d => eventForm({ date: d.date, who: d.who ? [d.who] : [] }),
   skip: async (d, el) => { const f = el.closest('form').dataset, e = D('events')[f.id]; dlg.close(); await patch('events', f.id, { skip: [...(e.skip || []), f.on] }); toast('Skipped for that day', [{ op: 'set', col: 'events', id: f.id, data: e }]); },
@@ -548,7 +550,7 @@ const forms = {
   person: f => { const id = f.dataset.id, data = { ...(D('people')[id] || { order: Date.now() }), name: val('p-name'), color: chosen('color')[0], kid: $('#p-kid').checked }; dlg.close(); return write({ op: 'set', col: 'people', ...(id && { id }), data }); },
   meal: f => { const t = val('m-title'); dlg.close(); return patch('meals', f.dataset.date, { [f.dataset.slot]: { title: t, recipe: '' } }); },
   item: async f => { const i = $('input', f), t = i.value.trim(); if (!t) return; i.value = ''; await write(...(f.dataset.list === 'shopping' ? t.split(',') : [t]).map(x => x.trim()).filter(x => x && !list('items').some(o => o.list === f.dataset.list && !o.done && o.text.toLowerCase() === x.toLowerCase())).map((x, n) => ({ op: 'set', col: 'items', data: { list: f.dataset.list, text: x[0].toUpperCase() + x.slice(1), done: false, at: Date.now() / 1000 + n / 1000 } }))); },
-  town: async () => { const town = val('wx-town'); if (!town) return; toast('Looking for ' + town); const p = await post('/api/town', { town }); toast('Weather is set to ' + p.town); await weather(); draw(); },
+  town: async () => { const town = val('wx-town'); if (!town) return; toast('Looking for ' + town); let p; try { p = await post('/api/town', { town }); } catch (e) { if ($('#wx-no')) $('#wx-no').textContent = e.message; throw e; } if (dlg.open) dlg.close(); wx = null; toast('Weather is set to ' + p.town); await weather(); draw(); },
   settings: async () => {
     const w = val('s-assistant').split(/\s+/)[0] || 'Maverick';
     await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, light: $('#s-light').checked });
