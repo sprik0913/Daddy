@@ -49,7 +49,7 @@ class Listener:
     def __init__(self, model, name, send=post, sound=play):
         import vosk
         self.vosk, self.model, self.send, self.sound = vosk, model, send, sound
-        self.name = name.lower()
+        self.name, self.quiet = name.lower(), False
         self.pressed = threading.Event()
 
     def recognizer(self, *grammar):
@@ -90,7 +90,8 @@ class Listener:
                     continue
                 text = text[m.end():].strip()
                 if not text:  # just the name, then a pause
-                    self.sound(chime())
+                    if not self.quiet:
+                        self.sound(chime())
                     self.skip(chunks)
                     text = self.sentence(chunks)
             if text:
@@ -118,11 +119,14 @@ class Listener:
             out = {"say": "Something went wrong. Please try again."}
         self.send("/api/voice", {"state": "answer", "text": out["say"], "result": out})
         try:
+            if self.quiet:  # sounds are off in Settings: the answer is on the screen
+                return
             with urllib.request.urlopen(HUB + "/api/speech?" + urllib.parse.urlencode({"text": out["say"]}), timeout=60) as r:
                 self.sound(r.read())
         except OSError as e:
             log.warning("no speech: %s", e)
-        self.send("/api/voice", {"state": "idle"})
+        finally:
+            self.send("/api/voice", {"state": "idle"})
 
 
 def follow(listener):
@@ -139,6 +143,8 @@ def follow(listener):
                     for c in msg.get("changes", []):
                         if c["col"] == "settings" and c["data"] and c["data"].get("assistant", "Maverick").lower() != listener.name:
                             os._exit(0)  # systemd starts us again with the new name
+                        if c["col"] == "settings" and c["data"]:
+                            listener.quiet = bool(c["data"].get("quiet"))
         except OSError:
             time.sleep(3)
 
@@ -151,7 +157,8 @@ def main():
     while True:
         try:
             with urllib.request.urlopen(HUB + "/api/state", timeout=10) as r:
-                name = json.loads(r.read())["docs"]["settings"].get("main", {}).get("assistant") or "Maverick"
+                settings = json.loads(r.read())["docs"]["settings"].get("main", {})
+                name = settings.get("assistant") or "Maverick"
             break
         except OSError:
             time.sleep(2)
@@ -159,6 +166,7 @@ def main():
         log.warning("%r isn't a word the recognizer knows; using Maverick", name)
         name = "Maverick"
     listener = Listener(model, name)
+    listener.quiet = bool(settings.get("quiet"))
     threading.Thread(target=follow, args=(listener,), daemon=True).start()
     log.info("listening for %s", name)
     listener.run(microphone())

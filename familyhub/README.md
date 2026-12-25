@@ -13,7 +13,7 @@ Everything the family saves stays on the Pi.
 | **Weather** | Live radar, future radar for the next 12 hours, snow and rain totals, storm warnings, and the week ahead. **Change town** takes a town or a ZIP code |
 | **Gather** | Family devotions, full screen: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
 | **Calendar** | Month and week, a color per person, school, sports and church schedules, repeating events, holidays, plus your Google, Apple or Outlook calendars |
-| **Chores** | Each person's responsibilities for the day. Any chore can pay extra on top of allowance. **Chores by age** fills in a good set for each child. **Pick** chooses one and says it out loud for kids who don't read yet, **Race** is a timed sprint with a family record, and a **Family goal** counts everyone's chores toward something you all get |
+| **Chores** | Each person's responsibilities for the day. Any chore can pay extra on top of allowance. **Chores by age** fills in a good set for each child. **Pick** chooses one, **Race** is a timed sprint with a family record, and a **Family goal** counts everyone's chores toward something you all get |
 | **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
 | **Lists** | Shopping (sorted by aisle), to-do and homework with due dates. On phones, each shopping item links to Amazon |
 | **Quiet screen** | After five minutes: your photos, or mountain photographs with the day's verse. A dim clock at night |

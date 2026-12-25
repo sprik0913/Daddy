@@ -30,7 +30,6 @@ const D = c => S.docs[c];
 const freshen = p => { const i = FIRST.indexOf(p?.color); if (i >= 0) p.color = COLORS[i % 8]; return p; };
 const photo = id => D('photos')[id] && `/photos/${D('photos')[id].file}`;
 const face = p => mark(p.name, p.color, photo(p.photo));
-const stock = () => { const h = new Date().getHours(); return `img/${VIEWS[wx && wx.code >= 51 ? 2 : h >= 17 && h < 20 ? 3 : 0][0]}.jpg`; };
 // A different family photo every few hours; a mountain until there are some.
 const hero = () => { const ph = list('photos').sort((a, b) => a.at - b.at), n = Math.floor(day(today()) / 864e5) * 6 + Math.floor(new Date().getHours() / 4); return ph.length ? photo(ph[n % ph.length].id) : ''; };
 const list = c => Object.entries(D(c)).map(([id, d]) => ({ id, ...d }));
@@ -113,7 +112,6 @@ function nextCheer() {
   w.innerHTML = `<i></i><i></i><i></i>${pic ? `<img src="${esc(pic)}" alt="">` : `<span class="seal">${icon.check}</span>`}<h1>${esc(big)}</h1><p>${esc(small)}</p>`;
   w.hidden = false;
   play([523, 659, 784, 1047, 1319], .11);
-  if (kiosk) speak(`${big}. ${small}.`);
   nextCheer.t = setTimeout(nextCheer, 6500);
 }
 function endRace(r, early) {
@@ -125,7 +123,7 @@ function endRace(r, early) {
   if (kiosk || r.by === me) cheer(early ? 'All done' : "Time's up", early ? `Everything finished with ${clock(Math.max(0, left))} to spare` : `${n} chore${n === 1 ? '' : 's'} finished${n > best && n > 0 ? ', a new record' : best ? `, the record is ${best}` : ''}`, '#5f7359');
 }
 const raced = new Set(), me = Math.random().toString(36).slice(2);
-// Flick through what she has left, slower and slower, then land on one and say it out loud.
+// Flick through what she has left, slower and slower, then land on one.
 function pick(pid) {
   const left = dueFor(pid, today()).filter(c => !isDone(c.id, pid, today())), p = D('people')[pid];
   if (!left.length || pick.busy) return;
@@ -135,7 +133,7 @@ function pick(pid) {
   const step = i => {
     mark(left[i % left.length]);
     if (i < steps) { play([330], 0, .06); setTimeout(() => step(i + 1), 70 + 260 * (i / steps) ** 3); return; }
-    play([659, 880], .12); speak(`${p.name}. ${left[i % left.length].title}.`);
+    play([659, 880], .12);
     setTimeout(() => { pick.busy = false; $$('.chore.lit').forEach(e => e.classList.remove('lit')); }, 5000);
   };
   step(0);
@@ -154,10 +152,21 @@ const evColor = e => e.holiday ? '#8b8d83' : D('people')[e.who?.[0]]?.color || '
 const evRow = e => `<button class="ev" ${e.id ? `data-act="event" data-id="${esc(e.id)}" data-on="${esc(e.on)}"` : 'disabled'}><time>${e.start ? time12(e.start) : 'All day'}</time><span><b>${esc(e.title)}${dots(e.who)}</b>${e.place || e.calendar || (e.kind && KINDS[e.kind] !== e.title) ? `<span class="soft">${esc([KINDS[e.kind] !== e.title && KINDS[e.kind], e.place, e.calendar].filter(Boolean).join(', '))}</span>` : ''}</span></button>`;
 const KINDS = { school: 'School', sports: 'Sports', church: 'Church', work: 'Work' };
 
+// Each picture's shape, and how far to slide it up so its peaks land behind the clock.
+const SHAPES = { 'teton-sky': [1.723, -19], 'teton-clouds': [1.5, -8], 'holy-cross': [1.351, -9], 'teton-dusk': [1.5, -25], 'teton-storm': [1.5, -22] };
+// The mountains behind everything, colored for the time of day and darker when it's wet out.
+function scene(n) {
+  const h = n.getHours(), wet = wx && wx.code >= 51, hour = h < 5 || h >= 21 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'noon' : 'dusk', turn = Math.floor(day(today()) / 864e5) % 3;
+  const img = wet ? 'teton-storm' : hour === 'dawn' ? 'teton-clouds' : hour === 'noon' ? ['teton-sky', 'teton-clouds', 'holy-cross'][turn] : 'teton-dusk', key = `${hour} ${wet ? 'wet' : ''}`, el = $('#scene');
+  if (el.dataset.now === key + img) return;
+  el.dataset.now = key + img; el.className = key; el.style.setProperty('--img', `url(img/${img}.jpg)`);
+  const [ar, up] = SHAPES[img]; el.style.setProperty('--ar', ar); el.style.setProperty('--up', up + 'vw');
+}
 function sky() {
   const n = new Date(), put = (q, html) => $$(q).forEach(e => { if (e.shown !== html) e.innerHTML = e.shown = html; });
   document.documentElement.classList.toggle('light', !!cfg().light);
   $('#sky').innerHTML ||= '<div class="front"><span class="clock"></span><span class="date"></span><span class="sun"></span></div>';
+  scene(n);
   put('.clock', clockText(n));
   put('.date', n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
   put('.sun', wx ? `<b>${wx.now}°</b> ${esc(wx.say)}` : '');
@@ -283,7 +292,7 @@ const views = {
     const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner'), ph = hero();
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
     const kids = people().filter(isKid), p = praying(), few = onWall() ? 1 : 2;
-    return alarm() + `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" style="background-image:url('${esc(ph || stock())}')">${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><span class="row tight">${onWall() ? '<button class="btn glass" data-act="askopen">Ask</button>' : ''}<button class="btn glass" data-act="newnote">Leave a note</button></span></div></section>
+    return alarm() + `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" ${ph ? `style="background-image:url('${esc(ph)}')"` : ''}>${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><span class="row tight">${onWall() ? '<button class="btn glass" data-act="askopen">Ask</button>' : ''}<button class="btn glass" data-act="newnote">Leave a note</button></span></div></section>
 ${scripture('<button class="btn" data-act="tab" data-tab="faith">Devotional</button>')}
 <section class="w sky"><button class="nowx" data-act="tab" data-tab="weather">${wx ? `${wxIcon(wx.code)}<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button>${inReach() ? radar(0, true) : ''}</section></div>
 ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(kids.length / 2) : kids.length}">${kids.map(kidCard).join('')}</div>` : ''}
@@ -322,7 +331,7 @@ ${wx.hours?.length ? `<section class="card hours">${wx.hours.map((h, i) => `<div
     if (cal.mode === 'month') { const end = day(first); end.setMonth(end.getMonth() + 1, 0); b = plus(ymd(end), 6 - end.getDay()); }
     const ev = between(a, b).filter(e => (!cal.who || e.holiday || !e.who?.length || e.who.includes(cal.who)) && (!cal.kind || e.kind === cal.kind)), days = [];
     for (let d = a; d <= b; d = plus(d, 1)) days.push(d);
-    const max = days.length > 35 ? 3 : 4;
+    const max = onWall() ? (days.length > 35 ? 2 : 3) : days.length > 35 ? 3 : 4;
     const pill = e => `<span class="pill" style="--c:${evColor(e)}">${e.start ? `<b>${time12(e.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(e.title)}</span>`;
     return `<div class="head"><h1>${cal.mode === 'month' ? fmt(first, { month: 'long', year: 'numeric' }) : `Week of ${fmt(a, { month: 'long', day: 'numeric' })}`}</h1>
 <button class="btn icon" data-act="move" data-n="-1" aria-label="Earlier">${icon.left}</button><button class="btn" data-act="move" data-n="0">Today</button><button class="btn icon" data-act="move" data-n="1" aria-label="Later">${icon.right}</button>
@@ -382,7 +391,7 @@ ${it.some(i => i.done) ? `<button class="btn" style="margin-top:12px" data-act="
 <section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Family verse<input id="s-creed" value="${esc(creed())}"></label>
 <label>Wake word<input id="s-assistant" value="${esc(name())}"></label><p class="soft">Say it, then ask. Pick one everyday word, like Maverick, Ranger or Diesel.</p><label>Food rules and allergies<input id="s-diet" value="${esc(c.diet)}" placeholder="No peanuts, no mushrooms"></label>
 <div class="two"><label>Screen dims at<input type="time" id="s-off" value="${esc(c.off || '21:30')}"></label><label>Wakes up at<input type="time" id="s-on" value="${esc(c.on || '06:30')}"></label></div>
-<label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><label class="tog"><input type="checkbox" id="s-light" ${c.light ? 'checked' : ''}>Light colors</label><button class="btn go">Save</button></form></section>
+<label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><label class="tog"><input type="checkbox" id="s-light" ${c.light ? 'checked' : ''}>Light colors</label><label class="tog"><input type="checkbox" id="s-sound" ${c.quiet ? '' : 'checked'}>Sounds and spoken answers</label><button class="btn go">Save</button></form></section>
 <section class="card stack"><h2>Your phones</h2><p>On the home Wi-Fi, open this address on any phone, then add it to the home screen:</p><h3 style="overflow-wrap:anywhere">${esc(S.address)}</h3><p class="soft">Anyone on your Wi-Fi can open it and make changes.</p></section>
 <section class="card"><h2>Google, Apple or Outlook calendars</h2>${list('feeds').map(f => `<div class="item"><span style="flex:1"><b>${esc(f.name)}</b>${dots(f.who)}<br><span class="soft">${f.status === 'ok' ? `${f.count} events coming up` : esc(f.status)}</span></span><button class="btn icon" data-act="delfeed" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">${icon.x}</button></div>`).join('')}<button class="btn go" data-act="feed" style="margin-top:10px">${icon.plus}Calendar</button></section>
 <section class="card"><h2>Our photos</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}They become the big picture on the front screen, and play like a photo frame when nobody is using the hub.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
@@ -529,7 +538,7 @@ const act = {
   tab: d => go(d.tab), zoom: d => { zoom = +d.n; draw(); }, sheet: d => { sheet = d.k; tock = 0; draw(); if (!totals[sheet] && (sheet === 'snow' || sheet === 'rain')) getTotals(); }, alerts: alertsOpen, askopen: () => open('Ask ' + name(), askBar()), close: () => dlg.close(),
   undo: async () => { if (undoOps) await write(...undoOps); $('#toast').hidden = true; },
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
-  say: d => speak(d.text), listen: () => (dlg.open && dlg.close(), post('/api/listen', {})).then(() => bubble('Listening...', 7000)),
+  say: d => { if (sound && !sound.paused || window.speechSynthesis?.speaking) { sound?.pause(); window.speechSynthesis?.cancel(); return; } speak(d.text); }, listen: () => (dlg.open && dlg.close(), post('/api/listen', {})).then(() => bubble('Listening...', 7000)),
   kid: d => { kidAt = d.id; dlg.close(); go('kid'); }, style: d => styleView(d.id), wear: d => patch('people', d.id, { [d.k]: d.v }),
   newnote: noteForm, note: d => noteView(d.id), delnote: async d => { dlg.close(); await write({ op: 'delete', col: 'notes', id: d.id }); }, tick: d => tick(d.id, d.p, today()), pick: d => pick(d.id), cheered: nextCheer, raceform: raceForm, townform: () => open('Change town', `<form class="stack" data-form="town"><label>Town and state, or ZIP code<input id="wx-town" required autocomplete="off" placeholder="${esc(cfg().town)}"></label><p class="late" id="wx-no"></p><div class="row"><button class="btn go big">Save</button></div></form>`), teamform: teamForm, delteam: async () => { dlg.close(); await patch('settings', 'main', { team: null }); },
   race: async d => { dlg.close(); go('chores'); play([523, 784], .15); const now = Date.now() / 1000; await write({ op: 'set', col: 'timers', data: { label: 'Race the clock', race: true, by: me, base: doneOn(today()), need: people().reduce((n, p) => n + dueToday(p.id), 0), start: now, end: now + d.m * 60 } }); },
@@ -610,7 +619,7 @@ const forms = {
   town: async () => { const town = val('wx-town'); if (!town) return; toast('Looking for ' + town); let p; try { p = await post('/api/town', { town }); } catch (e) { if ($('#wx-no')) $('#wx-no').textContent = e.message; throw e; } if (dlg.open) dlg.close(); wx = null; alerts = []; toast('Weather is set to ' + p.town); await weather(); draw(); },
   settings: async () => {
     const w = val('s-assistant').split(/\s+/)[0] || 'Maverick';
-    await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, light: $('#s-light').checked });
+    await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, light: $('#s-light').checked, quiet: !$('#s-sound').checked });
     events = {}; draw();
     toast('Saved');
   },
@@ -683,7 +692,7 @@ function speak(text) {
     sound.play().catch(done);
   });
 }
-async function ask(text) { bubble('Thinking...', 0); try { const r = await post('/api/ask', { text }); result(r); speak(r.say); } catch (e) { bubble(e.message || "I can't reach the Pi."); } }
+async function ask(text) { bubble('Thinking...', 0); try { const r = await post('/api/ask', { text }); result(r); if (!cfg().quiet) speak(r.say); } catch (e) { bubble(e.message || "I can't reach the Pi."); } }
 async function result(r) {
   bubble(r.say, Math.max(6000, r.say.length * 80));
   wake();
@@ -721,6 +730,7 @@ function gather(n) {
 let audio;
 // A soft bell for each note, one after another.
 function play(notes, gap, loud = .2) {
+  if (cfg().quiet) return;
   try {
     audio ??= new AudioContext(); audio.resume();
     notes.forEach((hz, i) => [[1, loud], [2.01, loud / 4]].forEach(([m, v]) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * gap; o.frequency.value = hz * m; o.connect(g).connect(audio.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.start(t); o.stop(t + .95); }));
@@ -775,6 +785,50 @@ if (kiosk) {
     else { put(shift && !sym ? k.toUpperCase() : k); shift = false; }
     keys();
   });
+}
+
+// ---------- picking a time, a day or a choice by touch, instead of the browser's tiny mouse-sized lists ----------
+let dial = null;
+const picks = 'input[type=time],input[type=date],select';
+function openDial(el) {
+  const box = $('#dial'), kind = el.tagName === 'SELECT' ? 'select' : el.type, [h, m] = (el.value || '').split(':').map(Number);
+  dial = { el, kind, h: kind === 'time' && el.value ? h % 12 || 12 : 0, m: m || 0, pm: kind === 'time' && el.value ? h > 11 : null, at: kind === 'date' ? (el.value || today()).slice(0, 8) + '01' : '' };
+  dial.title = [...(el.closest('label')?.childNodes || [])].find(n => n.nodeType === 3)?.textContent.trim() || 'Choose';
+  $('#kb').hidden = true; document.activeElement?.blur?.();
+  drawDial(); box.showModal();
+}
+function drawDial() {
+  const d = dial, b = (k, v, text, on, cls = '') => `<button type="button" class="${cls}" data-dial="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${text}</button>`;
+  let body;
+  if (d.kind === 'select') body = `<div class="opts">${[...d.el.options].map(o => b('opt', o.value, esc(o.text), o.value === d.el.value)).join('')}</div>`;
+  else if (d.kind === 'time') {
+    const now = d.h ? `${d.h}:${pad(d.m)} ${d.pm === null ? '' : d.pm ? 'PM' : 'AM'}` : 'Tap the hour';
+    body = `<p class="read">${now}</p><p class="part">Hour</p><div class="six6">${Array.from({ length: 12 }, (_, i) => b('h', i + 1, i + 1, d.h === i + 1)).join('')}</div>
+<p class="part">Minutes</p><div class="six6">${Array.from({ length: 12 }, (_, i) => b('m', i * 5, ':' + pad(i * 5), d.h && d.m === i * 5)).join('')}</div><div class="two" style="margin-top:14px">${b('pm', '', 'AM', d.pm === false)}${b('pm', '1', 'PM', d.pm === true)}</div>`;
+  } else {
+    const first = day(d.at), end = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    body = `<div class="row"><button type="button" class="btn icon" data-dial="month" data-v="-1" aria-label="Earlier month">${icon.left}</button><h3 style="margin:auto">${fmt(d.at, { month: 'long', year: 'numeric' })}</h3><button type="button" class="btn icon" data-dial="month" data-v="1" aria-label="Later month">${icon.right}</button></div>
+<div class="seven">${DOW.map(x => `<b>${x}</b>`).join('')}${'<span></span>'.repeat(first.getDay())}${Array.from({ length: end }, (_, i) => { const v = d.at.slice(0, 8) + pad(i + 1); return b('date', v, i + 1, v === d.el.value, v === today() ? 'today' : ''); }).join('')}</div>`;
+  }
+  $('#dial').innerHTML = `<div class="dhead"><h2>${esc(d.title)}</h2><button type="button" class="btn icon" data-dial="shut" aria-label="Close">${icon.x}</button></div>${body}<div class="row" style="margin-top:18px">${d.kind === 'time' ? `<button type="button" class="btn go big" data-dial="done" ${d.h ? '' : 'disabled'}>Done</button>` : ''}${d.kind !== 'select' && !d.el.required && !/^s-/.test(d.el.id) ? '<button type="button" class="btn end" data-dial="none">Leave it blank</button>' : ''}</div>`;
+}
+function setDial(v) { dial.el.value = v; for (const t of ['input', 'change']) dial.el.dispatchEvent(new Event(t, { bubbles: true })); $('#dial').close(); }
+$('#dial').addEventListener('click', e => {
+  const t = e.target.closest('[data-dial]'), d = dial; if (!t) { if (e.target === $('#dial')) $('#dial').close(); return; }
+  const k = t.dataset.dial, v = t.dataset.v;
+  if (k === 'shut') return $('#dial').close();
+  if (k === 'opt' || k === 'date') return setDial(v);
+  if (k === 'none') return setDial('');
+  if (k === 'done') return setDial(`${pad(d.h % 12 + (d.pm ? 12 : 0))}:${pad(d.m)}`);
+  if (k === 'h') { d.h = +v; if (d.pm === null) d.pm = d.h < 7 || d.h === 12; } // four o'clock is nearly always the afternoon
+  if (k === 'm') d.m = +v;
+  if (k === 'pm') d.pm = !!v;
+  if (k === 'month') { const n = day(d.at); n.setMonth(n.getMonth() + +v); d.at = ymd(n); }
+  drawDial();
+});
+if (kiosk) {
+  document.addEventListener('mousedown', e => { if (e.target.closest?.(picks)) e.preventDefault(); }, true);
+  document.addEventListener('click', e => { const el = e.target.closest?.(picks) || e.target.closest?.('label')?.querySelector(picks); if (el && !e.target.closest('button')) { e.preventDefault(); if (!$('#dial').open) openDial(el); } }, true);
 }
 
 // ---------- start ----------

@@ -1,7 +1,7 @@
 @font-face{font-family:Inter;src:url(fonts/inter-latin.woff2);font-weight:100 900}
 @font-face{font-family:News;src:url(fonts/newsreader-latin.woff2);font-weight:200 800}
-:root{--bg:#161815;--card:#232622;--ink:#efece1;--soft:#a9ac9f;--line:#efece11c;--tint:#343830;--sage:#647a5d;--deep:#36442f;--well:#2b2f29;--sel:#3b4835;--selink:#dfe8d7;--field:#1a1c18;--edge:#4a4f45;--ringed:#73786b;--glass:#1d201bbf;--bar:#1c1f1af2;--keys:#0f100e;--late:#e39a80;--mix:42%;color-scheme:dark;--big:Inter,system-ui,sans-serif;--serif:News,Georgia,serif;--r:24px;--gap:clamp(12px,1vw,20px);--pad:clamp(14px,1.500vw,30px)}
-.light{--bg:#f1eee5;--card:#fcfbf7;--ink:#2b2e2a;--soft:#676a60;--line:#2b2e2a1a;--tint:#e8e5da;--sage:#5f7359;--deep:#43523f;--well:#f4f2ea;--sel:#dbe2d4;--selink:#43523f;--field:#fff;--edge:#d6d3c6;--ringed:#b5b7aa;--glass:#fcfbf7d9;--bar:#fcfbf7f2;--keys:#dedbd0;--late:#a24a32;--mix:20%;color-scheme:light}
+:root{--bg:#0a0c0a;--card:#101410d6;--solid:#232622;--ink:#efece1;--soft:#bfc2b5;--line:#efece11c;--tint:#ffffff1c;--sage:#647a5d;--deep:#36442f;--well:#ffffff0f;--sel:#3b4835;--selink:#dfe8d7;--field:#1a1c18;--edge:#4a4f45;--ringed:#73786b;--glass:#1d201bbf;--bar:#080a08e0;--keys:#0f100e;--late:#e39a80;--mix:42%;color-scheme:dark;--big:Inter,system-ui,sans-serif;--serif:News,Georgia,serif;--r:24px;--gap:clamp(12px,1vw,20px);--pad:clamp(14px,1.500vw,30px)}
+.light{--bg:#f1eee5;--card:#fcfbf7d9;--solid:#fcfbf7;--ink:#2b2e2a;--soft:#676a60;--line:#2b2e2a1a;--tint:#e8e5da;--sage:#5f7359;--deep:#43523f;--well:#f4f2ea;--sel:#dbe2d4;--selink:#43523f;--field:#fff;--edge:#d6d3c6;--ringed:#b5b7aa;--glass:#fcfbf7d9;--bar:#fcfbf7f2;--keys:#dedbd0;--late:#a24a32;--mix:20%;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
@@ -38,11 +38,11 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .home{display:grid;grid-template-columns:minmax(0,1.350fr) minmax(0,1.250fr) minmax(0,.900fr);gap:var(--gap);height:clamp(330px,36.500vh,520px)}
 .photo{background:#43523f 50% 35%/cover;color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;isolation:isolate}
 .photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#20241f00 40%,#20241fa6)}
-.photo.stock::before{background:linear-gradient(#5f735966,#43523fd9)}
+.photo.stock{background:none;padding-left:8px!important}.photo.stock::before{display:none}.photo.stock .clock,.photo.stock .date{text-shadow:0 2px 22px #0009}
 .photo .over{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;width:100%;flex-wrap:wrap}.photo .btn{color:var(--ink)}
 .photo .clock{font:600 clamp(68px,6.300vw,124px)/.88 var(--big);letter-spacing:-.055em;font-variant-numeric:tabular-nums}.photo .clock small{font-size:.24em}
 .photo .date{font-weight:500;font-size:clamp(18px,1.250vw,25px);margin-top:12px}
-.word{background:var(--deep);color:#f6f3ea;display:flex;flex-direction:column}
+.word{background:#2f4029d9;color:#f6f3ea;display:flex;flex-direction:column}
 .word small{font-weight:500;font-size:17px;color:#d3dccb}
 .word blockquote{margin:auto 0 .4em;font:400 clamp(26px,2.050vw,42px)/1.18 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
 .word blockquote.long{font-size:clamp(20px,1.450vw,29px);line-height:1.28}
@@ -145,7 +145,7 @@ label{display:grid;gap:6px;font-weight:600}
 label.tog{flex:none;display:flex;align-items:center;gap:12px;min-height:46px}
 input[type=checkbox]{width:28px;height:28px;accent-color:var(--sage);flex:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-dialog{border:0;border-radius:32px;background:var(--card);color:var(--ink);padding:30px;width:min(700px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+dialog{border:0;border-radius:32px;background:var(--solid);color:var(--ink);padding:30px;width:min(700px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#20241fa6}
 dialog:has(>#kb:not([hidden])){margin-top:12px;max-height:calc(100dvh - min(32vh,256px) - 72px)} /* keep Save above the keyboard */
 dialog.wide{width:min(1280px,calc(100vw - 24px))}
@@ -298,3 +298,42 @@ body.wall{padding-bottom:90px}
 .wall div.home{height:clamp(240px,27.500vh,340px)}.wall .home .w{padding:20px 24px}.wall .home .w.sky{padding:0}.wall .photo .clock{font-size:92px}.wall .photo .date{margin-top:8px}.wall .photo .over{flex-wrap:nowrap}
 .wall .people{margin:14px 0}.wall .person{padding:9px 16px}.wall .six{margin-top:14px}.wall .six button{min-height:0;padding:10px 14px;gap:3px}.wall .six .din{padding-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wall .settings{columns:4}.wall .alarm~.six{display:none}
 .wall .day{min-height:clamp(60px,calc((100vh - 600px)/var(--weeks,5)),160px)}.wall .week .day{min-height:440px}.wall .meal{min-height:66px}
+
+/* the mountains behind it all */
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+#scene::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--g)),var(--img,none) 50%/cover no-repeat;background-blend-mode:color;--g:#3f86bd,#6fa3b5 45%,#7f9a72}
+#scene.dawn::before{--g:#40608f 8%,#c98a5e 34%,#8f7a66 60%}#scene.dusk::before{--g:#2b4a78 34%,#cf7a35 56%,#8a4a24 74%}#scene.night::before{--g:#1c3f8f,#2f5aa0;opacity:.62}#scene.wet::before{--g:#3d6484,#587a86}
+#scene::after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0f0c00,#0c0f0c66 35%,#0e110ee0)}
+/* on the wall the peaks sit behind the clock and fade out under the cards */
+@media(min-width:1101px){#scene::before{inset:0 0 auto;top:var(--up,0);height:auto;aspect-ratio:var(--ar);background-size:100% 100%}#scene::after{background:linear-gradient(#0c0f0c00 18%,#0e110e99 38%,#0a0c0a 58%)}}
+body:not(.on-today) #scene::after{background:linear-gradient(#0a0c0a4d,#0a0c0ad9 40%,#0a0c0a 62%)}
+.light #scene::after,.light body:not(.on-today) #scene::after{background:linear-gradient(#f1eee566,#f1eee5 58%)}
+.light .photo.stock .clock,.light .photo.stock .date{color:#fff}
+.card,.person,.six button,.w.word,.w.sky,.portrait{box-shadow:inset 0 0 0 1px #ffffff14,0 10px 30px #0000002e}
+.radar .when,.sheets .chip:not([aria-pressed=true]),.zooms .chip:not([aria-pressed=true]){background:var(--solid)!important}
+.on-today .btn.glass{background:#0e110eb3;color:#f3f0e6}
+
+/* big buttons for times and days */
+#dial{width:min(620px,calc(100vw - 24px))}#dial .dhead h2{font-size:32px}
+#dial button[data-dial]:not(.btn){min-height:62px;border-radius:16px;background:var(--tint);font-size:23px;font-weight:600;color:var(--ink)}
+#dial button[aria-pressed=true]{background:var(--sage)!important;color:#fff!important}
+#dial .read{font:600 54px/1 var(--big);letter-spacing:-.04em;margin:0 0 6px}
+.six6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.opts{display:grid;gap:8px}
+.seven{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center}.seven b{color:var(--soft);font-size:16px}.seven .today{box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* on the wall the calendar and the chores fill the glass instead of leaving a gap */
+body.wall{display:flex;flex-direction:column;min-height:100vh;box-sizing:border-box}
+.wall #main{flex:1 0 auto;box-sizing:border-box;width:100%}
+.wall.on-calendar #main,.wall.on-chores #main,.wall.on-meals #main{display:flex;flex-direction:column}
+.wall.on-calendar #main>.card,.wall.on-chores #main>.cols{flex:1 0 auto}.wall.on-calendar #main>.card{display:grid;padding:14px 10px 10px}
+.wall.on-chores #main>.cols{align-items:stretch}
+.wall .head{margin-bottom:12px}
+.wall .month{grid-template-rows:auto;grid-auto-rows:minmax(74px,auto);gap:0}
+.wall .month .day{min-height:0;background:none;border-radius:0;border-top:1px solid #ffffff26;padding:7px 8px 4px;gap:4px}
+.wall .month>b{padding:0 0 8px 12px;font-size:18px}
+.wall .month .day>span:first-child{font-size:24px;padding:0;min-width:36px;height:34px;display:grid;place-items:center;align-self:flex-start}
+.wall .month .day.now{box-shadow:none;background:#ffffff14;border-radius:14px}.wall .month .day.now>span:first-child{background:var(--sage);color:#fff;border-radius:17px}
+.wall .month .pill{font-size:17px;line-height:1.2;padding:3px 9px}
+.wall .week{height:100%}.wall .week .day{background:#ffffff0d}
+.light .month .day{border-color:#0000001f}
+.pill{background:color-mix(in srgb,var(--c) 88%,#000);color:#fff;font-weight:600}
