@@ -37,7 +37,7 @@
 
   // Lake Michigan at sunset, a new one every four hours, unless Settings asks for the family's own photos.
   const SUNSETS = 5, sunset = () => `img/sunset${(Math.floor(day(today()) / 864e5) + Math.floor(new Date().getHours() / 4)) % SUNSETS + 1}.jpg`;
-  const picture = () => (cfg().pic === 'ours' && hero()) || (!['lake', 'blue'].includes(look()) ? sunset() : '');
+  const picture = () => (cfg().pic === 'ours' && hero()) || (!['red', 'lake', 'blue'].includes(look()) ? sunset() : '');
 
   const haven = () => {
     const t = today(), ph = picture(), next = upNext(), ev = between(t, t), left = ev.filter(e => !isOver(e)), open = left.length > 4 && next ? [next, ...left.filter(e => e !== next)] : left, kids = people().filter(isKid), v = S.verse;
