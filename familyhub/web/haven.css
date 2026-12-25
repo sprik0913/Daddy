@@ -1,0 +1,138 @@
+/* Haven: midnight blue glass over a lake at sunset. Loads after style.css and graphite.css; the other pages take its colors, and Today is laid out in haven.js. */
+html:root,html:root.light{--bg:#0d121a;--tone:#131a24;--card:#1b232f;--solid:#1c2430;--ink:#f8f9fb;--soft:#b9c3d0;--line:#ffffff18;--paper:#28313e;--bar:#232b36;--keys:#111824;--brass:#ffcb83;--accent:#ffcb83;--sel:#ffcb83;--selink:#2b1e0f;--sage:#ffcb83;--r:22px}
+html:root.light{--brass:#8fcaff;--accent:#8fcaff;--sel:#8fcaff;--selink:#0b1c2c;--sage:#8fcaff}
+html body .btn,html body .chip,html body .chips button,html body .btn.big,html body #dlg .btn{border-radius:26px}
+html body .btn.go,html body #dlg .btn.go,html body .chip[aria-pressed=true]{background:var(--accent);color:var(--selink)}
+html body .item.done .box,html body #dial button[aria-pressed=true],html body.wall .month .day.now>span:first-child{color:var(--selink)!important}
+body.on-today:has(.hv){--ink:#f8f9fb;--soft:#b5bfcd;--line:#ffffff16;--air:clamp(16px,2.9vw,74px);--space:clamp(14px,1.28vw,30px);--gold:var(--accent);--panel:linear-gradient(130deg,#222934ed,#171d26e8);background:#0d121a;color:var(--ink);padding:0;margin:0;display:block;min-height:100dvh;font-family:Inter,system-ui,sans-serif}
+body.on-today:has(.hv) #scene,body.on-today:has(.hv) #sky{display:none}
+body.on-today:has(.hv) #main{margin:0;padding:0;max-width:none;width:100%;display:block;height:auto;animation:none}
+#main .hv.sheet{display:flex;flex-direction:column;gap:var(--space);padding:0 var(--air) 110px;position:relative;isolation:isolate;min-height:100dvh;background:none;box-shadow:none;border:0;border-radius:0}
+.hv *{box-sizing:border-box;min-width:0}
+.hv button,.hv button:hover{font:inherit;letter-spacing:inherit;text-align:left;color:inherit;cursor:pointer;border:0;background:none;margin:0;padding:0;touch-action:manipulation}
+.hv button:focus-visible,#nav button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.hv button:active,#nav button:active{transform:scale(.975);filter:brightness(1.25)}
+.hv svg{flex:none;width:22px;height:22px}
+.hv .hv-back{position:absolute;inset:0 0 auto;height:60vh;z-index:-1;overflow:hidden;pointer-events:none;background:url(img/lake.jpg) 50% 100%/max(100%,124vh) auto no-repeat #0d121a}
+.hv-back img{width:100%;height:100%;object-fit:cover;object-position:50% 33%}
+.hv-back:after{content:'';position:absolute;inset:0;background:linear-gradient(#040d1e85,transparent 46%,#0d121a99 72%,#0d121a 98%),linear-gradient(90deg,#050b16ae,transparent 56%,#07111e7d)}
+.hv .hv-top,.hv-top>div,.hv-top aside,.hv-top button,.hv-land,.hv-person,.hv-people,.hv .hv-title,.hv .hv-label,.hv .hv-task,.hv-weather span,.hv-weather b{display:flex;align-items:center}
+.hv .hv-top,.hv-land,.hv .hv-title{justify-content:space-between}
+.hv .hv-top{padding-top:clamp(16px,2.7vh,40px);gap:8px}
+.hv-top>div{gap:13px;font-size:clamp(20px,1.55vw,34px);letter-spacing:-.045em;font-weight:630}
+.hv-top>div svg{color:var(--gold);width:34px;height:34px}
+.hv-top aside{gap:10px}
+.hv .hv-top button{height:44px;min-width:44px;border-radius:30px;justify-content:center;gap:8px;background:#15203288;box-shadow:inset 0 0 0 1px #ffffff30;font-size:16px;font-weight:550}
+.hv-top button:first-child{padding:0 17px}
+.hv-top button:first-child svg{color:var(--gold)}
+.hv-top button.hv-add{background:var(--gold);color:var(--selink)}
+.hv-land{min-height:clamp(138px,19vh,282px);text-shadow:0 2px 25px #0007;gap:12px}
+.hv .hv-land .clock{font:530 clamp(78px,7.6vw,180px)/1 Inter,system-ui,sans-serif;letter-spacing:-.079em;margin:0 0 7px -.04em}
+.hv .clock small{font:550 .215em/1 Inter,sans-serif;letter-spacing:-.03em;margin-left:12px}
+.hv .hv-land .date{font-weight:480;letter-spacing:-.032em;font-size:clamp(22px,1.76vw,42px);margin:0}
+.hv .hv-weather{text-align:right;display:grid;justify-items:end;gap:5px;text-shadow:0 2px 12px #0006}
+.hv-weather span{font-size:clamp(16px,1.25vw,32px);gap:5px;font-weight:570}
+.hv-weather span svg{width:16px}
+.hv-weather b{font-size:clamp(46px,4vw,92px);font-weight:510;line-height:1.1;letter-spacing:-.065em;gap:14px}
+.hv-weather b svg{width:1.05em;height:1.05em}
+.hv-weather small:first-letter{text-transform:uppercase}
+.hv-weather small i{font-style:normal;margin-left:.75em}
+.hv-weather small{font-size:clamp(15px,1.15vw,27px);font-weight:520}
+.hv .hv-people,.hv .hv-card{background:var(--panel);box-shadow:inset 0 0 0 1px #ffffff15,inset 0 1px #ffffff09,0 8px 28px #0002;border-radius:clamp(20px,1.65vw,34px)}
+.hv .hv-people{background:linear-gradient(105deg,#273140d9,#19212deb);padding:clamp(14px,2vh,30px) 0;overflow-x:auto}
+.hv .hv-person{flex:1 0 18%;gap:clamp(10px,1vw,22px);justify-content:center;padding:0 10px;min-width:165px}
+.hv-person+.hv-person{border-left:1px solid #ffffff24}
+.hv-ring{flex:none;width:clamp(56px,4.9vw,112px);aspect-ratio:1;border-radius:50%;padding:3px;background:conic-gradient(var(--pc) var(--done),#ffffff29 0)}
+.hv-face{display:grid;place-items:center;font-size:clamp(23px,2vw,40px);font-weight:600;width:100%;height:100%;border-radius:50%;background:#212a36;color:var(--pc);border:3px solid #202732;overflow:hidden}
+.hv-face img{width:100%;height:100%;object-fit:cover}
+.hv-person strong{font-size:clamp(19px,1.48vw,32px);font-weight:620;letter-spacing:-.035em}
+.hv-person small{display:flex;align-items:center;gap:4px;color:#d1d9e3;font-size:clamp(16px,1.1vw,25px);margin-top:3px}
+.hv-person small svg{color:var(--pc);width:17px;height:17px;stroke-width:3}
+.hv-grid{display:grid;grid-template-columns:1.09fr 1fr .92fr;gap:var(--space);flex:1;min-height:360px}
+.hv .hv-card{min-height:0;overflow:hidden;padding:0 clamp(17px,1.55vw,36px);display:flex;flex-direction:column}
+.hv .hv-title{flex:none;height:clamp(58px,7.5vh,100px);width:100%;font-size:clamp(21px,1.62vw,38px);font-weight:620;letter-spacing:-.04em}
+.hv-title svg,.hv-dinner strong svg{width:19px;opacity:.7}
+.hv-scroll{flex:1;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff28 transparent;padding-bottom:9px}
+.hv .hv-event,.hv .hv-day{display:grid;align-items:center;gap:12px;flex:1 0 auto;width:100%;min-height:44px;border-top:1px solid #ffffff13}
+.hv .hv-event{grid-template-columns:21% 1fr auto;padding:10px 0;min-height:66px}
+.hv-event time,.hv-day small{color:#c4ccd6;font-size:clamp(16px,1.06vw,24px);white-space:nowrap;font-weight:500}
+.hv-event>span{border-left:3px solid var(--pc);padding-left:13px}
+.hv strong,.hv-event small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hv-event strong,.hv-day strong{font-size:clamp(16px,1.19vw,28px);font-weight:570;letter-spacing:-.028em}
+.hv-event small{color:#aebacb;font-size:clamp(16px,1.06vw,23px);margin-top:3px}
+.hv-event .soon{font:550 clamp(12px,.92vw,20px)/1.4 Inter,sans-serif;color:var(--gold);background:#fcbe6417;padding:5px 9px;border-radius:10px;white-space:nowrap}
+.hv .hv-day{grid-template-columns:2.3em 1.7em 9px 1fr auto;gap:9px;font-size:clamp(15px,1.1vw,26px)}
+.hv-day>span{color:#c2cbd6}
+.hv-day b{font-weight:630}
+.hv-day i{width:8px;height:8px;border-radius:50%}
+.hv .hv-task,.hv .hv-empty{gap:10px;padding:10px 0;min-height:46px}
+.hv-task svg{color:var(--gold)}
+.hv-side{display:grid;grid-template-rows:1.12fr 1fr;gap:var(--space);min-height:0}
+.hv .hv-side button{justify-content:center;align-items:start;position:relative;isolation:isolate}
+.hv .hv-dinner{justify-content:space-between!important;padding-block:clamp(15px,2.1vh,34px);background:linear-gradient(120deg,#433326,#232329)}
+.hv-dinner img,.hv-dinner:after,.hv-dinner:before{content:'';position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hv-dinner:after{z-index:-1;background:linear-gradient(#040710a8,transparent 44%,#070b12e6)}
+.hv-dinner strong{width:100%;font-size:clamp(20px,1.54vw,36px);letter-spacing:-.035em;font-weight:610;display:flex;align-items:center;justify-content:space-between;white-space:normal;line-height:1.15}
+.hv .hv-label{gap:9px;font:600 clamp(14px,1.04vw,24px)/1.2 Inter,sans-serif}
+.hv-label svg{width:19px;height:19px}
+.hv .hv-faith{gap:clamp(6px,1.05vh,20px);background:linear-gradient(115deg,#272b33,#21232c)}
+.hv-faith .hv-label{color:var(--gold)}
+.hv-faith q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:480 clamp(20px,1.65vw,40px)/1.12 News,Georgia,serif;letter-spacing:-.018em}
+.hv-faith small{color:#c3c8d2;font-size:clamp(16px,1.06vw,24px)}
+html body #nav{position:fixed;display:flex;justify-content:center;align-items:center;inset:auto 0 max(15px,env(safe-area-inset-bottom));margin:auto;max-width:96%;width:max-content;background:#252c36df;backdrop-filter:none;box-shadow:0 10px 30px #0004,inset 0 0 0 1px #ffffff20;padding:7px;border-radius:50px;gap:3px;z-index:5}
+html body #nav button{border:0;display:flex;align-items:center;justify-content:center;flex-direction:row;flex:none;gap:9px;width:auto;min-height:50px;padding:0 clamp(12px,1.23vw,32px);background:none;border-radius:40px;color:#d3dae4;font:530 clamp(14px,1.03vw,24px)/1 Inter,system-ui;cursor:pointer}
+html body #nav button .i,html body #nav button svg{width:22px;height:22px}
+html body #nav button[aria-current]{color:var(--accent);background:#ffffff12;box-shadow:none}
+@media(min-width:1101px) and (min-height:710px){
+ #main .hv.sheet{height:100dvh;padding-bottom:calc(82px + var(--space))}
+ .hv-grid{min-height:310px}
+}
+@media(max-height:815px) and (min-width:1101px){
+ #main .hv.sheet{gap:13px;padding-bottom:90px}
+ .hv .hv-top{padding-top:13px}.hv-land{min-height:126px}.hv .hv-land .clock{font-size:82px}
+ .hv .hv-people{padding:12px 0}.hv-ring{width:60px}.hv .hv-title{height:52px}.hv .hv-event{min-height:58px}
+ .hv .hv-day{min-height:41px}.hv .hv-faith{gap:5px}.hv-faith q{font-size:20px}
+}
+@media(max-width:1100px){
+ .hv-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.hv-side{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:190px}
+ html body #nav button{flex-direction:column;gap:4px;font-size:12px;padding:0 14px}
+ .hv .hv-person{min-width:142px;gap:8px}.hv-ring{width:46px}.hv-person small{font-size:12px}
+ .hv .hv-people{justify-content:flex-start}
+}
+@media(max-width:700px){
+ #main .hv.sheet{padding:0 14px 108px;gap:14px}
+ .hv .hv-top{padding-top:14px}.hv-top>div{font-size:17px;gap:8px}.hv-top>div svg{width:24px}
+ .hv-top aside{gap:5px}.hv .hv-top button{font-size:13px;min-width:38px;height:40px}.hv-top button:first-child{padding:0 9px;gap:3px}
+ .hv-land{min-height:135px}.hv .hv-land .clock{font-size:clamp(44px,13vw,74px)}.hv .clock small{font-size:13px;margin-left:6px}.hv .hv-land .date{font-size:16px}
+ .hv-weather span,.hv-weather small{font-size:12px}.hv-weather b{font-size:32px}.hv-weather small{max-width:124px}
+ .hv .hv-back{height:380px;background-size:840px auto;background-position:62% 100%}
+ .hv .hv-people{padding:12px 0}.hv .hv-person{flex-direction:column;min-width:68px;padding:0 2px;gap:6px;text-align:center}
+ .hv-person strong{font-size:14px}.hv-person small{font-size:10px;justify-content:center}.hv-person small svg{width:12px}.hv-ring{width:48px}
+ .hv-grid,.hv-side{display:flex;flex-direction:column}.hv .hv-day{min-height:52px}.hv .hv-event{gap:7px;grid-template-columns:23% 1fr auto}
+ .hv-event time,.hv-day small{font-size:12px}.hv-event>span{padding-left:8px}.hv-event .soon{font-size:11px;padding:4px}.hv .hv-side button{min-height:160px}
+ html body #nav{width:calc(100% - 14px);gap:0;padding:4px;border-radius:22px;overflow:auto;justify-content:flex-start}
+ html body #nav button{flex:1 0 45px;font-size:10px;padding:0;min-height:54px;border-radius:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hv button,html body #nav button{transition:transform .16s ease,filter .16s ease}
+}
+@media(hover:hover){.hv button:hover{filter:brightness(1.17)}}
+
+/* A weather alert and the newest note sit in the open sky between the clock and the weather */
+.hv-mid{flex:0 1 31%;display:grid;gap:10px;align-content:center;text-shadow:none}
+.hv-land>div:first-child{flex:none}
+.hv .hv-mid button{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;width:100%;margin:0;padding:11px 18px;border-radius:20px;background:#17202de0;box-shadow:inset 0 0 0 1px #ffffff26;font-size:18px;color:var(--ink);transform:none;max-width:none;min-height:0}
+.hv .hv-mid .alarm.bad{background:#a52b1eee}.hv-mid .alarm svg{color:var(--gold)}.hv-mid .alarm.bad svg{color:#fff}.hv-mid .alarm .end{margin-left:auto}
+.hv .hv-mid .note{box-shadow:inset 4px 0 var(--c),inset 0 0 0 1px #ffffff26;padding-left:20px}
+.hv-mid .note span{flex:1 1 60%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:550}.hv-mid .note small{color:#c4ccd6;font-size:16px}
+.hv-event.past{opacity:.5}.hv-day .none{color:#97a3b2;font-weight:480}
+.hv .hv-task{flex:0 0 auto;width:100%;border-top:1px solid #ffffff13;font-size:clamp(16px,1.15vw,27px);min-height:52px}.hv-task small{margin-left:auto;color:#c4ccd6;font-size:clamp(16px,1.06vw,24px);white-space:nowrap}
+.hv .more{flex:none;min-height:44px;font-size:clamp(16px,1.06vw,24px);color:var(--gold);font-weight:550}.hv [hidden]{display:none!important}
+.hv-day small em{font-style:normal;color:var(--gold);margin-right:9px}
+.hv-faith q.long{-webkit-line-clamp:3;font-size:clamp(18px,1.4vw,34px)}.hv .hv-pray{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall .hv-schedule .hv-scroll{overflow:hidden}
+.hv-dinner strong{text-shadow:0 1px 10px #000a}
+@media(max-width:1100px){.hv-land{flex-wrap:wrap;padding-bottom:6px}.hv-mid{flex:1 0 100%;order:3}.hv-mid:empty{display:none}.hv .hv-side button{min-height:180px}}
+@media(max-width:700px){.hv-who small{white-space:nowrap}.hv .hv-person small{font-size:12px}.hv-day small,.hv-event time{font-size:14px!important}.hv-weather span,.hv-weather small{font-size:14px!important}.hv-weather small{max-width:none}}
+.hv-who strong,.hv-who small{line-height:1.2}.hv-side:has(.hv-pray){grid-template-rows:1fr 1fr}.hv-side:has(.hv-pray) .hv-faith{gap:5px}
+.wall .hv-schedule .hv-scroll{padding-bottom:4px}.wall .hv .more{min-height:40px}.wall .hv .hv-event{min-height:62px;padding:7px 0}

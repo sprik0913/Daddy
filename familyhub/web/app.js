@@ -197,8 +197,8 @@ function fit() {
   if (!onWall() || !$('#kb').hidden) return;
   const word = tab === 'today' && $('.home .word', m), verse = word && $('blockquote', word);
   if (word) { verse.style.fontSize = ''; for (let px = parseFloat(getComputedStyle(verse).fontSize); word.scrollHeight > word.clientHeight + 1 && px > 16; px--) verse.style.fontSize = px + 'px'; }
-  if (tab === 'today') for (const card of $$('.cols>.card', m)) {
-    const rows = $$('.ev,.item', card), more = $('.more', card), full = () => card.scrollHeight > card.clientHeight + 1;
+  if (tab === 'today') for (const card of $$('.cols>.card,.hv-schedule .hv-scroll', m)) {
+    const rows = $$('.ev,.item,.hv-event,.hv-task', card), more = $('.more', card), full = () => card.scrollHeight > card.clientHeight + 1;
     let gone = +more?.dataset.n || 0;
     while (full() && rows.length > 1) { rows.pop().hidden = true; if (more) { more.hidden = false; more.textContent = `${++gone} more`; } }
   }
