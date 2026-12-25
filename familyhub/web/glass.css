@@ -60,13 +60,17 @@ html.glass body .hv .hv-top button[data-act=askopen]{width:auto;flex:none;white-
 @media(min-width:1101px){html.glass body .hv .hv-faith{background:var(--glass2),color-mix(in srgb,var(--bg) 45%,#0000);box-shadow:var(--rim);border-radius:28px;padding:14px 22px;margin-right:4%;justify-content:center}}
 html.glass body .hv .hv-faith q{flex:none}
 
-/* Sunset red: color only, no photo */
-html.glass.red:root{--bg:#1c0608;--tone:#2a0a0d;--a:#7d1a1c;--b:#4a0f14;--c1:#ff7a2e;--accent:#ffb45c;--brass:#ffb45c;--card:#4a1216ee;--solid:#4a1216;--paper:#5c1a1e;--bar:#360c10;--keys:#230709;--soft:#efc9bd;--sel:#ffb45c;--metal:linear-gradient(180deg,#ffc27a,#ff8f3c)}
-html.glass.red body,html.glass.red body.on-today:has(.hv){background:radial-gradient(85% 60% at 18% 104%,#ff8a34d9,#e8401f99 38%,#0000 75%),linear-gradient(180deg,#2a070d,#6d1118 48%,#a5201c 78%,#7a1614) fixed}
-html.glass.red body.on-today:has(.hv){--soft:#efc9bd}
-html.glass.red{--glass2:linear-gradient(150deg,#2a0508a6,#1a0305b8)}
-html.glass.red body .hv-back:not(:has(img)){display:none}
-html.glass.red body .hv .hv-faith{background:var(--glass2)}
+/* Matte black: flat, no shine, no glow, no photo. The kids' own colors are the only color. */
+html.glass.matte:root{--bg:#0f0f10;--tone:#0f0f10;--a:#0f0f10;--b:#0f0f10;--c1:#0f0f10;--accent:#e4e1db;--brass:#e4e1db;--sand:#e4e1db;--ink:#f1f0ed;--soft:#a5a4a1;--line:#ffffff12;--tint:#ffffff12;--field:#ffffff0f;--well:#0f0f10;--edge:#ffffff1f;--card:#1a1a1b;--solid:#1a1a1b;--paper:#262627;--bar:#1a1a1b;--keys:#131314;--sel:#e4e1db;--selink:#141414;--metal:#e4e1db;--glass2:linear-gradient(#1a1a1b,#1a1a1b);--rim:none}
+html.glass.matte body,html.glass.matte body.on-today:has(.hv){background:#0f0f10}
+html.glass.matte body.on-today:has(.hv){--ink:#f1f0ed;--soft:#a5a4a1;--line:#ffffff12}
+html.glass.matte body .hv-back:not(:has(img)){display:none}
+html.glass.matte body .hv .hv-faith{background:#1a1a1b}
+html.glass.matte body .btn,html.glass.matte body #dlg .btn.go,html.glass.matte body .hv-top button.hv-add,html.glass.matte body .hv .hv-card,html.glass.matte body #nav,html.glass.matte body .hv .clock{box-shadow:none!important;text-shadow:none}
+html.glass.matte .hm-tile.on{background:#e4e1db;color:#141414;box-shadow:none}html.glass.matte .hm-tile.on small{color:#4a4946}html.glass.matte .hm-tile.on .hm-i{background:#141414;color:#ffc24d}
+html.glass.matte .hm-tile.on input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#141414 calc(var(--v)*1%),#0000002b calc(var(--v)*1%))}
+html.glass.matte .hm-tile:not(.on){background:#232324;box-shadow:none}
 @media(min-width:1101px){html.glass body .hv .hv-faith{padding:10px 22px;gap:3px}}@media(min-width:1101px) and (max-height:1000px){html.glass body .hv .hv-faith .hv-pray{display:none}}
 html.glass body{min-height:100dvh;box-sizing:border-box}.hm .card>p+.btn{margin-top:16px}
 @media(max-width:700px){html body #nav{padding-inline:4px!important}html body #nav button{flex:1 1 0!important;min-width:0!important;width:auto!important;padding-inline:0!important}body #nav button span{font-size:10px;letter-spacing:-.02em}}
+html.glass.matte body #main .card.tint{background:#1a1a1b!important;box-shadow:none!important;border-top:5px solid var(--c)}
