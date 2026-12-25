@@ -3,7 +3,15 @@
 A touchscreen family calendar for the kitchen, running on a Raspberry Pi 5. No subscription.
 Everything the family saves stays on the Pi.
 
-![The Today screen](../docs/familyhub-today.png)
+![The Today screen](../docs/familyhub-today.jpg)
+
+| Calendar | Chores |
+|---|---|
+| ![Calendar](../docs/familyhub-calendar.jpg) | ![Chores](../docs/familyhub-chores.jpg) |
+| **Weather** | **Faith** |
+| ![Weather](../docs/familyhub-weather.jpg) | ![Faith](../docs/familyhub-faith.jpg) |
+
+The names, town and events in these pictures are made up.
 
 | Page | What it does |
 |---|---|
@@ -14,7 +22,7 @@ Everything the family saves stays on the Pi.
 | **Gather** | Family devotions, full screen: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
 | **Calendar** | Month and week, a color per person, school, sports and church schedules, repeating events, holidays, plus your Google, Apple or Outlook calendars |
 | **Chores** | Each person's responsibilities for the day. Any chore can pay extra on top of allowance. **Chores by age** fills in a good set for each child. **Pick** chooses one, **Race** is a timed sprint with a family record, and a **Family goal** counts everyone's chores toward something you all get |
-| **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers. **Recipes** has 65 family favorites with photos and their real ratings, **Spin** picks dinner for you, and **Vote** lets everyone choose |
+| **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers. **Recipes** has over 120 family favorites with photos, real ratings and macros per serving, and takes a link from other recipe sites, **Spin** picks dinner for you, and **Vote** lets everyone choose |
 | **Lists** | Shopping (sorted by aisle), to-do and homework with due dates. On phones, each shopping item links to Amazon |
 | **Quiet screen** | After five minutes: your photos, or mountain photographs with the day's verse. A dim clock at night |
 
@@ -64,7 +72,7 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 - Anyone on your home Wi-Fi can open the hub and change things. Don't open port 8080 to the internet.
 - Google and the others only send events in. Change those events in their own app. Google can take a few hours to pass on a change.
 - A copy of your data is saved each day in `~/.familyhub/backups`, for the last seven days.
-- **Updates** install themselves between 2 and 5 in the morning, and one that fails its tests is taken back out. To update right away, tap **Get the latest version** in Settings. If that ever fails: `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
+- **Updates** install themselves. The hub looks for one every 10 minutes, waits for kitchen timers to finish, and takes back out any that fails its tests. To update right away, tap **Get the latest version** in Settings. If that ever fails: `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
 - **Leave full screen:** plug in a keyboard and press Alt+F4 (it reopens in two seconds). To stop it for good, delete `~/.config/autostart/familyhub.desktop` and restart.
 - **Something wrong?** `journalctl --user -u familyhub -n 50`
 
