@@ -5,7 +5,7 @@ from pathlib import Path
 
 os.environ["FAMILYHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from hub import assistant, calendars, net, recipes, store, weather
+from hub import assistant, calendars, home, net, recipes, store, weather
 
 T = dt.date.today()
 
@@ -336,6 +336,94 @@ END:VCALENDAR
     def test_verses(self):
         self.assertEqual(assistant.verse(dt.date(2026, 12, 24))["ref"], "Luke 2:11")
         self.assertEqual(assistant.verse(dt.date(2027, 3, 28))["ref"], "Matthew 28:6")
+
+
+class House(unittest.TestCase):
+    """Pretend lights, plugs, a speaker and a TV on this computer."""
+    def setUp(self):
+        import http.server, json, socketserver, struct, threading
+        t = self
+        t.sent, t.plug, t.light, t.pressed = [], {"on": 0}, {"on": True, "bri": 254}, False
+
+        class Kasa(socketserver.BaseRequestHandler):
+            def handle(self):
+                n = struct.unpack(">I", self.request.recv(4))[0]
+                ask = json.loads(home.unscramble(self.request.recv(n)))
+                if "set_relay_state" in ask["system"]:
+                    t.plug["on"] = ask["system"]["set_relay_state"]["state"]
+                body = home.scramble(json.dumps({"system": {"get_sysinfo": {"deviceId": "K1", "alias": "Coffee maker", "model": "HS103", "relay_state": t.plug["on"]}}}))
+                self.request.sendall(struct.pack(">I", len(body)) + body)
+
+        class Web(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+
+            def out(self, body):
+                self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body.encode())
+
+            def do_GET(self):
+                self.out({"/query/device-info": "<d><serial-number>R1</serial-number><user-device-name>Den TV</user-device-name><power-mode>PowerOn</power-mode></d>",
+                          "/query/active-app": '<a><app id="12">Netflix</app></a>', "/query/apps": '<apps><app id="99" type="x">Zed</app><app id="12" type="x">Netflix</app></apps>',
+                          "/api/key1": json.dumps({"lights": {"1": {"name": "Lamp", "state": {"on": t.light["on"], "bri": 254, "reachable": True}}},
+                                                   "groups": {"1": {"name": "Kitchen", "type": "Room", "lights": ["1"], "state": {"any_on": t.light["on"]}, "action": {"bri": t.light["bri"]}}}})}[self.path])
+
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers["Content-Length"] or 0)).decode()
+                t.sent.append(self.path + " " + self.headers.get("SOAPACTION", "").split("#")[-1].strip('"') + body[-400:])
+                if self.path == "/api":
+                    return self.out(json.dumps([{"success": {"username": "key1"}} if t.pressed else {"error": {"type": 101}}]))
+                self.out("<x><CurrentTransportState>PLAYING</CurrentTransportState><CurrentVolume>30</CurrentVolume><TrackMetaData>&lt;dc:title&gt;Amazing Grace&lt;/dc:title&gt;</TrackMetaData></x>")
+
+            def do_PUT(self):
+                t.light.update(json.loads(self.rfile.read(int(self.headers["Content-Length"])))); self.out("[]")
+        socketserver.ThreadingTCPServer.allow_reuse_address = True
+        self.k, self.w = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Kasa), http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
+        for s in (self.k, self.w):
+            threading.Thread(target=s.serve_forever, daemon=True).start()
+            self.addCleanup(s.server_close); self.addCleanup(s.shutdown)
+        home.FILE.unlink(missing_ok=True)
+        self.h, port = home.Home(), self.w.server_port
+        info = {"deviceId": "K1", "alias": "Coffee maker", "model": "HS103", "relay_state": 0}
+        for x in home.kasa_parts("127.0.0.1", info, self.k.server_address[1]) + self.h.meet("127.0.0.1", {"location": f"http://127.0.0.1:{port}/", "st": "roku:ecp"}) + [
+                {"id": "sonos-S", "uuid": "S", "maker": "sonos", "kind": "speaker", "host": "127.0.0.1", "port": port, "name": "Porch"}]:
+            self.h.saved["devices"][x["id"]] = x
+        self.h.saved["hue"]["b"] = {"host": "127.0.0.1", "port": port}
+
+    def see(self):
+        self.h.at = 0
+        return {d["name"]: d for d in self.h.state()["devices"]}
+
+    def test_everything(self):
+        with self.assertRaisesRegex(ValueError, "round button"):
+            self.h.link()
+        self.pressed = True
+        self.assertFalse(self.h.link()["link"])
+        d = self.see()
+        self.assertEqual((d["Kitchen"]["on"], d["Kitchen"]["level"], d["Coffee maker"]["on"], d["Porch"]["now"], d["Den TV"]["now"]), (True, 100, False, "Amazing Grace", "Netflix"))
+        self.assertNotIn("host", d["Kitchen"])
+        self.h.do("kasa-K1", "on")
+        self.assertTrue(self.see()["Coffee maker"]["on"])
+        self.h.do(d["Kitchen"]["id"], "level", 50)
+        self.assertEqual(self.see()["Kitchen"]["level"], 50)
+        self.assertEqual(self.h.hear("Turn off all the lights"), "All the lights are off.")
+        d = self.see()
+        self.assertEqual((d["Kitchen"]["on"], d["Coffee maker"]["on"]), (False, True))  # never the plugs
+        self.assertEqual(self.h.hear("turn on the kitchen lights please"), "Kitchen is on.")
+        self.assertIsNone(self.h.hear("turn off the timer"))
+        self.h.do("sonos-S", "off")
+        self.assertTrue(any("Pause" in s for s in self.sent))
+        self.assertEqual(self.h.do("roku-R1", "apps")["apps"][0]["name"], "Netflix")
+        self.h.do("roku-R1", "app", "12")
+        self.assertTrue(any(s.startswith("/launch/12") for s in self.sent))
+        with self.assertRaises(ValueError):
+            self.h.do("roku-R1", "key", "../x")
+        self.assertEqual(home.Home().saved["hue"]["b"]["user"], "key1")
+        self.k.shutdown(); self.k.server_close()
+        self.assertTrue(self.see()["Coffee maker"]["gone"])
+
+    def test_stays_in_the_house(self):
+        for bad in ("8.8.8.8", "example.com", "239.255.255.250"):
+            self.assertFalse(home.inside(bad))
+        self.assertEqual(self.h.meet("192.168.1.9", {"location": "http://8.8.8.8:80/x", "st": "roku:ecp"}), [])
 
 
 if __name__ == "__main__":

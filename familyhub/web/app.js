@@ -8,7 +8,8 @@ const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return ym
 const today = () => ymd(new Date());
 const fmt = (s, o) => day(s).toLocaleDateString('en-US', o);
 const ampm = () => !!(S && cfg().ampm); // 24-hour time unless Settings says otherwise
-const look = () => cfg().look || 'titan'; // titan, lake or blue
+const GLASS = ['forest', 'canyon', 'storm'];
+const look = () => cfg().look || 'titan'; // one of GLASS, titan, lake or blue
 const clockTime = t => { const [h, m] = t.split(':').map(Number); return !ampm() ? `${pad(h)}:${pad(m)}` : `${h % 12 || 12}${m ? ':' + pad(m) : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const kiosk = new URLSearchParams(location.search).has('kiosk');
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -163,7 +164,7 @@ function scene(n) {
 }
 function sky() {
   const n = new Date(), put = (q, html) => $$(q).forEach(e => { if (e.shown !== html) e.innerHTML = e.shown = html; });
-  document.documentElement.classList.toggle('light', look() === 'blue'); document.documentElement.classList.toggle('titan', look() === 'titan');
+  document.documentElement.classList.toggle('light', look() === 'blue'); document.documentElement.classList.toggle('titan', !['lake', 'blue'].includes(look())); document.documentElement.classList.toggle('glass', GLASS.includes(look())); for (const g of GLASS) document.documentElement.classList.toggle(g, look() === g);
   $('#sky').innerHTML ||= '<div class="front"><span class="clock"></span><span class="date"></span><span class="sun"></span></div>';
   scene(n);
   put('.clock', clockText(n));
@@ -472,7 +473,7 @@ ${it.some(i => i.done) ? `<button class="btn" style="margin-top:12px" data-act="
 <section class="card stack"><h2>Your phones</h2><p>On the home Wi-Fi, open this address on any phone, then add it to the home screen:</p><h3 style="overflow-wrap:anywhere">${esc(S.address)}</h3><p class="soft">Anyone on your Wi-Fi can open it and make changes.</p></section>
 <section class="card"><h2>Google, Apple or Outlook calendars</h2>${list('feeds').map(f => `<div class="item"><span style="flex:1"><b>${esc(f.name)}</b>${dots(f.who)}<br><span class="soft">${f.status === 'ok' ? `${f.count} events coming up` : esc(f.status)}</span></span><button class="btn icon" data-act="delfeed" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">${icon.x}</button></div>`).join('')}<button class="btn go" data-act="feed" style="margin-top:10px">${icon.plus}Calendar</button></section>
 <section class="card"><h2>Our photos</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}They play like a photo frame when nobody is using the hub, and can be the big picture on the front screen.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
-<section class="card"><h2>Look</h2><div class="chips">${[['titan', 'Black titanium'], ['lake', 'Midnight lake'], ['blue', 'Midnight lake, blue']].map(([v, n]) => `<button class="chip" data-act="look" data-v="${v}" aria-pressed="${look() === v}">${n}</button>`).join('')}</div>
+<section class="card"><h2>Look</h2><div class="chips">${[['forest', 'Forest glass'], ['canyon', 'Canyon glass'], ['storm', 'Storm glass'], ['titan', 'Black titanium'], ['lake', 'Midnight lake'], ['blue', 'Midnight lake, blue']].map(([v, n]) => `<button class="chip" data-act="look" data-v="${v}" aria-pressed="${look() === v}">${n}</button>`).join('')}</div>
 <p class="soft" style="margin:12px 0 8px">Big picture on the front screen</p><div class="chips">${[['', 'Sunsets'], ['ours', 'Our photos']].map(([v, n]) => `<button class="chip" data-act="big" data-v="${v}" aria-pressed="${(c.pic || '') === v}">${n}</button>`).join('')}</div></section>
 <section class="card"><h2>Updates</h2><p style="margin-bottom:12px">The hub updates itself. It checks every 10 minutes.</p><button class="btn" data-act="update">Get the latest version</button></section>
 <section class="card stack"><h2>Ask anything</h2><p>${S.hasKey ? `${esc(name())} is connected to Claude and can answer questions, tell stories and write recipes.` : `${esc(name())} already handles the calendar, chores, meals, lists, timers and weather for free. Add a Claude API key to also ask anything, hear stories and get new recipes. Anthropic bills you for what you use.`}</p>
@@ -990,6 +991,7 @@ function connect() {
     const m = JSON.parse(e.data);
     if (m.type === 'change') onChange(m.changes);
     if (m.type === 'calendar') refreshCalendar();
+    if (m.type === 'home') window.homeChanged?.();
     if (m.type === 'book') { clearTimeout(newBook); newBook = setTimeout(() => get('/api/state').then(s => { S.book = s.book; if (tab === 'today' || tab === 'meals') draw(); }).catch(() => { }), 4000); }
   };
 }

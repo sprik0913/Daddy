@@ -2,7 +2,7 @@
 import datetime as dt, ipaddress, itertools, json, logging, mimetypes, os, queue, re, socket, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from . import assistant, recipes, weather
+from . import assistant, home, recipes, weather
 from .calendars import Calendars
 from .store import DATA, Store, pay_allowances, public
 
@@ -62,6 +62,7 @@ class Hub:
         self.radar = weather.Radar(self.store)
         self.alerts = weather.Alerts(self.store)
         self.assistant = assistant.Assistant(self.store, self.calendars, self.weather)
+        self.home = home.Home(lambda: self.store.send({"type": "home"}))
         self.thinking = threading.Lock()
         self.version = version()
 
@@ -121,6 +122,12 @@ class Hub:
                 "version": self.version, "hasKey": assistant.has_key(), "address": f"http://{host}.local:{PORT}"}
 
     def ask(self, text):
+        try:
+            said = self.home.hear(text)
+        except ValueError as e:
+            said = str(e)
+        if said:
+            return {"say": said}
         with self.thinking:
             return self.assistant.ask(text)
 
@@ -175,6 +182,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(hub.calendars.between(a, b))
             if u.path == "/api/weather":
                 return self.reply(hub.weather.get())
+            if u.path == "/api/home":
+                return self.reply(hub.home.state())
             if u.path == "/api/alerts":
                 return self.reply({"alerts": hub.alerts.get()})
             if u.path == "/api/totals":
@@ -283,6 +292,9 @@ class Handler(BaseHTTPRequestHandler):
             i = hub.store.add("feeds", {"name": str(d.get("name") or "Calendar")[:60], "who": d.get("who") or [], "url": url, "status": "Loading"})
             hub.calendars.kick.set()
             return {"id": i}
+        if path == "/api/home":
+            what = str(d["what"])
+            return hub.home.scan() if what == "scan" else hub.home.link() if what == "link" else hub.home.do(str(d.get("id", "")), what, d.get("value"))
         if path == "/api/update":
             return update()
         if path == "/api/town":

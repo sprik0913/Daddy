@@ -37,7 +37,7 @@
 
   // Lake Michigan at sunset, a new one every four hours, unless Settings asks for the family's own photos.
   const SUNSETS = 5, sunset = () => `img/sunset${(Math.floor(day(today()) / 864e5) + Math.floor(new Date().getHours() / 4)) % SUNSETS + 1}.jpg`;
-  const picture = () => (cfg().pic === 'ours' && hero()) || (look() === 'titan' ? sunset() : '');
+  const picture = () => (cfg().pic === 'ours' && hero()) || (!['lake', 'blue'].includes(look()) ? sunset() : '');
 
   const haven = () => {
     const t = today(), ph = picture(), next = upNext(), ev = between(t, t), left = ev.filter(e => !isOver(e)), open = left.length > 4 && next ? [next, ...left.filter(e => e !== next)] : left, kids = people().filter(isKid), v = S.verse;
@@ -47,7 +47,7 @@
     const fam = (cfg().family || '').trim(), title = !fam ? 'Family Hub' : /\s/.test(fam) ? fam : `The ${fam} Family`;
     nextShown = nextKey();
     return `<section class="hv sheet" aria-label="Today"><div class="hv-back">${ph ? `<img src="${esc(ph)}" alt="">` : ''}</div>
-<header class="hv-top"><div>${I.home}<span>${esc(title)}</span></div><aside><button data-act="askopen">${I.ask}Ask</button><button data-act="newnote" aria-label="Leave a note">${I.note}</button><button class="hv-add" data-act="newevent" data-date="${t}" aria-label="Add event">${I.plus}</button></aside></header>
+<header class="hv-top"><div>${I.home}<span>${esc(title)}</span></div><aside>${window.homePill?.() || ''}<button data-act="askopen">${I.ask}Ask</button><button data-act="newnote" aria-label="Leave a note">${I.note}</button><button class="hv-add" data-act="newevent" data-date="${t}" aria-label="Add event">${I.plus}</button></aside></header>
 <div class="hv-land"><div><div class="clock"></div><div class="date"></div></div><div class="hv-mid">${alarm()}${notes().slice(0, 1).map(noteCard).join('')}</div>
 <button class="hv-weather" ${tabTo('weather')}><span>${esc(cfg().town || 'Set your town')}${I.go}</span>${wx ? `<b>${wxArt(wx.code)}${wx.now}°</b><small>${esc(wx.say)}<i>H:${wx.days[0].high}°</i><i>L:${wx.days[0].low}°</i></small>` : cfg().town ? '<small>Getting the weather</small>' : ''}</button></div>
 ${kids.length ? `<div class="hv-people">${kids.map(p => kid(p, t)).join('')}</div>` : ''}
