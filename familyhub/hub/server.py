@@ -53,6 +53,7 @@ class Hub:
         self.calendars = Calendars(self.store)
         self.weather = weather.Weather(self.store)
         self.radar = weather.Radar(self.store)
+        self.alerts = weather.Alerts(self.store)
         self.assistant = assistant.Assistant(self.store, self.calendars, self.weather)
         self.voice = Voice(DATA / "models")
         self.thinking = threading.Lock()
@@ -144,10 +145,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(hub.calendars.between(a, b))
             if u.path == "/api/weather":
                 return self.reply(hub.weather.get())
-            if m := re.fullmatch(r"/radar/([01])/(\d{10})", u.path):
-                zoom, part = int(m[1]), m[2]
-                body, kind = hub.radar.picture(zoom, int(part)), "image/png"
-                return self.reply(body, kind=kind, headers=[("Cache-Control", "max-age=7200")])
+            if u.path == "/api/alerts":
+                return self.reply({"alerts": hub.alerts.get()})
+            if u.path == "/api/totals":
+                return self.reply(hub.radar.totals())
+            if m := re.fullmatch(r"/(radar|future|snow|rain)/([01])/(\d{10})", u.path):
+                kind, zoom, at = m[1], int(m[2]), int(m[3])
+                body = hub.radar.picture(zoom, at) if kind == "radar" else hub.radar.future(zoom, at) if kind == "future" else hub.radar.total(kind, zoom, at)
+                return self.reply(body, kind="image/png", headers=[("Cache-Control", f"max-age={7200 if kind == 'radar' else 1200}")])
             if u.path == "/api/recipes":
                 return self.reply(recipes.search_web(q.get("q", "")))
             if u.path == "/api/speech":

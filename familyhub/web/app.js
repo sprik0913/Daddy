@@ -13,7 +13,7 @@ const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['chores', 'Chores'], ['meals', 'Meals'], ['weather', 'Weather'], ['lists', 'Lists'], ['faith', 'Faith'], ['settings', 'Settings']];
 const TINY = { headers: { 'Content-Type': 'application/json' }, method: 'POST' };
 
-let S = null, wx = null, tab = 'today', cal = { mode: 'month', at: today(), who: '' }, week = today(), mealsView = 'plan', events = {}, hide = 0, undoOps = null, zoom = 0, kidAt = '';
+let S = null, wx = null, tab = 'today', cal = { mode: 'month', at: today(), who: '' }, week = today(), mealsView = 'plan', events = {}, hide = 0, undoOps = null, zoom = 0, sheet = 'radar', totals = {}, alerts = [], kidAt = '';
 
 // ---------- talking to the Pi ----------
 async function get(path) {
@@ -200,24 +200,61 @@ const words = v => hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide
 const scripture = more => { const v = S.verse; return `<section class="w word"><small>Today's Scripture</small><blockquote class="${v.text.length > 110 ? 'long' : ''}">${words(v)}</blockquote><p>${esc(v.ref)}</p><div class="row tight"><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref)}">${icon.speak}Listen</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more' : 'Memorize'}</button>${more}</div></section>`; };
 const wxIcon = c => icon[c < 2 ? 'sun' : c < 51 ? 'weather' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain'];
 const inReach = () => { const { lat, lon } = cfg(); return lat >= 24 && lat <= 50 && lon >= -126 && lon <= -66; }; // the lower 48
-// The last hour of radar, newest first so the current picture loads before the rest.
-const shots = () => { const t = Math.floor((Date.now() / 1000 - 240) / 300) * 300; return Array.from({ length: 12 }, (_, i) => t - i * 300); };
-const layers = (z, small) => { const [base, names = ''] = mapSvg(cfg().lat, cfg().lon, +z, small, cfg().town).split('|'); return base + shots().map((t, i) => `<img class="shot ${i ? '' : 'on'}" data-t="${t}" src="radar/${z}/${t}" alt="">`).join('') + names + `<i class="home"></i><b class="here">${esc((cfg().town || '').split(',')[0])}</b><span class="when"></span>`; };
-const radar = (z, small) => `<${small ? 'button data-act="tab" data-tab="weather"' : 'div'} class="radar" data-z="${z}" data-t="${shots()[0]}" aria-label="Weather radar">${layers(z, small)}</${small ? 'button' : 'div'}>`;
+// Four maps. Pictures are listed last first; radar is the past hour, future the next twelve, snow and rain one picture each.
+const SHEETS = { radar: 'Radar', future: 'Future', snow: 'Snow', rain: 'Rain' };
+const shots = kind => {
+  if (kind === 'snow' || kind === 'rain') return totals[kind] ? [totals[kind]] : [];
+  const now = Date.now() / 1000, step = kind === 'future' ? 3600 : 300, t = kind === 'future' ? Math.floor(now / 3600) * 3600 + 12 * 3600 : Math.floor((now - 240) / 300) * 300;
+  return Array.from({ length: 12 }, (_, i) => t - i * step);
+};
+// The Weather Service's own colors for inches of snow and rain, so a map can be read back into a number.
+const INCHES = {
+  snow: [[0.1, '#b1fef5'], [1, '#76c3ce'], [2, '#2e7b9e'], [3, '#00487c'], [4, '#322d91'], [5, '#8252a4'], [6, '#b886b4'], [8, '#c3a8b9'], [10, '#d2b4c6'], [12, '#dc7dbf'], [18, '#f30faf'], [24, '#c50c69'], [36, '#a40d00'], [48, '#ff890b']],
+  rain: [[.01, '#7fff00'], [.1, '#00ff00'], [.25, '#088b00'], [.5, '#104e8b'], [.75, '#1e90ff'], [1, '#00b2ee'], [1.25, '#00eeee'], [1.5, '#8968cd'], [1.75, '#912cee'], [2, '#8b008b'], [2.5, '#8b0000'], [3, '#ff0000'], [4, '#ee4000'], [5, '#ff7f00'], [7, '#ce8500'], [10, '#ffd700'], [15, '#ffff00'], [20, '#ffc0b7']] };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function inches(kind, [r, g, b, a]) {
+  if (a < 128) return 0;
+  if (kind === 'rain') { const off = ([, c]) => rgb(c).reduce((t, v, x) => t + (v - [r, g, b][x]) ** 2, 0); return INCHES.rain.reduce((x, y) => off(y) < off(x) ? y : x)[0]; } // solid bands, each named by where it starts
+  let best = [1e9, 0]; const marks = INCHES[kind];
+  marks.slice(1).forEach(([n, c], i) => { const [m, from] = marks[i], p = rgb(from), q = rgb(c); for (let k = 0; k <= 10; k++) { const off = [r, g, b].reduce((t, v, x) => t + (v - p[x] - (q[x] - p[x]) * k / 10) ** 2, 0); if (off < best[0]) best = [off, m + (n - m) * k / 10]; } });
+  return best[1];
+}
+const howMuch = (kind, n) => kind === 'snow' ? !n ? 'No snow expected' : n < .75 ? 'Less than an inch' : `About ${Math.round(n)} inch${Math.round(n) === 1 ? '' : 'es'}`
+  : !n ? 'No rain expected' : n < .1 ? 'A sprinkle' : `${part(n)} to ${part(INCHES.rain[INCHES.rain.findIndex(([m]) => m === n) + 1]?.[0] ?? 30)} inch${n >= 1 ? 'es' : ''}`;
+const part = n => n === .1 ? 'A tenth' : (Math.floor(n) || '') + ({ .25: '¼', .5: '½', .75: '¾' }[n % 1] || '');
+const partOfDay = t => { const d = new Date(t * 1000), h = d.getHours(); return fmt(ymd(d), { weekday: 'long' }) + (h < 5 ? ' night' : h < 12 ? ' morning' : h < 17 ? ' afternoon' : ' evening'); };
+const strip = (kind, marks) => { const list = INCHES[kind].filter(([n]) => marks.includes(n)); return `<span class="key"><span class="bar" style="background:linear-gradient(90deg,${list.map(([, c]) => c)})"></span><span class="nums">${marks.map((n, i) => `<i>${n < 1 && kind === 'snow' ? 'Dusting' : n < .1 ? 'Light' : String(n).replace(/^0/, '')}${i === marks.length - 1 ? '+ in' : ''}</i>`).join('')}</span></span>`; };
+const KEY = { radar: '<span class="key"><span class="bar" style="background:linear-gradient(90deg,#4d6f9d,#2fa14f,#e9d53a,#e8892b,#d8322c)"></span><span class="nums"><i>Light</i><i>Heavy</i></span></span>',
+  future: '<span class="key dots"><i style="--c:#40aa5d">Rain</i><i style="--c:#3399bb">Snow</i><i style="--c:#fb694a">Freezing rain</i><i style="--c:#9e9ac8">Sleet</i></span>',
+  snow: strip('snow', [.1, 1, 2, 4, 6, 12, 18]), rain: strip('rain', [.01, .1, .5, 1, 2, 3, 5]) };
+const layers = (z, small, kind) => { const [base, names = ''] = mapSvg(cfg().lat, cfg().lon, +z, small, cfg().town).split('|'), list = shots(kind), first = kind === 'future' ? list.length - 1 : 0; return base + list.map((t, i) => `<img class="shot ${i === first ? 'on' : ''}" data-t="${t}" src="${kind}/${z}/${t}" alt="">`).join('') + names + `<i class="home"></i><b class="here">${esc((cfg().town || '').split(',')[0])}<small></small></b><span class="when"><b></b>${small ? '' : KEY[kind]}</span>`; };
+const radar = (z, small, kind = 'radar') => `<${small ? 'button data-act="tab" data-tab="weather"' : 'div'} class="radar ${kind}" data-z="${z}" data-k="${kind}" data-t="${shots(kind)[0]}" aria-label="${SHEETS[kind]} map">${layers(z, small, kind)}</${small ? 'button' : 'div'}>`;
 let tock = 0;
 function playRadar() {
   if (document.hidden || !$('#frame').hidden) return;
-  const step = Math.max(0, 11 - tock++ % 18); // twelve pictures, then hold on the newest
+  tock++;
   for (const r of $$('.radar')) {
-    if (+r.dataset.t !== shots()[0]) { r.dataset.t = shots()[0]; r.innerHTML = layers(r.dataset.z, r.matches('button')); }
-    const s = $$('.shot', r), now = s[step];
-    if (!now?.complete || !now.naturalWidth) continue;
+    const kind = r.dataset.k, list = shots(kind), slow = kind === 'future' ? 2 : 1;
+    if (r.dataset.t !== String(list[0])) { r.dataset.t = list[0]; r.innerHTML = layers(r.dataset.z, r.matches('button'), kind); }
+    const s = $$('.shot', r), step = Math.max(0, s.length - 1 - Math.floor(tock / slow) % 18), now = s[step], when = $('.when b', r); // every picture, then hold on the last
+    if (!now) { when.textContent = totals[kind] === 0 ? "This map isn't answering" : 'Getting the map'; continue; }
+    if (now.dataset.bad) { if (s.every(x => x.dataset.bad)) when.textContent = "This map isn't answering"; continue; }
+    if (!now.complete || !now.naturalWidth) continue;
     s.forEach(x => x.classList.toggle('on', x === now));
-    const d = new Date(now.dataset.t * 1000);
-    $('.when', r).textContent = step ? time12(`${d.getHours()}:${pad(d.getMinutes())}`) : 'Now';
+    const d = new Date(now.dataset.t * 1000), at = time12(`${d.getHours()}:${pad(d.getMinutes())}`);
+    if (kind === 'radar') when.textContent = step ? at : 'Now';
+    else if (kind === 'future') when.textContent = `${ymd(d) === today() ? 'Today' : 'Tomorrow'}, ${at}`;
+    else if (!now.dataset.read) {
+      now.dataset.read = 1; when.textContent = `${kind === 'snow' ? 'Snow expected' : 'Rain and melted snow'} through ${partOfDay(+now.dataset.t)}`;
+      const c = document.createElement('canvas'); c.width = 800; c.height = 500; const x = c.getContext('2d'); x.drawImage(now, 0, 0);
+      $('.here small', r).textContent = howMuch(kind, inches(kind, x.getImageData(400, 250, 1, 1).data));
+    }
   }
 }
-document.addEventListener('error', e => { if (e.target.matches?.('.radar img')) e.target.style.visibility = 'hidden'; }, true);
+const getTotals = () => get('/api/totals').then(t => { totals = t; }).catch(() => { });
+const alarm = () => { const on = alerts.filter(a => a.until > Date.now() / 1000), a = on[0]; if (!a) return ''; const d = new Date(a.until * 1000), at = time12(`${d.getHours()}:${pad(d.getMinutes())}`), later = a.from > Date.now() / 1000 + 3600; return `<button class="alarm ${/Warning/.test(a.event) ? 'bad' : ''}" data-act="alerts">${icon.storm}<b>${esc(a.event)}</b><span>${later ? `Starts ${ymd(new Date(a.from * 1000)) === today() ? 'today at ' + time12(`${new Date(a.from * 1000).getHours()}:${pad(new Date(a.from * 1000).getMinutes())}`) : partOfDay(a.from)}` : `Until ${ymd(d) === today() ? '' : fmt(ymd(d), { weekday: 'long' }) + ' '}${at}`}</span><span class="end">${on.length > 1 ? `${on.length - 1} more` : 'Details'}</span></button>`; };
+const alertsOpen = () => open('Weather alerts', alerts.map(a => `<section class="bulletin"><h3>${esc(a.event)}</h3>${a.text.map(p => `<p>${esc(p)}</p>`).join('')}${a.do.length ? `<p class="later">What to do</p>${a.do.map(p => `<p>${esc(p)}</p>`).join('')}` : ''}<button class="btn" data-act="say" data-text="${esc([a.event, ...a.text.slice(0, 3), ...a.do].join('. ').slice(0, 2500))}">${icon.speak}Listen</button></section>`).join('') + '<p class="soft">From the National Weather Service.</p>');
+document.addEventListener('error', e => { if (e.target.matches?.('.radar img')) { e.target.style.visibility = 'hidden'; e.target.dataset.bad = 1; const i = e.target; setTimeout(() => { if (i.isConnected) { delete i.dataset.bad; i.style.visibility = ''; i.src = i.src.split('?')[0] + '?' + Date.now(); } }, 30000); } }, true);
 const mealOf = (d, s) => D('meals')[d]?.[s];
 const recipe = id => D('recipes')[id] || S.book.find(r => r.id === id);
 
@@ -226,7 +263,7 @@ const views = {
     const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner'), ph = hero();
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
     const kids = people().filter(isKid), p = praying();
-    return `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" style="background-image:url('${esc(ph || stock())}')">${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><button class="btn glass" data-act="newnote">Leave a note</button></div></section>
+    return alarm() + `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" style="background-image:url('${esc(ph || stock())}')">${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><button class="btn glass" data-act="newnote">Leave a note</button></div></section>
 ${scripture('<button class="btn" data-act="tab" data-tab="faith">Devotional</button>')}
 <section class="w sky"><button class="nowx" data-act="tab" data-tab="weather">${wx ? `${wxIcon(wx.code)}<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button>${inReach() ? radar(0, true) : ''}</section></div>
 ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(kids.length / 2) : kids.length}">${kids.map(kidCard).join('')}</div>` : ''}
@@ -248,8 +285,8 @@ ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(ki
 
   weather() {
     if (!cfg().town) return `<div class="head"><h1>Weather</h1></div><section class="card"><form class="adder" data-form="town"><input id="wx-town" required autocomplete="off" aria-label="Town, State" placeholder="Your town or ZIP code"><button class="btn go">Show my weather</button></form></section>`;
-    const head = `<div class="head"><h1>${esc(cfg().town)}</h1><button class="btn go" data-act="townform">Change town</button></div>`;
-    const map = inReach() ? `<section>${radar(zoom)}<div class="zooms"><button class="chip" aria-pressed="${!zoom}" data-act="zoom" data-n="0">Near</button><button class="chip" aria-pressed="${!!zoom}" data-act="zoom" data-n="1">Far</button></div></section>` : '';
+    const head = `<div class="head"><h1>${esc(cfg().town)}</h1><button class="btn go" data-act="townform">Change town</button></div>` + alarm();
+    const map = inReach() ? `<section>${radar(zoom, false, sheet)}<div class="sheets">${Object.entries(SHEETS).map(([k, n]) => `<button class="chip" aria-pressed="${sheet === k}" data-act="sheet" data-k="${k}">${n}</button>`).join('')}</div><div class="zooms"><button class="chip" aria-pressed="${!zoom}" data-act="zoom" data-n="0">Near</button><button class="chip" aria-pressed="${!!zoom}" data-act="zoom" data-n="1">Far</button></div></section>` : '';
     if (!wx) return head + `<div class="wxp ${map ? '' : 'alone'}">${map}<section class="card"><p class="soft">The forecast isn't answering. It will show up here when it does.</p></section></div>`;
     const top = Math.max(...wx.days.map(d => d.high)), low = Math.min(...wx.days.map(d => d.low)), span = top - low || 1;
     return head + `<div class="wxp ${map ? '' : 'alone'}">${map}
@@ -469,7 +506,7 @@ function setup() {
 // ---------- what buttons do ----------
 const act = {
   gather: () => gather(0), gstep: d => gather(+d.n), gend: () => gather(-1), answered: async d => { await patch('items', d.id, { done: true, doneAt: Date.now() / 1000 }); gather(2); },
-  tab: d => go(d.tab), zoom: d => { zoom = +d.n; draw(); }, close: () => dlg.close(),
+  tab: d => go(d.tab), zoom: d => { zoom = +d.n; draw(); }, sheet: d => { sheet = d.k; tock = 0; draw(); if (!totals[sheet] && (sheet === 'snow' || sheet === 'rain')) getTotals(); }, alerts: alertsOpen, close: () => dlg.close(),
   undo: async () => { if (undoOps) await write(...undoOps); $('#toast').hidden = true; },
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
   say: d => speak(d.text), listen: () => post('/api/listen', {}).then(() => bubble('Listening...', 7000)),
@@ -550,7 +587,7 @@ const forms = {
   person: f => { const id = f.dataset.id, data = { ...(D('people')[id] || { order: Date.now() }), name: val('p-name'), color: chosen('color')[0], kid: $('#p-kid').checked }; dlg.close(); return write({ op: 'set', col: 'people', ...(id && { id }), data }); },
   meal: f => { const t = val('m-title'); dlg.close(); return patch('meals', f.dataset.date, { [f.dataset.slot]: { title: t, recipe: '' } }); },
   item: async f => { const i = $('input', f), t = i.value.trim(); if (!t) return; i.value = ''; await write(...(f.dataset.list === 'shopping' ? t.split(',') : [t]).map(x => x.trim()).filter(x => x && !list('items').some(o => o.list === f.dataset.list && !o.done && o.text.toLowerCase() === x.toLowerCase())).map((x, n) => ({ op: 'set', col: 'items', data: { list: f.dataset.list, text: x[0].toUpperCase() + x.slice(1), done: false, at: Date.now() / 1000 + n / 1000 } }))); },
-  town: async () => { const town = val('wx-town'); if (!town) return; toast('Looking for ' + town); let p; try { p = await post('/api/town', { town }); } catch (e) { if ($('#wx-no')) $('#wx-no').textContent = e.message; throw e; } if (dlg.open) dlg.close(); wx = null; toast('Weather is set to ' + p.town); await weather(); draw(); },
+  town: async () => { const town = val('wx-town'); if (!town) return; toast('Looking for ' + town); let p; try { p = await post('/api/town', { town }); } catch (e) { if ($('#wx-no')) $('#wx-no').textContent = e.message; throw e; } if (dlg.open) dlg.close(); wx = null; alerts = []; toast('Weather is set to ' + p.town); await weather(); draw(); },
   settings: async () => {
     const w = val('s-assistant').split(/\s+/)[0] || 'Maverick';
     await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, light: $('#s-light').checked });
@@ -721,7 +758,8 @@ if (kiosk) {
 }
 
 // ---------- start ----------
-const weather = () => get('/api/weather').then(w => { wx = w; draw(); }).catch(() => { });
+const weather = () => { getAlerts(); if (totals.snow || totals.rain) getTotals(); return get('/api/weather').then(w => { wx = w; draw(); }).catch(() => { }); };
+const getAlerts = () => get('/api/alerts').then(a => { const was = JSON.stringify(alerts); alerts = a.alerts; if (was !== JSON.stringify(alerts)) draw(); }).catch(() => { });
 let drawSoon;
 function onChange(changes) {
   for (const c of changes) c.data ? D(c.col)[c.id] = c.col === 'people' ? freshen(c.data) : c.data : delete D(c.col)[c.id];
@@ -749,6 +787,7 @@ function connect() {
   setInterval(weather, 6e5);
   setInterval(() => { if (!wx && cfg().town) weather(); }, 60000);
   setInterval(playRadar, 400);
+  setInterval(getAlerts, 3e5);
   setInterval(() => { if (S.today !== today()) { hide = 0; events = {}; week = cal.at = today(); refresh().catch(() => { }); } }, 20000);
   if (kiosk) setInterval(() => { const quiet = Date.now() - touched; if (dlg.open && cook && $('.step', dlg) && quiet < 36e5) return; if (!$('#gather').hidden) { if (quiet < 36e5) return; gather(-1); } if (list('timers').length) return; if (quiet > (asleep() ? 6e4 : 3e5)) { frame(true); if (quiet > 36e5 && tab !== 'today') go('today'); } }, 15000);
 })();

@@ -203,6 +203,41 @@ END:VCALENDAR
         self.assertEqual(w["hours"][1], {"at": "08:00", "temp": 29, "code": 71, "rain": 80})
         self.assertEqual(w["wet"], {"at": "08:00", "snow": True})
 
+    def test_weather_maps(self):
+        r = weather.Radar(self.s)
+        self.s.write([{"op": "merge", "col": "settings", "id": "main", "data": {"town": "Austin", "lat": 30.27, "lon": -97.74}}])
+        hour = int(time.time()) // 3600 * 3600 + 7200
+        iso = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        run = hour - 4 * 3600  # the model ran four hours before the hour we want
+        about = lambda url: {"model_init_utc": iso(run), "model_forecast_utc": iso(run + 60 * int(url[-9:-5]))}
+        with mock.patch.object(weather, "fetch_json", side_effect=about), mock.patch.object(weather, "fetch", return_value=b"\x89PNG") as f:
+            r.future(0, hour)
+            self.assertIn("LAYERS=refp_0240&", f.call_args[0][0])
+            for bad in (hour + 60, hour + 86400, hour - 86400):
+                with self.assertRaises(ValueError):
+                    r.future(0, bad)
+        end = hour // 21600 * 21600 + 259200
+        page = f'<Name>ndfd.conus.snow72exd</Name><Dimension name="vtit">{iso(end - 21600)[:16]},{iso(end)[:16]}</Dimension>'
+        with mock.patch.object(weather, "fetch", side_effect=lambda u, **k: page.encode() if "Capabilities" in u else b"\x89PNG") as f, \
+                mock.patch.object(weather, "fetch_json", return_value={"features": [{"attributes": {"end_time": iso(end)[:19].replace("T", " ")}}]}):
+            self.assertEqual(r.totals(), {"snow": end, "rain": end})
+            r.total("snow", 1, end)
+            self.assertIn("vtit=" + iso(end)[:16], f.call_args[0][0])
+            r.total("rain", 1, end)
+            self.assertIn("layers=show:9&", f.call_args[0][0])
+            with self.assertRaises(ValueError):
+                r.total("snow", 1, end - 21600)
+
+    def test_alerts(self):
+        self.s.write([{"op": "merge", "col": "settings", "id": "main", "data": {"town": "Austin", "lat": 30.27, "lon": -97.74}}])
+        soon = dt.datetime.fromtimestamp(time.time() + 3600, dt.timezone.utc).isoformat()
+        one = lambda event, bad, ends, kind="Alert": {"properties": {"event": event, "severity": bad, "onset": None, "effective": soon, "ends": ends, "expires": soon, "messageType": kind, "description": "* WHAT...Heavy\nsnow.\n\n* WHERE...Here.", "instruction": None}}
+        a = weather.Alerts(self.s)
+        with mock.patch.object(weather, "fetch_json", return_value={"features": [one("Wind Advisory", "Moderate", None), one("Tornado Warning", "Extreme", soon), one("Old Warning", "Severe", "2020-01-01T00:00:00Z"), one("Gone Warning", "Severe", soon, "Cancel")]}):
+            got = a.get()
+        self.assertEqual([x["event"] for x in got], ["Tornado Warning", "Wind Advisory"])
+        self.assertEqual(got[0]["text"], ["What: Heavy snow.", "Where: Here."])
+
     def test_find_town(self):
         towns = [{"name": "Richmond", "admin1": a, "country": "United States", "country_code": "US", "latitude": 1, "longitude": 2} for a in ("Indiana", "Virginia")]
         def fake(url, q):
