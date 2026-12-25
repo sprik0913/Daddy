@@ -97,6 +97,8 @@ function sky() {
   const n = new Date(), h = n.getHours();
   document.documentElement.classList.toggle('night', h < 6 || h >= 20);
   $('#sky').innerHTML ||= '<div id="photo-bg"></div><div class="front"><div><div class="clock"></div><div class="date"></div></div><div class="sun"></div></div>';
+  const view = wx && wx.code >= 51 ? 2 : h >= 17 && h < 20 ? 3 : 0; // rain or snow, evening, the rest of the day
+  $('#photo-bg').style.backgroundImage = `url(img/${VIEWS[view][0]}.jpg)`;
   $('.clock').innerHTML = clockText(n);
   $('.date').textContent = n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   $('.sun').innerHTML = (wx ? `<b>${wx.now}°</b>${esc(wx.say)}<br>${wx.days[0].high}° / ${wx.days[0].low}°` : `<span>${esc(cfg().family ? `The ${cfg().family} family` : '')}</span>`) + `<p class="creed">${esc(creed())}</p>`;
@@ -132,23 +134,23 @@ function kidCard(p) {
 function verseBlock() {
   const v = S.verse, p = praying();
   return `<section class="verse"><blockquote class="${v.text.length > 110 ? 'long' : ''}">${hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide ? `<span class="gap" data-act="peek">${esc(w)}</span>` : esc(w)).join(' ') : esc(v.text)}</blockquote>
-<p>${esc(v.ref)}</p><div class="row" style="margin-top:16px"><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref)}">${icon.speak}Read aloud</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more words' : 'Memorize'}</button>${p.length ? `<button class="praying" data-act="tab" data-tab="lists"><span class="soft">Praying for</span> ${esc(p.slice(0, 4).map(i => i.text).join(', '))}</button>` : ''}</div></section>`;
+<p>${esc(v.ref)}</p><div class="row" style="margin-top:16px"><button class="btn go" data-act="gather">Gather the family</button><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref)}">${icon.speak}Read aloud</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more words' : 'Memorize'}</button>${p.length ? `<button class="praying" data-act="tab" data-tab="lists"><span class="soft">Praying for</span> ${esc(p.slice(0, 4).map(i => i.text).join(', '))}</button>` : ''}</div></section>`;
 }
 const mealOf = (d, s) => D('meals')[d]?.[s];
 const recipe = id => D('recipes')[id] || S.book.find(r => r.id === id);
 
 const views = {
   today() {
-    const t = today(), ev = between(t, t), soon = between(plus(t, 1), plus(t, 3)), m = mealOf(t, 'dinner');
+    const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner');
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 4);
-    const kids = people().filter(p => p.kid), next = [...new Set(soon.map(e => e.date))];
+    const kids = people().filter(p => p.kid);
     return verseBlock() + `<div class="cols">
-<section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Today</h2><button class="btn icon" style="border:0" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}
-${next.map(d => `<p class="later">${fmt(d, { weekday: 'long' })}</p>${soon.filter(e => e.date === d).map(evRow).join('')}`).join('')}</section>
+<section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Today</h2><button class="btn icon" style="border:0" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}</section>
 ${kids.length ? `<section class="card"><h2>Chores</h2>${kids.map(kidCard).join('')}</section>` : ''}
 <section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Dinner</h2><button class="btn" data-act="say" data-text="${esc(S.prayers.grace)}">${icon.speak}Say grace</button></div>${m ? `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Open the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
 <p class="later">At the table</p><p style="margin-top:4px">${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
-${counts.length || wx ? `<section class="card"><h2>Ahead</h2>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span class="soft">${n === 1 ? 'Tomorrow' : n + ' days'}</span></div>`; }).join('')}${wx ? `<div class="wx" style="margin-top:14px">${wx.days.slice(0, 7).map(d => `<div>${fmt(d.date, { weekday: 'short' })}<b>${d.high}°</b><span class="soft">${d.low}°</span></div>`).join('')}</div>` : ''}</section>` : ''}</div>` + askBar();
+${counts.length ? `<section class="card"><h2>Ahead</h2>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span class="soft">${n === 1 ? 'Tomorrow' : n + ' days'}</span></div>`; }).join('')}</section>` : ''}</div>
+<section class="six" aria-label="The next six days">${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d), din = mealOf(d, 'dinner'); return `<button data-act="day" data-date="${d}"><span class="dname">${fmt(d, { weekday: 'long' })}${w ? `<small>${w.high}° / ${w.low}°</small>` : ''}</span>${e.slice(0, 3).map(x => `<span class="pill" style="--c:${evColor(x)}">${x.start ? `<b>${time12(x.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(x.title)}</span>`).join('')}${e.length > 3 ? `<span class="soft">${e.length - 3} more</span>` : ''}${din ? `<span class="din"><span class="soft">Dinner</span> ${esc(din.title)}</span>` : ''}</button>`; }).join('')}</section>` + askBar();
   },
 
   calendar() {
@@ -325,6 +327,7 @@ function setup() {
 
 // ---------- what buttons do ----------
 const act = {
+  gather: () => gather(0), gstep: d => gather(+d.n), gend: () => gather(-1), answered: async d => { await patch('items', d.id, { done: true, doneAt: Date.now() / 1000 }); gather(2); },
   tab: d => go(d.tab), close: () => dlg.close(),
   undo: async () => { if (undoOps) await write(...undoOps); $('#toast').hidden = true; },
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
@@ -463,8 +466,33 @@ async function ask(text) { bubble('Thinking...', 0); try { const r = await post(
 async function result(r) {
   bubble(r.say, Math.max(6000, r.say.length * 80));
   wake();
+  if (r.show === 'gather') return gather(0);
   if (r.show && r.show !== tab) { if (dlg.open && r.show !== 'photos') dlg.close(); r.show === 'photos' ? frame(true) : go(r.show); }
   if (r.recipe) { if (!recipe(r.recipe)) S = await get('/api/state'); recipeView(r.recipe); }
+}
+
+// ---------- gather: the Word, a talk, and prayer, one screen at a time ----------
+const TALK = ['Where do we need this today?', 'Who do we know that needs to hear this?', 'What would it look like to live this tomorrow?', 'When has God done this for our family?', 'What is the hardest part of this to believe?'];
+const nights = () => Object.values(D('days')).filter(d => d.gathered).length;
+function gather(n) {
+  const g = $('#gather'), v = S.verse, i = Math.round(day(today()) / 864e5), p = praying();
+  sound?.pause();
+  if (n < 0) { g.hidden = true; return; }
+  if (dlg.open) dlg.close();
+  touched = Date.now();
+  if (n === 4) patch('days', today(), { gathered: true }).then(() => { if (!g.hidden && gather.n === 4) $('#gcount').textContent = count(); });
+  const count = () => { const c = nights(); return c > 1 ? `This family has gathered ${c} times.` : 'The first of many.'; };
+  const [title, body, read] = [
+    ['The Word', `<blockquote class="${v.text.length > 110 ? 'long' : ''}">${esc(v.text)}</blockquote><p>${esc(v.ref)}</p>`, `${v.text} ${v.ref}`],
+    ['Talk', `<blockquote>${TALK[i % TALK.length]}</blockquote><p class="also">${esc(S.fun.questions[i % S.fun.questions.length])}</p>`],
+    ['Who we pray for', p.length ? `<div class="plist">${p.slice(0, 6).map(x => `<div><span>${esc(x.text)}</span><button class="btn" data-act="answered" data-id="${esc(x.id)}">Answered</button></div>`).join('')}</div>${p.length > 6 ? `<p>And ${p.length - 6} more on the list.</p>` : ''}` : '<blockquote>Who needs prayer tonight?</blockquote><p class="also">Go around the room. Each person names one.</p>'],
+    ['Pray together', `<blockquote class="prayer">${esc(S.prayers.lords)}</blockquote><p>Matthew 6:9-13</p>`, S.prayers.lords],
+    ['', `<blockquote>${esc(creed())}</blockquote><p id="gcount">${count()}</p>`]
+  ][gather.n = n];
+  g.style.backgroundImage = `url(img/${VIEWS[[0, 4, 2, 3, 1][n]][0]}.jpg)`;
+  g.innerHTML = `<header><span>${title}</span><button class="btn icon" data-act="gend" aria-label="Close">${icon.x}</button></header><div class="gbody">${body}</div>
+<footer><div class="gbar" aria-label="Part ${n + 1} of 5">${[0, 1, 2, 3, 4].map(x => `<i class="${x <= n ? 'on' : ''}"></i>`).join('')}</div>${read ? `<button class="btn" data-act="say" data-text="${esc(read)}">${icon.speak}Read aloud</button>` : ''}${n ? `<button class="btn" data-act="gstep" data-n="${n - 1}">Back</button>` : ''}<button class="btn go" data-act="${n < 4 ? 'gstep' : 'gend'}" data-n="${n + 1}">${n < 4 ? 'Next' : 'Amen'}</button></footer>`;
+  g.hidden = false;
 }
 
 // ---------- timers ----------
@@ -545,6 +573,6 @@ function connect() {
   setInterval(() => { timers(); sky(); }, 1000);
   setInterval(weather, 6e5);
   setInterval(() => { if (S.today !== today()) { hide = 0; events = {}; week = cal.at = today(); refresh().catch(() => { }); } }, 20000);
-  if (kiosk) setInterval(() => { const quiet = Date.now() - touched; if (dlg.open && cook && $('.step', dlg) && quiet < 36e5) return; if (list('timers').length) return; if (quiet > (asleep() ? 6e4 : 3e5)) { frame(true); if (quiet > 36e5 && tab !== 'today') go('today'); } }, 15000);
+  if (kiosk) setInterval(() => { const quiet = Date.now() - touched; if (dlg.open && cook && $('.step', dlg) && quiet < 36e5) return; if (!$('#gather').hidden) { if (quiet < 36e5) return; gather(-1); } if (list('timers').length) return; if (quiet > (asleep() ? 6e4 : 3e5)) { frame(true); if (quiet > 36e5 && tab !== 'today') go('today'); } }, 15000);
 })();
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (views[h]) go(h); });

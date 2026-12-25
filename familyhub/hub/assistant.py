@@ -259,6 +259,8 @@ class Assistant:
                     say.append(f"{p['name']} still has {listing(left)}." if left else f"{p['name']} is done.")
             return {"say": " ".join(say) or "All the chores are done.", "show": "chores"}
 
+        if has(r"\bgather\b|\bfamily (?:time|devotions?|worship)\b|\bdevotions?\b") and not has(r"^(?:add|put|schedule)\b|what time|when "):
+            return {"say": "Let's gather.", "show": "gather"}
         if has(r"\b(?:bible )?verse\b|\bscripture\b"):
             v = verse(today)
             return {"say": f"{v['text']} {v['ref']}.", "show": "today"}

@@ -54,6 +54,10 @@ class Hub(unittest.TestCase):
         self.assertIn("make your bed", self.say("what chores are left"))
         self.assertEqual(self.say("how many stars does Ann have"), "Ann has 3 points.")
 
+    def test_gather(self):
+        for text in ("gather the family", "family time", "start our devotions"):
+            self.assertEqual(self.a.quick(text)["show"], "gather", text)
+
     def test_prayers(self):
         self.assertIn("thank you for this food", self.say("say grace"))
         self.assertIn("thank you for this food", self.say("pray for dinner"))

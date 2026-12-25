@@ -8,6 +8,7 @@ Everything the family saves stays on the Pi.
 | Page | What it does |
 |---|---|
 | **Today** | The day's Bible verse, with help memorizing it, who you're praying for, schedule, each kid's chores, dinner, countdowns, weather, a dinner-table question |
+| **Gather** | One button turns the screen into family devotions: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
 | **Calendar** | Month and week, a color per person, repeating events, holidays, plus your Google, Apple or Outlook calendars |
 | **Chores** | Tap to finish, earn points, spend them on rewards you choose. Every day with all chores finished earns a piece of the armor of God (Ephesians 6), starting over on Sunday |
 | **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
@@ -44,6 +45,7 @@ Say **"Maverick"**, then ask. You can change the name in Settings.
 - "Add soccer practice Friday at four"
 - "Lily fed the dog" / "What chores does Lily have?" / "How many points does Lily have?"
 - "What's on the calendar today?" / "How many days until Christmas?"
+- "Family time" / "Gather the family"
 - "Say grace" / "Bedtime prayer" / "The Lord's prayer"
 - "Pray for Grandpa" / "What are we praying for?"
 - "Read the Bible verse" / "Tell me a joke" / "Do I need a coat?"
