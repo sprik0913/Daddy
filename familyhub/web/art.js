@@ -1,12 +1,13 @@
 'use strict';
 // Colors, initials, photographs and icons.
-const COLORS = ['#a2604a', '#7d6c94', '#557a92', '#8d6f36', '#5f7359', '#96596a', '#3f7773', '#66685f'];
+const COLORS = ['#ff6a4d', '#9b7dff', '#3ea6ff', '#ffb12e', '#35c987', '#ff5a92', '#1cc4c9', '#94a0b0'];
 const FIRST = [ // colors from earlier versions, swapped for the matching new ones
+  '#a2604a', '#7d6c94', '#557a92', '#8d6f36', '#5f7359', '#96596a', '#3f7773', '#66685f',
   '#b8644f', '#8f86ad', '#6d95b0', '#bd9a5c', '#6f9a86', '#a87c62', '#93985f', '#a3a8ac',
   '#c9364f', '#8c6fd0', '#3d8fc9', '#d97a2b', '#2b9c8b', '#b9452f', '#8f9b36', '#8394a1',
   '#e0366f', '#8a4fd3', '#1f86d6', '#e8701a', '#0f9488', '#c43d2f', '#6b7a12', '#5a6472'];
 const mark = (n, c, pic) => `<span class="mark" style="--c:${c}${pic ? `;background-image:url(${esc(pic)})` : ''}">${pic ? '' : esc((n || '').trim().slice(0, 1).toUpperCase())}</span>`;
-const VIEWS = [['holy-cross', '50% 20%'], ['teton-clouds', '50% 45%'], ['teton-storm', '50% 70%'], ['teton-dusk', '50% 70%'], ['teton-sky', '50% 60%']];
+const VIEWS = [['winter', '50% 50%'], ['dusk', '50% 40%'], ['fall', '50% 40%'], ['dawn', '50% 50%'], ['summer', '50% 50%'], ['spring', '50% 50%'], ['storm', '50% 40%']];
 
 const I = (p, f) => `<svg viewBox="0 0 24 24" class="i" aria-hidden="true" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f ? 0 : 1.7}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const icon = {

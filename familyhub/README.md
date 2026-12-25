@@ -79,5 +79,4 @@ Fonts: Inter and Newsreader (SIL Open Font License, in `web/fonts`).
 
 The photographs in `web/img` are from the Library of Congress, which lists no known restrictions on publication.
 Cropped, and converted to black and white:
-- `holy-cross.jpg`: Mount of the Holy Cross in the clouds, Colorado. Detroit Photographic Co., [item 2008676335](https://www.loc.gov/pictures/item/2008676335/)
-- `teton-*.jpg`: the Teton Range, Wyoming. Carol M. Highsmith, [Highsmith Archive](https://www.loc.gov/pictures/collection/highsm/), images 48167, 38176, 38180 and 48179
+- All eight are by Carol M. Highsmith, from the [Highsmith Archive](https://www.loc.gov/pictures/collection/highsm/): images 36349 (winter), 35450 (spring), 33817 (summer), 34723 (fall), 35833 (dawn), 38584 (dusk), 15030 (night) and 38585 (storm). The `-blur` files are small blurred copies for the glass panels
