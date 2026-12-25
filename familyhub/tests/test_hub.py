@@ -187,6 +187,12 @@ END:VCALENDAR
         n = {"calories": "583 calories", "proteinContent": "60 g", "carbohydrateContent": "57.4g", "fatContent": "9 g", "servingSize": "for 1/4th of recipe"}
         self.assertEqual(recipes.macros({"nutrition": n}), {"cal": 583, "protein": 60, "carbs": 57, "fat": 9, "size": "1/4th of recipe"})
         self.assertEqual(recipes.macros({"nutrition": {"calories": "1,050 kcal", "servingSize": "1 serving"}}), {"cal": 1050})
+        data = '<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"recipe":{"macrosFor2":"for the Lime Sauce (2 Tbsp)","calories_2":24,"protein_2":1,"carbs_2":null,"fat_2":0}}}}</script>'
+        self.assertEqual(recipes.extra(data), {"also": {"cal": 24, "protein": 1, "fat": 0, "size": "Lime Sauce (2 Tbsp)"}})
+        for bad in ("", "<p>x</p>", data.replace("24", "null"), data.replace('"recipe":{', '"other":{')):
+            self.assertEqual(recipes.extra(bad), {})
+        self.assertEqual([recipes.makes(y) for y in ("12 Dippers", ["4", "4 Servings"], ["13", "13 pancakes"], 6, None)], [{"makes": "12 Dippers"}, {}, {"makes": "13 pancakes"}, {}, {}])
+        self.assertEqual(recipes.lighter(b"not a photo"), b"not a photo")
         for bad in ({}, {"nutrition": None}, {"nutrition": "x"}, {"nutrition": {"calories": "2000 kJ", "servingSize": "1 cup"}}):
             self.assertEqual(recipes.macros(bad), {})  # never make up a number
         ids = [b["id"] for b in recipes.Best.LIST]

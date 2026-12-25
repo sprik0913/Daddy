@@ -289,12 +289,12 @@ const mealOf = (d, s) => D('meals')[d]?.[s];
 const recipe = id => D('recipes')[id] || S.book.find(r => r.id === id);
 
 // ---------- food, with pictures ----------
-const FOODS = { all: 'Everything', pasta: 'Pasta', chicken: 'Chicken', burgers: 'Burgers and tacos', takeout: 'Takeout', comfort: 'Comfort', breakfast: 'Breakfast', bread: 'Bread', dessert: 'Dessert' };
+const FOODS = { all: 'All', pasta: 'Pasta', chicken: 'Chicken', burgers: 'Burgers', takeout: 'Takeout', bowls: 'Bowls', comfort: 'Comfort', breakfast: 'Breakfast', bread: 'Bread', dessert: 'Dessert', sauce: 'Sauces' };
 const SITES = { 'www.recipetineats.com': 'RecipeTin Eats', 'www.kingarthurbaking.com': 'King Arthur Baking', 'www.themealdb.com': 'TheMealDB' };
 const site = r => { try { const h = new URL(r.source).hostname; return SITES[h] || h.replace(/^www\./, ''); } catch { return ''; } };
 const foodPic = r => r?.pic || (r?.id && S.book.find(x => x.covers === r.id)?.pic) || '';
 const tops = () => S.book.filter(r => (r.stars || r.ours) && r.pic);
-const isDinner = r => !r.tags?.some(t => ['dessert', 'breakfast', 'bread'].includes(t));
+const isDinner = r => r.dinner !== false && !r.tags?.some(t => ['dessert', 'breakfast', 'bread', 'sauce'].includes(t));
 const dinners = () => { const t = tops().filter(isDinner); return t.length > 9 ? t : S.book.filter(isDinner); };
 const soonEnough = () => dinners().filter(r => (r.minutes || 0) <= 90); // no 16 hour pizza at five o'clock
 const mixed = a => a.map(r => [[...r.id].reduce((n, c) => (n * 31 + c.charCodeAt()) % 9973, 7), r]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
@@ -585,13 +585,13 @@ function mealForm(d, s) {
 let cook = null;
 const facts = r => {
   const m = macros(r), one = (k, n, u = '') => m[k] == null ? '' : `<div><b>${m[k]}${u}</b><span>${n}</span></div>`;
-  return m.cal || m.protein ? `<section class="facts"><h3>Per serving${m.size ? `<small>${esc(m.size)}</small>` : ''}</h3><div>${one('cal', 'Calories')}${one('protein', 'Protein', 'g')}${one('carbs', 'Carbs', 'g')}${one('fat', 'Fat', 'g')}</div></section>` : '';
+  return m.cal || m.protein ? `<section class="facts"><h3>Per serving${m.size ? `<small>${esc(m.size)}</small>` : ''}</h3><div>${one('cal', 'Calories')}${one('protein', 'Protein', 'g')}${one('carbs', 'Carbs', 'g')}${one('fat', 'Fat', 'g')}</div>${r.also ? `<p><b>${esc(r.also.size)}</b>${[['cal', ' cal'], ['protein', 'g protein'], ['carbs', 'g carbs'], ['fat', 'g fat']].filter(([k]) => r.also[k] != null).map(([k, u]) => r.also[k] + u).join(', ')}</p>` : ''}</section>` : '';
 };
 function recipeView(id, r = recipe(id), on) {
   if (!r) return;
   if (cook?.id !== id || on) cook = { id, r, k: 1, did: new Set(), on: on || today() };
   const web = !id, mine = !!D('recipes')[id], pic = foodPic({ id, ...r }), planned = id && mealOf(cook.on, 'dinner')?.recipe === id;
-  open(esc(r.title), `<div class="dish ${pic ? '' : 'plain'}">${img(pic)}<div>${r.stars ? `<p class="rated">${stars(r)} from ${r.votes.toLocaleString()} ratings on ${esc(site(r))}</p>` : ''}<p>${r.minutes ? mins(r.minutes) + ', ' : ''}serves ${Math.round(r.serves * cook.k * 10) / 10}</p><div class="row tight">${[.5, 1, 2, 3].map(k => `<button class="chip" aria-pressed="${cook.k === k}" data-act="scale" data-k="${k}">${k === .5 ? 'Half' : k + 'x'}</button>`).join('')}</div>${web || planned ? '' : `<button class="btn big go" data-act="tonight" data-id="${esc(id)}" data-date="${cook.on}">Have it ${nightName(cook.on)}</button>`}${planned ? `<button class="btn" data-act="mealform" data-date="${cook.on}">Pick something else</button>` : ''}</div></div>
+  open(esc(r.title), `<div class="dish ${pic ? '' : 'plain'}">${img(pic)}<div>${r.stars ? `<p class="rated">${stars(r)} from ${r.votes.toLocaleString()} ratings on ${esc(site(r))}</p>` : ''}<p>${r.minutes ? mins(r.minutes) + ', ' : ''}${r.makes ? `makes ${esc(scale(r.makes, cook.k))}` : `serves ${Math.round(r.serves * cook.k * 10) / 10}`}</p><div class="row tight">${[.5, 1, 2, 3].map(k => `<button class="chip" aria-pressed="${cook.k === k}" data-act="scale" data-k="${k}">${k === .5 ? 'Half' : k + 'x'}</button>`).join('')}</div>${web || planned ? '' : `<button class="btn big go" data-act="tonight" data-id="${esc(id)}" data-date="${cook.on}">Have it ${nightName(cook.on)}</button>`}${planned ? `<button class="btn" data-act="mealform" data-date="${cook.on}">Pick something else</button>` : ''}</div></div>
 ${facts(r)}
 <div class="cols"><div><h3>Ingredients</h3>${r.ingredients.map(i => `<div class="item">${esc(scale(i, cook.k))}</div>`).join('')}<button class="btn" style="margin-top:12px" data-act="shoprecipe">Add to shopping list</button></div>
 <div class="stack"><h3>Steps</h3>${r.steps.map((s, i) => { const t = s.match(/(\d+)(?: more)? (minute|hour)/); return `<button class="step ${cook.did.has(i) ? 'did' : ''}" data-act="step" data-i="${i}"><b>${i + 1}</b><span>${esc(s)}</span></button><div class="row tight">${t ? `<button class="btn" data-act="steptimer" data-s="${t[1] * (t[2] === 'hour' ? 3600 : 60)}" data-label="${esc(r.title)}">${icon.timer}${t[1]} ${t[2]}${t[1] > 1 ? 's' : ''}</button>` : ''}</div>`; }).join('') || '<p class="soft">This one has no steps saved.</p>'}</div></div>

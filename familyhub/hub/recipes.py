@@ -1,5 +1,5 @@
 """Recipes: a built-in cookbook, TheMealDB search, and importing from any recipe website."""
-import hashlib, html, json, logging, re, time
+import hashlib, html, io, json, logging, re, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from .net import fetch, fetch_json
@@ -68,6 +68,42 @@ def rating(r):
     return {"stars": round(stars, 2), "votes": votes} if 0 < stars <= 5 and votes > 0 else {}
 
 
+def extra(page):
+    """Some recipes list a second set of macros, such as for the dressing. It sits beside the recipe in the page's own data."""
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', page, re.S)
+    try:
+        d = json.loads(m[1])["props"]["pageProps"]["recipe"] if m else {}
+        n = {k: d.get(f"{name}_2") for k, name in (("cal", "calories"), ("protein", "protein"), ("carbs", "carbs"), ("fat", "fat"))}
+        name = re.sub(r"^for (the )?", "", clean(d.get("macrosFor2")), flags=re.I)[:90]
+        n = {k: round(float(v)) for k, v in n.items() if v is not None}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {}
+    return {"also": {**n, "size": name}} if name and n.get("cal") else {}
+
+
+def lighter(body):
+    """Some sites hand out photos straight from the camera, and a wall of those would bog down a Pi."""
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(io.BytesIO(body)) as im:
+            if max(im.size) <= 1400:
+                return body
+            im.draft("RGB", (1200, 1200))
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((1200, 1200))
+            im.save(out := io.BytesIO(), "JPEG", quality=84)
+            return out.getvalue()
+    except Exception as e:  # the full-size photo still works
+        log.warning("photo kept at full size: %s", e)
+        return body
+
+
+def makes(y):
+    """'12 Burritos' says more than 'serves 12'."""
+    y = next((t for i in (y if isinstance(y, list) else [y]) if re.fullmatch(r"\d+ [A-Za-z][A-Za-z ]{2,28}", t := clean(i))), "")
+    return {"makes": y} if y and not re.search(r"serving|people|portion", y, re.I) else {}
+
+
 def macros(r):
     """Calories, protein, carbs and fat in one serving, only as the recipe itself gives them. Never worked out or guessed."""
     n = r.get("nutrition")
@@ -103,6 +139,8 @@ def picture(url):
         return ""
     if not (ext := next((e for sig, e in KINDS.items() if body.startswith(sig)), None)):
         return ""
+    if (less := lighter(body)) is not body:
+        body, ext = less, "jpg"
     PHOTOS.mkdir(parents=True, exist_ok=True)
     tmp = PHOTOS / (name + "~")
     tmp.write_bytes(body)
@@ -122,7 +160,8 @@ def from_page(page, url):
             return {"title": clean(r.get("name")) or "Recipe", "minutes": minutes(r.get("totalTime")) or
                     minutes(r.get("prepTime")) + minutes(r.get("cookTime")), "serves": int(n[0]) if n else 4,
                     "ingredients": [ingredient(i) for i in r["recipeIngredient"]],
-                    "steps": steps(r.get("recipeInstructions")), "source": url, "image": image(r.get("image")), "macros": macros(r), **rating(r)}
+                    "steps": steps(r.get("recipeInstructions")), "source": url, "image": image(r.get("image")), "macros": macros(r),
+                    **makes(y), **extra(page), **rating(r)}
     raise ValueError("I couldn't find a recipe on that page. You can still type it in.")
 
 
