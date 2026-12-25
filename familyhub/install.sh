@@ -86,6 +86,7 @@ DESK
 say "5 of 5: Keeping the screen on"
 if command -v raspi-config >/dev/null; then
   sudo raspi-config nonint do_blanking 1 || true      # 1 means: never blank the screen
+  sudo raspi-config nonint do_squeekboard S3 || true  # the hub has its own on-screen keyboard
   sudo raspi-config nonint do_boot_behaviour B4 || true # start straight to the desktop
 fi
 
