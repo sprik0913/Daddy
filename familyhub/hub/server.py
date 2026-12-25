@@ -1,5 +1,5 @@
 """The Family Hub web server. Run: python -m hub.server"""
-import datetime as dt, ipaddress, json, logging, mimetypes, os, queue, re, socket, subprocess, sys, threading, time, urllib.parse
+import datetime as dt, ipaddress, itertools, json, logging, mimetypes, os, queue, re, socket, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from . import assistant, recipes, weather
@@ -26,7 +26,15 @@ def version():
         return ""
 
 
+UPDATING = threading.Lock()
+
+
 def update():
+    with UPDATING:  # the button and the clock could ask at the same moment
+        return fetch_newest()
+
+
+def fetch_newest():
     """Fetch the newest hub. If it passes its own tests, restart both services a moment after replying; if not, go back."""
     old = git("rev-parse", "HEAD")
     git("pull", "--ff-only")
@@ -60,6 +68,8 @@ class Hub:
     def start(self):
         threading.Thread(target=self.calendars.run, daemon=True).start()
         threading.Thread(target=self.housekeeping, daemon=True).start()
+        if os.environ.get("INVOCATION_ID"):  # only set when systemd runs the hub
+            threading.Thread(target=self.keep_current, daemon=True).start()
         recipes.BEST.changed = lambda: self.store.send({"type": "book"})
         threading.Thread(target=recipes.BEST.run, daemon=True).start()
 
@@ -75,13 +85,33 @@ class Hub:
                     self.store.write([{"op": "delete", "col": "timers", "id": i} for i in old] + [{"op": "delete", "col": "items", "id": i} for i in old_items])
             except Exception:
                 log.exception("housekeeping")
-            # The Pi updates itself overnight. INVOCATION_ID is only set when systemd runs the hub.
-            if 2 <= dt.datetime.now().hour <= 4 and os.environ.get("INVOCATION_ID") and not self.store.all("timers"):
-                try:
-                    update()
-                except Exception:
-                    log.exception("overnight update")
             time.sleep(3600)
+
+    def keep_current(self, wait=600):
+        """The Pi looks for a newer hub every ten minutes, all day."""
+        bad = ""
+        for n in itertools.count(1):
+            time.sleep(wait)
+            bad = self.look_for_newer(bad if n % 36 else "")  # after six hours try a failed one again, in case it was only the internet
+
+    def look_for_newer(self, bad=""):
+        """Returns a version that failed its tests, so it isn't tried again and again."""
+        if any(t["end"] > time.time() for t in self.store.all("timers").values()):
+            return bad  # never in the middle of a kitchen timer
+        try:
+            git("fetch", "--quiet")
+            new = git("rev-parse", "@{upstream}")
+        except Exception as e:
+            log.info("couldn't look for a newer hub: %s", e)  # most likely the internet is out
+            return bad
+        if new == bad or new == git("rev-parse", "HEAD"):
+            return bad
+        try:
+            update()
+        except Exception:
+            log.exception("update")
+            return new
+        return bad
 
     def state(self):
         host = socket.gethostname()

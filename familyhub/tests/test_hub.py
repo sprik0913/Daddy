@@ -171,6 +171,40 @@ END:VCALENDAR
         r = recipes.from_page(page, "https://x.test/")
         self.assertEqual((r["title"], r["serves"], r["minutes"], r["steps"]), ("Mom's Soup", 6, 75, ["Boil it ."]))
 
+    def test_updates_itself(self):
+        from hub import server
+        real, tried = (server.git, server.update), []
+        class Box:
+            timers = {}
+            def all(self, _):
+                return self.timers
+        h = server.Hub.__new__(server.Hub)
+        h.store = Box()
+        heads = {"HEAD": "a", "@{upstream}": "a"}
+        try:
+            server.git = lambda *a: heads[a[1]] if a[0] == "rev-parse" else ""
+            server.update = lambda: tried.append(heads["@{upstream}"])
+            h.look_for_newer()
+            self.assertEqual(tried, [])  # nothing new
+            heads["@{upstream}"] = "b"
+            h.store.timers = {"t": {"end": time.time() + 60}}
+            h.look_for_newer()
+            self.assertEqual(tried, [])  # a timer is running
+            h.store.timers = {"t": {"end": time.time() - 60}}
+            h.look_for_newer()
+            self.assertEqual(tried, ["b"])
+            def broken():
+                tried.append("x")
+                raise RuntimeError("tests failed")
+            server.update = broken
+            bad = h.look_for_newer()
+            self.assertEqual((bad, h.look_for_newer(bad), tried), ("b", "b", ["b", "x"]))  # a broken one is tried once
+            heads["@{upstream}"] = "c"
+            h.look_for_newer(bad)
+            self.assertEqual(tried, ["b", "x", "x"])  # and the fix after it is picked up
+        finally:
+            server.git, server.update = real
+
     def test_top_recipes(self):
         self.assertEqual(recipes.ingredient("4 lb wings (, cut up (Note 1))"), "4 lb wings (cut up)")
         self.assertEqual(recipes.ingredient("1 tsp soda ((not powder) (Note 2))"), "1 tsp soda (not powder)")

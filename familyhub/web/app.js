@@ -470,7 +470,7 @@ ${it.some(i => i.done) ? `<button class="btn" style="margin-top:12px" data-act="
 <section class="card stack"><h2>Your phones</h2><p>On the home Wi-Fi, open this address on any phone, then add it to the home screen:</p><h3 style="overflow-wrap:anywhere">${esc(S.address)}</h3><p class="soft">Anyone on your Wi-Fi can open it and make changes.</p></section>
 <section class="card"><h2>Google, Apple or Outlook calendars</h2>${list('feeds').map(f => `<div class="item"><span style="flex:1"><b>${esc(f.name)}</b>${dots(f.who)}<br><span class="soft">${f.status === 'ok' ? `${f.count} events coming up` : esc(f.status)}</span></span><button class="btn icon" data-act="delfeed" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">${icon.x}</button></div>`).join('')}<button class="btn go" data-act="feed" style="margin-top:10px">${icon.plus}Calendar</button></section>
 <section class="card"><h2>Our photos</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}They become the big picture on the front screen, and play like a photo frame when nobody is using the hub.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
-<section class="card"><h2>Updates</h2><p style="margin-bottom:12px">The hub updates itself overnight.</p><button class="btn" data-act="update">Get the latest version</button></section>
+<section class="card"><h2>Updates</h2><p style="margin-bottom:12px">The hub updates itself. It checks every 10 minutes.</p><button class="btn" data-act="update">Get the latest version</button></section>
 <section class="card stack"><h2>Ask anything</h2><p>${S.hasKey ? `${esc(name())} is connected to Claude and can answer questions, tell stories and write recipes.` : `${esc(name())} already handles the calendar, chores, meals, lists, timers and weather for free. Add a Claude API key to also ask anything, hear stories and get new recipes. Anthropic bills you for what you use.`}</p>
 <form data-form="key" class="adder"><input id="s-key" type="password" autocomplete="off" aria-label="Claude API key" placeholder="${S.hasKey ? 'Paste a new key' : 'Paste your key'}"><button class="btn go">Save</button></form>${S.hasKey ? '<button class="btn" data-act="nokey">Disconnect Claude</button>' : ''}</section></div>`;
   }
@@ -685,7 +685,7 @@ const act = {
   photos: () => open('Photos', `<div class="book">${list('photos').map(p => `<div class="rec"><img src="/photos/${esc(p.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px"><button class="btn" data-act="delphoto" data-id="${esc(p.id)}">Delete</button></div>`).join('') || '<p>No photos yet.</p>'}</div>`, true, act.photos),
   delphoto: async (d, el) => { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; return; } await write({ op: 'delete', col: 'photos', id: d.id }); },
   frame: () => frame(true),
-  update: async (d, el) => { el.disabled = true; el.textContent = 'Checking...'; try { const r = await post('/api/update', {}); if (r.updated) return toast('Updating. The screen will be back in a few seconds.'); toast('You already have the latest version.'); } catch { toast("That didn't work. Is the internet up?"); } draw(); },
+  update: async (d, el) => { el.disabled = true; el.textContent = 'Checking...'; try { const r = await post('/api/update', {}); if (r.updated) { newer.now = true; return toast('Updating. The screen will be back in a few seconds.'); } toast('You already have the latest version.'); } catch { toast("That didn't work. Is the internet up?"); } draw(); },
   joke: () => { const [q, a] = S.fun.jokes[Math.floor(Math.random() * S.fun.jokes.length)]; bubble(q, 9000); setTimeout(() => bubble(a, 7000), 4500); },
   story: d => ask(`Tell a gentle bedtime story, about two minutes long, starring ${D('people')[d.id].name}, with a kind lesson that fits our faith.`)
 };
@@ -972,7 +972,11 @@ function onChange(changes) {
   clearTimeout(drawSoon);
   drawSoon = setTimeout(() => { draw(); timers(); if (live && !(document.activeElement?.closest('#dlg') && document.activeElement.value)) { const y = dlg.scrollTop; live(); dlg.scrollTop = y; } }, 30);
 }
-async function refresh() { const was = S?.version; S = await get('/api/state'); Object.values(D('people')).forEach(freshen); if (was && was !== S.version) return location.reload(); refreshCalendar(); draw(); if (!Object.keys(D('people')).length && !cfg().ready && !dlg.open) setup(); }
+// A new version waits until nobody is in the middle of something, so half-typed words and open recipes aren't lost.
+const newer = { ready: false, now: false, touched: Date.now() };
+for (const t of ['pointerdown', 'keydown', 'input', 'wheel']) document.addEventListener(t, () => newer.touched = Date.now(), { capture: true, passive: true });
+setInterval(() => { const q = Date.now() - newer.touched; if (newer.ready && !list('timers').some(t => t.end > Date.now() / 1000) && q > (dlg.open ? 36e5 : 6e4)) location.reload(); }, 5000);
+async function refresh() { const was = S?.version; S = await get('/api/state'); Object.values(D('people')).forEach(freshen); if (was && was !== S.version) newer.ready = true; if (newer.now && newer.ready) return location.reload(); refreshCalendar(); draw(); if (!Object.keys(D('people')).length && !cfg().ready && !dlg.open) setup(); }
 function connect() {
   const es = new EventSource('/api/live');
   let first = true;
