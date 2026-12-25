@@ -146,7 +146,7 @@ const views = {
     const kids = people().filter(p => p.kid);
     return verseBlock() + `<div class="cols">
 <section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Today</h2><button class="btn icon" style="border:0" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}</section>
-${kids.length ? `<section class="card"><h2>Chores</h2>${kids.map(kidCard).join('')}</section>` : ''}
+${kids.length ? `<section class="card ${kids.length > 3 ? 'many' : ''}"><h2>Chores</h2>${kids.map(kidCard).join('')}</section>` : ''}
 <section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Dinner</h2><button class="btn" data-act="say" data-text="${esc(S.prayers.grace)}">${icon.speak}Say grace</button></div>${m ? `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Open the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
 <p class="later">At the table</p><p style="margin-top:4px">${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
 ${counts.length ? `<section class="card"><h2>Ahead</h2>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span class="soft">${n === 1 ? 'Tomorrow' : n + ' days'}</span></div>`; }).join('')}</section>` : ''}</div>
@@ -173,8 +173,8 @@ ${counts.length ? `<section class="card"><h2>Ahead</h2>${counts.map(e => { const
 
   chores() {
     const ps = people().filter(p => p.kid || dueFor(p.id, today()).length);
-    return `<div class="head"><h1>Chores</h1><button class="btn" data-act="rewards">Rewards</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
-<div class="cols">${ps.map(p => `<section class="card stack" style="--c:${p.color}"><div class="row" style="flex-wrap:nowrap">${mark(p.name, p.color)}<h2 style="flex:1">${esc(p.name)}</h2>${points(stars(p.id))}</div>${choreList(p.id)}${p.kid ? `<button class="btn" data-act="kid" data-id="${esc(p.id)}">${esc(p.name)}'s page</button>` : ''}</section>`).join('') || `<section class="card"><p>Add your family in Settings to start giving out chores.</p></section>`}</div>`;
+    return `<div class="head"><h1>Chores</h1><button class="btn" data-act="rewards">Rewards</button><button class="btn" data-act="ages">Chores by age</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
+<div class="cols" style="--min:${ps.length > 4 ? 250 : 330}px">${ps.map(p => `<section class="card stack" style="--c:${p.color}"><div class="row" style="flex-wrap:nowrap">${mark(p.name, p.color)}<h2 style="flex:1">${esc(p.name)}</h2>${points(stars(p.id))}</div>${choreList(p.id)}${p.kid ? `<button class="btn" data-act="kid" data-id="${esc(p.id)}">${esc(p.name)}'s page</button>` : ''}</section>`).join('') || `<section class="card"><p>Add your family in Settings to start giving out chores.</p></section>`}</div>`;
   },
 
   meals() {
@@ -208,6 +208,7 @@ ${it.some(i => i.done) && l !== 'prayer' ? `<button class="btn" style="margin-to
 <section class="card stack"><h2>Your phones</h2><p>On the home Wi-Fi, open this address on any phone, then add it to the home screen:</p><h3 style="overflow-wrap:anywhere">${esc(S.address)}</h3><p class="soft">Anyone on your Wi-Fi can open it and make changes.</p></section>
 <section class="card"><h2>Google, Apple or Outlook calendars</h2>${list('feeds').map(f => `<div class="item"><span style="flex:1"><b>${esc(f.name)}</b>${dots(f.who)}<br><span class="soft">${f.status === 'ok' ? `${f.count} events coming up` : esc(f.status)}</span></span><button class="btn icon" data-act="delfeed" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">${icon.x}</button></div>`).join('')}<button class="btn go" data-act="feed" style="margin-top:10px">${icon.plus}Calendar</button></section>
 <section class="card"><h2>Photo frame</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}Your photos play on the wall screen after five quiet minutes.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
+<section class="card"><h2>Updates</h2><button class="btn" data-act="update">Get the latest version</button></section>
 <section class="card stack"><h2>Ask anything</h2><p>${S.hasKey ? `${esc(name())} is connected to Claude and can answer questions, tell stories and write recipes.` : `${esc(name())} already handles the calendar, chores, meals, lists, timers and weather for free. Add a Claude API key to also ask anything, hear stories and get new recipes. Anthropic bills you for what you use.`}</p>
 <form data-form="key" class="adder"><input id="s-key" type="password" autocomplete="off" aria-label="Claude API key" placeholder="${S.hasKey ? 'Paste a new key' : 'Paste your key'}"><button class="btn go">Save</button></form>${S.hasKey ? '<button class="btn" data-act="nokey">Disconnect Claude</button>' : ''}</section></div>`;
   }
@@ -315,6 +316,15 @@ function recipeForm(r = {}) {
 
 // first time: meet the family
 const START = [['Make your bed', 'morning', 1], ['Brush teeth', 'morning', 1], ['Clear your plate', 'afternoon', 1], ['Read for 20 minutes', 'afternoon', 2], ['Tidy your room', 'evening', 2], ['Brush teeth before bed', 'evening', 1], ['Say prayers', 'evening', 1]];
+// What kids can usually do on their own, or nearly, at each age.
+const AGES = [
+  ['3 to 4', [['Get dressed', 'morning', 1], ['Brush teeth', 'morning', 1], ['Dirty clothes in the hamper', 'afternoon', 1], ['Put your shoes away', 'afternoon', 1], ['Pick up your room', 'evening', 1], ['Say prayers', 'evening', 1]]],
+  ['5 to 6', [['Make your bed', 'morning', 1], ['Get dressed', 'morning', 1], ['Brush teeth', 'morning', 1], ['Set the table', 'afternoon', 1], ['Clear your plate', 'afternoon', 1], ['Pick up your room', 'evening', 2], ['Say prayers', 'evening', 1]]],
+  ['7 to 9', [['Make your bed', 'morning', 1], ['Brush teeth', 'morning', 1], ['Read for 20 minutes', 'afternoon', 2], ['Wipe the table after dinner', 'afternoon', 1], ['Put away your clean clothes', 'afternoon', 2], ['Pick up your room', 'evening', 2], ['Say prayers', 'evening', 1]]],
+  ['10 and up', [['Make your bed', 'morning', 1], ['Read for 20 minutes', 'afternoon', 2], ['Load the dishwasher', 'afternoon', 2], ['Take out the trash', 'afternoon', 2], ['Pick up your room', 'evening', 2], ['Say prayers', 'evening', 1]]]
+];
+const agesView = () => open('Chores by age', `<form class="stack" data-form="ages">${people().filter(p => p.kid).map(p => `<div class="row">${mark(p.name, p.color)}<h3 style="flex:1">${esc(p.name)}</h3><div class="chips">${AGES.map(([a], i) => chip('age-' + p.id, i, a, false, null, 'one')).join('')}</div></div>`).join('') || '<p>Add the kids in Settings first.</p>'}
+<p class="soft">This replaces the chores of each child you pick an age for. You can change any chore afterward.</p><button class="btn go">Fill in the chores</button></form>`);
 let crew = [{ kid: false }, { kid: false }, { kid: true }, { kid: true }];
 function keepCrew() { $$('[data-crew]', dlg).forEach((el, i) => { crew[i].name = $('input', el).value; crew[i].kid = $('[type=checkbox]', el).checked; }); }
 function setup() {
@@ -338,7 +348,7 @@ const act = {
   delevent: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('events', id, 'Event'); },
   move: d => { const n = +d.n; if (!n) cal.at = today(); else if (cal.mode === 'week') cal.at = plus(cal.at, 7 * n); else { const x = day(cal.at.slice(0, 8) + '01'); x.setMonth(x.getMonth() + n); cal.at = ymd(x); } draw(); },
   mode: () => { cal.mode = cal.mode === 'month' ? 'week' : 'month'; draw(); }, who: d => { cal.who = d.id; draw(); }, day: d => dayView(d.date),
-  newchore: () => choreForm(), chore: d => choreForm({ id: d.id, ...D('chores')[d.id] }),
+  ages: agesView, newchore: () => choreForm(), chore: d => choreForm({ id: d.id, ...D('chores')[d.id] }),
   delchore: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('chores', id, 'Chore'); },
   allchores: () => open('All chores', list('chores').sort((a, b) => a.title.localeCompare(b.title)).map(c => `<div class="item"><button class="t" data-act="chore" data-id="${esc(c.id)}">${esc(c.title)}${dots(c.who)}</button>${points(c.stars || 1)}</div>`).join('') || '<p>No chores yet.</p>', false, act.allchores),
   rewards: rewardsView, delreward: d => del('rewards', d.id, 'Reward'), unredeem: d => del('redeem', d.id, 'Reward'),
@@ -373,6 +383,7 @@ const act = {
   photos: () => open('Photos', `<div class="book">${list('photos').map(p => `<div class="rec"><img src="/photos/${esc(p.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px"><button class="btn" data-act="delphoto" data-id="${esc(p.id)}">Delete</button></div>`).join('') || '<p>No photos yet.</p>'}</div>`, true, act.photos),
   delphoto: async (d, el) => { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; return; } await write({ op: 'delete', col: 'photos', id: d.id }); },
   frame: () => frame(true),
+  update: async (d, el) => { el.disabled = true; el.textContent = 'Checking...'; try { const r = await post('/api/update', {}); if (r.updated) return toast('Updating. The screen will be back in a few seconds.'); toast('You already have the latest version.'); } catch { toast("That didn't work. Is the internet up?"); } draw(); },
   joke: () => { const [q, a] = S.fun.jokes[Math.floor(Math.random() * S.fun.jokes.length)]; bubble(q, 9000); speak(q).then(() => setTimeout(() => { bubble(a, 6000); speak(a); }, 1500)); },
   story: d => ask(`Tell a gentle bedtime story, about two minutes long, starring ${D('people')[d.id].name}, with a kind lesson that fits our faith.`)
 };
@@ -381,6 +392,20 @@ const forms = {
   ask: () => { const t = val('ask'); if (!t) return; $('#ask').value = ''; $('#ask').blur(); return ask(t); },
   event: f => { const id = f.dataset.id, start = val('e-start'), end = $('#e-enddate').value; const data = { ...(D('events')[id] || {}), title: val('e-title'), who: chosen('who'), date: val('e-date'), endDate: end > val('e-date') ? end : null, start: start || null, end: start && val('e-end') || null, repeat: val('e-repeat'), until: val('e-until') || null, place: val('e-place'), notes: val('e-notes'), countdown: $('#e-count').checked }; dlg.close(); return id ? put('events', id, data) : write({ op: 'set', col: 'events', data }); },
   chore: f => { const data = { title: val('c-title'), who: chosen('who'), days: chosen('days').map(Number), when: chosen('when')[0] || 'morning', stars: +chosen('stars')[0] || 1 }; if (!data.who.length) return toast('Pick who does this chore.'); if (!data.days.length) return toast('Pick at least one day.'); dlg.close(); return write({ op: 'set', col: 'chores', ...(f.dataset.id && { id: f.dataset.id }), data }); },
+  ages: async () => {
+    const picks = people().filter(p => p.kid).map(p => [p.id, chosen('age-' + p.id)[0]]).filter(([, a]) => a != null);
+    if (!picks.length) return toast('Tap an age for at least one child.');
+    const ids = picks.map(([p]) => p), all = [0, 1, 2, 3, 4, 5, 6], key = c => [c.title, c.when, c.stars].join('|'), want = new Map(), ops = [], back = [], t = Date.now().toString(36);
+    for (const [p, a] of picks) for (const [title, when, stars] of AGES[a][1]) { const c = { title, when, stars }; (want.get(key(c)) || want.set(key(c), { ...c, who: [] }).get(key(c))).who.push(p); }
+    for (const { id, ...c } of list('chores')) {
+      const w = (c.days || all).length === 7 && want.get(key(c)), who = [...(c.who || []).filter(p => !ids.includes(p)), ...(w ? w.who : [])];
+      if (w) want.delete(key(c));
+      if (who.join() === (c.who || []).join()) continue;
+      ops.push(who.length ? { op: 'merge', col: 'chores', id, data: { who } } : { op: 'delete', col: 'chores', id }); back.push({ op: 'set', col: 'chores', id, data: c });
+    }
+    [...want.values()].forEach((c, i) => { const id = `a${t}${i}`; ops.push({ op: 'set', col: 'chores', id, data: { ...c, days: all } }); back.push({ op: 'delete', col: 'chores', id }); });
+    dlg.close(); await write(...ops); toast('Chores are set.', back);
+  },
   person: f => { const id = f.dataset.id, data = { ...(D('people')[id] || { order: Date.now() }), name: val('p-name'), color: chosen('color')[0], kid: $('#p-kid').checked }; dlg.close(); return write({ op: 'set', col: 'people', ...(id && { id }), data }); },
   reward: () => { const data = { title: val('r-title'), cost: Math.max(1, +val('r-cost')) }; return write({ op: 'set', col: 'rewards', data }); },
   meal: f => { const t = val('m-title'); dlg.close(); return patch('meals', f.dataset.date, { [f.dataset.slot]: { title: t, recipe: '' } }); },
@@ -554,7 +579,7 @@ function onChange(changes) {
   clearTimeout(drawSoon);
   drawSoon = setTimeout(() => { draw(); timers(); if (live && !(document.activeElement?.closest('#dlg') && document.activeElement.value)) { const y = dlg.scrollTop; live(); dlg.scrollTop = y; } }, 30);
 }
-async function refresh() { S = await get('/api/state'); refreshCalendar(); draw(); if (!Object.keys(D('people')).length && !cfg().ready && !dlg.open) setup(); }
+async function refresh() { const was = S?.version; S = await get('/api/state'); if (was && was !== S.version) return location.reload(); refreshCalendar(); draw(); if (!Object.keys(D('people')).length && !cfg().ready && !dlg.open) setup(); }
 function connect() {
   const es = new EventSource('/api/live');
   let first = true;

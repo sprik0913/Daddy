@@ -52,7 +52,7 @@ body.slim .sun b{display:inline;font-size:1.500em;margin-right:10px}body.slim .s
 .praying{text-align:left;min-height:44px;color:var(--ink)}
 
 main{padding:clamp(18px,2.400vh,30px) var(--pad);outline:0;position:relative}
-.cols{display:grid;gap:clamp(20px,2.600vw,52px);grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+.cols{display:grid;gap:clamp(20px,2.600vw,52px);grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min,330px)),1fr));align-items:start}
 .card{border-top:1px solid #ffffff59;padding-top:16px}
 .card>h2,.card>.row:first-child{min-height:48px;display:flex;align-items:center;margin-bottom:6px}
 .card.panel{background:var(--card);border:0;padding:22px}
@@ -72,6 +72,7 @@ main{padding:clamp(18px,2.400vh,30px) var(--pad);outline:0;position:relative}
 .kid h3{flex:1;font-size:25px}
 .bar{height:3px;background:#ffffff26;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;background:var(--ink)}
+.many .kid{padding:3px 0 7px}.many .kid+.kid{padding-top:8px}.many .mark{width:34px;height:34px;font-size:18px}.many .kid h3{font-size:21px}.many .bar{margin-top:6px}
 .pts{white-space:nowrap;color:var(--soft)}
 .count{display:flex;justify-content:space-between;gap:12px;padding:8px 0}
 .count+.count{border-top:1px solid var(--line)}

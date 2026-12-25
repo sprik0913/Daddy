@@ -10,7 +10,7 @@ Everything the family saves stays on the Pi.
 | **Today** | The day's Bible verse, with help memorizing it, who you're praying for, schedule, each kid's chores, dinner, countdowns, weather, a dinner-table question |
 | **Gather** | One button turns the screen into family devotions: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
 | **Calendar** | Month and week, a color per person, repeating events, holidays, plus your Google, Apple or Outlook calendars |
-| **Chores** | Tap to finish, earn points, spend them on rewards you choose. Every day with all chores finished earns a piece of the armor of God (Ephesians 6), starting over on Sunday |
+| **Chores** | Tap to finish, earn points, spend them on rewards you choose. Every day with all chores finished earns a piece of the armor of God (Ephesians 6), starting over on Sunday. **Chores by age** fills in a good set for each child |
 | **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
 | **Lists** | Shopping (sorted by aisle), to-do and prayers. On phones, each shopping item links to Amazon |
 | **Quiet screen** | After five minutes: your photos, or mountain photographs with the day's verse. A dim clock at night |
@@ -62,7 +62,7 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 - Anyone on your home Wi-Fi can open the hub and change things. Don't open port 8080 to the internet.
 - Google and the others only send events in. Change those events in their own app. Google can take a few hours to pass on a change.
 - A copy of your data is saved each day in `~/.familyhub/backups`, for the last seven days.
-- **Update:** `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
+- **Update:** tap **Get the latest version** in Settings. If that ever fails: `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
 - **Leave full screen:** plug in a keyboard and press Alt+F4 (it reopens in two seconds). To stop it for good, delete `~/.config/autostart/familyhub.desktop` and restart.
 - **Something wrong?** `journalctl --user -u familyhub -u familyhub-voice -n 50`
 - **It can't hear you:** run `arecord -l` to see the microphones. To choose one, run `systemctl --user edit familyhub-voice`, add `[Service]` and `Environment=FAMILYHUB_MIC=plughw:2,0` (use your card number), then restart.

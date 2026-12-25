@@ -1,5 +1,5 @@
 """The Family Hub web server. Run: python -m hub.server"""
-import datetime as dt, ipaddress, json, logging, mimetypes, os, queue, re, socket, threading, time, urllib.parse
+import datetime as dt, ipaddress, json, logging, mimetypes, os, queue, re, socket, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from . import assistant, recipes, weather
@@ -13,6 +13,33 @@ KINDS = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"RIFF": "webp"}
 log = logging.getLogger("hub")
 
 
+def git(*args):
+    r = subprocess.run(["git", "-C", str(WEB.parent), *args], capture_output=True, text=True, timeout=120, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip()[-300:])
+    return r.stdout.strip()
+
+
+def version():
+    try:
+        return git("rev-parse", "--short", "HEAD")
+    except Exception:
+        return ""
+
+
+def update():
+    """Fetch the newest hub. If anything changed, restart both services a moment after replying."""
+    old = git("rev-parse", "HEAD")
+    git("pull", "--ff-only")
+    changed = git("diff", "--name-only", old, "HEAD")
+    if not changed:
+        return {"updated": False}
+    if "requirements.txt" in changed:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-r", str(WEB.parent / "requirements.txt")], check=True, timeout=600)
+    threading.Timer(1, lambda: subprocess.run(["systemctl", "--user", "--no-block", "restart", "familyhub", "familyhub-voice"])).start()
+    return {"updated": True}
+
+
 class Hub:
     def __init__(self):
         self.store = Store()
@@ -22,6 +49,7 @@ class Hub:
         self.assistant = assistant.Assistant(self.store, self.calendars, self.weather)
         self.voice = Voice(DATA / "models")
         self.thinking = threading.Lock()
+        self.version = version()
 
     def start(self):
         threading.Thread(target=self.calendars.run, daemon=True).start()
@@ -45,7 +73,7 @@ class Hub:
         today = dt.date.today()
         return {"docs": {c: {i: public(c, d) for i, d in self.store.all(c).items()} for c in self.store.docs},
                 "book": recipes.BOOK, "fun": assistant.FUN, "prayers": assistant.PRAYERS, "verse": assistant.verse(today), "today": today.isoformat(),
-                "hasKey": assistant.has_key(), "voice": self.voice.ready(), "address": f"http://{host}.local:{PORT}"}
+                "version": self.version, "hasKey": assistant.has_key(), "voice": self.voice.ready(), "address": f"http://{host}.local:{PORT}"}
 
     def ask(self, text):
         with self.thinking:
@@ -209,6 +237,8 @@ class Handler(BaseHTTPRequestHandler):
             i = hub.store.add("feeds", {"name": str(d.get("name") or "Calendar")[:60], "who": d.get("who") or [], "url": url, "status": "Loading"})
             hub.calendars.kick.set()
             return {"id": i}
+        if path == "/api/update":
+            return update()
         if path == "/api/town":
             place = weather.find_town(str(d["town"]))
             if not place:
