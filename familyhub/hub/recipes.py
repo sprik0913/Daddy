@@ -1,14 +1,38 @@
 """Recipes: a built-in cookbook, TheMealDB search, and importing from any recipe website."""
-import html, json, re
+import hashlib, html, json, logging, re, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from .net import fetch, fetch_json
+from .store import DATA
 
 BOOK = json.loads((Path(__file__).parent / "content" / "recipes.json").read_text())
+PHOTOS = DATA / "photos"
+KINDS = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"RIFF": "webp"}
+log = logging.getLogger("recipes")
 
 
 def clean(s):
     s = html.unescape(html.unescape(str(s or "")))
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
+
+
+METRIC = r"\d[\d.,]*(?:\s*(?:kg|g|ml|l)?\s*[-–]\s*\d[\d.,]*)?\s*(?:kg|g|grams?|ml|mls|l|litres?|liters?)\b"
+US = r"[\d¼½¾⅓⅔⅛][\d\s./¼½¾⅓⅔⅛–-]*\s*(?:lbs?|pounds?|tablespoons?|teaspoons?|oz|ounces?|cups?|tbsp|tsp|quarts?|pints?|(?:US )?sticks?)\b"
+
+
+def ingredient(s):
+    """Recipe sites leave tangles like "1 lb beef ((, cubed) (Note 2))"."""
+    s = re.sub(r"\(\s*(?:see )?notes? \d[^()]*\)", "", clean(s), flags=re.I)
+    s = re.sub(r"\s*[-–,;]\s*(?:see )?notes? \d+", "", s, flags=re.I)
+    s = re.sub(r"\(\s*[,;]\s*", "(", s)
+    s = re.sub(r"\(\s*\(([^()]*)\)\s*\)", r"(\1)", s)
+    s = re.sub(r"\(\s*\)", "", s)
+    # "2 lb / 1 kg" is one amount said twice. Keep the kitchen one, so doubling a recipe can't leave the other behind.
+    s = re.sub(rf"({US})\s*/\s*{METRIC}", r"\1", s, flags=re.I)
+    s = re.sub(rf"{METRIC}\s*/\s*({US})", r"\1", s, flags=re.I)
+    s = re.sub(rf"({US})\s*\(\s*{METRIC}(?: to {METRIC})?\s*\)", r"\1", s, flags=re.I)
+    s = re.sub(rf"^{METRIC}\s*\(\s*({US})\s*\)", r"\1", s, flags=re.I)
+    return re.sub(r"\s+([,)])", r"\1", re.sub(r"\s+", " ", s)).strip()
 
 
 def minutes(iso):
@@ -34,6 +58,43 @@ def find_recipe(node):
         return find_recipe([v for v in node.values() if isinstance(v, (dict, list))])
 
 
+def rating(r):
+    a = r.get("aggregateRating")
+    a = a[0] if isinstance(a, list) and a else a if isinstance(a, dict) else {}
+    try:
+        stars, votes = float(a.get("ratingValue") or 0), int(float(a.get("ratingCount") or a.get("reviewCount") or 0))
+    except (TypeError, ValueError):
+        return {}
+    return {"stars": round(stars, 2), "votes": votes} if 0 < stars <= 5 and votes > 0 else {}
+
+
+def image(x):
+    x = x[0] if isinstance(x, list) and x else x
+    x = x.get("url") if isinstance(x, dict) else x
+    return x if isinstance(x, str) and x.startswith("http") else ""
+
+
+def picture(url):
+    """Keep our own copy of a recipe's photo, and return where the screens can find it."""
+    if not url:
+        return ""
+    name = "food-" + hashlib.sha1(url.encode()).hexdigest()[:16]
+    if old := next(PHOTOS.glob(name + ".*"), None):
+        return "/photos/" + old.name
+    try:
+        body = fetch(url, public_only=True)
+    except (OSError, ValueError) as e:
+        log.warning("no picture: %s", e)
+        return ""
+    if not (ext := next((e for sig, e in KINDS.items() if body.startswith(sig)), None)):
+        return ""
+    PHOTOS.mkdir(parents=True, exist_ok=True)
+    tmp = PHOTOS / (name + "~")
+    tmp.write_bytes(body)
+    tmp.rename(PHOTOS / f"{name}.{ext}")
+    return f"/photos/{name}.{ext}"
+
+
 def from_page(page, url):
     for block in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page, re.S | re.I):
         try:
@@ -45,13 +106,58 @@ def from_page(page, url):
             n = re.search(r"\d+", str(y[0] if isinstance(y, list) and y else y or ""))
             return {"title": clean(r.get("name")) or "Recipe", "minutes": minutes(r.get("totalTime")) or
                     minutes(r.get("prepTime")) + minutes(r.get("cookTime")), "serves": int(n[0]) if n else 4,
-                    "ingredients": [clean(i) for i in r["recipeIngredient"]],
-                    "steps": steps(r.get("recipeInstructions")), "source": url}
+                    "ingredients": [ingredient(i) for i in r["recipeIngredient"]],
+                    "steps": steps(r.get("recipeInstructions")), "source": url, "image": image(r.get("image")), **rating(r)}
     raise ValueError("I couldn't find a recipe on that page. You can still type it in.")
 
 
 def from_url(url):
-    return from_page(fetch(url, public_only=True).decode("utf-8", "replace"), url)
+    r = from_page(fetch(url, public_only=True).decode("utf-8", "replace"), url)
+    pic = picture(r.pop("image"))
+    return {**r, "pic": pic}
+
+
+class Best:
+    """Family recipes with top ratings, from the websites that publish them. The Pi reads each page once, slowly, keeps
+    a copy at home, and looks again every couple of months. Only the links are part of this project."""
+    LIST = json.loads((Path(__file__).parent / "content" / "best.json").read_text())
+    AGE = 60 * 86400
+
+    def __init__(self, changed=lambda: None):
+        self.file, self.changed = DATA / "best.json", changed
+        try:
+            self.got = json.loads(self.file.read_text())
+        except (OSError, ValueError):
+            self.got = {}
+
+    def all(self):
+        return [{**self.got[b["id"]], **{k: v for k, v in b.items() if k != "url"}, "tags": [b["kind"]]} for b in self.LIST if b["id"] in self.got]
+
+    def run(self):
+        while True:
+            missed = self.collect()
+            time.sleep(1800 if missed else 86400)
+
+    def collect(self, pause=1):
+        missed = 0
+        for b in self.LIST:
+            old = self.got.get(b["id"])
+            if old and old.get("source") == b["url"] and old.get("pic") and time.time() - old["at"] < self.AGE:
+                continue
+            try:
+                self.got = {**self.got, b["id"]: {**from_url(b["url"]), "at": time.time()}}
+                tmp = self.file.with_suffix(".new")
+                tmp.write_text(json.dumps(self.got))
+                tmp.rename(self.file)
+                self.changed()
+            except Exception as e:
+                missed += 1
+                log.warning("%s: %s", b["url"], e)
+            time.sleep(pause)
+        return missed
+
+
+BEST = Best()
 
 
 def meal(m):
@@ -60,18 +166,20 @@ def meal(m):
     st = [s for s in steps(m.get("strInstructions") or "") if not re.fullmatch(r"(step\s*)?\d+\W*", s, re.I)]
     src = m.get("strSource") or ""
     return {"title": m["strMeal"], "minutes": 0, "serves": 4, "ingredients": ing, "steps": st,
-            "source": src if src.startswith("http") else "https://www.themealdb.com/meal/" + str(m["idMeal"])}
+            "image": m.get("strMealThumb") or "", "source": src if src.startswith("http") else "https://www.themealdb.com/meal/" + str(m["idMeal"])}
 
 
 def search_web(q):
     found = fetch_json("https://www.themealdb.com/api/json/v1/1/search.php", {"s": q}).get("meals")
-    return [meal(m) for m in (found or [])[:12]]
+    found = [meal(m) for m in (found or [])[:12]]
+    with ThreadPoolExecutor(6) as pool:
+        return [{**r, "pic": p} for r, p in zip(found, pool.map(picture, [r.pop("image") for r in found]))]
 
 
 def best(store, q):
     """The recipe whose name shares the most words with q, or None."""
     want = {w.rstrip("s") for w in re.findall(r"[a-z]+", q.lower())} - {"a", "the", "some", "for", "recipe", "and", "with"}
-    book = {**{r["id"]: r for r in BOOK}, **store.all("recipes")}
+    book = {**store.all("recipes"), **{r["id"]: r for r in BEST.all() + BOOK}}
     score = lambda r: len(want & {w.rstrip("s") for w in re.findall(r"[a-z]+", r.get("title", "").lower())})
     i = max(book, key=lambda k: score(book[k]), default=None)
     return (i, book[i]) if i and want and score(book[i]) >= (len(want) + 1) // 2 else (None, None)

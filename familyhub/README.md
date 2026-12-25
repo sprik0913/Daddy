@@ -1,6 +1,6 @@
 # Family Hub
 
-A touchscreen family calendar and voice helper for the kitchen, running on a Raspberry Pi 5. No subscription.
+A touchscreen family calendar for the kitchen, running on a Raspberry Pi 5. No subscription.
 Everything the family saves stays on the Pi.
 
 ![The Today screen](../docs/familyhub-today.png)
@@ -14,7 +14,7 @@ Everything the family saves stays on the Pi.
 | **Gather** | Family devotions, full screen: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
 | **Calendar** | Month and week, a color per person, school, sports and church schedules, repeating events, holidays, plus your Google, Apple or Outlook calendars |
 | **Chores** | Each person's responsibilities for the day. Any chore can pay extra on top of allowance. **Chores by age** fills in a good set for each child. **Pick** chooses one, **Race** is a timed sprint with a family record, and a **Family goal** counts everyone's chores toward something you all get |
-| **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
+| **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers. **Recipes** has 65 family favorites with photos and their real ratings, **Spin** picks dinner for you, and **Vote** lets everyone choose |
 | **Lists** | Shopping (sorted by aisle), to-do and homework with due dates. On phones, each shopping item links to Amazon |
 | **Quiet screen** | After five minutes: your photos, or mountain photographs with the day's verse. A dim clock at night |
 
@@ -22,8 +22,7 @@ Everything the family saves stays on the Pi.
 - Raspberry Pi 5 with its power supply and microSD card, and the touchscreen
 - **HDMI cable** (Pi's small HDMI port nearest the power plug, to the screen)
 - **USB cable from the screen to the Pi**. This one carries touch; HDMI alone doesn't
-- **USB microphone**, for the wake word
-- **Speaker**: the screen's own if it has one, or a USB speaker. The Pi 5 has no headphone jack
+- A speaker, if you want the chimes: the screen's own or a USB one
 - A keyboard and mouse for the first setup only
 
 ## Setup
@@ -38,8 +37,8 @@ Everything the family saves stays on the Pi.
 4. When it finishes, type `sudo reboot`. The hub opens full screen and asks who lives in your house.
 5. On your phones, open the address shown in **Settings** and add it to the home screen.
 
-## Talking to it
-Say **"Maverick"**, then ask. You can change the name in Settings.
+## Asking it
+Tap **Ask** and type. It answers on the screen; it never talks and never listens.
 
 - "Add milk and eggs to the shopping list"
 - "Set a pasta timer for ten minutes"
@@ -51,7 +50,7 @@ Say **"Maverick"**, then ask. You can change the name in Settings.
 - "Family time" / "Gather the family"
 - "Say grace" / "Bedtime prayer" / "The Lord's prayer"
 - "Pray for Grandpa" / "What are we praying for?"
-- "Read the Bible verse" / "Tell me a joke" / "Do I need a coat?"
+- "Tell me a joke" / "Do I need a coat?"
 - "Good morning" / "Good night"
 
 Those are free. For anything else (questions, bedtime stories, brand-new recipes), add a Claude API key from
@@ -61,14 +60,15 @@ Those questions, along with names, the next two weeks of events, meals and the s
 It doesn't play music, control lights or place orders. Keep an Echo for those if you use them.
 
 ## Good to know
-- The microphone's sound never leaves the Pi. Only the words of a question sent to Claude do.
+- There is no microphone and no voice. Only the words of a question sent to Claude leave the Pi.
 - Anyone on your home Wi-Fi can open the hub and change things. Don't open port 8080 to the internet.
 - Google and the others only send events in. Change those events in their own app. Google can take a few hours to pass on a change.
 - A copy of your data is saved each day in `~/.familyhub/backups`, for the last seven days.
 - **Updates** install themselves between 2 and 5 in the morning, and one that fails its tests is taken back out. To update right away, tap **Get the latest version** in Settings. If that ever fails: `cd ~/Daddy && git pull && cd familyhub && ./install.sh`
 - **Leave full screen:** plug in a keyboard and press Alt+F4 (it reopens in two seconds). To stop it for good, delete `~/.config/autostart/familyhub.desktop` and restart.
-- **Something wrong?** `journalctl --user -u familyhub -u familyhub-voice -n 50`
-- **It can't hear you:** run `arecord -l` to see the microphones. To choose one, run `systemctl --user edit familyhub-voice`, add `[Service]` and `Environment=FAMILYHUB_MIC=plughw:2,0` (use your card number), then restart.
+- **Something wrong?** `journalctl --user -u familyhub -n 50`
+
+The top recipes belong to the sites that publish them (RecipeTin Eats and King Arthur Baking). `hub/content/best.json` holds only links; each hub reads the pages itself, keeps a private copy, and shows where each one came from.
 
 ## For whoever works on it next
 `hub/` is the Python server (standard library plus `requirements.txt`), `web/` is the page with no build step.

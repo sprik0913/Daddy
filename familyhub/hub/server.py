@@ -5,7 +5,6 @@ from pathlib import Path
 from . import assistant, recipes, weather
 from .calendars import Calendars
 from .store import DATA, Store, pay_allowances, public
-from .speech import Voice
 
 WEB = Path(__file__).parent.parent / "web"
 PHOTOS = DATA / "photos"
@@ -37,12 +36,12 @@ def update():
     try:
         if "requirements.txt" in changed:
             subprocess.run([sys.executable, "-m", "pip", "install", "-r", str(WEB.parent / "requirements.txt")], check=True, timeout=600)
-        for check in (["-c", "import hub.server, hub.listen"], ["-m", "unittest", "discover", "-s", "tests"]):
+        for check in (["-c", "import hub.server"], ["-m", "unittest", "discover", "-s", "tests"]):
             subprocess.run([sys.executable, *check], cwd=WEB.parent, check=True, capture_output=True, timeout=300)
     except Exception:
         git("reset", "--keep", old)
         raise
-    threading.Timer(1, lambda: subprocess.run(["systemctl", "--user", "--no-block", "restart", "familyhub", "familyhub-voice"])).start()
+    threading.Timer(1, lambda: subprocess.run(["systemctl", "--user", "--no-block", "restart", "familyhub"])).start()
     return {"updated": True}
 
 
@@ -55,13 +54,14 @@ class Hub:
         self.radar = weather.Radar(self.store)
         self.alerts = weather.Alerts(self.store)
         self.assistant = assistant.Assistant(self.store, self.calendars, self.weather)
-        self.voice = Voice(DATA / "models")
         self.thinking = threading.Lock()
         self.version = version()
 
     def start(self):
         threading.Thread(target=self.calendars.run, daemon=True).start()
         threading.Thread(target=self.housekeeping, daemon=True).start()
+        recipes.BEST.changed = lambda: self.store.send({"type": "book"})
+        threading.Thread(target=recipes.BEST.run, daemon=True).start()
 
     def housekeeping(self):
         while True:
@@ -87,8 +87,8 @@ class Hub:
         host = socket.gethostname()
         today = dt.date.today()
         return {"docs": {c: {i: public(c, d) for i, d in self.store.all(c).items()} for c in self.store.docs},
-                "book": recipes.BOOK, "fun": assistant.FUN, "prayers": assistant.PRAYERS, "verse": assistant.verse(today), "today": today.isoformat(),
-                "version": self.version, "hasKey": assistant.has_key(), "voice": self.voice.ready(), "address": f"http://{host}.local:{PORT}"}
+                "book": recipes.BEST.all() + recipes.BOOK, "foods": len(recipes.BEST.LIST), "fun": assistant.FUN, "prayers": assistant.PRAYERS, "verse": assistant.verse(today), "today": today.isoformat(),
+                "version": self.version, "hasKey": assistant.has_key(), "address": f"http://{host}.local:{PORT}"}
 
     def ask(self, text):
         with self.thinking:
@@ -155,9 +155,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(body, kind="image/png", headers=[("Cache-Control", f"max-age={7200 if kind == 'radar' else 1200}")])
             if u.path == "/api/recipes":
                 return self.reply(recipes.search_web(q.get("q", "")))
-            if u.path == "/api/speech":
-                wav = hub.voice.say(q.get("text", "")[:3000])
-                return self.reply(wav, kind="audio/wav") if wav else self.reply({"error": "no voice"}, 404)
             return self.file(u.path)
         except (ValueError, KeyError) as e:
             self.reply({"error": str(e)}, 400)
@@ -245,12 +242,6 @@ class Handler(BaseHTTPRequestHandler):
             return {"ids": ids}
         if path == "/api/ask":
             return hub.ask(str(d.get("text", "")))
-        if path == "/api/listen":  # the on-screen microphone button wakes the voice service
-            hub.store.send({"type": "listen"})
-            return {}
-        if path == "/api/voice":  # the voice service tells the screens what it is doing
-            hub.store.send({"type": "voice", "state": str(d.get("state")), "text": str(d.get("text", ""))[:3000], "result": d.get("result")})
-            return {}
         if path == "/api/import":
             return {"id": hub.store.add("recipes", recipes.from_url(str(d["url"]).strip()))}
         if path == "/api/feed":

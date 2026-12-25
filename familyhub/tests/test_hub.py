@@ -167,6 +167,40 @@ END:VCALENDAR
         r = recipes.from_page(page, "https://x.test/")
         self.assertEqual((r["title"], r["serves"], r["minutes"], r["steps"]), ("Mom's Soup", 6, 75, ["Boil it ."]))
 
+    def test_top_recipes(self):
+        self.assertEqual(recipes.ingredient("4 lb wings (, cut up (Note 1))"), "4 lb wings (cut up)")
+        self.assertEqual(recipes.ingredient("1 tsp soda ((not powder) (Note 2))"), "1 tsp soda (not powder)")
+        self.assertEqual(recipes.ingredient("800g - 1 kg / 1.6 - 2 lb beef (mince, Note 1)"), "1.6 - 2 lb beef (mince)")
+        self.assertEqual(recipes.ingredient("4 tbsp (60g) butter"), "4 tbsp butter")
+        self.assertEqual(recipes.ingredient("750g (1.5 lb) ground lamb"), "1.5 lb ground lamb")
+        self.assertEqual(recipes.ingredient("1 to 2 tablespoons (14g to 28g) milk"), "1 to 2 tablespoons milk")
+        self.assertEqual(recipes.ingredient("200 g flour"), "200 g flour")  # no kitchen amount given, so leave it
+        self.assertEqual(recipes.rating({"aggregateRating": {"ratingValue": "4.96", "ratingCount": "1149"}}), {"stars": 4.96, "votes": 1149})
+        for bad in ({}, {"aggregateRating": {"ratingValue": "0", "ratingCount": 9}}, {"aggregateRating": {"ratingValue": "x"}}, {"aggregateRating": []}):
+            self.assertEqual(recipes.rating(bad), {})  # never make up a rating
+        self.assertEqual(recipes.image([{"url": "https://x.test/a.jpg"}]), "https://x.test/a.jpg")
+        self.assertEqual(recipes.image("javascript:x"), "")
+        ids = [b["id"] for b in recipes.Best.LIST]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(b["url"].startswith("https://") and b["title"] and b["kind"] for b in recipes.Best.LIST))
+        self.assertLessEqual({b["covers"] for b in recipes.Best.LIST if "covers" in b}, {r["id"] for r in recipes.BOOK})
+        best, real, seen = recipes.Best(), recipes.from_url, []
+        best.LIST = recipes.Best.LIST[:2]
+        def once(url):
+            seen.append(url)
+            if len(seen) == 1:
+                raise OSError("offline")
+            return {"title": "x", "source": url, "pic": "/photos/a.jpg", "stars": 5, "votes": 3}
+        try:
+            recipes.from_url = once
+            self.assertEqual(best.collect(0), 1)  # one page was down
+            self.assertEqual(best.collect(0), 0)  # only that one is asked for again
+            self.assertEqual((len(seen), best.collect(0), len(seen)), (3, 0, 3))
+        finally:
+            recipes.from_url = real
+        self.assertEqual({r["title"] for r in best.all()}, {b["title"] for b in best.LIST})
+        self.assertEqual(len(recipes.Best().got), 2)  # still there after a restart
+
     def test_private_links_stay_private(self):
         self.assertNotIn("url", store.public("feeds", {"name": "x", "url": "secret"}))
         for bad in ("http://127.0.0.1/", "http://192.168.1.1/", "file:///etc/passwd", "http://localhost:8080/"):
