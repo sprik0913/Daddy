@@ -16,7 +16,7 @@ class Hub(unittest.TestCase):
         self.s.write([{"op": "set", "col": "people", "id": "a", "data": {"name": "Ann", "kid": True}},
                       {"op": "set", "col": "people", "id": "b", "data": {"name": "Beth", "kid": True}},
                       {"op": "set", "col": "chores", "id": "bed", "data": {"title": "Make your bed", "who": ["a", "b"], "days": list(range(7)), "stars": 2}},
-                      {"op": "set", "col": "chores", "id": "dog", "data": {"title": "Feed the dog", "who": ["a"], "days": list(range(7)), "stars": 1}}])
+                      {"op": "set", "col": "chores", "id": "dog", "data": {"title": "Feed the dog", "who": ["a"], "days": list(range(7)), "stars": 1, "pay": 50}}])
         self.cal = calendars.Calendars(self.s)
         self.a = assistant.Assistant(self.s, self.cal, weather.Weather(self.s))
 
@@ -50,10 +50,24 @@ class Hub(unittest.TestCase):
     def test_chores(self):
         self.assertIn("Nice work, Ann", self.say("Ann fed the dog"))
         self.assertIn("Nice work, Ann", self.say("Ann made her bed"))
-        self.assertEqual(self.a.stars("a"), 3)
+        self.assertEqual(self.a.balance("a"), 50)  # feeding the dog pays extra
         self.assertEqual(self.say("what chores does Ann have"), "Ann is done.")
         self.assertIn("make your bed", self.say("what chores are left"))
-        self.assertEqual(self.say("how many stars does Ann have"), "Ann has 3 points.")
+        self.assertEqual(self.say("how much money does Ann have"), "Ann has $0.50.")
+        self.a.finish("a", next(c for c in self.a.chores_for("a", T) if c["id"] == "dog"), T, False)
+        self.assertEqual(self.a.balance("a"), 0)
+
+    def test_allowance(self):
+        sat = dt.date(2026, 12, 26)
+        self.s.write([{"op": "merge", "col": "people", "id": "a", "data": {"allowance": 500, "payday": 6, "payFrom": "2026-12-19"}}])
+        for d in (sat, sat, sat + dt.timedelta(1)):
+            store.pay_allowances(self.s, d)
+        self.assertEqual(self.a.balance("a"), 1000)
+        self.assertEqual(self.a.balance("b"), 0)
+
+    def test_every_verse_has_a_devotional(self):
+        for ref in [v[0] for v in assistant.VERSES] + [v[0] for v in assistant.SEASONS.values()]:
+            self.assertEqual(len(assistant.DEVOTIONALS[ref]), 2, ref)
 
     def test_gather(self):
         for text in ("gather the family", "family time", "start our devotions"):

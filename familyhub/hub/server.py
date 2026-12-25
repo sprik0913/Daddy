@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from . import assistant, recipes, weather
 from .calendars import Calendars
-from .store import DATA, Store, public
+from .store import DATA, Store, pay_allowances, public
 from .speech import Voice
 
 WEB = Path(__file__).parent.parent / "web"
@@ -66,6 +66,7 @@ class Hub:
         while True:
             try:
                 self.store.backup()
+                pay_allowances(self.store, dt.date.today())
                 old = [i for i, t in self.store.all("timers").items() if t["end"] < time.time() - 3600]
                 week = time.time() - 7 * 86400
                 old_items = [i for i, t in self.store.all("items").items() if t["list"] != "prayer" and t.get("done") and t.get("doneAt", week + 1) < week]

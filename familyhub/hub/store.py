@@ -4,7 +4,7 @@ from pathlib import Path
 
 DATA = Path(os.environ.get("FAMILYHUB_DATA", Path.home() / ".familyhub"))
 COLS = {"settings", "people", "events", "chores", "days", "rewards", "redeem", "meals",
-        "recipes", "items", "timers", "photos", "feeds"}
+        "recipes", "items", "timers", "photos", "feeds", "notes", "money", "goals"}
 ID = re.compile(r"^[\w.\-]{1,120}$")
 
 
@@ -19,6 +19,21 @@ def merge(old, new):
         else:
             out[k] = v
     return out
+
+
+def pay_allowances(store, today):
+    """Each payday since the allowance was set, up to four weeks back in case the Pi was off. Running it twice pays once."""
+    paid, ops = store.all("money"), []
+    for pid, p in store.all("people").items():
+        if not p.get("allowance") or not p.get("payFrom"):
+            continue
+        for n in range(28, -1, -1):
+            d = today - dt.timedelta(n)
+            key = f"pay-{pid}-{d}"
+            if (d.weekday() + 1) % 7 == p.get("payday", 6) and d.isoformat() >= p["payFrom"] and key not in paid:
+                ops.append({"op": "set", "col": "money", "id": key, "data": {"person": pid, "cents": p["allowance"], "note": "Allowance", "date": d.isoformat()}})
+    if ops:
+        store.write(ops)
 
 
 def new_id():

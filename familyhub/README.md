@@ -7,13 +7,15 @@ Everything the family saves stays on the Pi.
 
 | Page | What it does |
 |---|---|
-| **Today** | The day's Bible verse, with help memorizing it, who you're praying for, schedule, each kid's chores, dinner, to-do list, countdowns, radar, a dinner-table question |
+| **Today** | A family photo with the time, the day's Scripture, live radar, a card for each kid (chores left, homework, what's next), schedule, dinner, to-dos, countdowns, notes to each other, and the week ahead |
+| **Each kid's page** | Tap a name: their photo, responsibilities, week, homework, weekly allowance and savings goals |
+| **Faith** | The day's Scripture, a short devotional written for that verse, something to talk about, and prayer requests you can mark answered |
 | **Weather** | Live radar around your town, when rain or snow is likely, and the week ahead |
-| **Gather** | One button turns the screen into family devotions: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
-| **Calendar** | Month and week, a color per person, repeating events, holidays, plus your Google, Apple or Outlook calendars |
-| **Chores** | Tap to finish, earn points, spend them on rewards you choose. Every day with all chores finished earns a piece of the armor of God (Ephesians 6), starting over on Sunday. **Chores by age** fills in a good set for each child |
+| **Gather** | Family devotions, full screen: the verse, something to talk about, who you're praying for, and the Lord's prayer. It counts every time your family does it |
+| **Calendar** | Month and week, a color per person, school, sports and church schedules, repeating events, holidays, plus your Google, Apple or Outlook calendars |
+| **Chores** | Each person's responsibilities for the day. Any chore can pay extra on top of allowance. **Chores by age** fills in a good set for each child |
 | **Meals** | Plan the week, fill in dinners with one tap, turn the week into a shopping list, cook step by step with timers |
-| **Lists** | Shopping (sorted by aisle), to-do and prayers. On phones, each shopping item links to Amazon |
+| **Lists** | Shopping (sorted by aisle), to-do and homework with due dates. On phones, each shopping item links to Amazon |
 | **Quiet screen** | After five minutes: your photos, or mountain photographs with the day's verse. A dim clock at night |
 
 ## What you need
@@ -44,7 +46,7 @@ Say **"Maverick"**, then ask. You can change the name in Settings.
 - "What's for dinner tomorrow?" / "Let's have tacos for dinner"
 - "How do I make pancakes?"
 - "Add soccer practice Friday at four"
-- "Lily fed the dog" / "What chores does Lily have?" / "How many points does Lily have?"
+- "Lily fed the dog" / "What chores does Lily have?" / "How much money does Lily have?" / "What homework does Lily have?"
 - "What's on the calendar today?" / "How many days until Christmas?"
 - "Family time" / "Gather the family"
 - "Say grace" / "Bedtime prayer" / "The Lord's prayer"
@@ -73,7 +75,7 @@ It doesn't play music, control lights or place orders. Keep an Echo for those if
 Run it anywhere with `python -m hub.server` and open http://localhost:8080. Tests: `python -m unittest discover tests`.
 
 Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, radar by the National Weather Service (lower 48 states), the radar's map by the US Geological Survey, speech by Vosk and Piper.
-Fonts: Newsreader and Barlow (SIL Open Font License, in `web/fonts`).
+Fonts: Inter and Newsreader (SIL Open Font License, in `web/fonts`).
 
 The photographs in `web/img` are from the Library of Congress, which lists no known restrictions on publication.
 Cropped, and converted to black and white:

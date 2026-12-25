@@ -10,6 +10,7 @@ HERE = Path(__file__).parent / "content"
 VERSES = json.loads((HERE / "verses.json").read_text())
 SEASONS = json.loads((HERE / "seasons.json").read_text())
 FUN = json.loads((HERE / "fun.json").read_text())
+DEVOTIONALS = json.loads((HERE / "devotionals.json").read_text())
 PRAYERS = json.loads((HERE / "prayers.json").read_text())
 KEYFILE = DATA / "anthropic_key"
 MODEL = "claude-opus-5-6"
@@ -41,7 +42,8 @@ def digits(text):
 def verse(d):
     from .calendars import easter
     v = SEASONS["easter"] if d == easter(d.year) else SEASONS.get(d.strftime("%m-%d")) or VERSES[d.toordinal() % len(VERSES)]
-    return {"ref": v[0], "text": v[1], "kids": v[2]}
+    devo, ask = DEVOTIONALS[v[0]]
+    return {"ref": v[0], "text": v[1], "kids": v[2], "devo": devo, "ask": ask}
 
 
 def clock(hhmm):
@@ -113,17 +115,18 @@ class Assistant:
         dow = (d.weekday() + 1) % 7
         done = self.s.get("days", d.isoformat()).get("done", {})
         order = {"morning": 0, "afternoon": 1, "evening": 2}
-        out = [{"id": i, "title": c["title"], "when": c.get("when", "morning"), "stars": c.get("stars", 1), "done": f"{i}.{pid}" in done}
+        out = [{"id": i, "title": c["title"], "when": c.get("when", "morning"), "stars": c.get("stars", 1), "pay": c.get("pay") or None, "done": f"{i}.{pid}" in done}
                for i, c in self.s.all("chores").items() if pid in c.get("who", []) and dow in c.get("days", range(7))]
         return sorted(out, key=lambda c: (order.get(c["when"], 1), c["title"]))
 
-    def stars(self, pid):
-        got = sum(v for d in self.s.all("days").values() for k, v in d.get("done", {}).items() if k.endswith("." + pid))
-        return got - sum(r["cost"] for r in self.s.all("redeem").values() if r["person"] == pid)
+    def balance(self, pid):
+        """Cents saved: allowance, gifts and spending, plus any chores that pay extra."""
+        extra = sum(v for d in self.s.all("days").values() for k, v in d.get("paid", {}).items() if k.endswith("." + pid))
+        return extra + sum(m["cents"] for m in self.s.all("money").values() if m["person"] == pid)
 
     def finish(self, pid, chore, d, done=True):
         self.s.write([{"op": "merge", "col": "days", "id": d.isoformat(),
-                       "data": {"done": {f"{chore['id']}.{pid}": chore["stars"] if done else None}}}])
+                       "data": {"done": {f"{chore['id']}.{pid}": chore["stars"] if done else None}, "paid": {f"{chore['id']}.{pid}": chore["pay"] if done else None}}}])
 
     def say_events(self, d, name):
         ev = self.cal.between(d, d)
@@ -182,11 +185,11 @@ class Assistant:
             return {"say": PRAYERS["morning" if (m[1] == "morning" if m[1] else now.hour < 15) else "bedtime"]}
         praying = [i["text"] for i in sorted(self.s.all("items").values(), key=lambda x: x.get("at", 0)) if i["list"] == "prayer" and not i.get("done")]
         if has(r"^(?!.*\blet).*\bwe praying for\b|(?:what|who) (?:should|can|do) we pray for|prayer requests"):
-            return {"say": f"We're praying for {listing(praying[:12])}." if praying else "The prayer list is empty. Say, pray for, and then a name.", "show": "lists"}
+            return {"say": f"We're praying for {listing(praying[:12])}." if praying else "The prayer list is empty. Say, pray for, and then a name.", "show": "faith"}
         if m := has(r"^(?:please |let's |we need to )?pray for (.+)$"):
             if m[1] not in [i.lower() for i in praying]:
                 self.s.write([{"op": "set", "col": "items", "data": {"list": "prayer", "text": m[1][:1].upper() + m[1][1:], "done": False, "at": time.time()}}])
-            return {"say": f"{m[1][:1].upper() + m[1][1:]} is on the prayer list.", "show": "lists"}
+            return {"say": f"{m[1][:1].upper() + m[1][1:]} is on the prayer list.", "show": "faith"}
 
         lists = {"shop": "shopping", "groc": "shopping", "to do": "todo", "to-do": "todo", "todo": "todo", "pray": "prayer"}
         m = has(r"^(?:add|put|get) (.+?) (?:to|on|in) (?:the |our |my )?(shopping|grocery|groceries|to[ -]?do|prayer)(?: list)?$") \
@@ -233,9 +236,12 @@ class Assistant:
                 if found:
                     return {"say": f"I found {found[0]['title']}.", "show": "meals", "recipe": self.s.add("recipes", found[0])}
 
-        if has(r"\b(?:stars?|points?)\b") and has(r"how many|does|do i"):
+        if has(r"\bhomework\b"):
+            due = [(self.people().get(i.get("who"), {}).get("name", ""), i["text"]) for i in self.s.all("items").values() if i["list"] == "homework" and not i.get("done") and pid in (None, i.get("who"))]
+            return {"say": " ".join(f"{n}: {x}." for n, x in due) or "All the homework is done.", "show": "lists"}
+        if has(r"\b(?:money|allowance|savings?|saved)\b") and has(r"how much|does|do i"):
             who = [(pid, person)] if pid else [(i, p) for i, p in self.people().items() if p.get("kid")]
-            return {"say": listing(f"{p['name']} has {self.stars(i)} point{'s' * (self.stars(i) != 1)}" for i, p in who) + "." if who else "Nobody has points yet.", "show": "chores"}
+            return {"say": listing(f"{p['name']} has ${self.balance(i) / 100:.2f}" for i, p in who) + "." if who else "Nobody has savings yet.", "show": "chores"}
         if pid and (m := has(r"(?:finished|done|did|completed|made|fed|cleaned|brushed|set|read|took|cleared|put)\b(.*)")):
             words = {w[:4] for w in re.findall(r"[a-z]+", t)} - {w[:4] for w in person["name"].lower().split()} - {"the", "her", "his"}
             left = [c for c in self.chores_for(pid, today) if not c["done"]]
@@ -247,9 +253,8 @@ class Assistant:
             if hits:
                 for c in hits:
                     self.finish(pid, c, today)
-                n = sum(c["stars"] for c in hits)
                 more = sum(not c["done"] for c in self.chores_for(pid, today))
-                return {"say": f"Nice work, {person['name']}. That's {n} point{'s' * (n != 1)}. " + (f"{more} to go today." if more else "That's everything for today."), "show": "chores", "cheer": pid}
+                return {"say": f"Nice work, {person['name']}. " + (f"{more} to go today." if more else "That's everything for today."), "show": "chores", "cheer": pid}
         if has(r"\bchores?\b|\bjobs\b"):
             d = when_day(t, today)[0] or today
             say = []
@@ -310,8 +315,8 @@ class Assistant:
         if has(r"what(?:'s| is|s| do we have| are we doing)?.*(?:on|happening|going|doing|have|schedule|plan)|\bcalendar for\b|\bschedule\b") and (when_day(t, today)[0] or has(r"calendar|schedule")):
             d = when_day(t, today)[0] or today
             return {"say": self.say_events(d, "today" if d == today else self.day_name(d).removeprefix("on ")), "show": "calendar"}
-        if m := has(r"^(?:show|open|go to|pull up)(?: me)? (?:the |our |my )?(today|home|calendar|chores?|stars|meals?|meal plan|recipes|lists?|photos?|settings)$"):
-            tab = {"home": "today", "cho": "chores", "sta": "chores", "mea": "meals", "rec": "meals", "lis": "lists"}
+        if m := has(r"^(?:show|open|go to|pull up)(?: me)? (?:the |our |my )?(today|home|calendar|chores?|meals?|meal plan|recipes|lists?|weather|faith|devotionals?|photos?|settings)$"):
+            tab = {"home": "today", "cho": "chores", "dev": "faith", "fai": "faith", "wea": "weather", "mea": "meals", "rec": "meals", "lis": "lists"}
             return {"say": "Here you go.", "show": tab.get(m[1]) or tab.get(m[1][:3]) or m[1].rstrip("s") + ("s" if m[1].startswith(("photo", "setting")) else "")}
         if has(r"^(?:thanks|thank you)"):
             return {"say": "You're welcome!"}

@@ -10,10 +10,10 @@ const fmt = (s, o) => day(s).toLocaleDateString('en-US', o);
 const time12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + pad(m) : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const kiosk = new URLSearchParams(location.search).has('kiosk');
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['chores', 'Chores'], ['meals', 'Meals'], ['weather', 'Weather'], ['lists', 'Lists'], ['settings', 'Settings']];
+const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['chores', 'Chores'], ['meals', 'Meals'], ['weather', 'Weather'], ['lists', 'Lists'], ['faith', 'Faith'], ['settings', 'Settings']];
 const TINY = { headers: { 'Content-Type': 'application/json' }, method: 'POST' };
 
-let S = null, wx = null, tab = 'today', cal = { mode: 'month', at: today(), who: '' }, week = today(), mealsView = 'plan', events = {}, hide = 0, undoOps = null, zoom = 0;
+let S = null, wx = null, tab = 'today', cal = { mode: 'month', at: today(), who: '' }, week = today(), mealsView = 'plan', events = {}, hide = 0, undoOps = null, zoom = 0, kidAt = '';
 
 // ---------- talking to the Pi ----------
 async function get(path) {
@@ -27,6 +27,12 @@ async function post(path, data) {
   return j;
 }
 const D = c => S.docs[c];
+const freshen = p => { const i = FIRST.indexOf(p?.color); if (i >= 0) p.color = COLORS[i]; return p; };
+const photo = id => D('photos')[id] && `/photos/${D('photos')[id].file}`;
+const face = p => mark(p.name, p.color, photo(p.photo));
+const stock = () => { const h = new Date().getHours(); return `img/${VIEWS[wx && wx.code >= 51 ? 2 : h >= 17 && h < 20 ? 3 : 0][0]}.jpg`; };
+// A different family photo every few hours; a mountain until there are some.
+const hero = () => { const ph = list('photos').sort((a, b) => a.at - b.at), n = Math.floor(day(today()) / 864e5) * 6 + Math.floor(new Date().getHours() / 4); return ph.length ? photo(ph[n % ph.length].id) : ''; };
 const list = c => Object.entries(D(c)).map(([id, d]) => ({ id, ...d }));
 const cfg = () => D('settings').main || {};
 const people = () => list('people').sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -59,17 +65,12 @@ const refreshCalendar = () => Object.keys(events).forEach(k => load(k.slice(0, 1
 
 // ---------- chores ----------
 const dueFor = (pid, d) => list('chores').filter(c => c.who?.includes(pid) && (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(day(d).getDay()));
+const dueToday = pid => dueFor(pid, today()).filter(c => !isDone(c.id, pid, today())).length;
 const isDone = (cid, pid, d) => D('days')[d]?.done?.[`${cid}.${pid}`] != null;
-const stars = pid => Object.values(D('days')).reduce((n, d) => n + Object.entries(d.done || {}).reduce((m, [k, v]) => m + (k.endsWith('.' + pid) ? v : 0), 0), 0) - list('redeem').reduce((n, r) => n + (r.person === pid ? r.cost : 0), 0);
-// The armor of God, Ephesians 6:14-17. Each day this week with every chore finished earns the next piece.
-const ARMOR = [['Belt', 'the belt of truth'], ['Breastplate', 'the breastplate of righteousness'], ['Boots', 'the boots of the gospel of peace'], ['Shield', 'the shield of faith'], ['Helmet', 'the helmet of salvation'], ['Sword', 'the sword of the Spirit']];
-function armor(pid) {
-  const a = plus(today(), -day(today()).getDay());
-  let n = 0, any = false;
-  for (let d = a; d <= today(); d = plus(d, 1)) { const due = dueFor(pid, d); if (due.length) any = true; if (due.every(c => isDone(c.id, pid, d))) n++; }
-  return any ? Math.min(6, n) : 0;
-}
-const armorList = pid => { const n = armor(pid); return `<ul class="armor">${ARMOR.map(([, a], i) => `<li class="${i < n ? 'on' : ''}">${a[0].toUpperCase() + a.slice(1)}${i < n ? '<small>Earned</small>' : ''}</li>`).join('')}</ul>`; };
+const bucks = c => (c < 0 ? '-' : '') + '$' + (Math.abs(c) / 100).toFixed(c % 100 ? 2 : 0);
+const balance = pid => list('money').reduce((n, m) => n + (m.person === pid ? m.cents : 0), 0) + Object.values(D('days')).reduce((n, d) => n + Object.entries(d.paid || {}).reduce((m, [k, v]) => m + (k.endsWith('.' + pid) ? v : 0), 0), 0);
+const homework = pid => list('items').filter(i => i.list === 'homework' && (!pid || i.who === pid)).sort((a, b) => !!a.done - !!b.done || (a.due || '9').localeCompare(b.due || '9') || a.at - b.at);
+const when = d => { const n = Math.round((day(d) - day(today())) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? fmt(d, { weekday: 'long' }) : fmt(d, { month: 'short', day: 'numeric' }); };
 function streak(pid) {
   let n = 0;
   for (let i = 0, d = today(); i < 366; i++, d = plus(d, -1)) {
@@ -80,40 +81,39 @@ function streak(pid) {
   return n;
 }
 async function tick(cid, pid, d) {
-  const c = D('chores')[cid], was = isDone(cid, pid, d);
-  await patch('days', d, { done: { [`${cid}.${pid}`]: was ? null : c.stars || 1 } });
-  if (!was) {
-    if (dueFor(pid, d).every(x => x.id === cid || isDone(x.id, pid, d))) { const n = armor(pid); toast(n === 6 ? `${D('people')[pid].name} has the whole armor of God.` : `${D('people')[pid].name} finished every chore and earned ${ARMOR[n - 1][1]}.`); }
-  }
+  const c = D('chores')[cid], was = isDone(cid, pid, d), k = `${cid}.${pid}`;
+  popped = was ? '' : cid + pid; setTimeout(() => popped = '', 600);
+  await patch('days', d, { done: { [k]: was ? null : c.stars || 1 }, paid: { [k]: was || !c.pay ? null : c.pay } });
+  if (!was && dueFor(pid, d).every(x => x.id === cid || isDone(x.id, pid, d))) { const n = streak(pid); toast(`${D('people')[pid].name} is done for the day.${n > 2 ? ` ${n} days in a row.` : ''}`); }
 }
 
 // ---------- drawing the page ----------
 const dots = who => who?.length ? `<span class="dots">${who.filter(w => D('people')[w]).map(w => `<i class="dot" style="--c:${D('people')[w].color}" title="${esc(D('people')[w].name)}"></i>`).join('')}</span>` : '';
-const evColor = e => e.holiday ? '#a3a8ac' : D('people')[e.who?.[0]]?.color || '#6d95b0';
-const evRow = e => `<button class="ev" ${e.id ? `data-act="event" data-id="${esc(e.id)}" data-on="${esc(e.on)}"` : 'disabled'}><time>${e.start ? time12(e.start) : 'All day'}</time><span><b>${esc(e.title)}${dots(e.who)}</b>${e.place || e.calendar ? `<span class="soft">${esc([e.place, e.calendar].filter(Boolean).join(', '))}</span>` : ''}</span></button>`;
-const points = n => `<span class="pts">${n} ${n === 1 ? 'point' : 'points'}</span>`;
+const evColor = e => e.holiday ? '#8b8d83' : D('people')[e.who?.[0]]?.color || '#66685f';
+const evRow = e => `<button class="ev" ${e.id ? `data-act="event" data-id="${esc(e.id)}" data-on="${esc(e.on)}"` : 'disabled'}><time>${e.start ? time12(e.start) : 'All day'}</time><span><b>${esc(e.title)}${dots(e.who)}</b>${e.place || e.calendar || (e.kind && KINDS[e.kind] !== e.title) ? `<span class="soft">${esc([KINDS[e.kind] !== e.title && KINDS[e.kind], e.place, e.calendar].filter(Boolean).join(', '))}</span>` : ''}</span></button>`;
+const KINDS = { school: 'School', sports: 'Sports', church: 'Church', work: 'Work' };
 
 function sky() {
-  const n = new Date(), h = n.getHours();
-  document.documentElement.classList.toggle('night', h < 6 || h >= 20);
-  $('#sky').innerHTML ||= '<div id="photo-bg"></div><div class="front"><div><div class="clock"></div><div class="date"></div></div><div class="sun"></div></div>';
-  const view = wx && wx.code >= 51 ? 2 : h >= 17 && h < 20 ? 3 : 0; // rain or snow, evening, the rest of the day
-  $('#photo-bg').style.backgroundImage = `url(img/${VIEWS[view][0]}.jpg)`;
-  $('.clock').innerHTML = clockText(n);
-  $('.date').textContent = n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  $('.sun').innerHTML = (wx ? `<b>${wx.now}°</b>${esc(wx.say)}<br> ${wx.days[0].high}° / ${wx.days[0].low}°` : `<span>${esc(cfg().family ? `The ${cfg().family} family` : '')}</span>`) + `<p class="creed">${esc(creed())}</p>`;
+  const n = new Date(), put = (q, html) => $$(q).forEach(e => { if (e.shown !== html) e.innerHTML = e.shown = html; });
+  document.documentElement.classList.toggle('light', !!cfg().light);
+  $('#sky').innerHTML ||= '<div class="front"><span class="clock"></span><span class="date"></span><span class="sun"></span></div>';
+  put('.clock', clockText(n));
+  put('.date', n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+  put('.sun', wx ? `<b>${wx.now}°</b> ${esc(wx.say)}` : '');
 }
 const clockText = n => `${n.getHours() % 12 || 12}:${pad(n.getMinutes())}<small>${n.getHours() < 12 ? 'AM' : 'PM'}</small>`;
 
 function draw() {
   if (!S) return;
-  sky();
   const busy = document.activeElement?.closest?.('#main') && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if (busy && draw.tab === tab && document.activeElement.value) { draw.later = true; return; }
   const id = busy && draw.tab === tab && document.activeElement.id, scroll = $$('#main .scrollx').map(e => e.scrollLeft);
   draw.tab = tab;
-  document.body.className = tab === 'today' ? '' : 'slim';
+  if (tab === 'kid' && !D('people')[kidAt]) tab = 'today';
+  document.body.className = 'on-' + tab;
+  if (draw.was !== tab + kidAt) { draw.was = tab + kidAt; const m = $('#main'); m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
   $('#main').innerHTML = views[tab]();
+  sky();
   $$('#main .scrollx').forEach((e, i) => e.scrollLeft = scroll[i] || 0);
   if (id) $('#' + id)?.focus({ preventScroll: true });
   $('#nav').innerHTML = TABS.map(([t, n]) => `<button data-act="tab" data-tab="${t}" ${t === tab ? 'aria-current="page"' : ''}>${icon[t]}<span>${n}</span></button>`).join('');
@@ -128,14 +128,15 @@ const praying = () => list('items').filter(i => i.list === 'prayer' && !i.done).
 const name = () => cfg().assistant || 'Maverick';
 
 function kidCard(p) {
-  const due = dueFor(p.id, today()), n = due.filter(c => isDone(c.id, p.id, today())).length;
-  return `<button class="kid" data-act="kid" data-id="${esc(p.id)}"><span class="top">${mark(p.name, p.color)}<h3>${esc(p.name)}</h3><span class="soft">${!due.length ? 'No chores today' : n === due.length ? 'Done for today' : `${n} of ${due.length} done`}</span></span>${due.length ? `<span class="bar" style="display:block"><i style="width:${n / due.length * 100}%"></i></span>` : ''}</button>`;
+  const t = today(), due = dueFor(p.id, t).length, left = dueToday(p.id), hw = homework(p.id).filter(i => !i.done && i.due && i.due <= plus(t, 1)).length;
+  const n = new Date(), now = `${pad(n.getHours())}:${pad(n.getMinutes())}`, next = between(t, t).find(e => e.who?.includes(p.id) && (!e.start || (e.end || e.start) >= now));
+  const line = [left ? `${left} to do` : due ? 'All done' : '', hw ? `${hw} homework` : ''].filter(Boolean).join(', ') || 'Free day';
+  return `<button class="person" style="--c:${p.color};--p:${due ? (due - left) / due * 100 : 0}" data-act="kid" data-id="${esc(p.id)}"><span class="ring">${face(p)}</span><span class="who"><b>${esc(p.name)}</b><span>${line}</span>${next ? `<span class="soft">${esc(next.title)}${next.start ? ', ' + time12(next.start) : ''}</span>` : ''}</span></button>`;
 }
-function verseBlock() {
-  const v = S.verse, p = praying();
-  return `<section class="verse"><blockquote class="${v.text.length > 110 ? 'long' : ''}">${hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide ? `<span class="gap" data-act="peek">${esc(w)}</span>` : esc(w)).join(' ') : esc(v.text)}</blockquote>
-<p>${esc(v.ref)}</p><div class="row" style="margin-top:16px"><button class="btn go" data-act="gather">Gather the family</button><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref)}">${icon.speak}Read aloud</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more words' : 'Memorize'}</button>${p.length ? `<button class="praying" data-act="tab" data-tab="lists"><span class="soft">Praying for</span> ${esc(p.slice(0, 4).map(i => i.text).join(', '))}</button>` : ''}</div></section>`;
-}
+const notes = () => list('notes').filter(n => Date.now() - n.at < 3 * 864e5).sort((a, b) => b.at - a.at);
+const noteCard = n => { const p = D('people')[n.from]; return `<button class="note" style="--c:${p?.color || '#66685f'}" data-act="note" data-id="${esc(n.id)}"><span>${esc(n.text)}</span><small>${esc(p?.name || 'Someone')}</small></button>`; };
+const words = v => hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide ? `<span class="gap" data-act="peek">${esc(w)}</span>` : esc(w)).join(' ') : esc(v.text);
+const scripture = more => { const v = S.verse; return `<section class="w word"><small>Today's Scripture</small><blockquote class="${v.text.length > 110 ? 'long' : ''}">${words(v)}</blockquote><p>${esc(v.ref)}</p><div class="row tight"><button class="btn" data-act="say" data-text="${esc(v.text + ' ' + v.ref)}">${icon.speak}Listen</button><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more' : 'Memorize'}</button>${more}</div></section>`; };
 const wxIcon = c => icon[c < 2 ? 'sun' : c < 51 ? 'weather' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain'];
 const inReach = () => { const { lat, lon } = cfg(); return lat >= 24 && lat <= 50 && lon >= -126 && lon <= -66; }; // the lower 48
 // The last hour of radar, newest first so the current picture loads before the rest.
@@ -161,17 +162,27 @@ const recipe = id => D('recipes')[id] || S.book.find(r => r.id === id);
 
 const views = {
   today() {
-    const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner');
-    const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 2), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
-    const kids = people().filter(p => p.kid);
-    return `<div class="hero">${verseBlock()}${inReach() ? radar(0, true) : ''}</div><div class="cols">
-<section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Today</h2><button class="btn icon" style="border:0" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}</section>
-${kids.length ? `<section class="card ${kids.length > 3 ? 'many' : ''}"><h2>Chores</h2>${kids.map(kidCard).join('')}</section>` : ''}
-<section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">Dinner</h2><button class="btn" data-act="say" data-text="${esc(S.prayers.grace)}">${icon.speak}Say grace</button></div>${m ? `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Open the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
-<p class="later">At the table</p><p style="margin-top:4px">${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
-<section class="card"><div class="row" style="margin-bottom:6px"><h2 style="flex:1">To do</h2><button class="btn icon" style="border:0" data-act="tab" data-tab="lists" aria-label="Open the lists">${icon.plus}</button></div>${todo.slice(0, 5).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('') || '<p class="soft">All caught up.</p>'}${todo.length > 5 ? `<p class="soft">${todo.length - 5} more</p>` : ''}
-${counts.length ? `<p class="later">Ahead</p>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span class="soft">${n === 1 ? 'Tomorrow' : n + ' days'}</span></div>`; }).join('')}` : ''}</section></div>
-<section class="six" aria-label="The next six days">${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d), din = mealOf(d, 'dinner'); return `<button data-act="day" data-date="${d}"><span class="dname">${fmt(d, { weekday: 'long' })}${w ? `<small>${w.high}° / ${w.low}°</small>` : ''}</span>${e.slice(0, 3).map(x => `<span class="pill" style="--c:${evColor(x)}">${x.start ? `<b>${time12(x.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(x.title)}</span>`).join('')}${e.length > 3 ? `<span class="soft">${e.length - 3} more</span>` : ''}${din ? `<span class="din"><span class="soft">Dinner</span> ${esc(din.title)}</span>` : ''}</button>`; }).join('')}</section>` + askBar();
+    const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner'), ph = hero();
+    const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
+    const kids = people().filter(p => p.kid), p = praying();
+    return `<div class="home"><section class="w photo ${ph ? '' : 'stock'}" style="background-image:url('${esc(ph || stock())}')">${notes().slice(0, 1).map(noteCard).join('') || '<span></span>'}<div class="over"><div><div class="clock"></div><div class="date"></div></div><button class="btn glass" data-act="newnote">Leave a note</button></div></section>
+${scripture('<button class="btn" data-act="tab" data-tab="faith">Devotional</button>')}
+<section class="w sky"><button class="nowx" data-act="tab" data-tab="weather">${wx ? `${wxIcon(wx.code)}<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button>${inReach() ? radar(0, true) : ''}</section></div>
+${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(kids.length / 2) : kids.length}">${kids.map(kidCard).join('')}</div>` : ''}
+<div class="cols" style="--min:290px"><section class="card"><div class="row"><h2>Schedule</h2><button class="btn icon end" data-act="newevent" data-date="${t}" aria-label="Add event">${icon.plus}</button></div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}</section>
+<section class="card"><div class="row"><h2>Dinner</h2><button class="btn icon end" data-act="say" data-text="${esc(S.prayers.grace)}" aria-label="Say grace">${icon.speak}</button></div>${m ? `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Open the recipe</span>' : ''}</button>` : `<p class="soft" style="margin-bottom:12px">Nothing planned yet.</p><button class="btn go" data-act="meal" data-date="${t}" data-slot="dinner">Pick something</button>`}
+<p class="later">At the table</p><p>${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
+<section class="card"><div class="row"><h2>To do</h2><button class="btn icon end" data-act="tab" data-tab="lists" aria-label="Open the lists">${icon.plus}</button></div>${todo.slice(0, 4).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('') || '<p class="soft">All caught up.</p>'}${todo.length > 4 ? `<p class="soft">${todo.length - 4} more</p>` : ''}</section>
+<section class="card"><div class="row"><h2>${counts.length ? 'Coming up' : 'Prayer'}</h2></div>${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<div class="count"><span>${esc(e.title)}</span><span><b>${n}</b> day${n === 1 ? '' : 's'}</span></div>`; }).join('')}<button class="praying" data-act="tab" data-tab="faith">${p.length ? `<span class="soft">Praying for</span> ${esc(p.slice(0, 4).map(i => i.text).join(', '))}` : '<span class="soft">Add a prayer request</span>'}</button></section></div>
+<section class="six" aria-label="The next six days">${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d), din = mealOf(d, 'dinner'); return `<button data-act="day" data-date="${d}"><span class="dname">${fmt(d, { weekday: 'long' })}${w ? `<small>${w.high}°</small>` : ''}</span>${e.slice(0, 2).map(x => `<span class="pill" style="--c:${evColor(x)}">${x.start ? `<b>${time12(x.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(x.title)}</span>`).join('')}${e.length > 2 ? `<span class="soft">${e.length - 2} more</span>` : ''}${din ? `<span class="din soft">${esc(din.title)}</span>` : ''}</button>`; }).join('')}</section>` + askBar();
+  },
+
+  faith() {
+    const v = S.verse, p = list('items').filter(i => i.list === 'prayer').sort((a, b) => !!a.done - !!b.done || a.at - b.at), n = nights();
+    return `<div class="head"><h1>Faith</h1><button class="btn go" data-act="gather">Start family devotions</button></div><div class="cols" style="--min:380px">${scripture('')}
+<section class="card devo"><h2>Today's devotional</h2><p>${esc(v.devo || v.kids)}</p><p class="later">Talk about it</p><p>${esc(v.ask || TALK[Math.round(day(today()) / 864e5) % TALK.length])}</p><p class="later">Pray</p><p>${esc(S.prayers.morning)}</p>
+<div class="row" style="margin-top:18px"><button class="btn" data-act="say" data-text="${esc([v.text, v.ref, v.devo || v.kids].join(' '))}">${icon.speak}Listen</button>${n ? `<span class="soft">We've gathered ${n} time${n === 1 ? '' : 's'}</span>` : ''}</div></section>
+<section class="card"><h2>Prayer requests</h2><form class="adder" data-form="item" data-list="prayer"><input id="add-prayer" autocomplete="off" aria-label="Add a prayer request" placeholder="Who can we pray for?"><button class="btn go icon" aria-label="Add">${icon.plus}</button></form>${p.map(i => `<div class="item ${i.done ? 'done' : ''}"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="${!!i.done}"><span class="box">${icon.check}</span><span>${esc(i.text)}${i.done ? '<br><span class="soft">Answered</span>' : ''}</span></button><button class="btn icon bare" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.text)}">${icon.x}</button></div>`).join('') || '<p class="soft">Nothing here yet.</p>'}</section></div>`;
   },
 
   weather() {
@@ -189,14 +200,14 @@ ${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' 
     const first = cal.mode === 'month' ? cal.at.slice(0, 8) + '01' : cal.at, a = plus(first, -day(first).getDay());
     let b = plus(a, 6);
     if (cal.mode === 'month') { const end = day(first); end.setMonth(end.getMonth() + 1, 0); b = plus(ymd(end), 6 - end.getDay()); }
-    const ev = between(a, b).filter(e => !cal.who || e.holiday || !e.who?.length || e.who.includes(cal.who)), days = [];
+    const ev = between(a, b).filter(e => (!cal.who || e.holiday || !e.who?.length || e.who.includes(cal.who)) && (!cal.kind || e.kind === cal.kind)), days = [];
     for (let d = a; d <= b; d = plus(d, 1)) days.push(d);
     const max = days.length > 35 ? 3 : 4;
     const pill = e => `<span class="pill" style="--c:${evColor(e)}">${e.start ? `<b>${time12(e.start).replace(' ', '').toLowerCase()}</b> ` : ''}${esc(e.title)}</span>`;
     return `<div class="head"><h1>${cal.mode === 'month' ? fmt(first, { month: 'long', year: 'numeric' }) : `Week of ${fmt(a, { month: 'long', day: 'numeric' })}`}</h1>
 <button class="btn icon" data-act="move" data-n="-1" aria-label="Earlier">${icon.left}</button><button class="btn" data-act="move" data-n="0">Today</button><button class="btn icon" data-act="move" data-n="1" aria-label="Later">${icon.right}</button>
 <button class="btn" data-act="mode">${cal.mode === 'month' ? 'Week' : 'Month'}</button><button class="btn go" data-act="newevent" data-date="${cal.mode === 'month' && !today().startsWith(cal.at.slice(0, 7)) ? first : today()}">${icon.plus}Event</button></div>
-<div class="head chips"><button class="chip" aria-pressed="${!cal.who}" data-act="who" data-id="">Everyone</button>${people().map(p => `<button class="chip" style="--c:${p.color}" aria-pressed="${cal.who === p.id}" data-act="who" data-id="${esc(p.id)}"><i class="dot"></i>${esc(p.name)}</button>`).join('')}</div>
+<div class="head chips"><button class="chip" aria-pressed="${!cal.who}" data-act="who" data-id="">Everyone</button>${people().map(p => `<button class="chip" style="--c:${p.color}" aria-pressed="${cal.who === p.id}" data-act="who" data-id="${esc(p.id)}"><i class="dot"></i>${esc(p.name)}</button>`).join('')}<span class="gapx"></span>${['school', 'sports', 'church'].map(k => `<button class="chip" aria-pressed="${cal.kind === k}" data-act="kind" data-k="${k}">${KINDS[k]}</button>`).join('')}</div>
 <section class="card">${cal.mode === 'month' ? `<div class="month" style="--weeks:${days.length / 7}">${DOW.map(d => `<b>${d}</b>`).join('')}` : '<div class="week scrollx">'}${days.map(d => {
       const e = ev.filter(x => x.date === d), few = cal.mode === 'week' ? e : e.slice(0, e.length > max ? max - 1 : max);
       return `<button class="day ${d.slice(0, 7) !== first.slice(0, 7) && cal.mode === 'month' ? 'out' : ''} ${d === today() ? 'now' : ''}" data-act="day" data-date="${d}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${e.length} events"><span>${cal.mode === 'week' ? fmt(d, { weekday: 'short' }) + ' ' : ''}${+d.slice(8)}</span>${few.map(pill).join('')}${few.length < e.length ? `<span class="pill" style="background:none">+${e.length - few.length} more</span>` : ''}</button>`;
@@ -205,8 +216,19 @@ ${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' 
 
   chores() {
     const ps = people().filter(p => p.kid || dueFor(p.id, today()).length);
-    return `<div class="head"><h1>Chores</h1><button class="btn" data-act="rewards">Rewards</button><button class="btn" data-act="ages">Chores by age</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
-<div class="cols" style="--min:${ps.length > 4 ? 250 : 330}px">${ps.map(p => `<section class="card stack" style="--c:${p.color}"><div class="row" style="flex-wrap:nowrap">${mark(p.name, p.color)}<h2 style="flex:1">${esc(p.name)}</h2>${points(stars(p.id))}</div>${choreList(p.id)}${p.kid ? `<button class="btn" data-act="kid" data-id="${esc(p.id)}">${esc(p.name)}'s page</button>` : ''}</section>`).join('') || `<section class="card"><p>Add your family in Settings to start giving out chores.</p></section>`}</div>`;
+    return `<div class="head"><h1>Chores</h1><button class="btn" data-act="ages">Chores by age</button><button class="btn" data-act="allchores">Edit chores</button><button class="btn go" data-act="newchore">${icon.plus}Chore</button></div>
+<div class="cols" style="--min:${ps.length > 4 ? 270 : 330}px">${ps.map(p => `<section class="card" style="--c:${p.color}"><button class="khead" data-act="kid" data-id="${esc(p.id)}">${face(p)}<h2>${esc(p.name)}</h2><span class="soft">${dueToday(p.id) || (dueFor(p.id, today()).length ? 'Done' : '')}</span></button>${choreList(p.id)}</section>`).join('') || `<section class="card"><p>Add your family in Settings to start giving out chores.</p></section>`}</div>`;
+  },
+
+  kid() {
+    const id = kidAt, p = D('people')[id], t = today(), run = streak(id), pic = photo(p.photo), left = dueToday(id), has = dueFor(id, t).length, bal = balance(id), goals = list('goals').filter(g => g.person === id).sort((a, b) => a.cents - b.cents);
+    const ev = between(t, plus(t, 6)).filter(e => e.who?.includes(id) || (!e.who?.length && !e.holiday)), days = [...new Set(ev.map(e => e.date))];
+    return `<div class="me" style="--c:${p.color}"><section class="w portrait ${pic ? 'pic' : ''}" ${pic ? `style="background-image:url('${esc(pic)}')"` : ''}><button class="btn glass" data-act="style" data-id="${esc(id)}">Edit</button><div><h1>${esc(p.name)}</h1><p>${!has ? 'Nothing due today' : left ? `${left} left today` : 'Done for today'}${run > 2 ? `, ${run} days in a row` : ''}</p></div></section>
+<section class="card"><h2>Responsibilities</h2>${choreList(id)}</section>
+<section class="card week-list"><div class="row"><h2>This week</h2><button class="btn icon end" data-act="newevent" data-date="${t}" data-who="${esc(id)}" aria-label="Add event">${icon.plus}</button></div>${days.map(d => `<p class="part">${when(d)}</p>${ev.filter(e => e.date === d).map(e => evRow({ ...e, who: [] })).join('')}`).join('') || '<p class="soft">Nothing on the calendar.</p>'}</section>
+<div class="stack two-up"><section class="card"><div class="row"><h2>Savings</h2><button class="btn end" data-act="money" data-id="${esc(id)}">Money</button></div><p class="bal">${bucks(bal)}</p><p class="soft">${p.allowance ? `${bucks(p.allowance)} allowance every ${DAYS[p.payday ?? 6]}` : 'No allowance set yet'}</p>
+${goals.map(g => `<div class="goal"><button class="t" data-act="goal" data-id="${esc(g.id)}"><b>${esc(g.title)}</b><span>${bucks(Math.min(Math.max(bal, 0), g.cents))} of ${bucks(g.cents)}</span><span class="bar"><i style="width:${Math.max(0, Math.min(100, bal / g.cents * 100))}%"></i></span></button>${bal >= g.cents ? `<button class="btn go" data-act="buy" data-id="${esc(g.id)}">Buy it</button>` : ''}</div>`).join('')}<button class="btn" style="margin-top:18px" data-act="newgoal" data-p="${esc(id)}">${icon.plus}Savings goal</button></section>
+<section class="card"><div class="row"><h2>Homework</h2><button class="btn icon end" data-act="newhomework" data-id="${esc(id)}" aria-label="Add homework">${icon.plus}</button></div>${homework(id).map(i => hwRow(i)).join('') || '<p class="soft">All caught up.</p>'}</section></div></div>`;
   },
 
   meals() {
@@ -223,33 +245,36 @@ ${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' 
       const it = list('items').filter(i => i.list === l).sort((a, b) => !!a.done - !!b.done || (l === 'shopping' ? aisle(a.text) - aisle(b.text) : 0) || a.at - b.at);
       let last = null;
       return `<section class="card"><h2>${title}</h2><form class="adder" data-form="item" data-list="${l}"><input id="add-${l}" autocomplete="off" aria-label="Add to ${title}" placeholder="${hint}"><button class="btn go icon" aria-label="Add">${icon.plus}</button></form>
-${it.map(i => { const k = aisle(i.text), h = l === 'shopping' && !i.done && k !== last ? `<p class="part">${AISLES[k][0]}</p>` : ''; last = k; return h + `<div class="item ${i.done ? 'done' : ''}"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="${!!i.done}"><span class="box">${icon.check}</span>${esc(i.text)}${l === 'prayer' && i.done ? ' (answered)' : ''}</button>${l === 'shopping' && !kiosk && !i.done ? `<a class="soft" target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=${encodeURIComponent(plain(i.text))}">Amazon</a>` : ''}<button class="btn icon" style="background:none" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.text)}">${icon.x}</button></div>`; }).join('') || '<p class="soft">Nothing here yet.</p>'}
-${it.some(i => i.done) && l !== 'prayer' ? `<button class="btn" style="margin-top:12px" data-act="cleardone" data-list="${l}">Clear checked</button>` : ''}</section>`;
+${it.map(i => { const k = aisle(i.text), h = l === 'shopping' && !i.done && k !== last ? `<p class="part">${AISLES[k][0]}</p>` : ''; last = k; return h + `<div class="item ${i.done ? 'done' : ''}"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="${!!i.done}"><span class="box">${icon.check}</span>${esc(i.text)}</button>${l === 'shopping' && !kiosk && !i.done ? `<a class="soft" target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=${encodeURIComponent(plain(i.text))}">Amazon</a>` : ''}<button class="btn icon" style="background:none" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.text)}">${icon.x}</button></div>`; }).join('') || '<p class="soft">Nothing here yet.</p>'}
+${it.some(i => i.done) ? `<button class="btn" style="margin-top:12px" data-act="cleardone" data-list="${l}">Clear checked</button>` : ''}</section>`;
     };
-    return `<div class="head"><h1>Lists</h1></div><div class="cols">${one('shopping', 'Shopping', 'Milk, eggs, bread')}${one('todo', 'To do', 'Call the dentist')}${one('prayer', 'Prayers', 'Who can we pray for?')}</div>`;
+    return `<div class="head"><h1>Lists</h1></div><div class="cols">${one('shopping', 'Shopping', 'Milk, eggs, bread')}${one('todo', 'To do', 'Call the dentist')}<section class="card"><div class="row"><h2>Homework</h2><button class="btn icon end" data-act="newhomework" aria-label="Add homework">${icon.plus}</button></div>${homework().map(i => hwRow(i, true)).join('') || '<p class="soft">All caught up.</p>'}</section></div>`;
   },
 
   settings() {
     const c = cfg(), ph = list('photos');
     return `<div class="head"><h1>Settings</h1></div><div class="settings">
-<section class="card"><h2>Our family</h2>${people().map(p => `<div class="item"><button class="t" data-act="person" data-id="${esc(p.id)}">${mark(p.name, p.color)}${esc(p.name)}</button></div>`).join('')}<button class="btn go" data-act="person" style="margin-top:10px">${icon.plus}Person</button></section>
+<section class="card"><h2>Our family</h2>${people().map(p => `<div class="item"><button class="t" data-act="person" data-id="${esc(p.id)}">${face(p)}${esc(p.name)}</button></div>`).join('')}<button class="btn go" data-act="person" style="margin-top:10px">${icon.plus}Person</button></section>
 <section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Family verse<input id="s-creed" value="${esc(creed())}"></label><label>Town, for the weather<input id="s-town" value="${esc(c.town)}" placeholder="Town, State"></label>
 <label>Wake word<input id="s-assistant" value="${esc(name())}"></label><p class="soft">Say it, then ask. Pick one everyday word, like Maverick, Ranger or Diesel.</p><label>Food rules and allergies<input id="s-diet" value="${esc(c.diet)}" placeholder="No peanuts, no mushrooms"></label>
 <div class="two"><label>Screen dims at<input type="time" id="s-off" value="${esc(c.off || '21:30')}"></label><label>Wakes up at<input type="time" id="s-on" value="${esc(c.on || '06:30')}"></label></div>
-<label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><button class="btn go">Save</button></form></section>
+<label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><label class="tog"><input type="checkbox" id="s-light" ${c.light ? 'checked' : ''}>Light colors</label><button class="btn go">Save</button></form></section>
 <section class="card stack"><h2>Your phones</h2><p>On the home Wi-Fi, open this address on any phone, then add it to the home screen:</p><h3 style="overflow-wrap:anywhere">${esc(S.address)}</h3><p class="soft">Anyone on your Wi-Fi can open it and make changes.</p></section>
 <section class="card"><h2>Google, Apple or Outlook calendars</h2>${list('feeds').map(f => `<div class="item"><span style="flex:1"><b>${esc(f.name)}</b>${dots(f.who)}<br><span class="soft">${f.status === 'ok' ? `${f.count} events coming up` : esc(f.status)}</span></span><button class="btn icon" data-act="delfeed" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">${icon.x}</button></div>`).join('')}<button class="btn go" data-act="feed" style="margin-top:10px">${icon.plus}Calendar</button></section>
-<section class="card"><h2>Photo frame</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}Your photos play on the wall screen after five quiet minutes.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
+<section class="card"><h2>Our photos</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}They become the big picture on the front screen, and play like a photo frame when nobody is using the hub.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
 <section class="card"><h2>Updates</h2><p style="margin-bottom:12px">The hub updates itself overnight.</p><button class="btn" data-act="update">Get the latest version</button></section>
 <section class="card stack"><h2>Ask anything</h2><p>${S.hasKey ? `${esc(name())} is connected to Claude and can answer questions, tell stories and write recipes.` : `${esc(name())} already handles the calendar, chores, meals, lists, timers and weather for free. Add a Claude API key to also ask anything, hear stories and get new recipes. Anthropic bills you for what you use.`}</p>
 <form data-form="key" class="adder"><input id="s-key" type="password" autocomplete="off" aria-label="Claude API key" placeholder="${S.hasKey ? 'Paste a new key' : 'Paste your key'}"><button class="btn go">Save</button></form>${S.hasKey ? '<button class="btn" data-act="nokey">Disconnect Claude</button>' : ''}</section></div>`;
   }
 };
 
+let popped = '';
 function choreList(pid) {
-  const due = dueFor(pid, today()), parts = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Bedtime']];
-  return parts.map(([w, n]) => { const c = due.filter(x => (x.when || 'morning') === w); return c.length ? `<p class="part">${n}</p>` + c.map(x => { const d = isDone(x.id, pid, today()); return `<button class="chore ${d ? 'done' : ''}" data-act="tick" data-id="${esc(x.id)}" data-p="${esc(pid)}" aria-pressed="${d}"><span class="tick">${icon.check}</span><span>${esc(x.title)}</span>${points(x.stars || 1)}</button>`; }).join('') : ''; }).join('') || '<p class="soft">No chores today.</p>';
+  const due = dueFor(pid, today()), parts = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
+  return `<div class="chorelist">${parts.map(([w, n]) => { const c = due.filter(x => (x.when || 'morning') === w); return c.length ? `<p class="part">${n}</p>` + c.map(x => { const d = isDone(x.id, pid, today()); return `<button class="chore ${d ? 'done' : ''} ${popped === x.id + pid ? 'pop' : ''}" data-act="tick" data-id="${esc(x.id)}" data-p="${esc(pid)}" aria-pressed="${d}"><span class="box">${icon.check}</span><span>${esc(x.title)}</span>${x.pay ? `<span class="pay">${bucks(x.pay)}</span>` : ''}</button>`; }).join('') : ''; }).join('') || '<p class="soft">Nothing today.</p>'}</div>`;
 }
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const hwRow = (i, named) => { const p = named && D('people')[i.who]; return `<div class="item ${i.done ? 'done' : ''}"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="${!!i.done}"><span class="box">${icon.check}</span><span>${esc(i.text)}${p || i.due ? `<br><span class="${!i.done && i.due < today() ? 'late' : 'soft'}">${esc([p?.name, i.due && (i.due < today() && !i.done ? 'Was due ' : 'Due ') + when(i.due).replace('To', 'to')].filter(Boolean).join(', '))}</span>` : ''}</span></button><button class="btn icon bare" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.text)}">${icon.x}</button></div>`; };
 const cookbook = () => { const mine = list('recipes').sort((a, b) => b.id < a.id ? -1 : 1), card = r => `<button class="rec" data-act="recipe" data-id="${esc(r.id)}"><h3>${esc(r.title)}</h3><span class="soft">${r.minutes ? mins(r.minutes) + ', ' : ''}serves ${esc(r.serves)}</span></button>`; return `${mine.length ? `<h3 style="margin:10px 0">Our recipes</h3><div class="book">${mine.map(card).join('')}</div>` : ''}<h3 style="margin:18px 0 10px">Family favorites</h3><div class="book">${S.book.map(card).join('')}</div>`; };
 const mins = m => m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
 const AISLES = [['Fruit and vegetables', /apple|banana|berr|grape|lemon|lime|orange|lettuce|tomato(?!.*(sauce|soup|crushed))|onion|garlic|potato|carrot|celery|broccoli|pepper(?!oni)|cucumber|spinach|avocado|bean(?=s$).*green|green bean|mushroom|corn$/i],
@@ -291,7 +316,7 @@ const val = id => $('#' + id).value.trim();
 function eventForm(e = {}, on) {
   const R = [['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['biweekly', 'Every two weeks'], ['monthly', 'Every month'], ['yearly', 'Every year']];
   open(e.id ? 'Edit event' : 'New event', `<form class="stack" data-form="event" data-id="${esc(e.id)}" data-on="${esc(on)}"><label>What<input id="e-title" required value="${esc(e.title)}" placeholder="Soccer practice"></label>
-<label>Who</label>${whoChips(e.who)}<div class="two"><label>Day<input id="e-date" type="date" required value="${esc(e.date)}"></label><label>Last day, if longer<input id="e-enddate" type="date" value="${esc(e.endDate)}"></label></div>
+<label>Who</label>${whoChips(e.who)}<label>Kind</label><div class="chips">${[['', 'Family'], ...Object.entries(KINDS)].map(([v, n]) => chip('kind', v, n, (e.kind || '') === v, null, 'one')).join('')}</div><div class="two"><label>Day<input id="e-date" type="date" required value="${esc(e.date)}"></label><label>Last day, if longer<input id="e-enddate" type="date" value="${esc(e.endDate)}"></label></div>
 <div class="two"><label>Starts<input id="e-start" type="time" value="${esc(e.start)}"></label><label>Ends<input id="e-end" type="time" value="${esc(e.end)}"></label></div>
 <div class="two"><label>Repeats<select id="e-repeat">${R.map(([v, n]) => `<option value="${v}" ${e.repeat === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Until<input id="e-until" type="date" value="${esc(e.until)}"></label></div>
 <label>Where<input id="e-place" value="${esc(e.place)}"></label><label>Notes<textarea id="e-notes" rows="2">${esc(e.notes)}</textarea></label><label class="tog"><input id="e-count" type="checkbox" ${e.countdown ? 'checked' : ''}>Show a countdown on the Today page</label>
@@ -299,31 +324,38 @@ function eventForm(e = {}, on) {
 }
 function choreForm(c = {}) {
   open(c.id ? 'Edit chore' : 'New chore', `<form class="stack" data-form="chore" data-id="${esc(c.id)}"><label>Chore<input id="c-title" required value="${esc(c.title)}" placeholder="Feed the dog"></label><label>Who</label>${whoChips(c.who)}
-<label>Which days</label><div class="chips">${DOW.map((d, i) => chip('days', i, d, (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(i))).join('')}</div><label>When</label><div class="chips">${[['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Bedtime']].map(([v, n]) => chip('when', v, n, (c.when || 'morning') === v, null, 'one')).join('')}</div>
-<label>Points</label><div class="chips">${[1, 2, 3, 5, 10].map(n => chip('stars', n, n, (c.stars || 1) === n, null, 'one')).join('')}</div><div class="row"><button class="btn go">Save</button>${c.id ? '<button type="button" class="btn end" data-act="delchore">Delete</button>' : ''}</div></form>`);
+<label>Which days</label><div class="chips">${DOW.map((d, i) => chip('days', i, d, (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(i))).join('')}</div><label>When</label><div class="chips">${[['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']].map(([v, n]) => chip('when', v, n, (c.when || 'morning') === v, null, 'one')).join('')}</div>
+<label>Extra pay, on top of allowance</label><div class="chips">${[0, 25, 50, 100, 200, 500].map(n => chip('pay', n, n ? bucks(n) : 'None', (c.pay || 0) === n, null, 'one')).join('')}</div><div class="row"><button class="btn go">Save</button>${c.id ? '<button type="button" class="btn end" data-act="delchore">Delete</button>' : ''}</div></form>`);
 }
 function personForm(p = {}) {
   const c = p.color || COLORS[people().length % COLORS.length];
   open(p.id ? esc(p.name) : 'New person', `<form class="stack" data-form="person" data-id="${esc(p.id)}"><label>Name<input id="p-name" required value="${esc(p.name)}"></label><label>Color</label><div class="chips">${COLORS.map(x => `<button type="button" class="pick" style="--c:${x}" data-chip="color" data-type="one" data-v="${x}" aria-pressed="${x === c}" aria-label="Color ${x}"></button>`).join('')}</div>
-<label class="tog"><input id="p-kid" type="checkbox" ${p.kid ?? true ? 'checked' : ''}>Earns points for chores</label><div class="row"><button class="btn go">Save</button>${p.id ? '<button type="button" class="btn end" data-act="delperson">Remove</button>' : ''}</div></form>`);
+<label class="tog"><input id="p-kid" type="checkbox" ${p.kid ?? true ? 'checked' : ''}>Has chores and an allowance</label><div class="row"><button class="btn go">Save</button>${p.id ? '<button type="button" class="btn end" data-act="delperson">Remove</button>' : ''}</div></form>`);
 }
 function dayView(d) {
   const e = between(d, d);
   open(fmt(d, { weekday: 'long', month: 'long', day: 'numeric' }), `${e.map(evRow).join('') || '<p class="soft">Nothing planned.</p>'}${mealOf(d, 'dinner') ? `<p style="margin-top:12px"><b>Dinner:</b> ${esc(mealOf(d, 'dinner').title)}</p>` : ''}<button class="btn go" style="margin-top:18px" data-act="newevent" data-date="${d}">${icon.plus}Add event</button>`, false, () => dayView(d));
 }
-function kidView(id) {
-  const p = D('people')[id], s = stars(id), r = list('rewards').sort((a, b) => a.cost - b.cost), run = streak(id);
-  if (!p) return dlg.close();
-  open(esc(p.name), `<div class="cols"><div class="stack" style="align-content:start"><div class="row">${mark(p.name, p.color)}<h3 style="flex:1">${s} point${s === 1 ? '' : 's'}</h3>${run > 1 ? `<span class="soft">${run} days in a row</span>` : ''}</div>
-<h3 style="margin-top:16px">The armor of God</h3><p class="soft">Finish every chore in a day to earn the next piece. It starts over on Sunday. Ephesians 6.</p>${armorList(id)}
-<h3 style="margin-top:16px">Today's verse means</h3><p>${esc(S.verse.kids)}</p>
-<div class="row" style="margin-top:12px"><button class="btn" data-act="say" data-text="${esc(S.prayers.bedtime)}">${icon.speak}Bedtime prayer</button>${S.hasKey ? `<button class="btn" data-act="story" data-id="${esc(id)}">Bedtime story</button>` : ''}</div></div>
-<div class="stack">${choreList(id)}${r.length ? `<h3 style="margin-top:12px">Spend points</h3>${r.map(x => `<div class="item"><span style="flex:1"><b>${esc(x.title)}</b><span class="bar" style="display:block"><i style="width:${Math.max(0, Math.min(100, s / x.cost * 100))}%"></i></span></span>${points(x.cost)}<button class="btn go" data-act="redeem" data-id="${esc(x.id)}" data-p="${esc(id)}" ${s < x.cost ? 'disabled' : ''}>Redeem</button></div>`).join('')}` : ''}</div></div>`, true, () => kidView(id));
+function styleView(id) {
+  const p = D('people')[id]; if (!p) return dlg.close();
+  const ph = list('photos').sort((a, b) => b.at - a.at);
+  open(esc(p.name), `<div class="stack" style="--c:${p.color};gap:18px"><h3>Color</h3><div class="chips">${COLORS.map((c, i) => `<button class="pick" style="--c:${c}" data-act="wear" data-id="${esc(id)}" data-k="color" data-v="${c}" aria-pressed="${c === p.color}" aria-label="Color ${i + 1}"></button>`).join('')}</div>
+<h3>Photo</h3>${kiosk && !ph.length ? '<p class="soft">Open the hub on a phone to add photos. They show up here right away.</p>' : ''}<div class="pics">${kiosk ? '' : `<label>${icon.plus}<input class="addpic" data-for="${esc(id)}" type="file" accept="image/*" hidden></label>`}${ph.map(x => `<button data-act="wear" data-id="${esc(id)}" data-k="photo" data-v="${esc(x.id)}" aria-pressed="${p.photo === x.id}"><img src="${esc(photo(x.id))}" alt="" loading="lazy"></button>`).join('')}</div></div>`, true, () => styleView(id));
 }
-function rewardsView() {
-  const log = list('redeem').sort((a, b) => b.at - a.at).slice(0, 12);
-  open('Rewards', `<form class="adder" data-form="reward"><input id="r-title" required placeholder="Movie night pick" aria-label="Reward"><input id="r-cost" required type="number" min="1" max="999" inputmode="numeric" placeholder="Points" aria-label="Points" style="width:110px"><button class="btn go icon" aria-label="Add">${icon.plus}</button></form>
-${list('rewards').sort((a, b) => a.cost - b.cost).map(r => `<div class="item"><b style="flex:1">${esc(r.title)}</b>${points(r.cost)}<button class="btn icon" data-act="delreward" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.title)}">${icon.x}</button></div>`).join('')}${log.length ? `<h3 style="margin:20px 0 6px">Cashed in</h3>${log.map(r => `<div class="item"><span style="flex:1">${esc(D('people')[r.person]?.name)}: ${esc(r.title)}</span><button class="btn" data-act="unredeem" data-id="${esc(r.id)}">Give points back</button></div>`).join('')}` : ''}`, false, rewardsView);
+const noteForm = () => open('Leave a note', `<form class="stack" data-form="note"><label>From</label><div class="chips">${people().map(p => chip('from', p.id, p.name, p.id === kidAt && tab === 'kid', p.color, 'one')).join('')}</div><input id="n-text" required autocomplete="off" maxlength="200" aria-label="Your note" placeholder="Good luck today. Love you."><button class="btn go">Put it up</button></form>`);
+function noteView(id) {
+  const n = D('notes')[id], p = D('people')[n?.from]; if (!n) return dlg.close();
+  const more = notes().filter(x => x.id !== id);
+  open(`From ${esc(p?.name || 'someone')}`, `<h3 style="font-size:36px">${esc(n.text)}</h3><div class="row" style="margin-top:24px"><button class="btn go" data-act="newnote">Write back</button><button class="btn" data-act="say" data-text="${esc(n.text)}">${icon.speak}Listen</button><button class="btn end" data-act="delnote" data-id="${esc(id)}">Take it down</button></div>${more.length ? `<h3 style="margin:28px 0 12px">Earlier</h3>${more.map(x => `<div class="item"><button class="t" data-act="note" data-id="${esc(x.id)}"><span>${esc(x.text)}<br><span class="soft">${esc(D('people')[x.from]?.name)}</span></span></button></div>`).join('')}` : ''}`);
+}
+const homeworkForm = who => open('Homework', `<form class="stack" data-form="homework"><label>Who</label><div class="chips">${people().filter(p => p.kid).map(p => chip('hw', p.id, p.name, p.id === who, p.color, 'one')).join('')}</div><label>What<input id="h-text" required autocomplete="off" placeholder="Math, page 42"></label><label>Due<input id="h-due" type="date" value="${plus(today(), 1)}"></label><button class="btn go">Add</button></form>`);
+const goalForm = (g, person) => open(g ? 'Savings goal' : 'New savings goal', `<form class="stack" data-form="goal" data-id="${esc(g?.id)}" data-p="${esc(person)}"><label>Saving for<input id="g-title" required autocomplete="off" value="${esc(g?.title)}" placeholder="Soccer cleats"></label><label>Cost in dollars<input id="g-cost" required type="number" min="0.01" step="0.01" inputmode="decimal" value="${g ? g.cents / 100 : ''}"></label><div class="row"><button class="btn go">Save</button>${g ? `<button type="button" class="btn end" data-act="delgoal" data-id="${esc(g.id)}">Remove</button>` : ''}</div></form>`);
+function moneyView(id) {
+  const p = D('people')[id]; if (!p) return dlg.close();
+  const log = [...list('money').filter(m => m.person === id && m.cents).map(m => ({ ...m, day: m.date })), ...list('days').flatMap(d => Object.entries(d.paid || {}).filter(([k]) => k.endsWith('.' + id)).map(([k, cents]) => ({ day: d.id, cents, note: D('chores')[k.slice(0, -id.length - 1)]?.title || 'Chore' })))].sort((a, b) => b.day.localeCompare(a.day)).slice(0, 20);
+  open(`${esc(p.name)}: ${bucks(balance(id))}`, `<div class="cols"><div class="stack" style="align-content:start"><form class="stack" data-form="money" data-id="${esc(id)}"><div class="chips">${chip('dir', 1, 'Add', true, null, 'one')}${chip('dir', -1, 'Take out', false, null, 'one')}</div><label>Dollars<input id="m-amt" required type="number" min="0.01" step="0.01" inputmode="decimal"></label><label>What for<input id="m-note" autocomplete="off" placeholder="Birthday money"></label><button class="btn go">Save</button></form>
+<form class="stack" style="margin-top:24px" data-form="allowance" data-id="${esc(id)}"><h3>Weekly allowance</h3><div class="two"><label>Dollars<input id="a-amt" type="number" min="0" step="0.01" inputmode="decimal" value="${p.allowance ? p.allowance / 100 : ''}"></label><label>Paid on<select id="a-day">${DAYS.map((d, i) => `<option value="${i}" ${(p.payday ?? 6) === i ? 'selected' : ''}>${d}</option>`).join('')}</select></label></div><button class="btn">Set allowance</button></form></div>
+<div><h3>History</h3>${log.map(m => `<div class="item"><span style="flex:1">${esc(m.note)}<br><span class="soft">${fmt(m.day, { month: 'short', day: 'numeric' })}</span></span><b>${m.cents > 0 ? '+' : ''}${bucks(m.cents)}</b>${m.id ? `<button class="btn icon bare" data-act="delmoney" data-id="${esc(m.id)}" aria-label="Remove">${icon.x}</button>` : ''}</div>`).join('') || '<p class="soft">Nothing yet.</p>'}</div></div>`, true, () => moneyView(id));
 }
 function mealForm(d, s) {
   const m = mealOf(d, s), r = m && recipe(m.recipe), all = [...list('recipes'), ...S.book].sort((a, b) => a.title.localeCompare(b.title));
@@ -341,7 +373,7 @@ function recipeView(id, r = recipe(id)) {
 <div class="row" style="margin-top:20px">${web ? '<button class="btn go" data-act="keeprecipe">Save to our cookbook</button>' : `<button class="btn go" data-act="tonight" data-id="${esc(id)}">Have it tonight</button>`}${mine ? `<button class="btn" data-act="editrecipe" data-id="${esc(id)}">Edit</button><button class="btn end" data-act="delrecipe" data-id="${esc(id)}">Delete</button>` : ''}${!kiosk && /^https?:\/\//.test(r.source) ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(r.source)}">Original page</a>` : ''}</div>`, true);
 }
 function recipeForm(r = {}) {
-  open(r.id ? 'Edit recipe' : 'Add a recipe', `${r.id ? '' : `<form class="adder" data-form="import"><input id="i-url" type="url" required aria-label="Recipe link" placeholder="Paste a link from any recipe website"><button class="btn go">Redeem</button></form><h3 style="margin:18px 0 10px">Or type it in</h3>`}
+  open(r.id ? 'Edit recipe' : 'Add a recipe', `${r.id ? '' : `<form class="adder" data-form="import"><input id="i-url" type="url" required aria-label="Recipe link" placeholder="Paste a link from any recipe website"><button class="btn go">Get it</button></form><h3 style="margin:18px 0 10px">Or type it in</h3>`}
 <form class="stack" data-form="recipe" data-id="${esc(r.id)}"><label>Name<input id="n-title" required value="${esc(r.title)}"></label><div class="two"><label>Minutes<input id="n-min" type="number" min="0" value="${esc(r.minutes)}"></label><label>Serves<input id="n-serves" type="number" min="1" value="${esc(r.serves || 4)}"></label></div>
 <label>Ingredients, one on each line<textarea id="n-ing" rows="6" required>${esc(r.ingredients?.join('\n'))}</textarea></label><label>Steps, one on each line<textarea id="n-steps" rows="6">${esc(r.steps?.join('\n'))}</textarea></label><button class="btn go">Save</button></form>`);
 }
@@ -355,7 +387,7 @@ const AGES = [
   ['7 to 9', [['Make your bed', 'morning', 1], ['Brush teeth', 'morning', 1], ['Read for 20 minutes', 'afternoon', 2], ['Wipe the table after dinner', 'afternoon', 1], ['Put away your clean clothes', 'afternoon', 2], ['Pick up your room', 'evening', 2], ['Say prayers', 'evening', 1]]],
   ['10 and up', [['Make your bed', 'morning', 1], ['Read for 20 minutes', 'afternoon', 2], ['Load the dishwasher', 'afternoon', 2], ['Take out the trash', 'afternoon', 2], ['Pick up your room', 'evening', 2], ['Say prayers', 'evening', 1]]]
 ];
-const agesView = () => open('Chores by age', `<form class="stack" data-form="ages">${people().filter(p => p.kid).map(p => `<div class="row">${mark(p.name, p.color)}<h3 style="flex:1">${esc(p.name)}</h3><div class="chips">${AGES.map(([a], i) => chip('age-' + p.id, i, a, false, null, 'one')).join('')}</div></div>`).join('') || '<p>Add the kids in Settings first.</p>'}
+const agesView = () => open('Chores by age', `<form class="stack" data-form="ages">${people().filter(p => p.kid).map(p => `<div class="row">${face(p)}<h3 style="flex:1">${esc(p.name)}</h3><div class="chips">${AGES.map(([a], i) => chip('age-' + p.id, i, a, false, null, 'one')).join('')}</div></div>`).join('') || '<p>Add the kids in Settings first.</p>'}
 <p class="soft">This replaces the chores of each child you pick an age for. You can change any chore afterward.</p><button class="btn go">Fill in the chores</button></form>`);
 let crew = [{ kid: false }, { kid: false }, { kid: true }, { kid: true }];
 function keepCrew() { $$('[data-crew]', dlg).forEach((el, i) => { crew[i].name = $('input', el).value; crew[i].kid = $('[type=checkbox]', el).checked; }); }
@@ -364,7 +396,7 @@ function setup() {
   const was = { f: $('#w-family')?.value, t: $('#w-town')?.value, s: $('#w-start')?.checked ?? true };
   open('Who lives here?', `<form class="stack" data-form="setup">${crew.map((c, i) => `<div class="row" data-crew style="flex-wrap:nowrap"><button type="button" data-act="crewbuddy" data-i="${i}" aria-label="Change color">${mark(c.name || (c.kid ? 'D' : i ? 'M' : 'D'), c.color)}</button><input id="w-n${i}" aria-label="Name" placeholder="${c.kid ? 'Daughter' : i ? 'Mom' : 'Dad'}" value="${esc(c.name)}"><label class="tog"><input type="checkbox" ${c.kid ? 'checked' : ''}>Kid</label></div>`).join('')}
 <p class="soft">Tap a square to change its color. Leave extra names blank.</p><button type="button" class="btn" data-act="crewadd">${icon.plus}Another person</button><div class="two"><label>Family name<input id="w-family" value="${esc(was.f)}"></label><label>Town, State<input id="w-town" value="${esc(was.t)}"></label></div>
-<label class="tog"><input type="checkbox" id="w-start" ${was.s ? 'checked' : ''}>Start the kids off with some everyday chores and rewards</label><button class="btn go">Let's go</button></form>`, false);
+<label class="tog"><input type="checkbox" id="w-start" ${was.s ? 'checked' : ''}>Start the kids off with some everyday chores</label><button class="btn go">Let's go</button></form>`, false);
 }
 
 // ---------- what buttons do ----------
@@ -374,17 +406,19 @@ const act = {
   undo: async () => { if (undoOps) await write(...undoOps); $('#toast').hidden = true; },
   hide: () => { hide = hide >= 4 ? 0 : hide + 1; draw(); }, peek: (d, el) => el.classList.remove('gap'),
   say: d => speak(d.text), listen: () => post('/api/listen', {}).then(() => bubble('Listening...', 7000)),
-  kid: d => kidView(d.id), tick: d => tick(d.id, d.p, today()),
-  event: d => { const e = D('events')[d.id]; if (e) eventForm({ id: d.id, ...e }, d.on); }, newevent: d => eventForm({ date: d.date }),
+  kid: d => { kidAt = d.id; dlg.close(); go('kid'); }, style: d => styleView(d.id), wear: d => patch('people', d.id, { [d.k]: d.v }),
+  newnote: noteForm, note: d => noteView(d.id), delnote: async d => { dlg.close(); await write({ op: 'delete', col: 'notes', id: d.id }); }, tick: d => tick(d.id, d.p, today()),
+  event: d => { const e = D('events')[d.id]; if (e) eventForm({ id: d.id, ...e }, d.on); }, newevent: d => eventForm({ date: d.date, who: d.who ? [d.who] : [] }),
   skip: async (d, el) => { const f = el.closest('form').dataset, e = D('events')[f.id]; dlg.close(); await patch('events', f.id, { skip: [...(e.skip || []), f.on] }); toast('Skipped for that day', [{ op: 'set', col: 'events', id: f.id, data: e }]); },
   delevent: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('events', id, 'Event'); },
   move: d => { const n = +d.n; if (!n) cal.at = today(); else if (cal.mode === 'week') cal.at = plus(cal.at, 7 * n); else { const x = day(cal.at.slice(0, 8) + '01'); x.setMonth(x.getMonth() + n); cal.at = ymd(x); } draw(); },
   mode: () => { cal.mode = cal.mode === 'month' ? 'week' : 'month'; draw(); }, who: d => { cal.who = d.id; draw(); }, day: d => dayView(d.date),
   ages: agesView, newchore: () => choreForm(), chore: d => choreForm({ id: d.id, ...D('chores')[d.id] }),
   delchore: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('chores', id, 'Chore'); },
-  allchores: () => open('All chores', list('chores').sort((a, b) => a.title.localeCompare(b.title)).map(c => `<div class="item"><button class="t" data-act="chore" data-id="${esc(c.id)}">${esc(c.title)}${dots(c.who)}</button>${points(c.stars || 1)}</div>`).join('') || '<p>No chores yet.</p>', false, act.allchores),
-  rewards: rewardsView, delreward: d => del('rewards', d.id, 'Reward'), unredeem: d => del('redeem', d.id, 'Reward'),
-  redeem: async d => { const r = D('rewards')[d.id]; if (stars(d.p) < r.cost) return; const { ids } = await write({ op: 'set', col: 'redeem', data: { person: d.p, title: r.title, cost: r.cost, at: Date.now() } }); toast(`${D('people')[d.p].name} gets: ${r.title}`, [{ op: 'delete', col: 'redeem', id: ids[0] }]); },
+  allchores: () => open('All chores', list('chores').sort((a, b) => a.title.localeCompare(b.title)).map(c => `<div class="item"><button class="t" data-act="chore" data-id="${esc(c.id)}">${esc(c.title)}${dots(c.who)}</button>${c.pay ? `<span class="soft">${bucks(c.pay)}</span>` : ''}</div>`).join('') || '<p>No chores yet.</p>', false, act.allchores),
+  kind: d => { cal.kind = cal.kind === d.k ? '' : d.k; draw(); }, newhomework: d => homeworkForm(d.id), newgoal: d => goalForm(null, d.p), goal: d => { const g = D('goals')[d.id]; goalForm({ id: d.id, ...g }, g.person); }, delgoal: d => { dlg.close(); del('goals', d.id, 'Goal'); }, money: d => moneyView(d.id),
+  delmoney: d => { const old = D('money')[d.id]; return patch('money', d.id, { cents: 0 }).then(() => toast('Removed', [{ op: 'set', col: 'money', id: d.id, data: old }])); },
+  buy: async d => { const g = D('goals')[d.id], { ids } = await write({ op: 'set', col: 'money', data: { person: g.person, cents: -g.cents, note: g.title, date: today() } }, { op: 'delete', col: 'goals', id: d.id }); toast(`${g.title} is paid for.`, [{ op: 'delete', col: 'money', id: ids[0] }, { op: 'set', col: 'goals', id: d.id, data: g }]); },
   person: d => personForm(d.id ? { id: d.id, ...D('people')[d.id] } : {}),
   delperson: (d, el) => { const id = el.closest('form').dataset.id; dlg.close(); del('people', id, D('people')[id].name); },
   crewadd: () => { keepCrew(); crew.push({ kid: true }); setup(); },
@@ -412,7 +446,7 @@ const act = {
 <p><b>Google:</b> on a computer, open Google Calendar, then Settings, pick the calendar, and copy "Secret address in iCal format".</p><p><b>Apple:</b> share the calendar as a public calendar and copy the link.</p><p><b>Outlook:</b> Settings, Shared calendars, Publish a calendar, and copy the ICS link.</p><p class="soft">It's easiest to do this from a phone or computer, where you can paste. The link stays on your Pi. Events only come in; change them in the original app.</p><button class="btn go">Add</button></form>`),
   delfeed: async d => { if (d.sure) { dlg.close(); await write({ op: 'delete', col: 'feeds', id: d.id }); } else open('Remove this calendar?', `<p>${esc(D('feeds')[d.id].name)} will disappear from the hub. The original calendar isn't touched.</p><div class="row" style="margin-top:18px"><button class="btn go" data-act="delfeed" data-sure="1" data-id="${esc(d.id)}">Remove</button><button class="btn" data-act="close">Keep it</button></div>`); },
   nokey: async () => { await post('/api/key', {}); S.hasKey = false; draw(); },
-  photos: () => open('Photos', `<div class="book">${list('photos').map(p => `<div class="rec"><img src="/photos/${esc(p.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px"><button class="btn" data-act="delphoto" data-id="${esc(p.id)}">Delete</button></div>`).join('') || '<p>No photos yet.</p>'}</div>`, true, act.photos),
+  photos: () => open('Photos', `<div class="book">${list('photos').map(p => `<div class="rec"><img src="/photos/${esc(p.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px"><button class="btn" data-act="delphoto" data-id="${esc(p.id)}">Delete</button></div>`).join('') || '<p>No photos yet.</p>'}</div>`, true, act.photos),
   delphoto: async (d, el) => { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; return; } await write({ op: 'delete', col: 'photos', id: d.id }); },
   frame: () => frame(true),
   update: async (d, el) => { el.disabled = true; el.textContent = 'Checking...'; try { const r = await post('/api/update', {}); if (r.updated) return toast('Updating. The screen will be back in a few seconds.'); toast('You already have the latest version.'); } catch { toast("That didn't work. Is the internet up?"); } draw(); },
@@ -420,10 +454,16 @@ const act = {
   story: d => ask(`Tell a gentle bedtime story, about two minutes long, starring ${D('people')[d.id].name}, with a kind lesson that fits our faith.`)
 };
 let found = [];
+async function upload(path, blob) { const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob }), j = await r.json(); if (!r.ok) throw Error(j.error); return j; }
 const forms = {
+  note: async () => { const from = chosen('from')[0], text = val('n-text'); if (!from) return toast('Tap who it is from.'); dlg.close(); await write({ op: 'set', col: 'notes', data: { from, text, at: Date.now() } }); toast("It's up on the wall."); },
+  homework: () => { const who = chosen('hw')[0], text = val('h-text'); if (!who) return toast('Tap whose homework it is.'); dlg.close(); return write({ op: 'set', col: 'items', data: { list: 'homework', who, text, due: val('h-due') || null, done: false, at: Date.now() / 1000 } }); },
+  goal: f => { const data = { person: f.dataset.p, title: val('g-title'), cents: Math.round(val('g-cost') * 100) }; dlg.close(); return write({ op: 'set', col: 'goals', ...(f.dataset.id && { id: f.dataset.id }), data }); },
+  money: async f => { const d = +chosen('dir')[0], data = { person: f.dataset.id, cents: d * Math.round(val('m-amt') * 100), note: val('m-note') || (d > 0 ? 'Added' : 'Spent'), date: today() }; $('#m-amt').value = $('#m-note').value = ''; document.activeElement?.blur(); await write({ op: 'set', col: 'money', data }); },
+  allowance: async f => { const id = f.dataset.id, allowance = Math.round(val('a-amt') * 100) || 0, payday = +val('a-day'); document.activeElement?.blur(); await patch('people', id, { allowance, payday, payFrom: today() }); toast(allowance ? `${bucks(allowance)} every ${DAYS[payday]}` : 'Allowance is off.'); },
   ask: () => { const t = val('ask'); if (!t) return; $('#ask').value = ''; $('#ask').blur(); return ask(t); },
-  event: f => { const id = f.dataset.id, start = val('e-start'), end = $('#e-enddate').value; const data = { ...(D('events')[id] || {}), title: val('e-title'), who: chosen('who'), date: val('e-date'), endDate: end > val('e-date') ? end : null, start: start || null, end: start && val('e-end') || null, repeat: val('e-repeat'), until: val('e-until') || null, place: val('e-place'), notes: val('e-notes'), countdown: $('#e-count').checked }; dlg.close(); return id ? put('events', id, data) : write({ op: 'set', col: 'events', data }); },
-  chore: f => { const data = { title: val('c-title'), who: chosen('who'), days: chosen('days').map(Number), when: chosen('when')[0] || 'morning', stars: +chosen('stars')[0] || 1 }; if (!data.who.length) return toast('Pick who does this chore.'); if (!data.days.length) return toast('Pick at least one day.'); dlg.close(); return write({ op: 'set', col: 'chores', ...(f.dataset.id && { id: f.dataset.id }), data }); },
+  event: f => { const id = f.dataset.id, start = val('e-start'), end = $('#e-enddate').value; const data = { ...(D('events')[id] || {}), title: val('e-title'), who: chosen('who'), date: val('e-date'), endDate: end > val('e-date') ? end : null, start: start || null, end: start && val('e-end') || null, repeat: val('e-repeat'), until: val('e-until') || null, place: val('e-place'), kind: chosen('kind')[0] || '', notes: val('e-notes'), countdown: $('#e-count').checked }; dlg.close(); return id ? put('events', id, data) : write({ op: 'set', col: 'events', data }); },
+  chore: f => { const data = { title: val('c-title'), who: chosen('who'), days: chosen('days').map(Number), when: chosen('when')[0] || 'morning', stars: 1, pay: +chosen('pay')[0] || 0 }; if (!data.who.length) return toast('Pick who does this chore.'); if (!data.days.length) return toast('Pick at least one day.'); dlg.close(); return write({ op: 'set', col: 'chores', ...(f.dataset.id && { id: f.dataset.id }), data }); },
   ages: async () => {
     const picks = people().filter(p => p.kid).map(p => [p.id, chosen('age-' + p.id)[0]]).filter(([, a]) => a != null);
     if (!picks.length) return toast('Tap an age for at least one child.');
@@ -439,13 +479,12 @@ const forms = {
     dlg.close(); await write(...ops); toast('Chores are set.', back);
   },
   person: f => { const id = f.dataset.id, data = { ...(D('people')[id] || { order: Date.now() }), name: val('p-name'), color: chosen('color')[0], kid: $('#p-kid').checked }; dlg.close(); return write({ op: 'set', col: 'people', ...(id && { id }), data }); },
-  reward: () => { const data = { title: val('r-title'), cost: Math.max(1, +val('r-cost')) }; return write({ op: 'set', col: 'rewards', data }); },
   meal: f => { const t = val('m-title'); dlg.close(); return patch('meals', f.dataset.date, { [f.dataset.slot]: { title: t, recipe: '' } }); },
   item: async f => { const i = $('input', f), t = i.value.trim(); if (!t) return; i.value = ''; await write(...(f.dataset.list === 'shopping' ? t.split(',') : [t]).map(x => x.trim()).filter(x => x && !list('items').some(o => o.list === f.dataset.list && !o.done && o.text.toLowerCase() === x.toLowerCase())).map((x, n) => ({ op: 'set', col: 'items', data: { list: f.dataset.list, text: x[0].toUpperCase() + x.slice(1), done: false, at: Date.now() / 1000 + n / 1000 } }))); },
   town: async () => { await post('/api/town', { town: val('wx-town') }); return weather(); },
   settings: async () => {
     const town = val('s-town'), w = val('s-assistant').split(/\s+/)[0] || 'Maverick', old = cfg().town;
-    await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked });
+    await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, light: $('#s-light').checked });
     events = {}; draw();
     if (town && town !== old) { await post('/api/town', { town }); weather(); }
     toast('Saved');
@@ -469,7 +508,6 @@ const forms = {
     ops.push({ op: 'merge', col: 'settings', id: 'main', data: { family: val('w-family'), ready: true } });
     if (kids.length && $('#w-start').checked) {
       START.forEach(([title, when, n], i) => ops.push({ op: 'set', col: 'chores', id: `c${t}${i}`, data: { title, when, stars: n, who: kids, days: [0, 1, 2, 3, 4, 5, 6] } }));
-      [['Pick the movie', 25], ['Ice cream trip', 40], ['Stay up 30 minutes late', 30], ['Date with Mom or Dad', 75]].forEach(([title, cost], i) => ops.push({ op: 'set', col: 'rewards', id: `r${t}${i}`, data: { title, cost } }));
     }
     await write(...ops); dlg.close();
     if (town) await post('/api/town', { town }).then(weather);
@@ -495,14 +533,14 @@ document.addEventListener('click', async e => {
 document.addEventListener('submit', async e => { e.preventDefault(); $('#kb').hidden = true; try { await forms[e.target.dataset.form](e.target); } catch (x) { toast(x.message || "That didn't work."); } });
 document.addEventListener('focusout', () => setTimeout(() => { if (draw.later) { draw.later = false; draw(); } }, 250));
 document.addEventListener('change', async e => {
-  if (e.target.id !== 'photo') return;
+  const who = e.target.dataset.for; if (e.target.id !== 'photo' && !who) return;
   const files = [...e.target.files]; let n = 0;
   for (const f of files) try {
     toast(`Adding photo ${n + 1} of ${files.length}`);
     const img = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86));
-    const r = await fetch('/api/photo', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob }); if (r.ok) n++;
+    const { id } = await upload('/api/photo', blob); n++; if (who) await patch('people', who, { photo: id });
   } catch { /* skip files that aren't pictures */ }
   toast(n === files.length ? `Added ${n} photo${n === 1 ? '' : 's'}` : `Added ${n} of ${files.length}. The others couldn't be read.`);
 });
@@ -537,6 +575,7 @@ function gather(n) {
   sound?.pause();
   if (n < 0) { g.hidden = true; return; }
   if (dlg.open) dlg.close();
+  document.activeElement?.blur(); $('#kb').hidden = true;
   touched = Date.now();
   if (n === 4) patch('days', today(), { gathered: true }).then(() => { if (!g.hidden && gather.n === 4) $('#gcount').textContent = count(); });
   const count = () => { const c = nights(); return c > 1 ? `This family has gathered ${c} times.` : 'The first of many.'; };
@@ -571,6 +610,7 @@ const asleep = () => { const n = new Date(), t = `${pad(n.getHours())}:${pad(n.g
 function frame(on) {
   const f = $('#frame'); if (!on) { f.hidden = true; return; }
   if (dlg.open) dlg.close();
+  if (tab === 'kid') go('today');
   const dark = asleep() && Date.now() - touched > 6e4, ph = list('photos'), n = new Date(), next = between(today(), today()).find(e => e.start && e.start > `${pad(n.getHours())}:${pad(n.getMinutes())}`);
   const p = !dark && ph.length ? ph[shot % ph.length] : null, [v, at] = VIEWS[shot++ % VIEWS.length], vs = S.verse;
   f.className = dark ? 'dark' : p ? 'pic' : '';
@@ -591,7 +631,7 @@ function keys() {
 }
 if (kiosk) {
   document.documentElement.style.cursor = 'default';
-  document.addEventListener('focusin', e => { const t = e.target; if (t.matches('textarea,input:not([type=checkbox]):not([type=date]):not([type=time]):not([type=file])')) { field = t; shift = !t.value && t.type !== 'password' && t.type !== 'url'; sym = t.type === 'number'; keys(); $('#kb').hidden = false; setTimeout(() => t.scrollIntoView({ block: 'center' }), 60); } else if (!t.closest('#kb')) $('#kb').hidden = true; });
+  let lower; document.addEventListener('focusin', e => { const t = e.target; clearTimeout(lower); if (t.matches('textarea,input:not([type=checkbox]):not([type=date]):not([type=time]):not([type=file])')) { field = t; shift = !t.value && t.type !== 'password' && t.type !== 'url'; sym = t.type === 'number'; keys(); $('#kb').hidden = false; setTimeout(() => t.scrollIntoView({ block: 'center' }), 60); } else if (!t.closest('#kb')) lower = setTimeout(() => $('#kb').hidden = true, 350); }); // after the tap lands, so the button doesn't move out from under it
   $('#kb').addEventListener('pointerdown', e => {
     e.preventDefault(); const k = e.target.closest('[data-k]')?.dataset.k; if (k == null || !field) return;
     const put = s => { if (field.type === 'number') field.value += s; else field.setRangeText(s, field.selectionStart, field.selectionEnd, 'end'); field.dispatchEvent(new Event('input', { bubbles: true })); };
@@ -607,12 +647,12 @@ if (kiosk) {
 const weather = () => get('/api/weather').then(w => { wx = w; draw(); }).catch(() => { });
 let drawSoon;
 function onChange(changes) {
-  for (const c of changes) c.data ? D(c.col)[c.id] = c.data : delete D(c.col)[c.id];
+  for (const c of changes) c.data ? D(c.col)[c.id] = c.col === 'people' ? freshen(c.data) : c.data : delete D(c.col)[c.id];
   if (changes.some(c => ['events', 'feeds', 'settings'].includes(c.col))) refreshCalendar();
   clearTimeout(drawSoon);
   drawSoon = setTimeout(() => { draw(); timers(); if (live && !(document.activeElement?.closest('#dlg') && document.activeElement.value)) { const y = dlg.scrollTop; live(); dlg.scrollTop = y; } }, 30);
 }
-async function refresh() { const was = S?.version; S = await get('/api/state'); if (was && was !== S.version) return location.reload(); refreshCalendar(); draw(); if (!Object.keys(D('people')).length && !cfg().ready && !dlg.open) setup(); }
+async function refresh() { const was = S?.version; S = await get('/api/state'); Object.values(D('people')).forEach(freshen); if (was && was !== S.version) return location.reload(); refreshCalendar(); draw(); if (!Object.keys(D('people')).length && !cfg().ready && !dlg.open) setup(); }
 function connect() {
   const es = new EventSource('/api/live');
   let first = true;
@@ -626,7 +666,7 @@ function connect() {
 }
 (async function start() {
   try { await refresh(); } catch { $('#main').innerHTML = '<section class="card"><h2>Waking up...</h2><p>Waiting for the Pi. This page will load by itself.</p></section>'; setTimeout(start, 2500); return; }
-  const h = location.hash.slice(1); if (views[h]) go(h);
+  const h = location.hash.slice(1); if (views[h] && h !== 'kid') go(h);
   weather(); connect(); timers();
   setInterval(() => { timers(); sky(); }, 1000);
   setInterval(weather, 6e5);
@@ -635,4 +675,4 @@ function connect() {
   setInterval(() => { if (S.today !== today()) { hide = 0; events = {}; week = cal.at = today(); refresh().catch(() => { }); } }, 20000);
   if (kiosk) setInterval(() => { const quiet = Date.now() - touched; if (dlg.open && cook && $('.step', dlg) && quiet < 36e5) return; if (!$('#gather').hidden) { if (quiet < 36e5) return; gather(-1); } if (list('timers').length) return; if (quiet > (asleep() ? 6e4 : 3e5)) { frame(true); if (quiet > 36e5 && tab !== 'today') go('today'); } }, 15000);
 })();
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (views[h]) go(h); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (views[h] && h !== 'kid') go(h); });

@@ -1,11 +1,13 @@
 'use strict';
 // Colors, initials, photographs and icons.
-const COLORS = ['#b8644f', '#8f86ad', '#6d95b0', '#bd9a5c', '#6f9a86', '#a87c62', '#93985f', '#a3a8ac'];
-const mark = (n, c) => `<span class="mark" style="--c:${c}">${esc((n || '').trim().slice(0, 1).toUpperCase())}</span>`;
+const COLORS = ['#a2604a', '#7d6c94', '#557a92', '#8d6f36', '#5f7359', '#96596a', '#3f7773', '#66685f'];
+const FIRST = ['#b8644f', '#8f86ad', '#6d95b0', '#bd9a5c', '#6f9a86', '#a87c62', '#93985f', '#a3a8ac']; // the first version's colors, too pale for this one
+const mark = (n, c, pic) => `<span class="mark" style="--c:${c}${pic ? `;background-image:url(${esc(pic)})` : ''}">${pic ? '' : esc((n || '').trim().slice(0, 1).toUpperCase())}</span>`;
 const VIEWS = [['holy-cross', '50% 20%'], ['teton-clouds', '50% 45%'], ['teton-storm', '50% 70%'], ['teton-dusk', '50% 70%'], ['teton-sky', '50% 60%']];
 
-const I = (p, f) => `<svg viewBox="0 0 24 24" class="i" aria-hidden="true" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f ? 0 : 1.6}" stroke-linecap="square" stroke-linejoin="miter">${p}</svg>`;
+const I = (p, f) => `<svg viewBox="0 0 24 24" class="i" aria-hidden="true" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f ? 0 : 1.7}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const icon = {
+  faith: I('<path d="M12 6.500C10 4.700 7 4.500 3 4.500v14c4 0 7 .2 9 2 2-1.800 5-2 9-2v-14c-4 0-7 .2-9 2ZM12 6.500v14"/>'),
   today: I('<path d="M3 11 12 4l9 7v9H14v-6h-4v6H3Z"/>'), calendar: I('<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 2v5M16 2v5"/>'),
   chores: I('<path d="M4 4h16v16H4Z"/><path d="m8 12 3 3 5-6"/>'),
   meals: I('<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-3 0-3-11 1-11v11Z"/>'), lists: I('<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),
