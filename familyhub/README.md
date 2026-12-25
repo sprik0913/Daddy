@@ -15,7 +15,7 @@ The names, town and events in these pictures are made up.
 
 | Page | What it does |
 |---|---|
-| **Today** | A family photo with the time, the day's Scripture, live radar, a card for each kid (chores left, homework, what's next), schedule, dinner, to-dos, countdowns, notes to each other, and the week ahead |
+| **Today** | Lake Michigan sunsets or your own photos behind a big clock, the weather and any alerts, the day's Scripture, a ring for each kid that closes as chores get done, today's schedule, the week ahead, dinner, to-dos, countdowns and notes to each other. Settings has three looks |
 | **Each kid's page** | Tap a name: their photo, responsibilities, week, homework, weekly allowance and savings goals |
 | **Faith** | The day's Scripture, a short devotional written for that verse, something to talk about, and prayer requests you can mark answered |
 | **Weather** | Live radar, future radar for the next 12 hours, snow and rain totals, storm warnings, and the week ahead. **Change town** takes a town or a ZIP code |
@@ -85,6 +85,6 @@ Run it anywhere with `python -m hub.server` and open http://localhost:8080. Test
 Verses are from the King James Version. Recipe search is by TheMealDB, weather by Open-Meteo, radar, warnings, snow and rain maps by the National Weather Service (maps cover the lower 48 states), future radar from its HRRR model by Iowa State University, the radar's map from US Census outlines (us-atlas), speech by Vosk and Piper.
 Fonts: Inter and Newsreader (SIL Open Font License, in `web/fonts`).
 
-The photographs in `web/img` are from the Library of Congress, which lists no known restrictions on publication.
+The mountain photographs in `web/img` are from the Library of Congress, which lists no known restrictions on publication. The Lake Michigan sunsets are public domain, from the National Park Service at Sleeping Bear Dunes: Mark Stewart (1, 2), C. Olsen (3), Keith Ferguson (4) and NPS (5).
 Cropped, and converted to black and white:
 - All eight are by Carol M. Highsmith, from the [Highsmith Archive](https://www.loc.gov/pictures/collection/highsm/): images 36349 (winter), 35450 (spring), 33817 (summer), 34723 (fall), 35833 (dawn), 38584 (dusk), 15030 (night) and 38585 (storm). The `-blur` files are small blurred copies for the glass panels

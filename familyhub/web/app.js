@@ -8,6 +8,7 @@ const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return ym
 const today = () => ymd(new Date());
 const fmt = (s, o) => day(s).toLocaleDateString('en-US', o);
 const ampm = () => !!(S && cfg().ampm); // 24-hour time unless Settings says otherwise
+const look = () => cfg().look || 'titan'; // titan, lake or blue
 const clockTime = t => { const [h, m] = t.split(':').map(Number); return !ampm() ? `${pad(h)}:${pad(m)}` : `${h % 12 || 12}${m ? ':' + pad(m) : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const kiosk = new URLSearchParams(location.search).has('kiosk');
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -162,7 +163,7 @@ function scene(n) {
 }
 function sky() {
   const n = new Date(), put = (q, html) => $$(q).forEach(e => { if (e.shown !== html) e.innerHTML = e.shown = html; });
-  document.documentElement.classList.toggle('light', !!cfg().light);
+  document.documentElement.classList.toggle('light', look() === 'blue'); document.documentElement.classList.toggle('titan', look() === 'titan');
   $('#sky').innerHTML ||= '<div class="front"><span class="clock"></span><span class="date"></span><span class="sun"></span></div>';
   scene(n);
   put('.clock', clockText(n));
@@ -467,10 +468,12 @@ ${it.some(i => i.done) ? `<button class="btn" style="margin-top:12px" data-act="
 <section class="card"><h2>The hub</h2><form class="stack" data-form="settings"><label>Family name<input id="s-family" value="${esc(c.family)}"></label><label>Family verse<input id="s-creed" value="${esc(creed())}"></label>
 <label>Name for Ask<input id="s-assistant" value="${esc(name())}"></label><p class="soft">Tap Ask on the Today screen and type a question.</p><label>Food rules and allergies<input id="s-diet" value="${esc(c.diet)}" placeholder="No peanuts, no mushrooms"></label>
 <div class="two"><label>Screen dims at<input type="time" id="s-off" value="${esc(c.off || '21:30')}"></label><label>Wakes up at<input type="time" id="s-on" value="${esc(c.on || '06:30')}"></label></div>
-<label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><label class="tog"><input type="checkbox" id="s-light" ${c.light ? 'checked' : ''}>Blue instead of amber</label><label class="tog"><input type="checkbox" id="s-24" ${c.ampm ? '' : 'checked'}>24-hour time</label><label class="tog"><input type="checkbox" id="s-sound" ${c.quiet ? '' : 'checked'}>Sounds</label><button class="btn go">Save</button></form></section>
+<label class="tog"><input type="checkbox" id="s-holidays" ${c.holidays === false ? '' : 'checked'}>Show holidays</label><label class="tog"><input type="checkbox" id="s-24" ${c.ampm ? '' : 'checked'}>24-hour time</label><label class="tog"><input type="checkbox" id="s-sound" ${c.quiet ? '' : 'checked'}>Sounds</label><button class="btn go">Save</button></form></section>
 <section class="card stack"><h2>Your phones</h2><p>On the home Wi-Fi, open this address on any phone, then add it to the home screen:</p><h3 style="overflow-wrap:anywhere">${esc(S.address)}</h3><p class="soft">Anyone on your Wi-Fi can open it and make changes.</p></section>
 <section class="card"><h2>Google, Apple or Outlook calendars</h2>${list('feeds').map(f => `<div class="item"><span style="flex:1"><b>${esc(f.name)}</b>${dots(f.who)}<br><span class="soft">${f.status === 'ok' ? `${f.count} events coming up` : esc(f.status)}</span></span><button class="btn icon" data-act="delfeed" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">${icon.x}</button></div>`).join('')}<button class="btn go" data-act="feed" style="margin-top:10px">${icon.plus}Calendar</button></section>
-<section class="card"><h2>Our photos</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}They become the big picture on the front screen, and play like a photo frame when nobody is using the hub.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
+<section class="card"><h2>Our photos</h2><p>${ph.length ? `${ph.length} photo${ph.length === 1 ? '' : 's'}. ` : ''}They play like a photo frame when nobody is using the hub, and can be the big picture on the front screen.</p><div class="row tight" style="margin-top:12px"><label class="btn go" style="display:inline-flex">${icon.photo}Add photos<input id="photo" type="file" accept="image/*" multiple hidden></label>${ph.length ? '<button class="btn" data-act="photos">See them</button><button class="btn" data-act="frame">Play now</button>' : ''}</div></section>
+<section class="card"><h2>Look</h2><div class="chips">${[['titan', 'Black titanium'], ['lake', 'Midnight lake'], ['blue', 'Midnight lake, blue']].map(([v, n]) => `<button class="chip" data-act="look" data-v="${v}" aria-pressed="${look() === v}">${n}</button>`).join('')}</div>
+<p class="soft" style="margin:12px 0 8px">Big picture on the front screen</p><div class="chips">${[['', 'Sunsets'], ['ours', 'Our photos']].map(([v, n]) => `<button class="chip" data-act="big" data-v="${v}" aria-pressed="${(c.pic || '') === v}">${n}</button>`).join('')}</div></section>
 <section class="card"><h2>Updates</h2><p style="margin-bottom:12px">The hub updates itself. It checks every 10 minutes.</p><button class="btn" data-act="update">Get the latest version</button></section>
 <section class="card stack"><h2>Ask anything</h2><p>${S.hasKey ? `${esc(name())} is connected to Claude and can answer questions, tell stories and write recipes.` : `${esc(name())} already handles the calendar, chores, meals, lists, timers and weather for free. Add a Claude API key to also ask anything, hear stories and get new recipes. Anthropic bills you for what you use.`}</p>
 <form data-form="key" class="adder"><input id="s-key" type="password" autocomplete="off" aria-label="Claude API key" placeholder="${S.hasKey ? 'Paste a new key' : 'Paste your key'}"><button class="btn go">Save</button></form>${S.hasKey ? '<button class="btn" data-act="nokey">Disconnect Claude</button>' : ''}</section></div>`;
@@ -685,6 +688,7 @@ const act = {
   nokey: async () => { await post('/api/key', {}); S.hasKey = false; draw(); },
   photos: () => open('Photos', `<div class="book">${list('photos').map(p => `<div class="rec"><img src="/photos/${esc(p.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px"><button class="btn" data-act="delphoto" data-id="${esc(p.id)}">Delete</button></div>`).join('') || '<p>No photos yet.</p>'}</div>`, true, act.photos),
   delphoto: async (d, el) => { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to delete'; return; } await write({ op: 'delete', col: 'photos', id: d.id }); },
+  look: d => patch('settings', 'main', { look: d.v }), big: d => patch('settings', 'main', { pic: d.v }),
   frame: () => frame(true),
   update: async (d, el) => { el.disabled = true; el.textContent = 'Checking...'; try { const r = await post('/api/update', {}); if (r.updated) { newer.now = true; return toast('Updating. The screen will be back in a few seconds.'); } toast('You already have the latest version.'); } catch { toast("That didn't work. Is the internet up?"); } draw(); },
   joke: () => { const [q, a] = S.fun.jokes[Math.floor(Math.random() * S.fun.jokes.length)]; bubble(q, 9000); setTimeout(() => bubble(a, 7000), 4500); },
@@ -722,7 +726,7 @@ const forms = {
   town: async () => { const town = val('wx-town'); if (!town) return; toast('Looking for ' + town); let p; try { p = await post('/api/town', { town }); } catch (e) { if ($('#wx-no')) $('#wx-no').textContent = e.message; throw e; } if (dlg.open) dlg.close(); wx = null; alerts = []; toast('Weather is set to ' + p.town); await weather(); draw(); },
   settings: async () => {
     const w = val('s-assistant').split(/\s+/)[0] || 'Maverick';
-    await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, light: $('#s-light').checked, ampm: !$('#s-24').checked, quiet: !$('#s-sound').checked });
+    await patch('settings', 'main', { family: val('s-family'), creed: val('s-creed'), assistant: w[0].toUpperCase() + w.slice(1), diet: val('s-diet'), off: val('s-off'), on: val('s-on'), holidays: $('#s-holidays').checked, ampm: !$('#s-24').checked, quiet: !$('#s-sound').checked });
     events = {}; draw();
     toast('Saved');
   },

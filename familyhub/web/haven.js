@@ -35,8 +35,12 @@
   };
   const BIG = ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"];
 
+  // Lake Michigan at sunset, a new one every four hours, unless Settings asks for the family's own photos.
+  const SUNSETS = 5, sunset = () => `img/sunset${(Math.floor(day(today()) / 864e5) + Math.floor(new Date().getHours() / 4)) % SUNSETS + 1}.jpg`;
+  const picture = () => (cfg().pic === 'ours' && hero()) || (look() === 'titan' ? sunset() : '');
+
   const haven = () => {
-    const t = today(), ph = hero(), next = upNext(), ev = between(t, t), left = ev.filter(e => !isOver(e)), open = left.length > 4 && next ? [next, ...left.filter(e => e !== next)] : left, kids = people().filter(isKid), v = S.verse;
+    const t = today(), ph = picture(), next = upNext(), ev = between(t, t), left = ev.filter(e => !isOver(e)), open = left.length > 4 && next ? [next, ...left.filter(e => e !== next)] : left, kids = people().filter(isKid), v = S.verse;
     const m = mealOf(t, 'dinner'), r = m ? recipe(m.recipe) : idea(t), pic = foodPic(r && { id: m?.recipe, ...r }), pray = praying();
     const todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || BIG.includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3);
