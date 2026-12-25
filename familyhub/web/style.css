@@ -426,3 +426,4 @@ dialog.stage{width:min(1480px,calc(100vw - 40px));background:#0a0d12;overflow:hi
 .wall .dayt .nday b,.wall .dayt .nday time{line-height:24px}.wall .dayt .nev{line-height:21px}.wall .agenda .ev span.soft{display:none}
 .shelfbox{position:relative;min-width:0;display:grid}.shelfbox .shelf{min-width:0}.slide{position:absolute;top:50%;left:10px;z-index:2;width:64px;height:64px;margin-top:-32px;border-radius:50%;background:#fffffff2;color:#10151c;box-shadow:0 4px 20px #000a}.slide.fwd{left:auto;right:10px}@media(max-width:1100px){.slide{display:none}}
 .wall #main,.wall dialog,.wall img{-webkit-user-select:none;user-select:none}.wall input,.wall textarea{-webkit-user-select:text;user-select:text}
+.shelfbox:not(.moved)>.slide:not(.fwd){visibility:hidden}

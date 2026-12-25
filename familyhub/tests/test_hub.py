@@ -87,7 +87,11 @@ class Hub(unittest.TestCase):
         self.say("add soccer practice tomorrow at four thirty for beth")
         (e,) = self.s.all("events").values()
         self.assertEqual((e["title"], e["date"], e["start"], e["who"]), ("Soccer practice", (T + dt.timedelta(1)).isoformat(), "16:30", ["b"]))
-        self.assertIn("Soccer practice for Beth at 4:30 PM", self.say("what's on the calendar tomorrow"))
+        self.assertIn("Soccer practice for Beth at 16:30", self.say("what's on the calendar tomorrow"))
+        self.s.write([{"op": "merge", "col": "settings", "id": "main", "data": {"ampm": True}}])
+        self.assertIn("at 4:30 PM", self.say("what's on the calendar tomorrow"))
+        self.s.write([{"op": "merge", "col": "settings", "id": "main", "data": {"ampm": None}}])
+        self.assertIn("at 17:30", self.say("add choir tomorrow at 17:30"))
         self.say("schedule dentist on march third at 9 am")
         self.assertTrue(any(e["date"].endswith("03-03") and e["start"] == "09:00" for e in self.s.all("events").values()))
 

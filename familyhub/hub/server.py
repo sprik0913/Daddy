@@ -243,7 +243,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ask":
             return hub.ask(str(d.get("text", "")))
         if path == "/api/import":
-            return {"id": hub.store.add("recipes", recipes.from_url(str(d["url"]).strip()))}
+            url = str(d["url"]).strip()
+            have = next((i for i, r in hub.store.all("recipes").items() if r.get("source") == url), None)
+            return {"id": have or hub.store.add("recipes", recipes.from_url(url))}
         if path == "/api/feed":
             url = str(d["url"]).strip()
             if not re.match(r"(https|webcal)://", url):

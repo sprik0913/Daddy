@@ -46,7 +46,9 @@ def verse(d):
     return {"ref": v[0], "text": v[1], "kids": v[2], "devo": devo, "ask": ask}
 
 
-def clock(hhmm):
+def clock(hhmm, ampm=False):
+    if not ampm:
+        return hhmm
     h, m = map(int, hhmm.split(":"))
     return f"{h % 12 or 12}{f':{m:02d}' if m else ''} {'AM' if h < 12 else 'PM'}"
 
@@ -101,6 +103,9 @@ class Assistant:
         self.s, self.cal, self.weather = store, calendars, weather
         self.recent, self.client, self.client_key = [], None, None
 
+    def clock(self, hhmm):
+        return clock(hhmm, self.s.get("settings", "main").get("ampm"))
+
     # facts ------------------------------------------------------------------
     def people(self):
         return self.s.all("people")
@@ -136,7 +141,7 @@ class Assistant:
         bits = []
         for e in ev[:8]:
             names = [who[w]["name"] for w in e.get("who") or [] if w in who]
-            bits.append(e["title"] + (f" for {listing(names)}" if names and len(names) < len(who) else "") + (f" at {clock(e['start'])}" if e.get("start") else ""))
+            bits.append(e["title"] + (f" for {listing(names)}" if names and len(names) < len(who) else "") + (f" at {self.clock(e['start'])}" if e.get("start") else ""))
         return f"{name.capitalize()}: {listing(bits)}."
 
     def day_name(self, d):
@@ -273,7 +278,7 @@ class Assistant:
             q, a = random.choice(FUN["jokes"])
             return {"say": f"{q} ... {a}"}
         if has(r"what time is it|what's the time|what is the time"):
-            return {"say": f"It's {clock(now.strftime('%H:%M'))}."}
+            return {"say": f"It's {self.clock(now.strftime('%H:%M'))}."}
         if has(r"what(?:'s| is|s)? (?:the |today's )?(?:date|day)\b|what day is it"):
             return {"say": f"It's {now:%A, %B} {now.day}."}
         if m := has(r"how (?:many days|long|many sleeps) (?:until|till|to|before) (?:it's )?(.+)$"):
@@ -301,7 +306,7 @@ class Assistant:
                 i, p = self.person_in(rest)
                 rest = re.sub(rf"\s*\bfor {re.escape(p['name'].lower())}$", "", rest) if p else rest
                 self.s.add("events", {"title": rest[:1].upper() + rest[1:], "date": d.isoformat(), "start": at, "repeat": "none", "who": [i] if i else []})
-                return {"say": f"Added {rest} {self.day_name(d)}{' at ' + clock(at) if at else ''}.", "show": "calendar"}
+                return {"say": f"Added {rest} {self.day_name(d)}{' at ' + self.clock(at) if at else ''}.", "show": "calendar"}
         if has(r"^good ?night"):
             v = verse(today)
             return {"say": f"Good night! {self.say_events(today + dt.timedelta(1), 'tomorrow')} {PRAYERS['bedtime']}"}
