@@ -195,10 +195,9 @@ function fit() {
   const word = tab === 'today' && $('.home .word', m), verse = word && $('blockquote', word);
   if (word) { verse.style.fontSize = ''; for (let px = parseFloat(getComputedStyle(verse).fontSize); word.scrollHeight > word.clientHeight + 1 && px > 16; px--) verse.style.fontSize = px + 'px'; }
   if (tab === 'today') for (const card of $$('.cols>.card', m)) {
-    const rows = $$('.ev,.item,.six>button', card), more = $('.more', card), full = () => card.scrollHeight > card.clientHeight + 1;
+    const rows = $$('.ev,.item', card), more = $('.more', card), full = () => card.scrollHeight > card.clientHeight + 1;
     let gone = +more?.dataset.n || 0;
     while (full() && rows.length > 1) { rows.pop().hidden = true; if (more) { more.hidden = false; more.textContent = `${++gone} more`; } }
-    if (full()) for (const p of $$('.table', card)) p.hidden = true;
   }
   for (const z of [1, .95, .9, .85, .8, .75]) { m.style.zoom = z; m.style.setProperty('--z', z); if (!over()) return; }
   m.style.zoom = ''; m.style.setProperty('--z', 1); // a very long list or the recipe book: leave it readable and let it scroll
@@ -288,18 +287,18 @@ const recipe = id => D('recipes')[id] || S.book.find(r => r.id === id);
 
 const views = {
   today() {
-    const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), m = mealOf(t, 'dinner'), ph = hero();
+    const t = today(), ev = between(t, t), week = Array.from({ length: 6 }, (_, i) => plus(t, i + 1)), soon = between(week[0], week[5]), ph = hero();
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"].includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3), todo = list('items').filter(i => i.list === 'todo' && !i.done).sort((a, b) => a.at - b.at);
     const kids = people().filter(isKid), p = praying();
+    const dated = d => `<b>${fmt(d, { weekday: 'short' })}</b><time>${fmt(d, { month: 'short', day: 'numeric' })}</time>`;
     const add = (act, label, more = '') => `<button class="btn icon end" data-act="${act}" ${more} aria-label="${label}">${icon.plus}</button>`;
     return alarm() + `<div class="home"><section class="hero ${ph ? 'pic' : ''}" ${ph ? `style="background-image:url('${esc(ph)}')"` : ''}><div class="clock"></div><div class="date"></div>${notes().slice(0, 1).map(noteCard).join('')}</section>
 ${scripture('<button class="btn" data-act="tab" data-tab="faith">Devotional</button>')}
 <section class="w sky">${inReach() ? radar(0, true) : ''}<button class="nowx" data-act="tab" data-tab="weather">${wx ? `<b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span>` : `${icon.weather}<span>${cfg().town ? 'Getting the weather' : 'Set your town'}</span>`}</button></section></div>
 ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(kids.length / 2) : kids.length}">${kids.map(kidCard).join('')}</div>` : ''}
 <div class="cols sheet" style="--min:290px"><section class="card"><div class="row"><h2>Today</h2>${add('newevent', 'Add event', `data-date="${t}"`)}</div>${ev.map(evRow).join('') || '<p class="soft">Nothing on the calendar.</p>'}<button class="more soft" data-act="day" data-date="${t}" hidden></button></section>
-<section class="card six"><div class="row"><h2>This week</h2></div>${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d); return `<button data-act="day" data-date="${d}"><b>${fmt(d, { weekday: 'short' })}</b>${e.length ? `<i class="dot" style="--c:${evColor(e[0])}"></i><span>${esc(e[0].title)}${e[0].start ? ` <span class="soft">${time12(e[0].start)}</span>` : ''}</span>${e.length > 1 ? `<small>+${e.length - 1}</small>` : ''}` : '<span class="soft">Open</span>'}${w ? `<em>${w.high}°</em>` : ''}</button>`; }).join('')}</section>
-<section class="card"><div class="row"><h2>Dinner</h2><button class="btn icon end" data-act="say" data-text="${esc(S.prayers.grace)}" aria-label="Say grace">${icon.speak}</button></div>${m ? `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>${esc(m.title)}</h3>${recipe(m.recipe) ? '<span class="soft">Open the recipe</span>' : ''}</button>` : `<button class="tonight" data-act="meal" data-date="${t}" data-slot="dinner"><h3>What sounds good?</h3><span class="soft">Pick something</span></button>`}
-<p class="later table">At the table</p><p class="table">${esc(S.fun.questions[Math.round(day(t) / 864e5) % S.fun.questions.length])}</p></section>
+<section class="card six"><div class="row"><h2>This week</h2></div>${week.map(d => { const w = wx?.days.find(x => x.date === d), e = soon.filter(x => x.date === d); return `<button data-act="day" data-date="${d}">${dated(d)}${e.length ? `<i class="dot" style="--c:${evColor(e[0])}"></i><span>${esc(e[0].title)}${e[0].start ? ` <span class="soft">${time12(e[0].start)}</span>` : ''}</span>${e.length > 1 ? `<small>+${e.length - 1}</small>` : ''}` : '<span class="soft">Open</span>'}${w ? `<em>${w.high}°</em>` : ''}</button>`; }).join('')}</section>
+<section class="card six menu"><div class="row"><h2>Dinner menu</h2><button class="btn icon end" data-act="say" data-text="${esc(S.prayers.grace)}" aria-label="Say grace">${icon.speak}</button></div>${[t, ...week].map(d => { const x = mealOf(d, 'dinner'); return `<button data-act="meal" data-date="${d}" data-slot="dinner" ${d === t ? 'class="now"' : ''}>${dated(d)}${x ? `<span>${esc(x.title)}</span>` : '<span class="soft">Pick something</span>'}</button>`; }).join('')}</section>
 <section class="card"><div class="row"><h2>To do</h2>${add('tab', 'Open the lists', 'data-tab="lists"')}</div>${todo.slice(0, 4).map(i => `<div class="item"><button class="t" data-act="check" data-id="${esc(i.id)}" aria-pressed="false"><span class="box">${icon.check}</span>${esc(i.text)}</button></div>`).join('') || '<p class="soft">All caught up.</p>'}<button class="more soft" data-act="tab" data-tab="lists" data-n="${Math.max(0, todo.length - 4)}" ${todo.length > 4 ? '' : 'hidden'}>${todo.length - 4} more</button></section></div>
 <div class="line">${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<span><b>${n}</b> day${n === 1 ? '' : 's'} to ${esc(e.title)}</span>`; }).join('')}<button data-act="tab" data-tab="faith">${p.length ? `Praying for <b>${esc(p.slice(0, 3).map(i => i.text).join(', '))}</b>` : 'Add a prayer request'}</button><span class="end row tight">${onWall() ? '<button class="btn" data-act="askopen">Ask</button>' : ''}<button class="btn" data-act="newnote">Leave a note</button></span></div>` + (onWall() ? '' : askBar());
   },
@@ -366,10 +365,10 @@ ${goals.map(g => `<div class="goal"><button class="t" data-act="goal" data-id="$
   meals() {
     const head = `<div class="head"><h1>${mealsView === 'plan' ? 'Meal plan' : 'Cookbook'}</h1><button class="chip" aria-pressed="${mealsView === 'plan'}" data-act="mv" data-v="plan">Plan</button><button class="chip" aria-pressed="${mealsView === 'book'}" data-act="mv" data-v="book">Recipes</button>`;
     if (mealsView === 'book') return head + `<button class="btn go" data-act="newrecipe">${icon.plus}Recipe</button></div><section class="card"><form class="adder" data-form="findrecipe"><input id="rq" autocomplete="off" aria-label="Search recipes" placeholder="Search for a recipe"><button class="btn go">Search</button></form>${cookbook()}</section>`;
-    const a = plus(week, -day(week).getDay()), days = Array.from({ length: 7 }, (_, i) => plus(a, i));
+    const a = week, days = Array.from({ length: 7 }, (_, i) => plus(a, i));
     return head + `<button class="btn icon" data-act="week" data-n="-7" aria-label="Last week">${icon.left}</button><button class="btn icon" data-act="week" data-n="7" aria-label="Next week">${icon.right}</button></div>
 <section class="card"><div class="row" style="margin-bottom:16px"><h2 style="flex:1">${fmt(a, { month: 'short', day: 'numeric' })} to ${fmt(days[6], { month: 'short', day: 'numeric' })}</h2><button class="btn" data-act="fill" data-date="${a}">Fill in our dinners</button><button class="btn go" data-act="shop" data-date="${a}">Make the shopping list</button></div>
-<div class="meals">${days.map(d => `<div class="mealrow"><div>${fmt(d, { weekday: 'long' })}<small>${d === today() ? 'Today' : fmt(d, { month: 'short', day: 'numeric' })}</small></div>${['breakfast', 'lunch', 'dinner'].map(s => { const m = mealOf(d, s); return `<button class="meal ${s} ${m ? '' : 'none'}" data-act="meal" data-date="${d}" data-slot="${s}">${m ? `<small class="soft">${s[0].toUpperCase() + s.slice(1)}</small>${esc(m.title)}` : s[0].toUpperCase() + s.slice(1)}</button>`; }).join('')}</div>`).join('')}</div></section>`;
+<div class="meals">${days.map(d => `<div class="mealrow"><div>${fmt(d, { weekday: 'long' })}<small>${d === today() ? 'Today, ' : ''}${fmt(d, { month: 'short', day: 'numeric' })}</small></div>${['breakfast', 'lunch', 'dinner'].map(s => { const m = mealOf(d, s); return `<button class="meal ${s} ${m ? '' : 'none'}" data-act="meal" data-date="${d}" data-slot="${s}">${m ? `<small class="soft">${s[0].toUpperCase() + s.slice(1)}</small>${esc(m.title)}` : s[0].toUpperCase() + s.slice(1)}</button>`; }).join('')}</div>`).join('')}</div></section>`;
   },
 
   lists() {

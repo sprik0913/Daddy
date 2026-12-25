@@ -342,7 +342,7 @@ main.in .arc{animation:sweep 1.1s .15s cubic-bezier(.2,.8,.2,1) backwards}@keyfr
 .sheet{gap:0;padding:8px 6px}.sheet>.card{background:none;box-shadow:none;border-radius:0;padding:8px 26px 10px}
 .sheet h2{font-size:25px;letter-spacing:-.035em}
 .sheet .ev time{color:var(--soft)}.sheet .ev,.sheet .item{border:0}
-.six button{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;text-align:left;font-size:18px;white-space:nowrap}.six button>b{width:44px}.six button>span{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.six small{color:var(--soft);font-size:16px}.six em{font-style:normal;margin-left:auto;color:var(--soft)}.six .dot{flex:none}
+.six>button{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;text-align:left;font-size:18px;white-space:nowrap}.six>button>b{width:40px;flex:none}.six time{width:58px;flex:none;color:var(--soft);font-size:16px}.menu .now>*{color:var(--ink);font-weight:650}.six>button>span{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.six small{color:var(--soft);font-size:16px}.six em{font-style:normal;margin-left:auto;color:var(--soft)}.six .dot{flex:none}
 .line{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;border-radius:31px;margin-top:14px;padding:6px 6px 6px 26px;min-height:62px;font-size:18px;color:var(--soft)}.line b{color:var(--ink)}.line button:not(.btn){min-height:48px;text-align:left}.line .btn{color:var(--ink)}
 
 /* the dock */
@@ -366,6 +366,7 @@ main.in .arc{animation:sweep 1.1s .15s cubic-bezier(.2,.8,.2,1) backwards}@keyfr
 .portrait .ring{width:210px;height:210px;margin:auto}.portrait .ring .mark{width:164px;height:164px;font-size:76px}.portrait>div{flex:none}
 
 /* Today on the wall */
+.wall .sheet{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.25fr) minmax(0,.85fr)}.wall .sheet>.card{padding-inline:22px}.wall .sheet>.six{display:flex;flex-direction:column}.wall .six>.row{flex:none;margin:0}.wall .six>button{flex:1 1 0;min-height:24px;max-height:42px}
 .wall div.home{height:272px}.wall .hero .clock{font-size:158px}.wall .hero .date{margin:14px 0 12px}
 .wall .people{margin:16px 0 14px}
 .wall .line{margin-top:10px;min-height:56px;padding-block:3px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}.wall .line>button{overflow:hidden;text-overflow:ellipsis}
