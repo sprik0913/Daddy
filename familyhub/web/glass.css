@@ -108,30 +108,30 @@ html.glass.matte body .hv-land,html.glass.matte body .hv-land *{text-shadow:none
 .dd .t{display:flex;align-items:center;gap:14px}.dd .t>span{display:grid}.dd b{font-size:21px}.dd em{font-style:normal;color:var(--accent,#d9bd84);font-size:15px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}.dd small{color:var(--soft);font-size:16px}
 .dd-idea{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font:500 22px/1.25 News,Georgia,serif}.dd-idea small{display:block;font:650 14px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent,#d9bd84);margin-bottom:4px}
 
-/* Matte black, the expensive version: champagne gold hairlines, serif titles, a thin tall clock */
-html.glass.matte:root{--gold:#d9bd84;--accent:#d9bd84;--brass:#d9bd84;--sand:#d9bd84;--sel:#d9bd84;--selink:#15120b;--metal:#d9bd84;--bg:#0c0c0d;--card:#161617;--solid:#161617;--paper:#222223;--bar:#161617;--glass2:linear-gradient(#161617,#161617);--hair:#d9bd8438}
-html.glass.matte body,html.glass.matte body.on-today:has(.hv){background:#0c0c0d}
-html.glass.matte body.on-today:has(.hv){--gold:#d9bd84}
-html.glass.matte body .card,html.glass.matte body .hv .hv-card,html.glass.matte body .hv .hv-people,html.glass.matte body .hv .hv-weather,html.glass.matte body #nav,html.glass.matte body #dlg{box-shadow:inset 0 0 0 1px var(--hair)!important}
-html.glass.matte body .hv .hv-faith{background:#161617}
-html.glass.matte body h1,html.glass.matte body h2,html.glass.matte body .hv .hv-title,html.glass.matte body .hv-top>div span,html.glass.matte body .hv-dinner strong,html.glass.matte body .hv .hv-next b{font-family:News,Georgia,serif;font-weight:500;letter-spacing:-.02em}
-html.glass.matte body .hv .hv-title{font-size:clamp(25px,1.9vw,44px)}html.glass.matte body .hv-top>div span{font-size:1.12em}
-html.glass.matte body .hv .hv-land .clock{font-weight:250;letter-spacing:-.055em;color:#f6f1e7}
-html.glass.matte body .hv .hv-land .date{color:var(--gold);font-weight:560;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(15px,1.12vw,26px)}
-html.glass.matte body .hv .hv-label,html.glass.matte body .hv .hv-weather>span:first-child,html.glass.matte body .hv-next>span,html.glass.matte body .hv-day>span,html.glass.matte body .hv-dad span{letter-spacing:.11em;text-transform:uppercase;font-size:clamp(13px,.86vw,20px);font-weight:620}
-html.glass.matte body .hv .hv-label,html.glass.matte body .hv-title svg,html.glass.matte body .hv-top>div svg,html.glass.matte body .hv-task svg,html.glass.matte body .hv-day small em,html.glass.matte body .hv .more{color:var(--gold)}
-html.glass.matte body .hv .hv-weather>span:first-child{color:var(--gold)}
-html.glass.matte body .hv .hv-next{background:#161617;color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold),inset 7px 0 0 var(--pc);padding-left:26px}
-html.glass.matte body .hv-next>span{color:var(--gold)}html.glass.matte body .hv .hv-next .soon{background:var(--gold);color:#15120b;letter-spacing:0;text-transform:none;font-weight:680}
-html.glass.matte body .hv .hv-next b{font-size:clamp(32px,2.7vw,62px);line-height:1.05}html.glass.matte body .hv-next small{color:var(--soft)}html.glass.matte body .hv-next time{color:var(--ink)}
-html.glass.matte body #nav button[aria-current],html.glass.matte body .chip[aria-pressed=true],html.glass.matte body .btn.go,html.glass.matte body #dlg .btn.go,html.glass.matte body .hv-top button.hv-add{background:var(--gold)!important;color:#15120b!important}
-html.glass.matte body .hv .hv-top button:not(.hv-add),html.glass.matte body .btn:not(.go){box-shadow:inset 0 0 0 1px #ffffff1c!important}
-html.glass.matte body .hv .hv-mid button{background:#161617;box-shadow:inset 0 0 0 1px var(--hair)}html.glass.matte body .hv .hv-mid .note{box-shadow:inset 4px 0 var(--c),inset 0 0 0 1px var(--hair)}
-html.glass.matte body .hv-ring{background:conic-gradient(var(--pc) var(--done),#ffffff1c 0)}
-html.glass.matte body .hv .hv-event,html.glass.matte body .hv .hv-day,html.glass.matte body .hv .hv-task{border-top-color:#ffffff10}
-html.glass.matte body .hv-dinner .hv-label{color:#fff}
-html.glass.matte .hm-tile.on{background:var(--gold)}html.glass.matte .hm-tile.on .hm-i{color:var(--gold)}
-html.glass.matte body #main .card.tint{box-shadow:inset 0 0 0 1px var(--hair)!important}
-@media(min-width:1101px){html.glass.matte body .hv .hv-land .clock{font-size:clamp(120px,11.4vw,250px);margin-left:-.06em}}
+/* Matte black, done the way Apple would: true black, soft gray cards, one clean typeface, a little bright color */
+html.glass.matte:root{--bg:#000;--tone:#000;--card:#1c1c1e;--solid:#1c1c1e;--paper:#2c2c2e;--bar:#1c1c1e;--keys:#101012;--well:#000;--ink:#fff;--soft:#a1a1a8;--line:#ffffff14;--tint:#ffffff1a;--field:#ffffff14;--edge:#ffffff26;--blue:#0071e3;--link:#4aa3ff;--gold:#4aa3ff;--accent:#4aa3ff;--brass:#4aa3ff;--sand:#f5f5f7;--sel:#f5f5f7;--selink:#000;--metal:#0071e3;--glass2:linear-gradient(#1c1c1e,#1c1c1e)}
+html.glass.matte body,html.glass.matte body.on-today:has(.hv){background:#000}
+html.glass.matte body.on-today:has(.hv){--gold:#4aa3ff;--ink:#fff;--soft:#a1a1a8}
+html.glass.matte body .hv .hv-faith,html.glass.matte body .hv .hv-weather{background:#1c1c1e}
+html.glass.matte body h1,html.glass.matte body .hv .hv-title{font-weight:700;letter-spacing:-.035em}
+html.glass.matte body .hv .hv-title{font-size:clamp(25px,1.9vw,44px)}
+html.glass.matte body .hv .hv-land .clock{font-weight:700;letter-spacing:-.06em;color:#fff}
+html.glass.matte body .hv .hv-land .date{color:#a1a1a8;font-weight:600;font-size:clamp(22px,1.7vw,40px);letter-spacing:-.02em}
+html.glass.matte body .hv .hv-label,html.glass.matte body .hv .hv-weather>span:first-child,html.glass.matte body .hv-next>span,html.glass.matte body .hv-dad span{font-size:clamp(14px,.95vw,22px);font-weight:600;color:#a1a1a8}
+html.glass.matte body .hv .hv-label svg,html.glass.matte body .hv-title svg{color:#a1a1a8}html.glass.matte body .hv-top>div svg{color:#fff}
+html.glass.matte body .hv-task svg{color:#ff9f0a}html.glass.matte body .hv-day small em,html.glass.matte body .hv .more{color:var(--link)}
+html.glass.matte body .hv .hv-next{background:color-mix(in srgb,var(--pc) 24%,#1c1c1e);color:#fff;box-shadow:inset 6px 0 0 var(--pc);padding-left:26px}
+html.glass.matte body .hv-next>span{color:color-mix(in srgb,var(--pc) 55%,#fff)}html.glass.matte body .hv .hv-next .soon{background:var(--pc);color:#000;font-weight:700}
+html.glass.matte body .hv .hv-next b{font-size:clamp(30px,2.55vw,58px);font-weight:700;letter-spacing:-.04em}html.glass.matte body .hv-next small{color:#ffffffc7}html.glass.matte body .hv-next time{color:#fff}
+html.glass.matte body #nav button[aria-current],html.glass.matte body .chip[aria-pressed=true]{background:#f5f5f7!important;color:#000!important}
+html.glass.matte body .btn.go,html.glass.matte body #dlg .btn.go,html.glass.matte body .hv-top button.hv-add{background:#0071e3!important;color:#fff!important}
+html.glass.matte body .hv .hv-mid button{background:#1c1c1e;box-shadow:none}html.glass.matte body .hv .hv-mid .note{box-shadow:inset 4px 0 var(--c)}
+html.glass.matte body .hv-ring{padding:5px;background:conic-gradient(var(--pc) var(--done),color-mix(in srgb,var(--pc) 24%,#000) 0)}
+html.glass.matte body .hv .hv-event,html.glass.matte body .hv .hv-day,html.glass.matte body .hv .hv-task{border-top-color:#ffffff12}
+html.glass.matte body .hv-dinner strong{font-weight:700;letter-spacing:-.04em}html.glass.matte body .hv-dinner .hv-label{color:#fff}
+html.glass.matte .hm-tile.on{background:#f5f5f7}html.glass.matte .hm-tile.on .hm-i{background:#ff9f0a;color:#fff}
+html.glass.matte .dd em,html.glass.matte .dd-idea small{color:var(--link)}html.glass.matte .dd-idea{font:600 22px/1.25 Inter,sans-serif;letter-spacing:-.02em}
+@media(min-width:1101px){html.glass.matte body .hv .hv-land .clock{font-size:clamp(116px,11vw,244px);margin-left:-.05em}}
 @media(min-width:1101px) and (max-height:815px){.hv-mid:has(.alarm) .hv-dad{display:none}}
-@media(max-width:1100px){html.glass.matte body .hv .hv-weather{box-shadow:none!important}html.glass.matte body .hv-top>div span{white-space:nowrap;font-size:1em}}
+@media(max-width:1100px){html.glass.matte body .hv .hv-weather{background:none}html.glass.matte body .hv-top>div span{white-space:nowrap}}
+@media(max-width:1100px){html.glass.matte body .hv .hv-weather{justify-items:end;text-align:right}html.glass.matte body .hv .hv-weather>span:first-child{justify-content:flex-end}}
