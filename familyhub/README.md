@@ -16,6 +16,7 @@ The names, town and events in these pictures are made up.
 | Page | What it does |
 |---|---|
 | **Today** | Lake Michigan sunsets or your own photos behind a big clock, the weather and any alerts, the day's Scripture, a ring for each kid that closes as chores get done, today's schedule, the week ahead, dinner, to-dos, countdowns and notes to each other. Settings has seven looks |
+| **Dad dates** | One-on-one time with each daughter: the front screen shows whose turn it is, and a tap records that you went |
 | **Home** | Philips Hue lights, Kasa plugs and switches, Sonos speakers and Roku TVs, found on the house Wi-Fi and run from the wall with no accounts or cloud |
 | **Each kid's page** | Tap a name: their photo, responsibilities, week, homework, weekly allowance and savings goals |
 | **Faith** | The day's Scripture, a short devotional written for that verse, something to talk about, and prayer requests you can mark answered |

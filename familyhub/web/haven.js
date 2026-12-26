@@ -44,6 +44,14 @@
     return `<button class="hv-next" ${e.id ? `data-act="event" data-id="${esc(e.id)}" data-on="${esc(e.on)}"` : `data-act="day" data-date="${d}"`} style="--pc:${evColor(e)}"><span>${d === t ? `Next up<em class="soon" data-at="${e.start}">${until(e.start)}</em>` : 'First thing tomorrow'}</span><b>${esc(e.title)}</b><small><time>${clockTime(e.start)}</time>${esc(info)}</small></button>`;
   };
   const hours = () => wx?.hours?.length ? `<span class="hv-hours">${[2, 4, 6, 8, 10].filter(i => wx.hours[i]).map(i => { const h = wx.hours[i]; return `<span><i>${clockTime(h.at)}</i>${wxArt(h.code, +h.at.slice(0, 2))}<b>${h.temp}°</b></span>`; }).join('')}</span>` : '';
+  // Dad dates: one-on-one time with each daughter, and whose turn it is. The one who has waited longest goes next.
+  const IDEAS = ['Breakfast out, just the two of you', 'Ice cream and a walk', 'Let her pick the movie', 'Hot chocolate and a bookstore', 'Go fishing', 'Build something in the garage', 'Bike ride to the park', 'Bake her favorite dessert together', 'Mini golf', 'Teach her to change a tire', 'Sunrise donuts', 'Dress up for a dinner out', 'Shoot hoops in the driveway', 'A drive with her playlist', 'Stargaze in the backyard'];
+  const lastDate = id => (cfg().dates || {})[id] || '';
+  const turns = () => people().filter(isKid).sort((a, b) => lastDate(a.id) < lastDate(b.id) ? -1 : lastDate(a.id) > lastDate(b.id) ? 1 : 0);
+  const since = d => { if (!d) return 'Not yet'; const n = Math.round((day(today()) - day(d)) / 864e5); return n < 1 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`; };
+  const dadPill = () => { const k = turns(); if (k.length < 2 || cfg().nodates) return ''; const p = k[0]; return `<button class="hv-dad" data-act="daddate" style="--pc:${esc(p.color)}"><i></i><span>Dad date</span><b>${esc(p.name)}'s turn</b><small>${lastDate(p.id) ? since(lastDate(p.id)) : ''}</small></button>`; };
+  act.daddate = () => open('Dad dates', `<p class="soft">One-on-one time with each of your girls. Whoever has waited longest is next.</p>${turns().map((p, i) => `<div class="item dd"><span class="t">${face(p)}<span><b>${esc(p.name)}</b>${i ? '' : '<em>Next</em>'}<small>${since(lastDate(p.id))}</small></span></span><button class="btn ${i ? '' : 'go'}" data-act="wentdate" data-id="${esc(p.id)}">We went</button></div>`).join('')}<p class="dd-idea"><small>Idea</small>${IDEAS[Math.floor(day(today()) / 864e5) % IDEAS.length]}</p>`, false, act.daddate);
+  act.wentdate = async d => { const was = lastDate(d.id) || null; await patch('settings', 'main', { dates: { [d.id]: today() } }); toast(`Date with ${D('people')[d.id].name} saved.`, [{ op: 'merge', col: 'settings', id: 'main', data: { dates: { [d.id]: was } } }]); };
   const BIG = ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"];
 
   // Lake Michigan at sunset, a new one every four hours, unless Settings asks for the family's own photos.
@@ -60,7 +68,7 @@
     const matte = look() === 'matte', top = matte && heroOf(t, next), rows = top && next ? open.filter(e => e !== next) : open;
     return `<section class="hv sheet" aria-label="Today"><div class="hv-back">${ph ? `<img src="${esc(ph)}" alt="">` : ''}</div>
 <header class="hv-top"><div>${I.home}<span>${esc(title)}</span></div><aside>${window.homePill?.() || ''}<button data-act="askopen">${I.ask}Ask</button><button data-act="newnote" aria-label="Leave a note">${I.note}</button><button class="hv-add" data-act="newevent" data-date="${t}" aria-label="Add event">${I.plus}</button></aside></header>
-<div class="hv-land"><div><div class="clock"></div><div class="date"></div></div><div class="hv-mid">${alarm()}${notes().slice(0, 1).map(noteCard).join('')}</div>
+<div class="hv-land"><div><div class="clock"></div><div class="date"></div></div><div class="hv-mid">${alarm()}${notes().slice(0, 1).map(noteCard).join('')}${dadPill()}</div>
 <button class="hv-weather" ${tabTo('weather')}><span>${esc(cfg().town || 'Set your town')}${I.go}</span>${wx ? `<b>${wxArt(wx.code)}${wx.now}°</b><small><em>${esc(wx.say)}</em><i>H:${wx.days[0].high}°</i><i>L:${wx.days[0].low}°</i></small>${matte ? hours() : ''}` : cfg().town ? '<small>Getting the weather</small>' : ''}</button></div>
 ${kids.length ? `<div class="hv-people">${kids.map(p => kid(p, t)).join('')}</div>` : ''}
 <div class="hv-grid"><section class="hv-card hv-schedule"><button class="hv-title" data-act="day" data-date="${t}">Today${I.go}</button><div class="hv-scroll">${top ? bigNext(top, t) : ''}${rows.length || (top && next) ? rows.map(e => event(e, t, next)).join('') : `<button class="hv-task" data-act="newevent" data-date="${t}">${I.plus}${ev.length ? "That's everything for today" : 'Nothing planned. Add something'}</button>`}
