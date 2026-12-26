@@ -10,8 +10,8 @@
   };
   // Weather in color: sun or moon, cloud, then whatever is falling out of it.
   const CLOUD = 'M13 40a9 9 0 0 1-.6-18A13 13 0 0 1 37 19.500 10.300 10.300 0 0 1 37.500 40Z';
-  const wxArt = c => {
-    const h = new Date().getHours(), dark = h < 6 || h > 20, orb = (x, y, r) => dark ? `<path fill="#e8edf8" d="M${x - r * .2} ${y - r}a${r} ${r} 0 1 0 ${r * 1.2} ${r * 1.3}A${r * .9} ${r * .9} 0 0 1 ${x - r * .2} ${y - r}Z"/>` : `<circle fill="#ffc34d" cx="${x}" cy="${y}" r="${r}"/>`;
+  const wxArt = (c, h = new Date().getHours()) => {
+    const dark = h < 6 || h > 20, orb = (x, y, r) => dark ? `<path fill="#e8edf8" d="M${x - r * .2} ${y - r}a${r} ${r} 0 1 0 ${r * 1.2} ${r * 1.3}A${r * .9} ${r * .9} 0 0 1 ${x - r * .2} ${y - r}Z"/>` : `<circle fill="#ffc34d" cx="${x}" cy="${y}" r="${r}"/>`;
     const drops = (color, d, w = 3) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const snow = (c >= 71 && c <= 77) || c === 85 || c === 86, body = c < 2 ? orb(26, 26, 15) : `${c === 2 ? orb(35, 15, 11) : ''}<path fill="${c > 2 ? '#dfe6ee' : '#fff'}" d="${CLOUD}"/>`;
     return `<svg viewBox="0 0 52 52" aria-hidden="true">${body}${snow ? drops('#fff', 'M16 45v.1M25 49v.1M34 45v.1', 4.500) : c >= 95 ? drops('#ffc34d', 'm27 36-5 7h7l-4 7') : c >= 51 ? drops('#6cc0ff', 'm17 44-2 5m11-5-2 5m11-5-2 5') : ''}</svg>`;
@@ -33,6 +33,17 @@
     const all = between(d, d), daily = e => ['daily', 'weekdays'].includes(e.repeat), e = all.find(x => !daily(x)) || all[0];
     return `<button class="hv-day" data-act="day" data-date="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b><i style="background:${e ? evColor(e) : '#475160'}"></i><strong class="${e ? '' : 'none'}">${esc(e ? e.title : 'Nothing planned')}</strong><small>${all.length > 1 ? `<em>+${all.length - 1}</em>` : ''}${e ? e.start ? clockTime(e.start) : 'All day' : ''}</small></button>`;
   };
+  // The one thing coming up, big and in its own color. Once today is over it's tomorrow's first thing.
+  const heroOf = (t, next) => {
+    if (next) return { e: next, d: t };
+    const d = plus(t, 1), e = between(d, d).filter(x => x.start).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+    return e && { e, d };
+  };
+  const bigNext = ({ e, d }, t) => {
+    const who = (e.who || []).map(id => D('people')[id]?.name).filter(Boolean).join(', '), info = [who, e.place].filter(Boolean).join(' · ');
+    return `<button class="hv-next" ${e.id ? `data-act="event" data-id="${esc(e.id)}" data-on="${esc(e.on)}"` : `data-act="day" data-date="${d}"`} style="--pc:${evColor(e)}"><span>${d === t ? `Next up<em class="soon" data-at="${e.start}">${until(e.start)}</em>` : 'First thing tomorrow'}</span><b>${esc(e.title)}</b><small><time>${clockTime(e.start)}</time>${esc(info)}</small></button>`;
+  };
+  const hours = () => wx?.hours?.length ? `<span class="hv-hours">${[2, 4, 6, 8, 10].filter(i => wx.hours[i]).map(i => { const h = wx.hours[i]; return `<span><i>${clockTime(h.at)}</i>${wxArt(h.code, +h.at.slice(0, 2))}<b>${h.temp}°</b></span>`; }).join('')}</span>` : '';
   const BIG = ['Christmas Day', 'Easter Sunday', 'Thanksgiving', "Valentine's Day"];
 
   // Lake Michigan at sunset, a new one every four hours, unless Settings asks for the family's own photos.
@@ -46,12 +57,13 @@
     const counts = between(plus(t, 1), plus(t, 120)).filter(e => e.countdown || BIG.includes(e.title)).filter((e, i, a) => a.findIndex(x => x.title === e.title) === i).slice(0, 3);
     const fam = (cfg().family || '').trim(), title = !fam ? 'Family Hub' : /\s/.test(fam) ? fam : `The ${fam} Family`;
     nextShown = nextKey();
+    const matte = look() === 'matte', top = matte && heroOf(t, next), rows = top && next ? open.filter(e => e !== next) : open;
     return `<section class="hv sheet" aria-label="Today"><div class="hv-back">${ph ? `<img src="${esc(ph)}" alt="">` : ''}</div>
 <header class="hv-top"><div>${I.home}<span>${esc(title)}</span></div><aside>${window.homePill?.() || ''}<button data-act="askopen">${I.ask}Ask</button><button data-act="newnote" aria-label="Leave a note">${I.note}</button><button class="hv-add" data-act="newevent" data-date="${t}" aria-label="Add event">${I.plus}</button></aside></header>
 <div class="hv-land"><div><div class="clock"></div><div class="date"></div></div><div class="hv-mid">${alarm()}${notes().slice(0, 1).map(noteCard).join('')}</div>
-<button class="hv-weather" ${tabTo('weather')}><span>${esc(cfg().town || 'Set your town')}${I.go}</span>${wx ? `<b>${wxArt(wx.code)}${wx.now}°</b><small>${esc(wx.say)}<i>H:${wx.days[0].high}°</i><i>L:${wx.days[0].low}°</i></small>` : cfg().town ? '<small>Getting the weather</small>' : ''}</button></div>
+<button class="hv-weather" ${tabTo('weather')}><span>${esc(cfg().town || 'Set your town')}${I.go}</span>${wx ? `<b>${wxArt(wx.code)}${wx.now}°</b><small><em>${esc(wx.say)}</em><i>H:${wx.days[0].high}°</i><i>L:${wx.days[0].low}°</i></small>${matte ? hours() : ''}` : cfg().town ? '<small>Getting the weather</small>' : ''}</button></div>
 ${kids.length ? `<div class="hv-people">${kids.map(p => kid(p, t)).join('')}</div>` : ''}
-<div class="hv-grid"><section class="hv-card hv-schedule"><button class="hv-title" data-act="day" data-date="${t}">Today${I.go}</button><div class="hv-scroll">${open.map(e => event(e, t, next)).join('') || `<button class="hv-task" data-act="newevent" data-date="${t}">${I.plus}${ev.length ? "That's everything for today" : 'Nothing planned. Add something'}</button>`}
+<div class="hv-grid"><section class="hv-card hv-schedule"><button class="hv-title" data-act="day" data-date="${t}">Today${I.go}</button><div class="hv-scroll">${top ? bigNext(top, t) : ''}${rows.length || (top && next) ? rows.map(e => event(e, t, next)).join('') : `<button class="hv-task" data-act="newevent" data-date="${t}">${I.plus}${ev.length ? "That's everything for today" : 'Nothing planned. Add something'}</button>`}
 ${todo.slice(0, 3).map(i => `<button class="hv-task" data-act="check" data-id="${esc(i.id)}">${I.box}<span>${esc(i.text)}</span></button>`).join('')}${counts.map(e => { const n = Math.round((day(e.date) - day(t)) / 864e5); return `<button class="hv-task" data-act="day" data-date="${e.date}">${I.star}<span>${esc(e.title)}</span><small>${n === 1 ? 'tomorrow' : `in ${n} days`}</small></button>`; }).join('')}
 ${ev.filter(isOver).map(e => event(e, t)).join('')}<button class="more" data-act="day" data-date="${t}" hidden></button></div></section>
 <section class="hv-card hv-week"><button class="hv-title" ${tabTo('calendar')}>Week ahead${I.go}</button><div class="hv-scroll">${Array.from({ length: 6 }, (_, i) => ahead(plus(t, i + 1))).join('')}</div></section>
