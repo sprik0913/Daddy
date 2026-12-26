@@ -135,3 +135,28 @@ html.glass.matte .dd em,html.glass.matte .dd-idea small{color:var(--link)}html.g
 @media(min-width:1101px) and (max-height:815px){.hv-mid:has(.alarm) .hv-dad{display:none}}
 @media(max-width:1100px){html.glass.matte body .hv .hv-weather{background:none}html.glass.matte body .hv-top>div span{white-space:nowrap}}
 @media(max-width:1100px){html.glass.matte body .hv .hv-weather{justify-items:end;text-align:right}html.glass.matte body .hv .hv-weather>span:first-child{justify-content:flex-end}}
+
+/* Apple-style color: the weather card is the sky, the girls' rings are big, Dad date sits up top */
+.hv-top .hv-dad{display:none}
+@media(min-width:1101px){
+ .hv .hv-top .hv-dad{display:flex;width:auto;flex:none;gap:10px;padding-inline:18px;white-space:nowrap}.hv .hv-mid .hv-dad{display:none}
+ .hv-top .hv-dad small{margin-left:2px}
+ html.glass.matte body .hv .hv-top .hv-dad span{font-size:inherit;color:#a1a1a8}
+ html.glass.matte body .hv .hv-weather[data-sky]{color:#fff}
+ html.glass.matte body .hv .hv-weather[data-sky~=day]{background:linear-gradient(165deg,#0f4796,#2f7fd6)}
+ html.glass.matte body .hv .hv-weather[data-sky="day cloud"]{background:linear-gradient(165deg,#3c4a5e,#6a7a8f)}
+ html.glass.matte body .hv .hv-weather[data-sky="day rain"]{background:linear-gradient(165deg,#28364a,#4f6079)}
+ html.glass.matte body .hv .hv-weather[data-sky="day snow"]{background:linear-gradient(165deg,#44566f,#7388a3)}
+ html.glass.matte body .hv .hv-weather[data-sky~=night]{background:linear-gradient(165deg,#070d26,#22346a)}
+ html.glass.matte body .hv .hv-weather[data-sky="night cloud"],html.glass.matte body .hv .hv-weather[data-sky="night rain"],html.glass.matte body .hv .hv-weather[data-sky="night snow"]{background:linear-gradient(165deg,#12172a,#363f58)}
+ html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""])>span:first-child,html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""]) small i,html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""]) .hv-hours i{color:#ffffffd9}
+ html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""]) .hv-hours{border-top-color:#ffffff38}
+ html.glass.matte body .hv .hv-weather[data-sky=""]{background:#1c1c1e}
+ html.glass.matte body .hv .hv-people{padding:clamp(12px,1.9vh,26px) 8px}
+ html.glass.matte body .hv-ring{width:clamp(68px,5.5vw,128px);padding:clamp(6px,.5vw,11px);background:conic-gradient(var(--pc) var(--done),color-mix(in srgb,var(--pc) 30%,#000) 0)}
+ html.glass.matte body .hv-face{border:0;background:#1c1c1e;font-size:clamp(24px,2vw,46px);font-weight:700}
+ html.glass.matte body .hv-person strong{font-size:clamp(21px,1.6vw,36px);font-weight:700;letter-spacing:-.03em}
+ html.glass.matte body .hv-person small{font-size:clamp(15px,1.02vw,24px);color:#a1a1a8}
+}
+@media(min-width:1101px) and (max-height:815px){html.glass.matte body .hv-ring{width:60px;padding:6px}html.glass.matte body .hv .hv-people{padding:8px}}
+@media(min-width:1101px) and (min-height:816px){html.glass.matte body .hv-ring{width:clamp(62px,4.8vw,112px);padding:clamp(6px,.45vw,10px)}html.glass.matte body .hv .hv-people{padding:clamp(9px,1.3vh,20px) 8px}html.glass.matte body .hv-land{justify-content:space-between;padding-bottom:clamp(8px,1.4vh,20px)}html.glass.matte body .hv .hv-next{padding-block:12px;margin-bottom:4px}}
