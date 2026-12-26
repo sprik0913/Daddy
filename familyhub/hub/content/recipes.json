@@ -1,0 +1,402 @@
+[
+ {
+  "id": "book-tacos",
+  "title": "Taco night",
+  "minutes": 25,
+  "serves": 4,
+  "tags": [
+   "beef",
+   "quick"
+  ],
+  "ingredients": [
+   "1 pound ground beef",
+   "1 packet taco seasoning",
+   "3/4 cup water",
+   "8 taco shells",
+   "2 cups shredded lettuce",
+   "1 cup shredded cheddar cheese",
+   "2 tomatoes, chopped",
+   "1/2 cup sour cream"
+  ],
+  "steps": [
+   "Brown the beef in a big skillet over medium-high heat for about 8 minutes, until no pink is left. Drain the fat.",
+   "Stir in the seasoning and water. Simmer for 5 minutes.",
+   "Warm the taco shells the way the box says.",
+   "Put the toppings in bowls and let everyone build their own."
+  ]
+ },
+ {
+  "id": "book-spaghetti",
+  "title": "Spaghetti and meat sauce",
+  "minutes": 35,
+  "serves": 6,
+  "tags": [
+   "pasta"
+  ],
+  "ingredients": [
+   "1 pound spaghetti",
+   "1 pound ground beef",
+   "1 onion, chopped",
+   "2 cloves garlic, minced",
+   "1 jar (24 ounce) marinara sauce",
+   "1/2 cup grated parmesan cheese"
+  ],
+  "steps": [
+   "Boil a big pot of salted water.",
+   "Brown the beef and onion in a deep pan for about 8 minutes. Drain, then stir in the garlic for 1 minute.",
+   "Add the marinara and simmer for 15 minutes.",
+   "Cook the spaghetti the way the box says and drain it.",
+   "Serve the sauce over the noodles with parmesan on top."
+  ]
+ },
+ {
+  "id": "book-sheetchicken",
+  "title": "Sheet-pan chicken and veggies",
+  "minutes": 45,
+  "serves": 4,
+  "tags": [
+   "chicken"
+  ],
+  "ingredients": [
+   "1 1/2 pounds boneless chicken thighs",
+   "1 pound small potatoes, halved",
+   "2 cups broccoli florets",
+   "3 carrots, sliced",
+   "3 tablespoons olive oil",
+   "1 teaspoon garlic powder",
+   "1 teaspoon paprika",
+   "1 teaspoon salt"
+  ],
+  "steps": [
+   "Heat the oven to 425 degrees.",
+   "Toss the potatoes and carrots with half the oil and half the seasoning. Spread on a sheet pan and roast for 15 minutes.",
+   "Toss the chicken and broccoli with the rest of the oil and seasoning and add them to the pan.",
+   "Roast for 20 more minutes, until the chicken reaches 165 degrees inside."
+  ]
+ },
+ {
+  "id": "book-pancakes",
+  "title": "Fluffy pancakes",
+  "minutes": 20,
+  "serves": 4,
+  "tags": [
+   "breakfast",
+   "quick"
+  ],
+  "ingredients": [
+   "1 1/2 cups flour",
+   "1 tablespoon baking powder",
+   "1 tablespoon sugar",
+   "1/2 teaspoon salt",
+   "1 1/4 cups milk",
+   "1 egg",
+   "3 tablespoons melted butter",
+   "maple syrup"
+  ],
+  "steps": [
+   "Whisk the flour, baking powder, sugar and salt.",
+   "Whisk in the milk, egg and butter. A few lumps are fine. Let it rest for 5 minutes.",
+   "Pour 1/4 cup scoops onto a greased pan over medium heat.",
+   "Flip when bubbles pop on top, about 2 minutes, then cook 1 minute more."
+  ]
+ },
+ {
+  "id": "book-pizza",
+  "title": "Make-your-own pizzas",
+  "minutes": 30,
+  "serves": 4,
+  "tags": [
+   "vegetarian",
+   "fun"
+  ],
+  "ingredients": [
+   "1 pound pizza dough",
+   "3/4 cup pizza sauce",
+   "2 cups shredded mozzarella cheese",
+   "1 bell pepper, sliced",
+   "1 package pepperoni"
+  ],
+  "steps": [
+   "Heat the oven to 450 degrees.",
+   "Split the dough into 4 balls and give everyone one to flatten.",
+   "Spread on sauce, then cheese, then toppings.",
+   "Bake for 12 minutes, until the edges are golden."
+  ]
+ },
+ {
+  "id": "book-chili",
+  "title": "Cozy chili",
+  "minutes": 50,
+  "serves": 6,
+  "tags": [
+   "beef",
+   "soup"
+  ],
+  "ingredients": [
+   "1 pound ground beef",
+   "1 onion, chopped",
+   "1 bell pepper, chopped",
+   "2 cans kidney beans, drained",
+   "1 can (28 ounce) crushed tomatoes",
+   "1 cup beef broth",
+   "2 tablespoons chili powder",
+   "1 teaspoon cumin",
+   "1 teaspoon salt"
+  ],
+  "steps": [
+   "Brown the beef with the onion and pepper in a big pot for about 10 minutes. Drain.",
+   "Stir in everything else.",
+   "Simmer for 30 minutes, stirring now and then.",
+   "Serve with shredded cheese or cornbread."
+  ]
+ },
+ {
+  "id": "book-macncheese",
+  "title": "Stovetop mac and cheese",
+  "minutes": 25,
+  "serves": 4,
+  "tags": [
+   "pasta",
+   "vegetarian",
+   "quick"
+  ],
+  "ingredients": [
+   "12 ounces elbow macaroni",
+   "3 tablespoons butter",
+   "3 tablespoons flour",
+   "2 cups milk",
+   "3 cups shredded cheddar cheese",
+   "1/2 teaspoon salt"
+  ],
+  "steps": [
+   "Cook the macaroni the way the box says and drain it.",
+   "Melt the butter in the same pot, whisk in the flour and cook for 1 minute.",
+   "Slowly whisk in the milk. Cook for 5 minutes, until thick.",
+   "Take it off the heat, stir in the cheese and salt, then the macaroni."
+  ]
+ },
+ {
+  "id": "book-friedrice",
+  "title": "Chicken fried rice",
+  "minutes": 25,
+  "serves": 4,
+  "tags": [
+   "chicken",
+   "quick"
+  ],
+  "ingredients": [
+   "3 cups cooked rice, cold",
+   "2 chicken breasts, diced small",
+   "2 eggs, beaten",
+   "1 1/2 cups frozen peas and carrots",
+   "3 tablespoons soy sauce",
+   "2 tablespoons vegetable oil",
+   "2 green onions, sliced"
+  ],
+  "steps": [
+   "Cook the chicken in half the oil over medium-high heat for about 7 minutes, until done. Set it aside.",
+   "Scramble the eggs in the same pan and set them aside too.",
+   "Add the rest of the oil, the vegetables and the rice. Fry for 5 minutes.",
+   "Stir in the soy sauce, chicken, eggs and green onions."
+  ]
+ },
+ {
+  "id": "book-grilledcheese",
+  "title": "Grilled cheese and tomato soup",
+  "minutes": 20,
+  "serves": 4,
+  "tags": [
+   "vegetarian",
+   "quick",
+   "soup"
+  ],
+  "ingredients": [
+   "8 slices bread",
+   "8 slices cheddar cheese",
+   "4 tablespoons butter",
+   "2 cans tomato soup",
+   "2 cups milk"
+  ],
+  "steps": [
+   "Warm the soup and milk in a pot over medium heat, stirring.",
+   "Butter one side of each slice of bread.",
+   "Put slices butter side down in a pan, add 2 slices of cheese and top with bread, butter side up.",
+   "Cook for 3 minutes on each side over medium-low heat, until golden."
+  ]
+ },
+ {
+  "id": "book-bfd",
+  "title": "Breakfast for dinner",
+  "minutes": 25,
+  "serves": 4,
+  "tags": [
+   "breakfast",
+   "quick"
+  ],
+  "ingredients": [
+   "8 eggs",
+   "1/4 cup milk",
+   "8 slices bacon",
+   "4 slices bread",
+   "2 cups strawberries",
+   "1 tablespoon butter"
+  ],
+  "steps": [
+   "Lay the bacon on a foil-lined pan and bake at 400 degrees for 18 minutes.",
+   "Whisk the eggs and milk with a pinch of salt.",
+   "Melt the butter in a pan over medium-low heat and gently scramble the eggs for 4 minutes.",
+   "Toast the bread, slice the strawberries and serve."
+  ]
+ },
+ {
+  "id": "book-salmon",
+  "title": "Honey garlic salmon",
+  "minutes": 25,
+  "serves": 4,
+  "tags": [
+   "fish",
+   "quick"
+  ],
+  "ingredients": [
+   "4 salmon fillets",
+   "3 tablespoons honey",
+   "2 tablespoons soy sauce",
+   "3 cloves garlic, minced",
+   "1 pound green beans",
+   "1 tablespoon olive oil",
+   "2 cups cooked rice"
+  ],
+  "steps": [
+   "Heat the oven to 400 degrees.",
+   "Mix the honey, soy sauce and garlic.",
+   "Put the salmon and green beans on a sheet pan. Drizzle the beans with oil and the salmon with sauce.",
+   "Bake for 14 minutes, until the salmon flakes and reaches 145 degrees. Serve over rice."
+  ]
+ },
+ {
+  "id": "book-noodlesoup",
+  "title": "Chicken noodle soup",
+  "minutes": 45,
+  "serves": 6,
+  "tags": [
+   "chicken",
+   "soup"
+  ],
+  "ingredients": [
+   "1 1/2 pounds chicken breasts",
+   "8 cups chicken broth",
+   "3 carrots, sliced",
+   "3 celery stalks, sliced",
+   "1 onion, chopped",
+   "2 tablespoons butter",
+   "6 ounces egg noodles",
+   "1 teaspoon dried thyme"
+  ],
+  "steps": [
+   "Cook the onion, carrots and celery in the butter for 6 minutes.",
+   "Add the broth, thyme and chicken. Simmer for 20 minutes, until the chicken reaches 165 degrees.",
+   "Take out the chicken and shred it with two forks.",
+   "Boil the noodles in the soup for 7 minutes, then stir the chicken back in."
+  ]
+ },
+ {
+  "id": "book-burgers",
+  "title": "Backyard burgers",
+  "minutes": 20,
+  "serves": 4,
+  "tags": [
+   "beef",
+   "quick"
+  ],
+  "ingredients": [
+   "1 1/2 pounds ground beef",
+   "4 hamburger buns",
+   "4 slices cheddar cheese",
+   "1 teaspoon salt",
+   "4 lettuce leaves",
+   "1 tomato, sliced",
+   "ketchup"
+  ],
+  "steps": [
+   "Shape the beef into 4 patties and press a small dent in the middle of each. Salt both sides.",
+   "Grill or pan-fry over medium-high heat for about 4 minutes on each side, to 160 degrees inside.",
+   "Add the cheese for the last minute.",
+   "Toast the buns and stack it all up."
+  ]
+ },
+ {
+  "id": "book-cookies",
+  "title": "Chocolate chip cookies",
+  "minutes": 30,
+  "serves": 24,
+  "tags": [
+   "dessert",
+   "fun"
+  ],
+  "ingredients": [
+   "2 1/4 cups flour",
+   "1 teaspoon baking soda",
+   "1 teaspoon salt",
+   "1 cup butter, softened",
+   "3/4 cup sugar",
+   "3/4 cup brown sugar",
+   "2 eggs",
+   "2 teaspoons vanilla",
+   "2 cups chocolate chips"
+  ],
+  "steps": [
+   "Heat the oven to 375 degrees.",
+   "Beat the butter and both sugars until fluffy. Beat in the eggs and vanilla.",
+   "Stir in the flour, baking soda and salt, then the chocolate chips.",
+   "Drop spoonfuls onto a baking sheet and bake for 10 minutes.",
+   "Cool on the pan for 5 minutes. Then test one, for science."
+  ]
+ },
+ {
+  "id": "book-quesadillas",
+  "title": "Chicken quesadillas",
+  "minutes": 20,
+  "serves": 4,
+  "tags": [
+   "chicken",
+   "quick"
+  ],
+  "ingredients": [
+   "8 flour tortillas",
+   "2 cups cooked shredded chicken",
+   "2 cups shredded cheddar cheese",
+   "1 cup salsa",
+   "1/2 cup sour cream",
+   "1 tablespoon butter"
+  ],
+  "steps": [
+   "Sprinkle cheese and chicken over 4 tortillas and top with the others.",
+   "Cook in a buttered pan over medium heat for 3 minutes on each side, until crisp.",
+   "Cut into triangles and serve with salsa and sour cream."
+  ]
+ },
+ {
+  "id": "book-potroast",
+  "title": "Slow cooker pot roast",
+  "minutes": 500,
+  "serves": 6,
+  "tags": [
+   "beef",
+   "slow"
+  ],
+  "ingredients": [
+   "3 pounds beef chuck roast",
+   "1 1/2 pounds potatoes, chunked",
+   "5 carrots, chunked",
+   "1 onion, quartered",
+   "2 cups beef broth",
+   "1 packet onion soup mix"
+  ],
+  "steps": [
+   "Put the potatoes, carrots and onion in the slow cooker.",
+   "Set the roast on top. Sprinkle on the soup mix and pour in the broth.",
+   "Cook on low for 8 hours, until it falls apart.",
+   "Shred the beef and spoon the juices over everything."
+  ]
+ }
+]

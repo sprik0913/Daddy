@@ -1,0 +1,162 @@
+/* Warm glass in truck colors: forest, canyon and storm. Sits on top of titan.css (same layout), so it loads after it. */
+html.glass:root{--bg:#141c16;--tone:#1b261e;--a:#33493a;--b:#1c2a21;--c1:#8a6a3c;--accent:#ffb21a;--brass:#ffb21a;--sand:#e9dcc3;--ink:#fbf7ee;--soft:#c9c6b6;--line:#fff2d61f;--tint:#fff2d61c;--field:#fff2d61a;--well:#0000002b;--edge:#fff2d638;--card:#2a382eee;--solid:#2a382e;--paper:#33443a;--bar:#223027;--keys:#18211b;--sel:#ffb21a;--selink:#1c1608;
+ --metal:linear-gradient(180deg,#ffc44d,#f7a400);--glass2:linear-gradient(150deg,#fff2d62b,#fff2d60f 45%,#fff2d617);--rim:inset 0 0 0 1px #fff2d626,inset 0 1px 0 #fff2d652,0 18px 40px #00000047}
+html.glass.canyon:root{--bg:#1f140d;--tone:#2a1b12;--a:#5b3a24;--b:#2c1c12;--c1:#b5653a;--card:#3b281bee;--solid:#3b281b;--paper:#4a3323;--bar:#2e1f15;--keys:#21160e;--soft:#d6c5b1}
+html.glass.storm:root{--bg:#10181f;--tone:#17222b;--a:#36505f;--b:#1a2831;--c1:#8c7a58;--card:#263641ee;--solid:#263641;--paper:#30434f;--bar:#1d2b35;--keys:#141e25;--soft:#c0ccd3}
+html.glass body,html.glass body.on-today:has(.hv){background:radial-gradient(70% 80% at 100% 0,var(--a),#0000 75%),radial-gradient(60% 70% at 0 100%,color-mix(in srgb,var(--c1) 45%,#0000),#0000 75%),linear-gradient(140deg,var(--b),var(--bg)) fixed}
+html.glass body.on-today:has(.hv){--ink:#fbf7ee;--soft:inherit;--line:#fff2d61f;--gold:var(--accent);--panel:var(--glass2)}
+html.glass.forest body.on-today:has(.hv){--soft:#c9c6b6}html.glass.canyon body.on-today:has(.hv){--soft:#d6c5b1}html.glass.storm body.on-today:has(.hv){--soft:#c0ccd3}
+html.glass #scene{display:none}
+html.glass body .card,html.glass body .hv .hv-card{background:var(--glass2);box-shadow:var(--rim);border-radius:28px}
+html.glass body .btn.go,html.glass body #dlg .btn.go,html.glass body .hv-top button.hv-add,html.glass body #dial button[aria-pressed=true]{color:#1c1608!important}
+html.glass body .chip[aria-pressed=true]{background:var(--sand);color:#1c1a14}
+
+html.glass body #nav{background:color-mix(in srgb,var(--bar) 94%,#0000);box-shadow:var(--rim)}
+html.glass body #nav button{color:var(--soft)}
+html.glass body #nav button[aria-current]{background:var(--sand);color:#1c1a14}
+
+/* Today */
+html.glass body .hv .hv-back{background:none}
+html.glass body .hv .hv-top button{background:var(--glass2),color-mix(in srgb,var(--solid) 80%,#0000);box-shadow:var(--rim)}
+html.glass body .hv .hv-top button.hv-add{background:var(--metal)!important}
+html.glass body .hv-face{background:var(--bg);border-color:var(--solid)}
+html.glass body .hv .hv-mid button{background:color-mix(in srgb,var(--solid) 90%,#0000)}
+html.glass body .hv .hv-mid .alarm.bad{background:#b3261eee}
+html.glass body .hv-event .soon{background:var(--accent);color:#1c1608}
+html.glass body .hv-title svg,html.glass body .hv-label svg,html.glass body .hv-top>div svg{color:var(--accent)}
+@media(min-width:1101px){
+ html.glass body .hv .hv-back{width:46%;-webkit-mask-image:linear-gradient(90deg,#000 52%,#0000);mask-image:linear-gradient(90deg,#000 52%,#0000)}
+ html.glass body .hv-back:after{background:linear-gradient(90deg,#0006,#0000 80%),linear-gradient(#0009,#0001 40%,#0000 55%,color-mix(in srgb,var(--bg) 88%,#0000) 82%,var(--bg))}
+ html.glass body .hv .hv-people{background:var(--glass2);box-shadow:var(--rim);border-radius:28px;padding:clamp(12px,1.8vh,24px) 14px}
+}
+@media(max-width:1100px){html.glass body .hv-back:after{background:linear-gradient(#0006,#0000 40%,var(--bg))}}
+
+html.glass body .pill{background:color-mix(in srgb,var(--c) 34%,var(--solid))}
+
+/* The house */
+.hm{display:grid;gap:16px}
+.hm-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hm-top h1{margin:0 auto 0 0}
+.hm-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.hm-grid>.solo{grid-column:1/-1}.hm-col{display:grid;gap:16px}
+.hm .card{padding:20px 22px;margin:0}.hm h2{margin:0 0 12px}
+.hm-lights{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.hm-tile{border-radius:22px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;display:grid;gap:10px}
+.hm-tile>button{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:12px;text-align:left;min-height:60px;width:100%}
+.hm-tile .hm-i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--soft)}.hm-i svg{width:27px;height:27px}
+.hm-tile strong{display:block;font-size:20px;line-height:1.15;overflow-wrap:anywhere}.hm-tile small{color:var(--soft);font-size:16px}
+.hm-tile.on{background:linear-gradient(150deg,color-mix(in srgb,#ffb21a 36%,#0000),color-mix(in srgb,#ffb21a 12%,#0000));box-shadow:inset 0 0 0 1px #ffb21a66,0 0 34px #ffb21a24}
+.hm-tile.on .hm-i{background:#ffb21a;color:#1c1608}.hm-tile.gone{opacity:.55}
+.hm input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;touch-action:pan-y;min-height:0}
+.hm input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(90deg,var(--ink) calc(var(--v)*1%),var(--tint) calc(var(--v)*1%))}
+.hm input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0007}
+.hm-play{display:grid;gap:4px}.hm-play+.hm-play{border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
+.hm-play .top{display:flex;align-items:center;gap:10px}.hm-play .top>div{flex:1;min-width:0}.hm-play strong{font-size:20px;display:block}.hm-play small{color:var(--soft);font-size:16px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-play .btn.icon.big{width:64px;height:64px;border-radius:50%}
+.hm-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}.hm-pad{display:grid;grid-template-columns:repeat(3,84px);gap:10px;justify-content:center}.hm-pad .btn{min-height:68px;justify-content:center}
+@media(max-width:900px){.hm-grid{grid-template-columns:minmax(0,1fr)}}
+.hm .btn,.hv-top button[data-tab=home]{white-space:nowrap;flex:none;width:auto;display:inline-flex;align-items:center;gap:9px}.hm .btn svg{width:22px;height:22px;flex:none}
+.hm-play .btn.icon{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}.hm-play .btn.icon.big{width:66px;height:66px;padding:0}.hm-play .btn.icon.big svg{width:30px;height:30px}
+html.glass body .hv .hv-top button[data-act=askopen]{width:auto;flex:none;white-space:nowrap;padding-inline:16px}
+@media(min-width:1101px){html.glass body .hv .hv-faith{background:var(--glass2),color-mix(in srgb,var(--bg) 45%,#0000);box-shadow:var(--rim);border-radius:28px;padding:14px 22px;margin-right:4%;justify-content:center}}
+html.glass body .hv .hv-faith q{flex:none}
+
+/* Matte black: flat, no shine, no glow, no photo. The kids' own colors are the only color. */
+html.glass.matte:root{--bg:#0f0f10;--tone:#0f0f10;--a:#0f0f10;--b:#0f0f10;--c1:#0f0f10;--accent:#e4e1db;--brass:#e4e1db;--sand:#e4e1db;--ink:#f1f0ed;--soft:#a5a4a1;--line:#ffffff12;--tint:#ffffff12;--field:#ffffff0f;--well:#0f0f10;--edge:#ffffff1f;--card:#1a1a1b;--solid:#1a1a1b;--paper:#262627;--bar:#1a1a1b;--keys:#131314;--sel:#e4e1db;--selink:#141414;--metal:#e4e1db;--glass2:linear-gradient(#1a1a1b,#1a1a1b);--rim:none}
+html.glass.matte body,html.glass.matte body.on-today:has(.hv){background:#0f0f10}
+html.glass.matte body.on-today:has(.hv){--ink:#f1f0ed;--soft:#a5a4a1;--line:#ffffff12}
+html.glass.matte body .hv-back:not(:has(img)){display:none}
+html.glass.matte body .hv .hv-faith{background:#1a1a1b}
+html.glass.matte body .btn,html.glass.matte body #dlg .btn.go,html.glass.matte body .hv-top button.hv-add,html.glass.matte body .hv .hv-card,html.glass.matte body #nav,html.glass.matte body .hv .clock{box-shadow:none!important;text-shadow:none}
+html.glass.matte .hm-tile.on{background:#e4e1db;color:#141414;box-shadow:none}html.glass.matte .hm-tile.on small{color:#4a4946}html.glass.matte .hm-tile.on .hm-i{background:#141414;color:#ffc24d}
+html.glass.matte .hm-tile.on input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#141414 calc(var(--v)*1%),#0000002b calc(var(--v)*1%))}
+html.glass.matte .hm-tile:not(.on){background:#232324;box-shadow:none}
+@media(min-width:1101px){html.glass body .hv .hv-faith{padding:10px 22px;gap:3px}}@media(min-width:1101px) and (max-height:1000px){html.glass body .hv .hv-faith .hv-pray{display:none}}
+html.glass body{min-height:100dvh;box-sizing:border-box}.hm .card>p+.btn{margin-top:16px}
+@media(max-width:700px){html body #nav{padding-inline:4px!important}html body #nav button{flex:1 1 0!important;min-width:0!important;width:auto!important;padding-inline:0!important}body #nav button span{font-size:10px;letter-spacing:-.02em}}
+html.glass.matte body #main .card.tint{background:#1a1a1b!important;box-shadow:none!important;border-top:5px solid var(--c)}
+
+/* Matte black, front screen: what's next in its own color, the coming hours, bigger type */
+.hv .hv-next{display:grid;gap:4px;width:100%;flex:none;text-align:left;background:var(--pc);color:#0d0d0e;border-radius:20px;padding:16px 20px;margin:2px 0 8px}
+.hv-next>span{display:flex;justify-content:space-between;align-items:center;font-size:clamp(16px,1.05vw,24px);font-weight:620}
+.hv .hv-next .soon{font-style:normal;background:#0d0d0e;color:#f1f0ed;border-radius:12px;padding:4px 11px;font-size:clamp(15px,.98vw,22px)}
+.hv-next b{font-size:clamp(28px,2.35vw,54px);line-height:1.08;font-weight:720;letter-spacing:-.045em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hv-next small{font-size:clamp(17px,1.2vw,28px);font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-next time{font-weight:720;margin-right:.6em}
+.hv .hv-hours{display:grid;grid-template-columns:repeat(5,1fr);width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.hv .hv-hours>span{display:grid;justify-items:center;gap:3px}.hv .hv-hours i{font-style:normal;color:var(--soft);font-size:clamp(14px,.95vw,22px)}.hv .hv-hours svg{width:clamp(28px,2.1vw,48px);height:clamp(28px,2.1vw,48px)}.hv .hv-hours b{font-size:clamp(17px,1.2vw,28px)!important;letter-spacing:-.02em;font-weight:620}
+html.glass.matte body .hv-land,html.glass.matte body .hv-land *{text-shadow:none}
+@media(max-width:1100px){.hv .hv-hours{display:none}}
+@media(min-width:1101px){
+ html.glass.matte body .hv-land{padding-right:4%;gap:clamp(10px,1.7vh,24px)}
+ html.glass.matte body .hv .hv-weather{width:100%;background:#1a1a1b;border-radius:28px;padding:16px 22px;grid-template-columns:auto 1fr;column-gap:18px;row-gap:2px;align-items:center}
+ html.glass.matte body .hv .hv-weather>span:first-child{grid-column:1/-1;color:var(--soft)}html.glass.matte body .hv .hv-weather>b{font-size:clamp(50px,4.1vw,96px)}
+ html.glass.matte body .hv .hv-weather>small{font-size:clamp(18px,1.25vw,30px);line-height:1.3}
+ html.glass.matte body .hv .hv-hours{grid-column:1/-1}
+ html.glass.matte body .hv .hv-mid{padding-right:0}html.glass.matte body .hv .hv-faith{margin-right:4%}
+ html.glass.matte body .hv-event strong,html.glass.matte body .hv-day strong{font-size:clamp(18px,1.32vw,31px);font-weight:600}
+ html.glass.matte body .hv .hv-day{font-size:clamp(17px,1.22vw,29px)}html.glass.matte body .hv .hv-task{font-size:clamp(17px,1.25vw,29px)}
+ html.glass.matte body .hv-ring{width:clamp(54px,4.4vw,104px)}
+}
+@media(min-width:1101px) and (max-height:815px){html.glass.matte body .hv .hv-hours{display:none}}
+@media(min-width:1101px){html.glass.matte body .hv-land:has(.alarm) .hv-hours{display:none}
+ html.glass.matte body .hv .hv-weather>small em{display:block;font-weight:620}html.glass.matte body .hv .hv-weather>small i{margin:0 .7em 0 0;color:var(--soft)}}
+@media(min-width:1101px) and (max-height:815px){html.glass.matte body .hv .hv-next{padding:10px 16px;margin-bottom:2px;gap:1px}}
+.hv-weather small em{font-style:normal;display:inline-block}.hv-weather small em:first-letter{text-transform:uppercase}
+
+/* Dad dates */
+.hv .hv-mid .hv-dad{flex-wrap:nowrap;gap:12px}.hv-dad i{width:10px;height:10px;border-radius:50%;background:var(--pc);flex:none}.hv-dad span{color:var(--soft);white-space:nowrap}.hv-dad b{font-weight:640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-dad small{margin-left:auto;color:var(--soft);white-space:nowrap;font-size:16px}
+.hv-mid:has(.alarm):has(.note) .hv-dad{display:none}
+.dd .t{display:flex;align-items:center;gap:14px}.dd .t>span{display:grid}.dd b{font-size:21px}.dd em{font-style:normal;color:var(--accent,#d9bd84);font-size:15px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}.dd small{color:var(--soft);font-size:16px}
+.dd-idea{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font:500 22px/1.25 News,Georgia,serif}.dd-idea small{display:block;font:650 14px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent,#d9bd84);margin-bottom:4px}
+
+/* Matte black, done the way Apple would: true black, soft gray cards, one clean typeface, a little bright color */
+html.glass.matte:root{--bg:#000;--tone:#000;--card:#1c1c1e;--solid:#1c1c1e;--paper:#2c2c2e;--bar:#1c1c1e;--keys:#101012;--well:#000;--ink:#fff;--soft:#a1a1a8;--line:#ffffff14;--tint:#ffffff1a;--field:#ffffff14;--edge:#ffffff26;--blue:#0071e3;--link:#4aa3ff;--gold:#4aa3ff;--accent:#4aa3ff;--brass:#4aa3ff;--sand:#f5f5f7;--sel:#f5f5f7;--selink:#000;--metal:#0071e3;--glass2:linear-gradient(#1c1c1e,#1c1c1e)}
+html.glass.matte body,html.glass.matte body.on-today:has(.hv){background:#000}
+html.glass.matte body.on-today:has(.hv){--gold:#4aa3ff;--ink:#fff;--soft:#a1a1a8}
+html.glass.matte body .hv .hv-faith,html.glass.matte body .hv .hv-weather{background:#1c1c1e}
+html.glass.matte body h1,html.glass.matte body .hv .hv-title{font-weight:700;letter-spacing:-.035em}
+html.glass.matte body .hv .hv-title{font-size:clamp(25px,1.9vw,44px)}
+html.glass.matte body .hv .hv-land .clock{font-weight:700;letter-spacing:-.06em;color:#fff}
+html.glass.matte body .hv .hv-land .date{color:#a1a1a8;font-weight:600;font-size:clamp(22px,1.7vw,40px);letter-spacing:-.02em}
+html.glass.matte body .hv .hv-label,html.glass.matte body .hv .hv-weather>span:first-child,html.glass.matte body .hv-next>span,html.glass.matte body .hv-dad span{font-size:clamp(14px,.95vw,22px);font-weight:600;color:#a1a1a8}
+html.glass.matte body .hv .hv-label svg,html.glass.matte body .hv-title svg{color:#a1a1a8}html.glass.matte body .hv-top>div svg{color:#fff}
+html.glass.matte body .hv-task svg{color:#ff9f0a}html.glass.matte body .hv-day small em,html.glass.matte body .hv .more{color:var(--link)}
+html.glass.matte body .hv .hv-next{background:color-mix(in srgb,var(--pc) 24%,#1c1c1e);color:#fff;box-shadow:inset 6px 0 0 var(--pc);padding-left:26px}
+html.glass.matte body .hv-next>span{color:color-mix(in srgb,var(--pc) 55%,#fff)}html.glass.matte body .hv .hv-next .soon{background:var(--pc);color:#000;font-weight:700}
+html.glass.matte body .hv .hv-next b{font-size:clamp(30px,2.55vw,58px);font-weight:700;letter-spacing:-.04em}html.glass.matte body .hv-next small{color:#ffffffc7}html.glass.matte body .hv-next time{color:#fff}
+html.glass.matte body #nav button[aria-current],html.glass.matte body .chip[aria-pressed=true]{background:#f5f5f7!important;color:#000!important}
+html.glass.matte body .btn.go,html.glass.matte body #dlg .btn.go,html.glass.matte body .hv-top button.hv-add{background:#0071e3!important;color:#fff!important}
+html.glass.matte body .hv .hv-mid button{background:#1c1c1e;box-shadow:none}html.glass.matte body .hv .hv-mid .note{box-shadow:inset 4px 0 var(--c)}
+html.glass.matte body .hv-ring{padding:5px;background:conic-gradient(var(--pc) var(--done),color-mix(in srgb,var(--pc) 24%,#000) 0)}
+html.glass.matte body .hv .hv-event,html.glass.matte body .hv .hv-day,html.glass.matte body .hv .hv-task{border-top-color:#ffffff12}
+html.glass.matte body .hv-dinner strong{font-weight:700;letter-spacing:-.04em}html.glass.matte body .hv-dinner .hv-label{color:#fff}
+html.glass.matte .hm-tile.on{background:#f5f5f7}html.glass.matte .hm-tile.on .hm-i{background:#ff9f0a;color:#fff}
+html.glass.matte .dd em,html.glass.matte .dd-idea small{color:var(--link)}html.glass.matte .dd-idea{font:600 22px/1.25 Inter,sans-serif;letter-spacing:-.02em}
+@media(min-width:1101px){html.glass.matte body .hv .hv-land .clock{font-size:clamp(116px,11vw,244px);margin-left:-.05em}}
+@media(min-width:1101px) and (max-height:815px){.hv-mid:has(.alarm) .hv-dad{display:none}}
+@media(max-width:1100px){html.glass.matte body .hv .hv-weather{background:none}html.glass.matte body .hv-top>div span{white-space:nowrap}}
+@media(max-width:1100px){html.glass.matte body .hv .hv-weather{justify-items:end;text-align:right}html.glass.matte body .hv .hv-weather>span:first-child{justify-content:flex-end}}
+
+/* Apple-style color: the weather card is the sky, the girls' rings are big, Dad date sits up top */
+.hv-top .hv-dad{display:none}
+@media(min-width:1101px){
+ .hv .hv-top .hv-dad{display:flex;width:auto;flex:none;gap:10px;padding-inline:18px;white-space:nowrap}.hv .hv-mid .hv-dad{display:none}
+ .hv-top .hv-dad small{margin-left:2px}
+ html.glass.matte body .hv .hv-top .hv-dad span{font-size:inherit;color:#a1a1a8}
+ html.glass.matte body .hv .hv-weather[data-sky]{color:#fff}
+ html.glass.matte body .hv .hv-weather[data-sky~=day]{background:linear-gradient(165deg,#0f4796,#2f7fd6)}
+ html.glass.matte body .hv .hv-weather[data-sky="day cloud"]{background:linear-gradient(165deg,#3c4a5e,#6a7a8f)}
+ html.glass.matte body .hv .hv-weather[data-sky="day rain"]{background:linear-gradient(165deg,#28364a,#4f6079)}
+ html.glass.matte body .hv .hv-weather[data-sky="day snow"]{background:linear-gradient(165deg,#44566f,#7388a3)}
+ html.glass.matte body .hv .hv-weather[data-sky~=night]{background:linear-gradient(165deg,#070d26,#22346a)}
+ html.glass.matte body .hv .hv-weather[data-sky="night cloud"],html.glass.matte body .hv .hv-weather[data-sky="night rain"],html.glass.matte body .hv .hv-weather[data-sky="night snow"]{background:linear-gradient(165deg,#12172a,#363f58)}
+ html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""])>span:first-child,html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""]) small i,html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""]) .hv-hours i{color:#ffffffd9}
+ html.glass.matte body .hv .hv-weather[data-sky]:not([data-sky=""]) .hv-hours{border-top-color:#ffffff38}
+ html.glass.matte body .hv .hv-weather[data-sky=""]{background:#1c1c1e}
+ html.glass.matte body .hv .hv-people{padding:clamp(12px,1.9vh,26px) 8px}
+ html.glass.matte body .hv-ring{width:clamp(68px,5.5vw,128px);padding:clamp(6px,.5vw,11px);background:conic-gradient(var(--pc) var(--done),color-mix(in srgb,var(--pc) 30%,#000) 0)}
+ html.glass.matte body .hv-face{border:0;background:#1c1c1e;font-size:clamp(24px,2vw,46px);font-weight:700}
+ html.glass.matte body .hv-person strong{font-size:clamp(21px,1.6vw,36px);font-weight:700;letter-spacing:-.03em}
+ html.glass.matte body .hv-person small{font-size:clamp(15px,1.02vw,24px);color:#a1a1a8}
+}
+@media(min-width:1101px) and (max-height:815px){html.glass.matte body .hv-ring{width:60px;padding:6px}html.glass.matte body .hv .hv-people{padding:8px}}
+@media(min-width:1101px) and (min-height:816px){html.glass.matte body .hv-ring{width:clamp(62px,4.8vw,112px);padding:clamp(6px,.45vw,10px)}html.glass.matte body .hv .hv-people{padding:clamp(9px,1.3vh,20px) 8px}html.glass.matte body .hv-land{justify-content:space-between;padding-bottom:clamp(8px,1.4vh,20px)}html.glass.matte body .hv .hv-next{padding-block:12px;margin-bottom:4px}}
