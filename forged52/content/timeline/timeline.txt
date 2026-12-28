@@ -1,0 +1,187 @@
+# FORGED52 Bible timeline (compiled by tools/build_timeline.py into data/timeline.json).
+# Original FORGED52 chart in the spirit of the old fold-out "synchronological" charts: everything side by side.
+# Years: negative = BC, positive = AD. A leading ~ means approximate. Refs separated by ;
+# Dating: dates before about 1000 BC are approximate. Follows a traditional early-Exodus chronology (1446 BC)
+# and Edwin Thiele's dates for the kings (Thiele dates the kingdom split to 931/930 BC). Scholars differ.
+
+# ---------- Part 1: Adam to Joseph (Genesis 5 and 11, years after creation) ----------
+# gen: name | father | father's age at birth | lifespan | refs | note
+gen: Adam | - | 0 | 930 | GEN.5.3-5;GEN.3.15 | Made in God's image, fell, and still received the first promise of a Savior.
+gen: Seth | Adam | 130 | 912 | GEN.4.25-26;GEN.5.6-8 | In his day, people began to call on the name of the Lord.
+gen: Enosh | Seth | 105 | 905 | GEN.5.9-11 |
+gen: Kenan | Enosh | 90 | 910 | GEN.5.12-14 |
+gen: Mahalalel | Kenan | 70 | 895 | GEN.5.15-17 |
+gen: Jared | Mahalalel | 65 | 962 | GEN.5.18-20 |
+gen: Enoch | Jared | 162 | 365 | GEN.5.21-24;HEB.11.5 | Walked with God, and he was not, because God took him.
+gen: Methuselah | Enoch | 65 | 969 | GEN.5.25-27 | The oldest man in the Bible. By these numbers he died the year of the Flood.
+gen: Lamech | Methuselah | 187 | 777 | GEN.5.28-31 | Named his son Noah, hoping for relief from the curse.
+gen: Noah | Lamech | 182 | 950 | GEN.6.8-9;GEN.9.28-29 | Found favor with God. Built the ark and lived 350 years after the Flood.
+gen: Shem | Noah | 502 | 600 | GEN.11.10-11;GEN.9.26 | The line of the promise continues through him.
+gen: Arpachshad | Shem | 100 | 438 | GEN.11.12-13 | Born two years after the Flood.
+gen: Shelah | Arpachshad | 35 | 433 | GEN.11.14-15 |
+gen: Eber | Shelah | 30 | 464 | GEN.11.16-17 | The name "Hebrew" may come from him.
+gen: Peleg | Eber | 34 | 239 | GEN.10.25;GEN.11.18-19 | "In his days the earth was divided," possibly after Babel.
+gen: Reu | Peleg | 30 | 239 | GEN.11.20-21 |
+gen: Serug | Reu | 32 | 230 | GEN.11.22-23 |
+gen: Nahor | Serug | 30 | 148 | GEN.11.24-25 |
+gen: Terah | Nahor | 29 | 205 | GEN.11.26-32 | Left Ur with Abram and settled in Haran.
+gen: Abraham | Terah | 130 | 175 | GEN.12.1-3;GEN.15.6;GEN.25.7-8 | Called by God, believed him, and was counted righteous. (Terah's age here follows Genesis 11:32 and 12:4; some read it as 70.)
+gen: Isaac | Abraham | 100 | 180 | GEN.21.1-3;GEN.22.1-14;GEN.35.28-29 | The son of the promise, laid on the altar and spared.
+gen: Jacob | Isaac | 60 | 147 | GEN.25.26;GEN.32.24-30;GEN.47.28 | Wrestled with God and was renamed Israel. Father of the twelve tribes.
+gen: Joseph | Jacob | 91 | 110 | GEN.50.20;GEN.50.22-26 | Betrayed, enslaved, raised up. "You meant evil against me, but God meant it for good."
+fact: Adam was still alive when Lamech, Noah's father, was born. | GEN.5.5
+fact: Methuselah's life overlapped Adam's by 243 years and ended the year the Flood came. | GEN.7.6
+fact: By these numbers, Noah died two years before Abram was born, and Shem was still alive in Isaac's day. | GEN.11.10-11
+fact: The genealogies may skip generations, as Bible genealogies sometimes do. The point isn't a date for creation; it's that God kept his promise from Adam to Abraham to Jesus. | LUK.3.36-38
+
+# ---------- Part 2: Abraham to today ----------
+# lane: id | title
+lane: era | Eras
+lane: people | People of faith
+lane: israel | Kings of Israel (north)
+lane: judah | Kings of all Israel, then Judah (south)
+lane: prophets | Prophets
+lane: empires | World powers
+lane: promise | The promise of the Messiah
+lane: events | Events
+lane: church | The church through history
+
+# item: lane | start | end | title | note | refs   (kings: add "| good" or "| evil" for how Scripture judges them)
+item: era | -2166 | -1876 | The patriarchs | Abraham, Isaac and Jacob live as sojourners in Canaan, holding on to God's promise. | GEN.12.1-3
+item: era | -1876 | -1446 | Israel in Egypt | Jacob's family goes down to Egypt during famine and grows into a nation, then into slavery. | EXO.1.7-14
+item: era | -1446 | -1406 | The wilderness | Rescued from Egypt, given the law at Sinai, forty years in the desert. | EXO.19.4-6
+item: era | -1406 | -1050 | Conquest and judges | Joshua leads them into the land. Then a cycle of sin, oppression, crying out and rescue. | JDG.2.16-19
+item: era | -1050 | -931 | The united kingdom | Saul, David and Solomon. God promises David a forever King. | 2SA.7.12-16
+item: era | -931 | -586 | The divided kingdom | Ten tribes in the north (Israel), Judah in the south. Prophets call both to return. | 1KI.12.16-20
+item: era | -586 | -538 | Exile in Babylon | Jerusalem and the temple destroyed. God's people in a foreign land. | PSA.137.1-4
+item: era | -538 | -430 | The return | Exiles return, rebuild the temple and the walls. | EZR.1.1-4
+item: era | -430 | -5 | The silent years | About 400 years without a new prophet. Greece, then Rome, rule the land. | MAL.4.5-6
+item: era | -5 | 30 | Jesus | The Word becomes flesh. He lives, dies, and rises again. | JHN.1.14
+item: era | 30 | 100 | The early church | The Spirit comes, and the gospel spreads from Jerusalem to Rome. | ACT.1.8
+item: era | 100 | 2030 | The church age | The gospel goes to the nations while we wait for Jesus to return. | MAT.24.14
+
+item: people | ~-2166 | -1991 | Abraham | Left everything to follow God's call. Father of all who believe. | GEN.12.1-4;ROM.4.16-22
+item: people | ~-2066 | -1886 | Isaac | The son of the promise. | GEN.22.1-14
+item: people | ~-2006 | -1859 | Jacob (Israel) | Wrestled with God. Father of the twelve tribes. | GEN.32.24-30
+item: people | ~-1915 | -1805 | Joseph | From the pit to the palace. God meant it for good. | GEN.50.19-21
+item: people | ~-1526 | -1406 | Moses | Raised in Pharaoh's house, called at the burning bush, led Israel out. | EXO.3.1-12;DEU.34.10-12
+item: people | ~-1490 | -1380 | Joshua | Be strong and courageous. As for me and my house, we will serve the Lord. | JOS.1.6-9;JOS.24.15
+item: people | ~-1190 | -1150 | Gideon | The least in his family, called a mighty man of valor. | JDG.6.12-16
+item: people | ~-1100 | -1020 | Samuel | "Speak, for your servant is listening." Prophet and last judge. | 1SA.3.8-10
+item: people | ~-1040 | -970 | David | Shepherd, giant-killer, king, sinner, repenter. A man after God's heart. | 1SA.16.7;2SA.7.12-16
+item: people | ~-990 | -931 | Solomon | Asked for wisdom, built the temple, and let his heart be turned. | 1KI.3.9-12;1KI.11.4
+item: people | ~-480 | -470 | Esther | For such a time as this. | EST.4.14
+item: people | ~-460 | -440 | Ezra and Nehemiah | One taught the law; the other rebuilt the walls. | EZR.7.10;NEH.6.3
+item: people | -5 | 30 | Jesus Christ | Born in Bethlehem, crucified under Pontius Pilate, risen on the third day. | LUK.2.10-11;1CO.15.3-4
+item: people | ~-5 | 28 | John the Baptist | Prepared the way. "He must increase; I must decrease." | JHN.3.30
+item: people | ~-1 | 65 | Peter | Denied Jesus, was restored, preached at Pentecost. | JHN.21.15-19;ACT.2.38-41
+item: people | ~5 | 67 | Paul | Persecutor turned apostle. "To live is Christ." | ACT.9.1-6;PHP.1.21
+
+item: israel | -931 | -910 | Jeroboam I | Set up golden calves at Bethel and Dan. | 1KI.12.26-30 | evil
+item: israel | -910 | -909 | Nadab | | 1KI.15.25-26 | evil
+item: israel | -909 | -886 | Baasha | | 1KI.15.33-34 | evil
+item: israel | -886 | -885 | Elah | | 1KI.16.8-9 | evil
+item: israel | -885 | -885 | Zimri | Reigned seven days. | 1KI.16.15-19 | evil
+item: israel | -885 | -874 | Omri | Built Samaria as the capital. | 1KI.16.23-26 | evil
+item: israel | -874 | -853 | Ahab | Married Jezebel and served Baal. Elijah's opponent. | 1KI.16.30-33 | evil
+item: israel | -853 | -852 | Ahaziah | | 1KI.22.51-53 | evil
+item: israel | -852 | -841 | Joram | | 2KI.3.1-3 | evil
+item: israel | -841 | -814 | Jehu | Wiped out Baal worship but kept the golden calves. | 2KI.10.28-31
+item: israel | -814 | -798 | Jehoahaz | | 2KI.13.1-2 | evil
+item: israel | -798 | -782 | Jehoash | | 2KI.13.10-11 | evil
+item: israel | -782 | -753 | Jeroboam II | Prosperous and corrupt. Amos and Hosea preached in his day. | 2KI.14.23-25 | evil
+item: israel | -753 | -752 | Zechariah | | 2KI.15.8-9 | evil
+item: israel | -752 | -752 | Shallum | One month. | 2KI.15.13 | evil
+item: israel | -752 | -742 | Menahem | | 2KI.15.17-18 | evil
+item: israel | -742 | -740 | Pekahiah | | 2KI.15.23-24 | evil
+item: israel | -740 | -732 | Pekah | | 2KI.15.27-28 | evil
+item: israel | -732 | -722 | Hoshea | The last king. Samaria fell to Assyria. | 2KI.17.5-7 | evil
+
+item: judah | -1050 | -1010 | Saul | Israel's first king, over all the tribes. Started humble, ended in disobedience. | 1SA.15.22-23 | evil
+item: judah | -1010 | -970 | David | King over all Israel. | 2SA.5.3-5 | good
+item: judah | -970 | -931 | Solomon | King over all Israel. Built the temple, then let his wives turn his heart. | 1KI.6.1
+item: judah | -931 | -913 | Rehoboam | Listened to his buddies instead of the elders, and the kingdom split. | 1KI.12.13-16 | evil
+item: judah | -913 | -911 | Abijah | | 1KI.15.1-3 | evil
+item: judah | -911 | -870 | Asa | Removed idols and relied on the Lord, mostly. | 1KI.15.11-14 | good
+item: judah | -870 | -848 | Jehoshaphat | Sent teachers of the law through the land. | 2CH.17.3-9 | good
+item: judah | -848 | -841 | Jehoram | Married Ahab's daughter. | 2KI.8.16-18 | evil
+item: judah | -841 | -841 | Ahaziah | | 2KI.8.25-27 | evil
+item: judah | -841 | -835 | Athaliah | Queen who tried to wipe out David's line. One baby was hidden. | 2KI.11.1-3 | evil
+item: judah | -835 | -796 | Joash | The hidden baby king. Good while his mentor lived. | 2KI.12.1-2 | good
+item: judah | -796 | -767 | Amaziah | | 2KI.14.1-4 | good
+item: judah | -767 | -740 | Uzziah | Strong until pride took him. Isaiah saw the Lord the year he died. | 2CH.26.16;ISA.6.1 | good
+item: judah | -740 | -732 | Jotham | | 2KI.15.32-35 | good
+item: judah | -732 | -715 | Ahaz | Sacrificed his own son. | 2KI.16.2-4 | evil
+item: judah | -715 | -686 | Hezekiah | Trusted the Lord when Assyria surrounded Jerusalem. | 2KI.18.5-7 | good
+item: judah | -686 | -642 | Manasseh | The worst king, who repented late in life. | 2CH.33.10-13 | evil
+item: judah | -642 | -640 | Amon | | 2KI.21.19-22 | evil
+item: judah | -640 | -609 | Josiah | Found the Book of the Law and tore his clothes. | 2KI.22.11-13;2KI.23.25 | good
+item: judah | -609 | -609 | Jehoahaz | Three months. | 2KI.23.31-32 | evil
+item: judah | -609 | -598 | Jehoiakim | Cut up Jeremiah's scroll and burned it. | JER.36.22-24 | evil
+item: judah | -598 | -597 | Jehoiachin | Taken to Babylon, later given a seat at the king's table. | 2KI.25.27-30 | evil
+item: judah | -597 | -586 | Zedekiah | The last king. Jerusalem fell. | 2KI.24.18-20 | evil
+
+item: prophets | ~-875 | -848 | Elijah | Fire on Carmel and a still small voice. | 1KI.18.36-39;1KI.19.11-13
+item: prophets | ~-850 | -795 | Elisha | Asked for a double portion. | 2KI.2.9-14
+item: prophets | ~-785 | -775 | Jonah | Ran from God, then preached to Nineveh. | JON.3.1-5
+item: prophets | ~-765 | -755 | Amos | Let justice roll down like waters. | AMO.5.24
+item: prophets | ~-755 | -715 | Hosea | Married an unfaithful wife, a picture of God's love. | HOS.3.1
+item: prophets | -740 | -681 | Isaiah | Saw the Lord high and lifted up. Foretold the suffering Servant. | ISA.6.1-8;ISA.53.4-6
+item: prophets | ~-735 | -700 | Micah | Do justice, love mercy, walk humbly. | MIC.6.8
+item: prophets | ~-650 | -640 | Nahum | Nineveh's fall. | NAM.1.7
+item: prophets | ~-635 | -625 | Zephaniah | He will rejoice over you with singing. | ZEP.3.17
+item: prophets | -627 | -580 | Jeremiah | The weeping prophet. A new covenant written on the heart. | JER.1.4-8;JER.31.31-34
+item: prophets | ~-610 | -600 | Habakkuk | The righteous will live by faith. | HAB.2.4
+item: prophets | -605 | -536 | Daniel | Faithful in Babylon. The Son of Man coming with the clouds. | DAN.1.8;DAN.7.13-14
+item: prophets | -593 | -571 | Ezekiel | Dry bones live. A new heart. | EZK.37.1-6;EZK.36.26
+item: prophets | ~-586 | -580 | Obadiah | Judgment on Edom's pride. | OBA.1.3-4
+item: prophets | -520 | -518 | Haggai | Rebuild the house of the Lord. | HAG.1.4-8
+item: prophets | -520 | -480 | Zechariah | Your King comes, humble, riding on a donkey. | ZEC.9.9
+item: prophets | ~-435 | -425 | Malachi | The last prophet before John the Baptist. | MAL.3.1
+
+item: empires | -2200 | -1070 | Egypt | The great power of the patriarchs' and Moses' world. | EXO.1.8-11
+item: empires | -911 | -609 | Assyria | Destroyed the northern kingdom in 722 BC. | 2KI.17.5-6
+item: empires | -626 | -539 | Babylon | Destroyed Jerusalem and the temple in 586 BC. | 2KI.25.8-10
+item: empires | -539 | -331 | Persia | Cyrus let the exiles go home. | EZR.1.1-3
+item: empires | -331 | -63 | Greece | Alexander and the kingdoms after him. Daniel foresaw it. | DAN.8.20-21
+item: empires | -63 | 476 | Rome | Ruled when Jesus was born and when the church spread. | LUK.2.1
+item: empires | 476 | 1453 | Byzantine Empire | The eastern Roman Empire, centered on Constantinople. |
+
+item: promise | ~-2200 | -2200 | The first promise | Back in Eden, right after the fall: the offspring of the woman will crush the serpent’s head. | GEN.3.15
+item: promise | -2091 | -2091 | To Abraham | In you all the families of the earth will be blessed. | GEN.12.3;GAL.3.8
+item: promise | ~-1859 | -1859 | To Judah | The scepter will not depart from Judah. | GEN.49.10
+item: promise | ~-1100 | -1100 | Through Ruth | A Moabite widow becomes David's great-grandmother. | RUT.4.13-17;MAT.1.5
+item: promise | ~-1000 | -1000 | To David | Your throne will be established forever. | 2SA.7.12-16
+item: promise | ~-735 | -735 | A virgin will conceive | Immanuel, God with us. Born in Bethlehem. | ISA.7.14;MIC.5.2
+item: promise | ~-700 | -700 | The suffering Servant | He was pierced for our transgressions. | ISA.53.4-6
+item: promise | -5 | -5 | Fulfilled | Unto you is born this day a Savior. | LUK.2.10-11
+item: promise | 30 | 30 | It is finished | He died for our sins and rose on the third day. | JHN.19.30;1CO.15.3-4
+
+item: events | -2091 | -2091 | Abram called | At 75 he leaves Haran. | GEN.12.4
+item: events | -1876 | -1876 | Jacob to Egypt | Seventy people go down to Egypt. | GEN.46.26-27
+item: events | -1446 | -1446 | The Exodus | Passover, the Red Sea, and Sinai. (Some date it about 1260 BC.) | EXO.12.13;EXO.14.21-22
+item: events | -966 | -966 | Temple built | Solomon begins the temple, 480 years after the Exodus. | 1KI.6.1
+item: events | -931 | -931 | The kingdom splits | | 1KI.12.16-20
+item: events | -722 | -722 | Samaria falls | The northern kingdom is carried away by Assyria. | 2KI.17.5-7
+item: events | -701 | -701 | Jerusalem spared | The angel of the Lord strikes the Assyrian camp. | 2KI.19.32-35
+item: events | -586 | -586 | Jerusalem falls | Babylon burns the temple. | 2KI.25.8-10
+item: events | -538 | -538 | Cyrus's decree | The exiles may go home. | EZR.1.1-3
+item: events | -516 | -516 | Temple rebuilt | | EZR.6.14-16
+item: events | -445 | -445 | Walls rebuilt | Finished in 52 days. | NEH.6.15-16
+item: events | ~30 | 30 | Pentecost | The Holy Spirit is poured out. 3,000 believe. | ACT.2.1-4;ACT.2.41
+item: events | 70 | 70 | Temple destroyed | Rome destroys Jerusalem, as Jesus said. | LUK.21.5-6
+item: events | ~95 | 95 | Revelation | John's vision on Patmos. Jesus wins. | REV.21.3-5
+
+item: church | 325 | 325 | Council of Nicaea | The church confesses Jesus as fully God. |
+item: church | ~405 | 405 | The Vulgate | Jerome translates the Bible into Latin, the common language of the West. |
+item: church | ~432 | 432 | Patrick in Ireland | A former slave goes back to preach to his captors' people. |
+item: church | 1054 | 1054 | East and West split | |
+item: church | ~1382 | 1382 | Wycliffe's Bible | The first complete Bible in English. |
+item: church | ~1455 | 1455 | Gutenberg Bible | The printing press puts the Bible within reach of ordinary people. |
+item: church | 1517 | 1517 | The Reformation | Luther's 95 Theses. Salvation by grace through faith. | EPH.2.8-9
+item: church | 1526 | 1526 | Tyndale's New Testament | First printed English New Testament. He was later executed for it. |
+item: church | 1611 | 1611 | A new English Bible | The King James Version is published. |
+item: church | ~1740 | 1740 | The Great Awakening | Revival across Britain and the American colonies. |
+item: church | 1793 | 1793 | Modern missions | William Carey sails for India. |
+item: church | ~1900 | 1950 | The gospel goes global | The church grows fastest in Africa, Asia and Latin America. | MAT.28.18-20
+item: church | 2026 | 2026 | You are here | Your chapter of the story. What will you do with it? | HEB.12.1-2

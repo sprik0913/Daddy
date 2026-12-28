@@ -1267,3 +1267,39 @@ body{letter-spacing:-.005em}
 .dv-more .faint{display:block;font-size:.86rem;margin-top:2px}
 .dv-mk{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .dv-more .lucide{color:var(--accent);flex:none}
+
+/* ---------- Bible timeline ---------- */
+.tl-hero{padding:18px 0 6px}
+.tl-hero .display{font-size:clamp(2.5rem,11vw,4rem);line-height:.92;margin-top:8px}
+.tl-seg{margin-top:14px;max-width:420px}
+.tl-seg a{flex:1;text-align:center;text-decoration:none;color:inherit;padding:10px 8px}
+.tl-jump{margin-top:14px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tl-jump .chip{flex:none}
+.tl-zoom{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px}
+.tl-key{display:flex;gap:14px;font-size:.78rem;color:var(--text-3);padding:4px 0 10px}
+.tl-key span{display:flex;gap:6px;align-items:center}
+.tl-key i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.tl-key i.good,.tl-svg .good{background:#5fbf73;fill:#5fbf73}
+.tl-key i.evil,.tl-svg .evil{background:#c9584c;fill:#c9584c}
+.tl-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;margin:6px calc(-1 * var(--s4,16px)) 0;padding:0 var(--s4,16px);border-top:1px solid var(--card-2);border-bottom:1px solid var(--card-2);background:linear-gradient(var(--bg),var(--bg-2,var(--bg)))}
+.tl-svg{display:block;max-width:none!important;flex:none;font-family:var(--font-sans,system-ui,sans-serif)}
+.tl-grid{stroke:var(--card-2);stroke-width:1}
+.tl-tick{fill:var(--text-3);font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.tl-tick.strong{fill:var(--accent)}
+.tl-lane{fill:transparent}
+.tl-lane-t{font-size:10px;font-weight:800;letter-spacing:.14em;opacity:.85}
+.tl-lbl{fill:var(--text);font-size:11.5px;font-weight:700;pointer-events:none}
+.tl-lbl.in{fill:#0b0b0b}
+.tl-hit{cursor:pointer}
+.tl-hit:focus{outline:none}
+.tl-hit:focus .tl-bar,.tl-hit:hover .tl-bar{stroke:var(--text);stroke-width:2}
+.tl-bar{opacity:.92}
+.tl-pt{stroke:var(--bg);stroke-width:2}
+.tl-link{stroke:var(--text-3);stroke-width:1.5;fill:none;stroke-dasharray:3 3}
+.tl-dot{fill:var(--text-3)}
+.tl-flood{fill:#3d8bd6;opacity:.85}
+.tl-call{stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
+.tl-mark{fill:var(--text-2);font-size:11px;font-weight:800}
+.tl-note{margin-top:14px;font-size:.8rem;line-height:1.5}
+.tl-svg .g0{fill:var(--c-word)}.tl-svg .g1{fill:var(--c-forge)}.tl-svg .g2{fill:var(--c-lead)}.tl-svg .g3{fill:var(--c-pray)}.tl-svg .g4{fill:var(--c-ach)}.tl-svg .g5{fill:var(--c-father)}
+.tl-svg .c-word{fill:var(--c-word)}.tl-svg .c-forge{fill:var(--c-forge)}.tl-svg .c-lead{fill:var(--c-lead)}.tl-svg .c-pray{fill:var(--c-pray)}.tl-svg .c-ach{fill:var(--c-ach)}.tl-svg .c-father{fill:var(--c-father)}.tl-svg .c-bro{fill:var(--c-bro)}.tl-svg .c-memory{fill:var(--c-memory)}

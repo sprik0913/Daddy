@@ -37,6 +37,7 @@ function hub(S) {
   ${recs.length ? `<section class="section"><div class="section-h"><h2 class="h3">Recommended for you</h2><a class="faint" href="#profile">Edit focus</a></div><div class="list">${recs.map((t) => `<a class="li" href="#study-manhood-${t.id}"><span class="grow"><span class="t">${esc(t.title)}</span><br><span class="s">${esc(t.summary)}</span></span>${icon('chevron-right')}</a>`).join('')}</div></section>` : ''}
   <div class="tiles section">${SECTIONS.map(([k, ic, t, d]) => `<a class="tile" data-c="${{ books: 'word', manhood: 'lead', questions: 'pray', prayer: 'pray', library: 'ach', saved: 'bro' }[k]}" href="#study-${k}">${icon(ic)}<b>${t}</b><span>${d}</span></a>`).join('')}
   <a class="tile" data-c="word" href="#track">${icon('flame')}<b>FORGE Track</b><span>Daily discipleship lessons: Focus, Observe, Reflect, Go deeper, Execute</span></a>
+  <a class="tile" data-c="lead" href="#timeline">${icon('milestone')}<b>Bible timeline</b><span>Adam to today, side by side: family trees, kings, prophets, empires</span></a>
   <a class="tile" data-c="word" href="#verse">${icon('shuffle')}<b>Random verse</b><span>Tap for a new verse, by topic or from anywhere in the Bible</span></a>
   <a class="tile" data-c="memory" href="#study-assistant">${icon('sparkles')}<b>Ask FORGED</b><span>Bible questions answered with Scripture</span></a></div>`;
 }
@@ -62,7 +63,7 @@ function book(S, sec, id) {
 function bibleSec(S, sec, id) {
   const s = S.bible.find((x) => x.id === id); if (!s) return books(S);
   const body = s.id === 'timeline'
-    ? `<div class="tl section">${s.items.map((it) => `<div class="tl-i"><b>${esc(it.title)}</b><span>${esc(it.label)}</span><p class="muted" style="margin-top:4px">${esc(it.text)}</p>${refBtns(it.refs)}</div>`).join('')}</div>`
+    ? `<a class="sj-banner section" href="#timeline"><span class="ic">${icon('milestone')}</span><span class="grow"><span class="eyebrow c">Visual timeline</span><b>See it all side by side</b><span class="faint">Adam to Joseph’s family tree, kings, prophets, empires and the promise of the Messiah</span></span>${icon('chevron-right')}</a><div class="tl section">${s.items.map((it) => `<div class="tl-i"><b>${esc(it.title)}</b><span>${esc(it.label)}</span><p class="muted" style="margin-top:4px">${esc(it.text)}</p>${refBtns(it.refs)}</div>`).join('')}</div>`
     : `<div class="section" style="display:grid;gap:var(--s3)">${s.items.map((it) => `<div class="card"><div class="faint">${esc(it.label)}</div><div class="h3" style="margin-top:2px">${esc(it.title)}</div><p class="muted" style="margin-top:6px">${esc(it.text)}</p>${refBtns(it.refs)}</div>`).join('')}</div>`;
   return `${back('#study-books', 'Understand the Bible')}<h1 class="h1">${esc(s.title)}</h1>${body}${draft()}`;
 }
