@@ -6,6 +6,10 @@
 # Rotate the 50 topics (see topics.txt); about one in four names a specific fight. Explain the passage in context,
 # use Old and New Testament stories and characters, and always land on Jesus: the cross, the resurrection, grace,
 # holiness and eternal hope, not self-improvement.
+# What makes one hit home (the "Leading Your Home" pattern): 1) the passage in context; 2) a mirror paragraph with
+# real scenes from a man's week (the truck, the phone at 2 a.m., the kids going quiet); 3) a short, blunt verdict
+# ("It's not."); 4) one line he'll remember (a test or a hard question); 5) land on Jesus and grace, never shame alone;
+# 6) steps he can do today or this week, specific enough to check off.
 # Original FORGED52 content. Draft awaiting pastoral review.
 
 ## Ezek 43-48
@@ -14,9 +18,9 @@ title: Wade In
 verse: EZK.47.3-5
 issue: Walking with God
 p: Ezekiel's guide measures out the river flowing from God's house and walks him through it. Ankle deep. Knee deep. Waist deep. Then "a river that I could not cross," water to swim in. And everywhere the river goes, things come alive.
-p: That's a picture of walking with God. Most of us are fine with ankle-deep faith. Church on Sunday, a quick prayer before meals, a verse on the way to work. It's safe. You stay in control. But nothing much changes, and if you're honest, it feels dry.
+p: That's a picture of walking with God. Most of us are fine with ankle-deep faith. Church on Sunday, a quick prayer before meals, a verse on the way to work. It's safe. You can still touch bottom. You stay in control. And if you're honest, it's been dry for a long time. You know the songs and the verses, and you can't remember the last time God actually changed something in you.
 p: God wants to take you deeper. Not deeper in religious activity, but deeper in relationship: talking to him through the day, sitting in his Word long enough for it to sink in, trusting him in the areas you've kept to yourself, letting him lead instead of just asking him to bless your plans.
-p: Jesus said whoever believes in him will have rivers of living water flowing out of him (John 7:38). The goal isn't to visit the river once a week. It's for the river to run through you into your marriage, your kids and your work. Your family should be able to tell you've been with Jesus. How deep are you willing to go?
+p: Jesus said whoever believes in him will have rivers of living water flowing out of him (John 7:38). The goal isn't to visit the river once a week. It's for the river to run through you into your marriage, your kids and your work. Your family should be able to tell you've been with Jesus. Ankle-deep dads raise ankle-deep kids. How deep are you willing to go?
 out: Add 10 minutes to your time with God this week. Use it to listen, not just talk. || Pray through your day out loud on the drive to work: your wife, kids, meetings, fears. || Tell your wife one thing God is teaching you this week.
 prayer: Lord, I've been ankle deep for too long. Take me deeper. I want to know you, not just know about you. Let your river run through me into my home.
 
@@ -30,7 +34,7 @@ issue: Gambling and porn
 p: Jesus walked into the temple, the place that was supposed to be about God, and found it turned into a market. Coins, animals, deals. He made a whip out of cords, drove them out, dumped the money and flipped the tables. "Stop making my Father's house a house of trade."
 p: Paul says your body is a temple of the Holy Spirit (1 Corinthians 6:19). So if Jesus walked into your temple today, what tables would he flip? Pick up your phone. The sportsbook app with the parlay you're chasing. The browser history you clear every night. The DMs you'd never show your wife. Those are tables, and Jesus doesn't leave them standing.
 p: But don't miss the other half of these chapters. Right before the temple, Jesus was at a wedding making wine so a family wouldn't be shamed. The same Jesus who flips tables saves parties. He isn't against your joy. He's against the counterfeits that are stealing it. Gambling promises a rush and leaves you broke and lying. Porn promises intimacy and leaves you alone and ashamed. Jesus brings the real thing.
-p: And John 1 shows how it starts: "Come and see." You don't clean the temple first and then come to Jesus. You come to Jesus, and he cleans the temple.
+p: And John 1 shows how it starts: "Come and see." You don't clean the temple first and then come to Jesus. You come to Jesus, and he cleans the temple. But you have to let him into the room you keep locked.
 out: Do a phone audit tonight: delete every gambling app and any app or account you use for porn. || Put a filter or accountability tool on your phone and give the password to a brother or your wife. || If you're in gambling debt, tell your wife the real number this week. Hidden debt grows.
 prayer: Jesus, walk into my temple. Flip whatever tables you need to flip. I've turned my body and my phone into a market for things that are killing me. Drive them out, and give me the real joy only you give.
 
@@ -41,7 +45,7 @@ verse: 2TH.3.12-13
 issue: Work and providing
 p: Paul worked night and day while he was in Thessalonica so he wouldn't be a burden on anyone (3:8). He had every right to ask for support. He chose to work with his hands. And he told the church: work quietly, earn your own living, and don't grow weary in doing good.
 p: God made man to work before sin ever entered the world (Genesis 2:15). Work isn't a curse. Providing for your family is holy. When you show up early, do the job right, keep your word to a customer and bring home a paycheck, you're worshiping God with your hands.
-p: But work has two ditches. One is laziness: coasting, making excuses, chasing easy money instead of honest work. The other is idolatry: work becomes who you are, and your family gets what's left. Paul's word for both is the same: do good, steadily, and don't grow weary.
+p: But work has two ditches. One is laziness: coasting, making excuses, chasing easy money instead of honest work. The other is idolatry: work becomes who you are, and your family gets what's left. Paul's word for both is the same: do good, steadily, and don't grow weary. If your crew knows you better than your kids do, you're in the second ditch, no matter how good the money is.
 p: Colossians 3:23 says whatever you do, work heartily, as for the Lord and not for men. Your boss isn't your audience. Jesus is. And he sees the work nobody else notices.
 out: Do the task you've been avoiding at work first thing today, and do it well. || Thank God before work for the ability to provide. Pray over your job site or office. || Leave work at work tonight: be fully present for your family for at least an hour.
 prayer: Lord, thank you for work and for the strength to provide. Help me work hard as if for you, without making work my god. Keep me from laziness and from neglecting my family.
@@ -55,7 +59,7 @@ issue: Rest
 p: God commanded Israel to work the land six years and let it rest the seventh. Every fiftieth year, the Jubilee, everything reset. God built rest into his people's calendar, their economy and even their soil. Rest wasn't a reward for finishing. It was a command.
 p: Most driven men are terrible at rest. You work six days and use the seventh to catch up on everything else. You're on your phone during your kid's game. You can't sit still without feeling guilty. Somewhere you started believing that everything depends on you.
 p: That's the real issue. Sabbath is an act of faith. It says, "God, you're the provider, not me. The world won't fall apart if I stop." God even promised he would provide enough in the sixth year to carry them through the rest (25:21). Rest is trust.
-p: Jesus said, "Come to me, all who labor and are heavy laden, and I will give you rest" (Matthew 11:28). Real rest starts with him. And your family needs a rested man, not a burned-out one. Your wife and kids don't need more of your money as much as they need more of you.
+p: Jesus said, "Come to me, all who labor and are heavy laden, and I will give you rest" (Matthew 11:28). Real rest starts with him. And your family needs a rested man, not a burned-out one. Your wife and kids don't need more of your money as much as they need more of you. Your kids won't remember the overtime. They'll remember whether Dad was there.
 out: Pick one day or half-day this week to stop working: no work email, no job site. || Do something restful with your family: a walk, a meal together, a game. || Go to bed 30 minutes earlier three nights this week. Sleep is an act of trust (Psalm 127:2).
 prayer: Lord, I confess I live like everything depends on me. It doesn't. You are my provider. Teach me to rest in you, and give my family a rested, present man.
 
@@ -69,7 +73,7 @@ issue: Fatherhood
 p: In a long list of names, one man stops the reader: Jabez. His name meant "pain." He was born into it. And he prayed, "Keep me from harm, so that I won't cause pain." God answered.
 p: A lot of men were born into pain. A dad who drank every night. A father whose rage filled the house. A dad who cheated, or who just checked out. You swore you'd never be him. And then one day you heard his voice come out of your mouth, yelling at your son. Or you caught yourself reaching for the bottle the same way he did.
 p: Generational sin is real, but it isn't destiny. Jabez didn't just accept his name. He prayed against it. He asked God not only to protect him, but to stop him from passing pain on. That's a man's prayer: God, let it end with me.
-p: Your kids are learning what a man is by watching you. If you rage, they'll learn that anger is power. If you drink to cope, they'll learn that's what men do. But if they see you repent, apologize and change, they'll learn that a man can be broken and rebuilt by God. Jesus came to break curses (Galatians 3:13). Let him break this one.
+p: Your son is already practicing being you. Your kids are learning what a man is by watching you. If you rage, they'll learn that anger is power. If you drink to cope, they'll learn that's what men do. But if they see you repent, apologize and change, they'll learn that a man can be broken and rebuilt by God. Jesus came to break curses (Galatians 3:13). Let him break this one.
 out: Name the pattern you inherited: anger, drinking, absence, lust. Say it to God. || Apologize to your kids or wife for one specific time you passed it on. Kids remember a father who says, "I was wrong." || Get help for the root: a counselor, a pastor or a men's group. Patterns this deep rarely break alone.
 prayer: God of Israel, I don't want to pass my father's pain to my kids. Let it end with me. Keep me from causing pain. Rebuild me so my children inherit something better.
 
@@ -93,7 +97,7 @@ kind: fight
 verse: PRO.16.32
 issue: Temper
 p: "Whoever is slow to anger is better than the mighty, and whoever rules his spirit is better than one who takes a city." In other words: controlling your temper takes more strength than conquering an army.
-p: Let's be honest about anger. It's the slammed door. The fist through drywall. The words you scream at your wife that you can't take back. The way your kids go quiet when you walk in. The road rage. The texts you fire off to your employees. Most angry men don't think they have an anger problem. They think everyone else keeps making them angry.
+p: Let's be honest about anger. It's the slammed door. The fist through drywall. The words you scream at your wife that you can't take back. The way your kids go quiet when you walk in. The road rage. The texts you fire off to your employees. Most angry men don't think they have an anger problem. They think everyone else keeps making them angry. Here's the test: if your house gets quiet when your truck pulls in, you don't have a stress problem. You have an anger problem.
 p: Verse 18 says pride goes before destruction. Anger is almost always pride underneath: I deserve respect, I deserve to be obeyed, I deserve to have it my way. And it destroys exactly what you're trying to protect: your marriage, your kids' trust, your reputation.
 p: Jesus is the strongest man who ever lived, and he was gentle. He got angry at injustice, but when men insulted him, spit on him and nailed him to a cross, he didn't retaliate (1 Peter 2:23). He ruled his spirit. And he can give you his Spirit, whose fruit includes self-control (Galatians 5:23).
 out: Ask your wife and kids, "When does my anger scare you?" Then just listen. || Learn your warning signs (jaw, chest, volume) and walk away for 20 minutes before you speak. || Go back and repair: "I was wrong. I'm sorry. Will you forgive me?" No excuses, no "but."
@@ -119,7 +123,7 @@ verse: JHN.3.3
 issue: Knowing you're saved
 p: Nicodemus had everything religious going for him: a teacher, a leader, a respected man who knew the Scriptures. He came to Jesus at night with a compliment. Jesus cut straight through it: "Unless one is born again, he cannot see the kingdom of God."
 p: Nicodemus was confused. How can a grown man be born again? Jesus explained that it's not something you do. It's something God does by his Spirit. You can't earn it, inherit it or grow into it. You receive it. Then Jesus said the most famous words in the Bible: God so loved the world that he gave his only Son, that whoever believes in him should not perish but have eternal life (3:16).
-p: A lot of men grew up in church, prayed a prayer as a kid, and have no idea whether they're actually saved. Others live in constant fear that they've lost it. Here's the clear answer: salvation isn't based on how good you've been this week. It's based on whether you're trusting Jesus. "Whoever believes in the Son has eternal life" (3:36). Has. Present tense.
+p: A lot of men grew up in church, prayed a prayer as a kid, and have no idea whether they're actually saved. Others live in constant fear that they've lost it. Try this: if you stood before God tonight and he asked, "Why should I let you in?", would your answer start with "Well, I..."? If it does, you're trusting the wrong man. Here's the clear answer: salvation isn't based on how good you've been this week. It's based on whether you're trusting Jesus. "Whoever believes in the Son has eternal life" (3:36). Has. Present tense.
 p: And in chapter 4, a woman with a messy past meets Jesus and immediately tells her whole town. That's what new birth does. It changes what you talk about.
 out: Ask yourself honestly: am I trusting Jesus, or my own goodness? If you're not sure, tell him today that you trust him alone to save you. || Read John 3:16-18 and 3:36 out loud. Thank God for what is already yours. || Tell one person what Jesus has done for you, like the woman at the well.
 prayer: Jesus, I don't want to be religious without being reborn. I trust you, not my record. Thank you for loving me enough to give your life. Let your new life show in me.
@@ -144,8 +148,8 @@ title: Read It Out Loud
 verse: 2CH.34.30
 issue: God's Word in your home
 p: When Josiah found the lost Book of the Law, he didn't just read it privately. He gathered all the people, from the greatest to the least, and read the whole thing out loud to them. Then he made a covenant before God, and the people followed him.
-p: A man's relationship with God's Word sets the temperature in his home. If your kids never see you open a Bible, they'll assume it's not important. If they hear you read it, pray it and talk about it at dinner, they'll learn that a real man lives by it.
-p: You don't have to be a preacher. Josiah wasn't a priest; he was a king who decided God's Word mattered more than his reputation. Read a psalm at the dinner table. Read a Proverb to your son on the way to practice. Text your wife a verse that hit you.
+p: Here's a hard question: has your son ever heard your voice read Scripture? Not the pastor's voice. Yours. Most kids have heard their dad yell at a referee a thousand times and never heard him read one psalm out loud. Then we wonder why they walk away from a faith that was only ever their mom's and their youth pastor's. If they hear you read it, pray it and talk about it at dinner, they'll learn that a real man lives by it.
+p: You don't have to be a preacher. Josiah wasn't a priest; he was a king who decided God's Word mattered more than his reputation. Read a psalm at the dinner table. Read a Proverb to your son on the way to practice. Text your wife a verse that hit you. It'll feel awkward the first time. Do it anyway. Awkward is the price of leading.
 p: Deuteronomy 6:6-7 tells fathers to talk about God's words when you sit at home, when you walk along the road, when you lie down and when you get up. That's not a church program. That's normal life, with God's Word woven into it.
 out: Read one short passage out loud to your family this week (try Psalm 23 or Proverbs 3:5-6). || Share one thing from today's reading with your wife tonight. || Put a Bible where your family can see it, and let them see you use it.
 prayer: Lord, don't let your Word be lost in my house. Make me a man who reads it, lives it and shares it. Let my family hear your Word from my mouth.
@@ -157,7 +161,7 @@ title: He Sings Over You
 verse: ZEP.3.17
 issue: Loved by God
 p: Most of Zephaniah is about judgment. Then the last chapter turns, and you get one of the most beautiful verses in the Bible: The Lord your God is in your midst, a mighty one who will save; he will rejoice over you with gladness; he will quiet you by his love; he will exult over you with loud singing.
-p: A lot of men relate to God like a boss they can never please. You work hard, keep your head down and hope you don't get written up. Maybe that's how your dad was. You've never imagined that God could actually enjoy you.
+p: A lot of men relate to God like a boss they can never please. You work hard, keep your head down and hope you don't get written up. Maybe that's how your dad was. You've never imagined that God could actually enjoy you. When you hear the word "God," do you picture a smile or a clipboard?
 p: But Zephaniah says the mighty God sings over his people. Not because they've earned it, but because he has saved them. The cross is proof: God loved you at your worst (Romans 5:8). You don't have to perform for that love. You get to live from it.
 p: Here's why this matters for your family: men who don't feel loved by God tend to demand love and respect from everyone else. Men who know they're loved by God can give love away freely. Your wife and kids need a man who's been quieted by God's love.
 out: Read Zephaniah 3:17 out loud with your own name in it. || Sit for two minutes in silence and let God love you. Don't ask for anything. || Tell your kids today that you love them and that you're proud of them, with no conditions.
@@ -170,7 +174,7 @@ title: Don't Say "I'm Only"
 verse: JER.1.7-8
 issue: Calling and purpose
 p: God told Jeremiah he knew him before he was born and appointed him as a prophet to the nations. Jeremiah's response was an excuse: "I don't know how to speak; I'm only a youth." God cut him off: "Don't say, 'I'm only.' You will go where I send you. Don't be afraid, for I am with you."
-p: Every man has an "I'm only." I'm only a contractor. I'm only a new Christian. I'm not a pastor. I'm not a talker. I messed up too much. We use it to stay on the sidelines.
+p: Every man has an "I'm only." I'm only a contractor. I'm only a new Christian. I'm not a pastor. I'm not a talker. I messed up too much. We use it to stay on the sidelines. The sidelines are full of men with good excuses.
 p: But God's call doesn't depend on your résumé. It depends on his presence. "I am with you" is the answer to every "I'm only." Moses said he couldn't speak. Gideon said he was the least. Peter was a fisherman. God used every one of them.
 p: Your calling probably isn't a stage. It's your wife, your kids, your crew, your neighbors and the men around you. God has put you exactly where you are on purpose. Ephesians 2:10 says you're God's workmanship, created for good works he prepared in advance for you to walk in. You have a purpose today.
 out: Write down your "I'm only" and cross it out. Under it, write "God is with me." || Ask God: "Who have you put around me that I can serve or encourage this week?" Then do it. || Invest in one younger man or one kid this week: a meal, a ride, a conversation.
@@ -211,7 +215,7 @@ issue: Loneliness
 p: Jeremiah was one of the loneliest men in the Bible. God told him not to marry or have children (16:2). He wasn't allowed to go to feasts or funerals. His hometown plotted to kill him. In chapter 15 he says, "I sat alone, because your hand was on me."
 p: A lot of men are lonelier than they'd ever admit. You have coworkers and buddies to watch the game with, but no one who really knows you. No one you'd call at 2 a.m. Studies keep finding that many men say they have no close friends. Loneliness makes everything harder: temptation, depression, marriage, faith.
 p: Jeremiah's lifeline was God's Word: "Your words were found, and I ate them, and they became my joy." God himself was his companion when people weren't. But God also didn't design men to be alone (Genesis 2:18). Jesus had twelve, and three he kept especially close.
-p: If you're lonely, start with God. Then take the risk of being known by one or two men. Friendship doesn't just happen for men; it takes intention. Proverbs 18:24 says there's a friend who sticks closer than a brother. Go be one, and go find one.
+p: If you're lonely, start with God. Then take the risk of being known by one or two men. Friendship doesn't just happen for men; it takes intention. And your wife can't be your only friend. She was never meant to carry all of you by herself. Proverbs 18:24 says there's a friend who sticks closer than a brother. Go be one, and go find one.
 out: Name one man you could get closer to. Text him today and set up coffee or lunch. || When you meet, go one level deeper than sports or work: "How are you really doing?" || Take one verse with you today and "eat" it: read it, repeat it, pray it.
 prayer: Lord, I'm lonelier than I let on. Be my companion. Thank you that your Word can be my joy. Give me the courage to be known by a brother, and make me a friend to someone else.
 
@@ -249,7 +253,7 @@ title: How You Lead People
 verse: JER.22.15-16
 issue: Leading at work
 p: God compares two kings. Jehoiakim built a big palace and made the workers labor without pay. His father Josiah ate and drank, lived well and did justice and righteousness. He defended the poor and needy. "Is not this to know me?" declares the Lord.
-p: If you run a crew, own a business, manage people or coach a team, this is for you. God measures your leadership by how you treat the people under you. Do you pay them fairly and on time? Do you speak to them with respect? Do you know their names, their families and their struggles? Do they trust you?
+p: If you run a crew, own a business, manage people or coach a team, this is for you. God measures your leadership by how you treat the people under you. Do you pay them fairly and on time? Do you speak to them with respect? Do you know their names, their families and their struggles? Do they trust you? If your guys go quiet when you walk on the job site and talk about you in the parking lot, that's the sermon your leadership is preaching.
 p: Jesus is the righteous Branch Jeremiah promised (23:5), and he showed what leadership looks like. He had all authority, and he washed feet. He said the greatest among you will be your servant (Matthew 23:11). Servant leadership isn't weak. It's the strongest kind there is.
 p: Your work is one of your biggest mission fields. The guys on your crew may never step into a church, but they watch how a Christian boss treats them every day. Let them see Jesus in the way you lead.
 out: Learn one new thing this week about an employee or coworker's life, and remember it. || Fix one unfair thing: a late payment, an unkept promise, a harsh word. || Pray by name for the people you lead.
@@ -262,7 +266,7 @@ title: Love the Life You Have
 verse: JER.29.5-7
 issue: Contentment
 p: The exiles were stuck in Babylon, and they wanted out. Jeremiah wrote them a letter: you'll be there seventy years. So build houses and live in them. Plant gardens and eat what they produce. Marry, have kids, and see your kids get married. Seek the good of the city, and pray for it.
-p: That's a radical word for men who are always waiting for life to start. "When I get the promotion. When the kids are older. When my wife changes. When we get the bigger house." Meanwhile life is happening, and you're missing it.
+p: That's a radical word for men who are always waiting for life to start. "When I get the promotion. When the kids are older. When my wife changes. When we get the bigger house." Meanwhile life is happening, and you're missing it. Your daughter is learning to ride her bike while you're on your phone pricing a boat.
 p: God's word to the exiles was: be fully here. Build. Plant. Love your family now. That's where the famous promise comes in: I know the plans I have for you, for welfare and not for evil, to give you a future and a hope (29:11). God's good plans were going to grow them right where they were.
 p: Paul learned the secret of being content in any situation, through Christ who strengthened him (Philippians 4:11-13). Contentment isn't settling. It's trusting God enough to stop resenting your season and start investing in it. The wife and kids in front of you are not a delay. They are the plan.
 out: Write down three things you're grateful for in your life right now, as it is. || Do one "build" thing with your family this week: a project, a meal, a tradition. || Stop saying "when." Pick one thing you've been postponing and do it this week.
