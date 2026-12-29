@@ -32,50 +32,54 @@ gen: Joseph | Jacob | 91 | 110 | GEN.50.20;GEN.50.22-26 | Betrayed, enslaved, ra
 fact: Adam was still alive when Lamech, Noah's father, was born. | GEN.5.5
 fact: Methuselah's life overlapped Adam's by 243 years and ended the year the Flood came. | GEN.7.6
 fact: By these numbers, Noah died two years before Abram was born, and Shem was still alive in Isaac's day. | GEN.11.10-11
+fact: Many old charts follow Archbishop Ussher (1650) and date creation to 4004 BC. Christians hold different views on the age of the earth, so this chart counts years from Adam instead. | GEN.1.1
 fact: The genealogies may skip generations, as Bible genealogies sometimes do. The point isn't a date for creation; it's that God kept his promise from Adam to Abraham to Jesus. | LUK.3.36-38
 
 # ---------- Part 2: Abraham to today ----------
 # lane: id | title
 lane: era | Eras
 lane: people | People of faith
+lane: rulers | Rulers in Jesus' world
 lane: israel | Kings of Israel (north)
 lane: judah | Kings of all Israel, then Judah (south)
 lane: prophets | Prophets
 lane: empires | World powers
+lane: world | Meanwhile in the world
 lane: promise | The promise of the Messiah
 lane: events | Events
 lane: church | The church through history
 
-# item: lane | start | end | title | note | refs   (kings: add "| good" or "| evil" for how Scripture judges them)
-item: era | -2166 | -1876 | The patriarchs | Abraham, Isaac and Jacob live as sojourners in Canaan, holding on to God's promise. | GEN.12.1-3
-item: era | -1876 | -1446 | Israel in Egypt | Jacob's family goes down to Egypt during famine and grows into a nation, then into slavery. | EXO.1.7-14
-item: era | -1446 | -1406 | The wilderness | Rescued from Egypt, given the law at Sinai, forty years in the desert. | EXO.19.4-6
-item: era | -1406 | -1050 | Conquest and judges | Joshua leads them into the land. Then a cycle of sin, oppression, crying out and rescue. | JDG.2.16-19
-item: era | -1050 | -931 | The united kingdom | Saul, David and Solomon. God promises David a forever King. | 2SA.7.12-16
-item: era | -931 | -586 | The divided kingdom | Ten tribes in the north (Israel), Judah in the south. Prophets call both to return. | 1KI.12.16-20
-item: era | -586 | -538 | Exile in Babylon | Jerusalem and the temple destroyed. God's people in a foreign land. | PSA.137.1-4
-item: era | -538 | -430 | The return | Exiles return, rebuild the temple and the walls. | EZR.1.1-4
-item: era | -430 | -5 | The silent years | About 400 years without a new prophet. Greece, then Rome, rule the land. | MAL.4.5-6
-item: era | -5 | 30 | Jesus | The Word becomes flesh. He lives, dies, and rises again. | JHN.1.14
-item: era | 30 | 100 | The early church | The Spirit comes, and the gospel spreads from Jerusalem to Rome. | ACT.1.8
-item: era | 100 | 2030 | The church age | The gospel goes to the nations while we wait for Jesus to return. | MAT.24.14
+# item: lane | start | end | title | note | refs | extras   (extras: "good" or "evil" for how Scripture judges a king, "ic=<emoji>" for its picture)
+# wfact: year | fact | refs   (a "Did you know?" that jumps the chart to that year)
+item: era | -2166 | -1876 | The patriarchs | Abraham, Isaac and Jacob live as sojourners in Canaan, holding on to God's promise. | GEN.12.1-3 | ic=⛺
+item: era | -1876 | -1446 | Israel in Egypt | Jacob's family goes down to Egypt during famine and grows into a nation, then into slavery. | EXO.1.7-14 | ic=🧱
+item: era | -1446 | -1406 | The wilderness | Rescued from Egypt, given the law at Sinai, forty years in the desert. | EXO.19.4-6 | ic=🏜️
+item: era | -1406 | -1050 | Conquest and judges | Joshua leads them into the land. Then a cycle of sin, oppression, crying out and rescue. | JDG.2.16-19 | ic=⚔️
+item: era | -1050 | -931 | The united kingdom | Saul, David and Solomon. God promises David a forever King. | 2SA.7.12-16 | ic=👑
+item: era | -931 | -586 | The divided kingdom | Ten tribes in the north (Israel), Judah in the south. Prophets call both to return. | 1KI.12.16-20 | ic=💔
+item: era | -586 | -538 | Exile in Babylon | Jerusalem and the temple destroyed. God's people in a foreign land. | PSA.137.1-4 | ic=⛓️
+item: era | -538 | -430 | The return | Exiles return, rebuild the temple and the walls. | EZR.1.1-4 | ic=🏗️
+item: era | -430 | -5 | The silent years | About 400 years without a new prophet. Greece, then Rome, rule the land. | MAL.4.5-6 | ic=🤫
+item: era | -5 | 30 | Jesus | The Word becomes flesh. He lives, dies, and rises again. | JHN.1.14 | ic=✝️
+item: era | 30 | 100 | The early church | The Spirit comes, and the gospel spreads from Jerusalem to Rome. | ACT.1.8 | ic=🔥
+item: era | 100 | 2030 | The church age | The gospel goes to the nations while we wait for Jesus to return. | MAT.24.14 | ic=🌍
 
-item: people | ~-2166 | -1991 | Abraham | Left everything to follow God's call. Father of all who believe. | GEN.12.1-4;ROM.4.16-22
+item: people | ~-2166 | -1991 | Abraham | Left everything to follow God's call. Father of all who believe. | GEN.12.1-4;ROM.4.16-22 | ic=⭐
 item: people | ~-2066 | -1886 | Isaac | The son of the promise. | GEN.22.1-14
 item: people | ~-2006 | -1859 | Jacob (Israel) | Wrestled with God. Father of the twelve tribes. | GEN.32.24-30
 item: people | ~-1915 | -1805 | Joseph | From the pit to the palace. God meant it for good. | GEN.50.19-21
-item: people | ~-1526 | -1406 | Moses | Raised in Pharaoh's house, called at the burning bush, led Israel out. | EXO.3.1-12;DEU.34.10-12
+item: people | ~-1526 | -1406 | Moses | Raised in Pharaoh's house, called at the burning bush, led Israel out. | EXO.3.1-12;DEU.34.10-12 | ic=🔥
 item: people | ~-1490 | -1380 | Joshua | Be strong and courageous. As for me and my house, we will serve the Lord. | JOS.1.6-9;JOS.24.15
 item: people | ~-1190 | -1150 | Gideon | The least in his family, called a mighty man of valor. | JDG.6.12-16
 item: people | ~-1100 | -1020 | Samuel | "Speak, for your servant is listening." Prophet and last judge. | 1SA.3.8-10
-item: people | ~-1040 | -970 | David | Shepherd, giant-killer, king, sinner, repenter. A man after God's heart. | 1SA.16.7;2SA.7.12-16
+item: people | ~-1040 | -970 | David | Shepherd, giant-killer, king, sinner, repenter. A man after God's heart. | 1SA.16.7;2SA.7.12-16 | ic=🪨
 item: people | ~-990 | -931 | Solomon | Asked for wisdom, built the temple, and let his heart be turned. | 1KI.3.9-12;1KI.11.4
 item: people | ~-480 | -470 | Esther | For such a time as this. | EST.4.14
 item: people | ~-460 | -440 | Ezra and Nehemiah | One taught the law; the other rebuilt the walls. | EZR.7.10;NEH.6.3
-item: people | -5 | 30 | Jesus Christ | Born in Bethlehem, crucified under Pontius Pilate, risen on the third day. | LUK.2.10-11;1CO.15.3-4
+item: people | -5 | 30 | Jesus Christ | Born in Bethlehem, crucified under Pontius Pilate, risen on the third day. Most scholars date the crucifixion to AD 30 or 33. | LUK.2.10-11;1CO.15.3-4 | ic=✝️
 item: people | ~-5 | 28 | John the Baptist | Prepared the way. "He must increase; I must decrease." | JHN.3.30
-item: people | ~-1 | 65 | Peter | Denied Jesus, was restored, preached at Pentecost. | JHN.21.15-19;ACT.2.38-41
-item: people | ~5 | 67 | Paul | Persecutor turned apostle. "To live is Christ." | ACT.9.1-6;PHP.1.21
+item: people | ~-1 | 65 | Peter | Denied Jesus, was restored, preached at Pentecost. | JHN.21.15-19;ACT.2.38-41 | ic=🎣
+item: people | ~5 | 67 | Paul | Persecutor turned apostle. "To live is Christ." | ACT.9.1-6;PHP.1.21 | ic=✉️
 
 item: israel | -931 | -910 | Jeroboam I | Set up golden calves at Bethel and Dan. | 1KI.12.26-30 | evil
 item: israel | -910 | -909 | Nadab | | 1KI.15.25-26 | evil
@@ -98,7 +102,7 @@ item: israel | -740 | -732 | Pekah | | 2KI.15.27-28 | evil
 item: israel | -732 | -722 | Hoshea | The last king. Samaria fell to Assyria. | 2KI.17.5-7 | evil
 
 item: judah | -1050 | -1010 | Saul | Israel's first king, over all the tribes. Started humble, ended in disobedience. | 1SA.15.22-23 | evil
-item: judah | -1010 | -970 | David | King over all Israel. | 2SA.5.3-5 | good
+item: judah | -1010 | -970 | David | King over all Israel. | 2SA.5.3-5 | good | ic=🪨
 item: judah | -970 | -931 | Solomon | King over all Israel. Built the temple, then let his wives turn his heart. | 1KI.6.1
 item: judah | -931 | -913 | Rehoboam | Listened to his buddies instead of the elders, and the kingdom split. | 1KI.12.13-16 | evil
 item: judah | -913 | -911 | Abijah | | 1KI.15.1-3 | evil
@@ -121,30 +125,30 @@ item: judah | -609 | -598 | Jehoiakim | Cut up Jeremiah's scroll and burned it. 
 item: judah | -598 | -597 | Jehoiachin | Taken to Babylon, later given a seat at the king's table. | 2KI.25.27-30 | evil
 item: judah | -597 | -586 | Zedekiah | The last king. Jerusalem fell. | 2KI.24.18-20 | evil
 
-item: prophets | ~-875 | -848 | Elijah | Fire on Carmel and a still small voice. | 1KI.18.36-39;1KI.19.11-13
+item: prophets | ~-875 | -848 | Elijah | Fire on Carmel and a still small voice. | 1KI.18.36-39;1KI.19.11-13 | ic=🔥
 item: prophets | ~-850 | -795 | Elisha | Asked for a double portion. | 2KI.2.9-14
-item: prophets | ~-785 | -775 | Jonah | Ran from God, then preached to Nineveh. | JON.3.1-5
+item: prophets | ~-785 | -775 | Jonah | Ran from God, then preached to Nineveh. | JON.3.1-5 | ic=🐋
 item: prophets | ~-765 | -755 | Amos | Let justice roll down like waters. | AMO.5.24
 item: prophets | ~-755 | -715 | Hosea | Married an unfaithful wife, a picture of God's love. | HOS.3.1
-item: prophets | -740 | -681 | Isaiah | Saw the Lord high and lifted up. Foretold the suffering Servant. | ISA.6.1-8;ISA.53.4-6
+item: prophets | -740 | -681 | Isaiah | Saw the Lord high and lifted up. Foretold the suffering Servant. | ISA.6.1-8;ISA.53.4-6 | ic=📜
 item: prophets | ~-735 | -700 | Micah | Do justice, love mercy, walk humbly. | MIC.6.8
 item: prophets | ~-650 | -640 | Nahum | Nineveh's fall. | NAM.1.7
 item: prophets | ~-635 | -625 | Zephaniah | He will rejoice over you with singing. | ZEP.3.17
-item: prophets | -627 | -580 | Jeremiah | The weeping prophet. A new covenant written on the heart. | JER.1.4-8;JER.31.31-34
+item: prophets | -627 | -580 | Jeremiah | The weeping prophet. A new covenant written on the heart. | JER.1.4-8;JER.31.31-34 | ic=😢
 item: prophets | ~-610 | -600 | Habakkuk | The righteous will live by faith. | HAB.2.4
-item: prophets | -605 | -536 | Daniel | Faithful in Babylon. The Son of Man coming with the clouds. | DAN.1.8;DAN.7.13-14
+item: prophets | -605 | -536 | Daniel | Faithful in Babylon. The Son of Man coming with the clouds. | DAN.1.8;DAN.7.13-14 | ic=🦁
 item: prophets | -593 | -571 | Ezekiel | Dry bones live. A new heart. | EZK.37.1-6;EZK.36.26
 item: prophets | ~-586 | -580 | Obadiah | Judgment on Edom's pride. | OBA.1.3-4
 item: prophets | -520 | -518 | Haggai | Rebuild the house of the Lord. | HAG.1.4-8
 item: prophets | -520 | -480 | Zechariah | Your King comes, humble, riding on a donkey. | ZEC.9.9
 item: prophets | ~-435 | -425 | Malachi | The last prophet before John the Baptist. | MAL.3.1
 
-item: empires | -2200 | -1070 | Egypt | The great power of the patriarchs' and Moses' world. | EXO.1.8-11
-item: empires | -911 | -609 | Assyria | Destroyed the northern kingdom in 722 BC. | 2KI.17.5-6
-item: empires | -626 | -539 | Babylon | Destroyed Jerusalem and the temple in 586 BC. | 2KI.25.8-10
-item: empires | -539 | -331 | Persia | Cyrus let the exiles go home. | EZR.1.1-3
-item: empires | -331 | -63 | Greece | Alexander and the kingdoms after him. Daniel foresaw it. | DAN.8.20-21
-item: empires | -63 | 476 | Rome | Ruled when Jesus was born and when the church spread. | LUK.2.1
+item: empires | -2200 | -1070 | Egypt | The great power of the patriarchs' and Moses' world. | EXO.1.8-11 | ic=🐫
+item: empires | -911 | -609 | Assyria | Destroyed the northern kingdom in 722 BC. | 2KI.17.5-6 | ic=🏹
+item: empires | -626 | -539 | Babylon | Destroyed Jerusalem and the temple in 586 BC. | 2KI.25.8-10 | ic=🏰
+item: empires | -539 | -331 | Persia | Cyrus let the exiles go home. | EZR.1.1-3 | ic=🛡️
+item: empires | -331 | -63 | Greece | Alexander and the kingdoms after him. Daniel foresaw it. | DAN.8.20-21 | ic=🏺
+item: empires | -63 | 476 | Rome | Ruled when Jesus was born and when the church spread. | LUK.2.1 | ic=🦅
 item: empires | 476 | 1453 | Byzantine Empire | The eastern Roman Empire, centered on Constantinople. |
 
 item: promise | ~-2200 | -2200 | The first promise | Back in Eden, right after the fall: the offspring of the woman will crush the serpent’s head. | GEN.3.15
@@ -154,34 +158,86 @@ item: promise | ~-1100 | -1100 | Through Ruth | A Moabite widow becomes David's 
 item: promise | ~-1000 | -1000 | To David | Your throne will be established forever. | 2SA.7.12-16
 item: promise | ~-735 | -735 | A virgin will conceive | Immanuel, God with us. Born in Bethlehem. | ISA.7.14;MIC.5.2
 item: promise | ~-700 | -700 | The suffering Servant | He was pierced for our transgressions. | ISA.53.4-6
-item: promise | -5 | -5 | Fulfilled | Unto you is born this day a Savior. | LUK.2.10-11
-item: promise | 30 | 30 | It is finished | He died for our sins and rose on the third day. | JHN.19.30;1CO.15.3-4
+item: promise | -5 | -5 | Fulfilled | Unto you is born this day a Savior. | LUK.2.10-11 | ic=⭐
+item: promise | 30 | 30 | It is finished | He died for our sins and rose on the third day. | JHN.19.30;1CO.15.3-4 | ic=✝️
 
 item: events | -2091 | -2091 | Abram called | At 75 he leaves Haran. | GEN.12.4
 item: events | -1876 | -1876 | Jacob to Egypt | Seventy people go down to Egypt. | GEN.46.26-27
-item: events | -1446 | -1446 | The Exodus | Passover, the Red Sea, and Sinai. (Some date it about 1260 BC.) | EXO.12.13;EXO.14.21-22
-item: events | -966 | -966 | Temple built | Solomon begins the temple, 480 years after the Exodus. | 1KI.6.1
+item: events | -1446 | -1446 | The Exodus | Passover, the Red Sea, and Sinai. (Some date it about 1260 BC.) | EXO.12.13;EXO.14.21-22 | ic=🌊
+item: events | -966 | -966 | Temple built | Solomon begins the temple, 480 years after the Exodus. | 1KI.6.1 | ic=🏛️
 item: events | -931 | -931 | The kingdom splits | | 1KI.12.16-20
 item: events | -722 | -722 | Samaria falls | The northern kingdom is carried away by Assyria. | 2KI.17.5-7
 item: events | -701 | -701 | Jerusalem spared | The angel of the Lord strikes the Assyrian camp. | 2KI.19.32-35
-item: events | -586 | -586 | Jerusalem falls | Babylon burns the temple. | 2KI.25.8-10
+item: events | -586 | -586 | Jerusalem falls | Babylon burns the temple. | 2KI.25.8-10 | ic=🔥
 item: events | -538 | -538 | Cyrus's decree | The exiles may go home. | EZR.1.1-3
 item: events | -516 | -516 | Temple rebuilt | | EZR.6.14-16
-item: events | -445 | -445 | Walls rebuilt | Finished in 52 days. | NEH.6.15-16
-item: events | ~30 | 30 | Pentecost | The Holy Spirit is poured out. 3,000 believe. | ACT.2.1-4;ACT.2.41
-item: events | 70 | 70 | Temple destroyed | Rome destroys Jerusalem, as Jesus said. | LUK.21.5-6
-item: events | ~95 | 95 | Revelation | John's vision on Patmos. Jesus wins. | REV.21.3-5
+item: events | -445 | -445 | Walls rebuilt | Finished in 52 days. | NEH.6.15-16 | ic=🧱
+item: events | ~30 | 30 | Pentecost | The Holy Spirit is poured out. 3,000 believe. | ACT.2.1-4;ACT.2.41 | ic=🔥
+item: events | 70 | 70 | Temple destroyed | Rome destroys Jerusalem, as Jesus said. | LUK.21.5-6 | ic=🏚️
+item: events | ~95 | 95 | Revelation | John's vision on Patmos. Jesus wins. | REV.21.3-5 | ic=📖
 
 item: church | 325 | 325 | Council of Nicaea | The church confesses Jesus as fully God. |
 item: church | ~405 | 405 | The Vulgate | Jerome translates the Bible into Latin, the common language of the West. |
 item: church | ~432 | 432 | Patrick in Ireland | A former slave goes back to preach to his captors' people. |
 item: church | 1054 | 1054 | East and West split | |
 item: church | ~1382 | 1382 | Wycliffe's Bible | The first complete Bible in English. |
-item: church | ~1455 | 1455 | Gutenberg Bible | The printing press puts the Bible within reach of ordinary people. |
-item: church | 1517 | 1517 | The Reformation | Luther's 95 Theses. Salvation by grace through faith. | EPH.2.8-9
+item: church | ~1455 | 1455 | Gutenberg Bible | The printing press puts the Bible within reach of ordinary people. |  | ic=🖨️
+item: church | 1517 | 1517 | The Reformation | Luther's 95 Theses. Salvation by grace through faith. | EPH.2.8-9 | ic=🔨
 item: church | 1526 | 1526 | Tyndale's New Testament | First printed English New Testament. He was later executed for it. |
 item: church | 1611 | 1611 | A new English Bible | The King James Version is published. |
 item: church | ~1740 | 1740 | The Great Awakening | Revival across Britain and the American colonies. |
 item: church | 1793 | 1793 | Modern missions | William Carey sails for India. |
 item: church | ~1900 | 1950 | The gospel goes global | The church grows fastest in Africa, Asia and Latin America. | MAT.28.18-20
-item: church | 2026 | 2026 | You are here | Your chapter of the story. What will you do with it? | HEB.12.1-2
+item: church | 2026 | 2026 | You are here | Your chapter of the story. What will you do with it? | HEB.12.1-2 | ic=📍
+
+item: rulers | -37 | -4 | Herod the Great | Rebuilt the temple into a wonder of the world, and tried to kill the newborn King. | MAT.2.1-3;MAT.2.16 | ic=👑
+item: rulers | -27 | 14 | Caesar Augustus | His census sent Joseph and Mary to Bethlehem, just as Micah foretold. | LUK.2.1-5 | ic=🦅
+item: rulers | -4 | 6 | Archelaus | Herod's son. Joseph avoided Judea because of him and settled in Nazareth. | MAT.2.22-23
+item: rulers | -4 | 39 | Herod Antipas | Beheaded John the Baptist. Mocked Jesus at his trial. | MRK.6.17-18;LUK.23.8-11
+item: rulers | 14 | 37 | Tiberius Caesar | Emperor when John began preaching and when Jesus was crucified. | LUK.3.1-2
+item: rulers | 18 | 36 | Caiaphas | The high priest who said it was better for one man to die for the people. | JHN.11.49-52
+item: rulers | 26 | 36 | Pontius Pilate | Washed his hands and handed Jesus over. Also named by the Roman historian Tacitus. | MAT.27.24-26
+item: rulers | 41 | 44 | Herod Agrippa I | Killed James, jailed Peter, and was struck down by an angel. | ACT.12.1-3;ACT.12.21-23
+item: rulers | 41 | 54 | Claudius | Expelled the Jews from Rome, which brought Aquila and Priscilla to Paul. | ACT.18.1-3
+item: rulers | ~52 | 59 | Felix | Kept Paul in prison two years, hoping for a bribe. | ACT.24.24-27
+item: rulers | 54 | 68 | Nero | Paul appealed to Caesar: this Caesar. Blamed Christians for the fire of Rome. By tradition Peter and Paul died under him. | ACT.25.10-12 | ic=🔥
+item: rulers | ~59 | 62 | Festus | Heard Paul's defense with King Agrippa. "Almost you persuade me." | ACT.26.24-29
+item: rulers | 69 | 79 | Vespasian | His son Titus destroyed Jerusalem in AD 70. |
+item: rulers | 81 | 96 | Domitian | Early Christian tradition places John's exile on Patmos in his reign. | REV.1.9
+
+item: world | ~-1754 | -1754 | Code of Hammurabi | A Babylonian king carves one of the oldest law codes. Moses' law comes centuries later. | | ic=📜
+item: world | -1279 | -1213 | Ramesses II | Egypt's most famous pharaoh. Those who date the Exodus late place it in his reign. | | ic=🐫
+item: world | -776 | -776 | First Olympic Games | The first recorded games, in Greece, in the days of Jeroboam II, Amos and Hosea. | | ic=🏅
+item: world | -753 | -753 | Rome founded | By Roman tradition, while Isaiah was a young man in Jerusalem. | | ic=🐺
+item: world | -551 | -479 | Confucius | China's great teacher lived while Daniel served in Babylon and the exiles went home. | | ic=🏯
+item: world | -509 | -509 | Roman Republic | Rome drives out its kings. |
+item: world | -480 | -480 | Thermopylae | Xerxes invades Greece. He's Ahasuerus, Esther's husband. | EST.1.1-2 | ic=🛡️
+item: world | -469 | -399 | Socrates | Athens' philosopher, a generation after Nehemiah rebuilt the walls. | | ic=🏛️
+item: world | -356 | -323 | Alexander the Great | Conquered from Greece to India by 32, then died. Daniel 8 pictures him as a charging goat. | DAN.8.5-8;DAN.8.21 | ic=⚔️
+item: world | -221 | -221 | China united | The first emperor unites China and links the walls that became the Great Wall. | | ic=🧱
+item: world | -44 | -44 | Caesar assassinated | Julius Caesar is stabbed in the Senate. | | ic=🗡️
+item: world | 64 | 64 | Rome burns | The Great Fire. Nero blames the Christians and the persecution begins. | | ic=🔥
+item: world | 79 | 79 | Pompeii buried | Vesuvius erupts and buries Pompeii and Herculaneum. | | ic=🌋
+item: world | 80 | 80 | Colosseum opens | Built by Vespasian and Titus, partly with spoils from Jerusalem. | | ic=🏟️
+item: world | ~93 | 93 | Josephus writes | The Jewish historian mentions Jesus, John the Baptist and James. | | ic=✍️
+item: world | 476 | 476 | Rome falls | The western Roman Empire ends. The church outlives it. | | ic=🏚️
+item: world | 570 | 632 | Muhammad | Founder of Islam. |
+item: world | 800 | 800 | Charlemagne | Crowned emperor on Christmas Day. | | ic=👑
+item: world | 1215 | 1215 | Magna Carta | Even the king is under the law. | | ic=📜
+item: world | 1347 | 1351 | Black Death | Plague kills about a third of Europe. | | ic=💀
+item: world | 1492 | 1492 | Columbus sails | Europe reaches the Americas. | | ic=⛵
+item: world | 1776 | 1776 | American independence | | | ic=🇺🇸
+item: world | 1865 | 1865 | Slavery abolished in the US | The 13th Amendment. Christians like Wilberforce in Britain had led the fight against the slave trade. | GAL.3.28 | ic=⛓️
+item: world | 1914 | 1918 | World War I | | | ic=🪖
+item: world | 1939 | 1945 | World War II | | | ic=🪖
+item: world | 1968 | 1968 | Genesis from the moon | On Christmas Eve, Apollo 8's crew read Genesis 1 from lunar orbit. | GEN.1.1-3 | ic=🌕
+item: church | 1947 | 1947 | Dead Sea Scrolls | A shepherd finds scrolls including a complete Isaiah about 1,000 years older than any copy we had. | ISA.40.8 | ic=📜
+
+wfact: -480 | The Persian king who married Esther is Xerxes, the same king who fought the 300 Spartans at Thermopylae. | EST.2.16-17
+wfact: -753 | By Roman tradition, Rome was founded while Isaiah was growing up, and Amos and Hosea were preaching. | AMO.5.24
+wfact: -539 | Confucius was teaching in China the same years Daniel was reading the writing on the wall. | DAN.5.25-28
+wfact: -399 | Socrates died about a generation after Malachi, the last Old Testament prophet. | MAL.3.1
+wfact: 30 | When Jesus was crucified: Tiberius ruled Rome, Pilate governed Judea, Caiaphas was high priest and Antipas ruled Galilee. Four men who all thought they held the power. | JHN.19.10-11
+wfact: 80 | The Colosseum was built partly with spoils from the Jerusalem temple, destroyed just as Jesus said. | LUK.21.5-6
+wfact: 1947 | The Dead Sea Scrolls showed Isaiah copied faithfully across a thousand years. | ISA.40.8
+wfact: 1968 | The first men to orbit the moon read "In the beginning, God created the heavens and the earth" to the whole world. | GEN.1.1

@@ -6,7 +6,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_study as S
 
-gen, facts, lanes, items = [], [], [], []
+gen, facts, lanes, items, wfacts = [], [], [], [], []
 born = {}
 yr = lambda v: (int(v.lstrip('~')), v.startswith('~'))
 for n, raw in enumerate(open(os.path.join(S.ROOT, 'content/timeline/timeline.txt'), encoding='utf-8'), 1):
@@ -23,16 +23,21 @@ for n, raw in enumerate(open(os.path.join(S.ROOT, 'content/timeline/timeline.txt
     elif kind == 'lane':
         lanes.append({'id': parts[0], 't': parts[1]})
     elif kind == 'item':
-        lane, a, b, title, note, refs, *judge = parts + ['']
+        lane, a, b, title, note, refs, *extra = parts + ['']
         if lane not in {l['id'] for l in lanes}: S.problems.append(f'{where}: unknown lane {lane}'); continue
         (s, ap), (e, _) = yr(a), yr(b)
         if e < s: S.problems.append(f'{where}: ends before it starts')
         it = {'l': lane, 's': s, 'e': e, 't': title, 'note': note, 'refs': S.refs(refs, where, text=False)}
         if ap: it['ap'] = 1
-        if judge and judge[0] in ('good', 'evil'): it['j'] = judge[0]
+        for x in extra:
+            if x in ('good', 'evil'): it['j'] = x
+            elif x.startswith('ic='): it['ic'] = x[3:]
+            elif x: S.problems.append(f'{where}: unknown extra {x}')
         items.append(it)
+    elif kind == 'wfact':
+        y, text, refs = (parts + ['', ''])[:3]; wfacts.append({'y': int(y), 't': text, 'refs': S.refs(refs, where, text=False)})
     else: S.problems.append(f'{where}: unknown line')
 if S.problems:
     print('\n'.join(S.problems)); sys.exit(1)
-json.dump({'draft': True, 'gen': gen, 'facts': facts, 'lanes': lanes, 'items': items}, open(os.path.join(S.ROOT, 'data/timeline.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'draft': True, 'gen': gen, 'facts': facts, 'lanes': lanes, 'items': items, 'wfacts': wfacts}, open(os.path.join(S.ROOT, 'data/timeline.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'timeline.json: {len(gen)} generations (Adam to Joseph, {gen[-1]["d"]} years), {len(items)} items in {len(lanes)} lanes')
