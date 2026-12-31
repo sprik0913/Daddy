@@ -16,6 +16,7 @@
     const snow = (c >= 71 && c <= 77) || c === 85 || c === 86, body = c < 2 ? orb(26, 26, 15) : `${c === 2 ? orb(35, 15, 11) : ''}<path fill="${c > 2 ? '#dfe6ee' : '#fff'}" d="${CLOUD}"/>`;
     return `<svg viewBox="0 0 52 52" aria-hidden="true">${body}${snow ? drops('#fff', 'M16 45v.1M25 49v.1M34 45v.1', 4.500) : c >= 95 ? drops('#ffc34d', 'm27 36-5 7h7l-4 7') : c >= 51 ? drops('#6cc0ff', 'm17 44-2 5m11-5-2 5m11-5-2 5') : ''}</svg>`;
   };
+  window.wxArt = wxArt;
   icon.faith = line('M12 2v20M5 9h14').replace('<svg', '<svg class="i"');
   const tabTo = t => `data-act="tab" data-tab="${t}"`;
 
@@ -50,6 +51,7 @@
   const turns = () => people().filter(isKid).sort((a, b) => lastDate(a.id) < lastDate(b.id) ? -1 : lastDate(a.id) > lastDate(b.id) ? 1 : 0);
   const since = d => { if (!d) return 'Not yet'; const n = Math.round((day(today()) - day(d)) / 864e5); return n < 1 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`; };
   const dadPill = () => { const k = turns(); if (k.length < 2 || cfg().nodates) return ''; const p = k[0]; return `<button class="hv-dad" data-act="daddate" style="--pc:${esc(p.color)}"><i></i><span>Dad date</span><b>${esc(p.name)}'s turn</b><small>${lastDate(p.id) ? since(lastDate(p.id)) : ''}</small></button>`; };
+  window.dadPill = dadPill;
   act.daddate = () => open('Dad dates', `<p class="soft">One-on-one time with each of your girls. Whoever has waited longest is next.</p>${turns().map((p, i) => `<div class="item dd"><span class="t">${face(p)}<span><b>${esc(p.name)}</b>${i ? '' : '<em>Next</em>'}<small>${since(lastDate(p.id))}</small></span></span><button class="btn ${i ? '' : 'go'}" data-act="wentdate" data-id="${esc(p.id)}">We went</button></div>`).join('')}<p class="dd-idea"><small>Idea</small>${IDEAS[Math.floor(day(today()) / 864e5) % IDEAS.length]}</p>`, false, act.daddate);
   act.wentdate = async d => { const was = lastDate(d.id) || null; await patch('settings', 'main', { dates: { [d.id]: today() } }); toast(`Date with ${D('people')[d.id].name} saved.`, [{ op: 'merge', col: 'settings', id: 'main', data: { dates: { [d.id]: was } } }]); };
   // The weather card takes the color of the sky right now.

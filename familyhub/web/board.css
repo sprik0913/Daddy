@@ -1,0 +1,191 @@
+/* The Board. True black, one wide typeface, and the only color is the family's. */
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin.woff2);font-weight:100 900;font-stretch:62% 125%}
+html.board.glass.matte:root{--bg:#000;--tone:#0c0c0d;--card:#111112;--solid:#161618;--ink:#f6f6f4;--soft:#a3a3a0;--line:#ffffff1c;--tint:#222224;--field:#1b1b1d;--well:#1b1b1d;--edge:#ffffff2e;--sel:#f6f6f4;--selink:#0a0a0a;--sage:#f6f6f4;--r:14px;--big:Archivo,Inter,sans-serif}
+html.board.glass.matte body,html.board.glass.matte body :is(button,input,select,textarea,h1,h2,h3,strong,b,small,span,time,em,i,p,q,blockquote,label){font-family:Archivo,Inter,sans-serif!important}
+html.board.glass.matte body{letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+html.board.glass.matte body h1,html.board.glass.matte body .hm-top h1{font-weight:800!important;font-stretch:122%;letter-spacing:-.035em!important;font-size:46px!important;line-height:1}
+html.board.glass.matte body h2{font-weight:750;font-stretch:112%;letter-spacing:-.02em}
+html.board.glass.matte body .btn,html.board.glass.matte body .chip{border-radius:12px!important;background:#1d1d1f;color:var(--ink);font-weight:620;box-shadow:none}
+html.board.glass.matte body .btn.go,html.board.glass.matte body .chip[aria-pressed=true],html.board.glass.matte body #dlg .btn.go,html.board.glass.matte body #dial button[aria-pressed=true]{background:#f6f6f4!important;color:#0a0a0a!important;box-shadow:none!important}
+html.board.glass.matte body .card{border-radius:var(--r);background:#111112;box-shadow:none}
+html.board.glass.matte body input:not([type=checkbox]):not([type=range]),html.board.glass.matte body select,html.board.glass.matte body textarea{border-radius:12px;background:#1b1b1d;border-color:#ffffff2e}
+
+@media(min-width:1101px){
+/* A rail down the side leaves the whole height for the family */
+html.board.glass.matte body.wall{padding:0 0 0 104px!important}
+html.board.glass.matte body.wall #nav{position:fixed;left:0;top:0;bottom:0;right:auto;width:104px;height:100%;transform:none;margin:0;padding:14px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:2px;background:#0c0c0d;border-radius:0;box-shadow:none;border:0;border-right:1px solid #ffffff14}
+html.board.glass.matte body.wall #nav button{flex:1 1 0;max-height:94px;width:100%;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:14px;color:#a3a3a0;font-size:14.5px;font-weight:600;letter-spacing:0;min-height:0}
+html.board.glass.matte body.wall #nav button .i,html.board.glass.matte body.wall #nav button svg{width:28px;height:28px;margin:0}
+html.board.glass.matte body.wall #nav button span{display:block;font-size:14.5px}
+html.board.glass.matte body.wall #nav button[aria-current]{background:#f6f6f4;color:#0a0a0a}
+html.board.glass.matte body.wall #sky{padding:20px 28px 0;margin:0}
+html.board.glass.matte body.wall #sky .clock{font-weight:800;font-stretch:118%;font-size:26px}
+html.board.glass.matte body.wall #main{padding:14px 28px 22px;margin:0;max-width:none;width:auto}
+html.board.glass.matte body.wall.on-today #sky{display:none}
+html.board.glass.matte body.wall.on-today #main{padding:0;height:100vh}
+
+/* Today */
+.bd{height:100vh;padding:20px 26px 20px 28px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px;overflow:hidden}
+.bd:has(.bd-extra){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+.bd button{text-align:left}
+.bd-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:40px;align-items:stretch}
+html.board body .bd-clock .clock{font-size:clamp(118px,10.4vw,190px);font-weight:850;font-stretch:112%;letter-spacing:-.065em;line-height:.76;margin:8px 0 0 -7px;color:#f6f6f4}
+html.board body .bd-clock .clock small{font-size:.24em;letter-spacing:0;margin-left:.2em}
+html.board body .bd-clock .date{font-size:25px;font-weight:600;color:#a3a3a0;margin-top:20px;letter-spacing:-.01em}
+.bd-next{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:4px 0 4px 28px;border-left:8px solid var(--pc)!important;min-width:0}
+.bd-next.none{border-color:#2a2a2c!important;color:#a3a3a0}
+.bd-next small{font-size:21px;font-weight:700;color:var(--pc)}.bd-next small em{font-style:normal}.bd-next small em:first-letter{text-transform:uppercase}
+.bd-next strong{font-size:clamp(38px,3.5vw,60px);font-weight:800;font-stretch:112%;letter-spacing:-.04em;line-height:1.02;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.08em}
+.bd-next span{font-size:22px;color:#c9c9c5;font-weight:500}.bd-next time{color:#f6f6f4;font-weight:700;margin-right:14px}
+.bd-top aside{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:12px}
+.bd-acts{display:flex;gap:8px}
+.bd-acts>button{display:flex;align-items:center;gap:9px;height:52px;padding:0 18px;border-radius:12px;background:#1d1d1f;font-size:18px;font-weight:620;color:#f6f6f4;white-space:nowrap}
+.bd-acts>button svg{width:24px;height:24px}.bd-acts>button[aria-label]{padding:0;width:52px;justify-content:center}
+.bd-acts>.bd-add{background:#f6f6f4;color:#0a0a0a}
+.bd-acts .hv-dad i{width:12px;height:12px;border-radius:4px;background:var(--pc)}.bd-acts .hv-dad span{color:#a3a3a0}.bd-acts .hv-dad small:empty{display:none}
+.bd-wx{display:flex;align-items:center;gap:14px}.bd-wx svg{width:74px;height:74px}.bd-wx b{font-size:66px;font-weight:800;font-stretch:112%;letter-spacing:-.05em;line-height:1}
+.bd-wx span{font-size:20px;font-weight:640}.bd-wx span:first-letter{text-transform:uppercase}.bd-wx small{display:block;font-size:17px;font-weight:500;color:#a3a3a0}
+.bd-extra{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+
+.bd-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24}
+.bd-day{padding:11px 14px 12px;display:grid;gap:5px;border-radius:0;position:relative}
+.bd-day+.bd-day{border-left:1px solid #ffffff14}
+.bd-day>span{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;color:#a3a3a0}.bd-day>span b{color:#f6f6f4;font-weight:750}
+.bd-day em{margin-left:auto;font-style:normal;display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600}.bd-day em svg{width:22px;height:22px}
+.bd-day strong{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;min-width:0}
+.bd-day strong i{width:10px;height:10px;border-radius:3px;flex:none}.bd-day strong small{margin-left:auto;color:#a3a3a0;font-size:15px;font-weight:600}.bd-day q{quotes:none;color:#8a8a87;font-weight:500}
+.bd-day[aria-pressed=true]{background:#f6f6f4;color:#0a0a0a}.bd-day[aria-pressed=true]>span,.bd-day[aria-pressed=true]>span b,.bd-day[aria-pressed=true] small,.bd-day[aria-pressed=true] q{color:#0a0a0a}
+.bd-day[aria-pressed=true] em svg [fill="#fff"]{fill:#9aa3ad}
+
+.bd-board{--label:236px;display:flex;flex-direction:column;min-height:0}
+.bd-axis{display:grid;grid-template-columns:var(--label) minmax(0,1fr);height:34px;align-items:center;flex:none}
+.bd-axis>div{display:grid;grid-template-columns:repeat(var(--hrs),minmax(0,1fr))}
+.bd-axis div span{display:flex;align-items:center;gap:7px;font-size:16px}.bd-axis div b{font-weight:700;color:#a3a3a0}
+.bd-axis em{font-style:normal;display:flex;align-items:center;gap:3px;font-weight:600;color:#d8d8d4}.bd-axis em svg{width:20px;height:20px}
+.bd-lanes{position:relative;flex:1;display:flex;flex-direction:column;gap:4px;min-height:0}
+.bd-lane{display:grid;grid-template-columns:var(--label) minmax(0,1fr);flex:1 1 0;min-height:0}
+.bd-track{position:relative;background:repeating-linear-gradient(90deg,#ffffff17 0 1px,#0000 1px calc(100%/var(--hrs))),#131314;min-height:0}
+.bd-lane:first-child .bd-track{border-radius:10px 10px 0 0}.bd-lane:nth-last-child(1 of .bd-lane) .bd-track{border-radius:0 0 10px 10px}
+.bd-who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding-right:18px;position:relative;min-height:0}
+.bd-who.all{padding-left:4px}.bd-who strong{font-size:22px;font-weight:720;font-stretch:106%;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-face{width:38px;height:38px;border-radius:10px;background:var(--pc);color:#0a0a0a;display:grid;place-items:center;font-size:21px;font-weight:850;font-stretch:115%;overflow:hidden}.bd-face img{width:100%;height:100%;object-fit:cover}
+.bd-who small{font-size:18px;color:#a3a3a0;font-weight:600}.bd-who small b{color:#f6f6f4;font-weight:750;font-size:21px}.bd-who small svg{width:26px;height:26px;color:var(--pc);stroke-width:3.4;display:block}
+.bd-who u{position:absolute;left:50px;right:18px;bottom:1px;height:4px;border-radius:2px;overflow:hidden;background:#242426}.bd-who u i{display:block;height:100%;background:var(--pc)}
+.bd-ev{position:absolute;z-index:2;padding:3px 1px;display:flex;align-items:center;color:#0a0a0a}
+.bd-ev i{position:absolute;inset:3px 1px;border-radius:7px;background:var(--pc)}
+.bd-ev span{position:relative;font-size:18px;font-weight:720;letter-spacing:-.015em;white-space:nowrap;padding:0 11px}
+.bd-ev.right span{position:absolute;left:100%;color:var(--pc);padding:0 0 0 7px}.bd-ev.left span{position:absolute;right:100%;color:var(--pc);padding:0 7px 0 0}
+.bd-ev.usual i{background:color-mix(in srgb,var(--pc) 34%,#131314)}.bd-ev.usual.in span{color:#f6f6f4;font-weight:640}
+.n2 .bd-ev span,.n3 .bd-ev span{font-size:16px}
+.bd-over{position:absolute;left:var(--label);right:0;top:0;bottom:0;pointer-events:none;z-index:3}
+.bd-over i{position:absolute;left:0;top:0;bottom:0;background:#0000008c}
+.bd-over u{position:absolute;top:-8px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px}
+.bd-over u:before{content:"";position:absolute;left:-6px;top:-3px;width:15px;height:15px;border-radius:50%;background:#fff}
+
+.bd-foot{display:grid;grid-template-columns:1.25fr 1fr 1.25fr;gap:28px;height:clamp(132px,18.2vh,210px)}
+.bd-food{position:relative;border-radius:14px;overflow:hidden;background:#131314;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 20px}
+.bd-food img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bd-food:after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 10%,#000000d9)}
+.bd-food small,.bd-food strong{position:relative;z-index:1}.bd-foot small{font-size:16px;font-weight:620;color:#a3a3a0}.bd-food small{color:#fff}
+.bd-food strong{font-size:27px;font-weight:780;font-stretch:108%;letter-spacing:-.03em;line-height:1.08}
+.bd-todo{display:flex;flex-direction:column;position:relative;min-height:0}.bd-todo>button:first-child{padding-bottom:4px}
+.bd-task{flex:1 1 0;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;border-top:1px solid #ffffff1c;min-height:0}.bd-task svg{width:24px;height:24px;color:var(--pc,#a3a3a0);flex:none}
+.bd-task span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bd-task em{font-style:normal;margin-left:auto;color:var(--pc);font-size:16px;font-weight:700}.bd-more{position:absolute;right:0;top:2px;font-style:normal;font-size:16px;color:#a3a3a0}
+.bd-verse{display:flex;flex-direction:column;justify-content:center;gap:9px}.bd-verse q{quotes:none;font-size:25px;font-weight:560;line-height:1.24;letter-spacing:-.02em;text-wrap:balance}.bd-verse q.long{font-size:20px}
+
+/* Calendar: the month fills the wall */
+html.board.glass.matte body.wall.on-calendar .card{padding:0;background:none}
+html.board.glass.matte body.wall .month{border-top:0}
+html.board.glass.matte body.wall .month>b{font-size:17px;font-weight:650;color:#a3a3a0}
+html.board.glass.matte body.wall .month .day{border-top:1px solid #ffffff24;border-radius:0;min-height:calc((100vh - 262px)/var(--weeks))}
+html.board.glass.matte body.wall .month .day>span:first-child{font-size:25px;font-weight:750;font-stretch:110%}
+html.board.glass.matte body.wall .month .day.now{background:#f6f6f4;color:#0a0a0a;border-radius:12px}
+html.board.glass.matte body.wall .month .day.now>span:first-child{background:none;color:#0a0a0a!important}html.board.glass.matte body.wall .month .day.now .usual{color:#4a4a48}
+html.board.glass.matte body .pill{border-radius:7px!important;font-weight:680!important}
+html.board.glass.matte body.wall .week{gap:8px}
+html.board.glass.matte body.wall .week .day{border-radius:12px;background:#111112;min-height:calc(100vh - 210px)}
+html.board.glass.matte body.wall .week .day.now{background:#f6f6f4;color:#0a0a0a;box-shadow:none}
+html.board.glass.matte body.wall .week .day>span:first-child{font-size:25px;font-weight:780;font-stretch:108%}
+html.board.glass.matte body.wall .week .pill{border-radius:10px!important;font-size:20px}
+
+/* Chores: each girl's column is topped with her own color, and the number is the thing you see */
+html.board.glass.matte body.wall.on-chores .cols{gap:10px}
+html.board.glass.matte body.on-chores #main .card.tint{background:#111112!important;border:0!important;padding:0 0 12px;overflow:hidden;border-radius:14px}
+html.board.glass.matte body.wall.on-chores #main .card.tint{min-height:calc(100vh - 172px)}
+html.board.glass.matte body.on-chores .card.tint .kbar{background:var(--c);color:#0a0a0a;padding:16px 16px 16px;margin:0 0 6px;border-radius:0;align-items:flex-start}
+html.board.glass.matte body.on-chores .card.tint .khead .ring{display:none}
+html.board.glass.matte body.on-chores .card.tint .khead h2{font-size:31px;font-weight:820;font-stretch:116%;letter-spacing:-.04em;color:#0a0a0a}
+html.board.glass.matte body.on-chores .card.tint .khead .soft{font-size:22px;font-weight:680;color:#0a0a0a}
+html.board.glass.matte body.on-chores .card.tint .kbar .btn{background:#0a0a0a;color:#fff}
+html.board.glass.matte body.on-chores .card.tint>:not(.kbar){margin-left:16px;margin-right:14px}
+html.board.glass.matte body .item .box{border-radius:8px}
+html.board.glass.matte body .item.done .t{color:#8a8a87}html.board.glass.matte body .item.done .box{background:var(--c,#f6f6f4)!important;border-color:var(--c,#f6f6f4)!important;color:#0a0a0a!important}
+
+/* Meals: tonight gets the room */
+html.board.glass.matte body.wall.on-meals .plan{display:flex;gap:8px}
+html.board.glass.matte body.wall.on-meals .pday{flex:1 1 0}html.board.glass.matte body.wall.on-meals .pday:has(.now){flex:2.5 1 0}
+html.board.glass.matte body.wall.on-meals .night{border-radius:14px;box-shadow:none!important;outline:0;border:0;height:calc(100vh - 318px)}
+html.board.glass.matte body.on-meals .night .ndin b{font-weight:760;font-stretch:104%}
+html.board.glass.matte body.wall.on-meals .night.now .ndin b{font-size:44px;font-weight:820;font-stretch:112%;letter-spacing:-.04em;line-height:1.02}
+html.board.glass.matte body.wall.on-meals .night.now .nday b{font-size:30px}
+html.board.glass.matte body .meal{border-radius:12px;background:#111112}
+/* Faith: the verse is the page */
+html.board.glass.matte body.wall.on-faith .word{background:none;padding:6px 0 18px;grid-column:1/-1}
+html.board.glass.matte body.wall.on-faith .word blockquote{font-size:clamp(44px,4.4vw,78px);font-weight:760;font-stretch:106%;letter-spacing:-.045em;line-height:1.04;text-wrap:balance;max-width:1300px}
+html.board.glass.matte body.wall.on-faith .word blockquote.long{font-size:42px}
+/* Weather */
+html.board.glass.matte body .radar{border-radius:14px}
+/* Home */
+html.board.glass.matte body .hm-tile{border-radius:14px}
+}
+@media(min-width:1101px) and (max-height:800px){.bd{padding:14px 20px;gap:10px}html.board body .bd-clock .clock{font-size:104px}html.board body .bd-clock .date{font-size:20px;margin-top:14px}.bd-next strong{font-size:38px}.bd-next span,.bd-next small{font-size:18px}.bd-wx b{font-size:46px}.bd-wx svg{width:50px;height:50px}.bd-day{padding:7px 12px 8px}.bd-day>span,.bd-day strong{font-size:16px}.bd-face{width:32px;height:32px;font-size:18px}.bd-who strong{font-size:19px}.bd-who u{left:44px}.bd-ev span{font-size:16px}.bd-axis{height:28px}.bd-acts>button{height:46px}.bd-foot{gap:18px}.bd-verse q{font-size:19px}.bd-verse q.long{font-size:16px}.bd-food strong{font-size:22px}.bd-task{font-size:17px}.bd-board{--label:200px}.bd-axis em svg{display:none}}
+/* second pass */
+html.board.glass.matte body .mark:not([style*="url("]){background:var(--c)!important;color:#0a0a0a;font-weight:850;font-stretch:112%}
+html.board.glass.matte body .mark{border-radius:28%}
+@media(min-width:1101px){
+html.board.glass.matte body.wall #sky .front{padding:0;margin:0;max-width:none}
+.bd-ev.past.right span,.bd-ev.past.left span{opacity:.6}.bd-ev.past.usual span{opacity:.75}
+.bd-ev span{overflow:visible}
+/* Chores: big targets that fill the wall */
+html.board.glass.matte body.wall.on-chores .chore{min-height:clamp(62px,8.1vh,96px);font-size:23px;font-weight:600;border-color:#ffffff1c}
+html.board.glass.matte body.wall .chore .box{border-radius:12px;width:44px;height:44px;border-color:#ffffff59}
+html.board.glass.matte body.wall .chore.done .box{background:var(--c)!important;border-color:var(--c)!important;color:#0a0a0a!important}
+html.board.glass.matte body.wall .chore.done{color:#8a8a87}
+html.board.glass.matte body.on-chores .card.tint .part{font-size:16px;font-weight:650;color:#a3a3a0;margin-top:10px}
+/* Meals */
+html.board.glass.matte body.wall.on-meals .plan{height:calc(100vh - 176px)}html.board.glass.matte body.wall.on-meals .pday{display:flex;flex-direction:column;gap:8px}html.board.glass.matte body.wall.on-meals .night{flex:1;height:auto;min-height:0}
+html.board.glass.matte body.wall.on-meals .meal{flex:none;margin:0}
+/* Weather */
+html.board.glass.matte body.wall.on-weather .wxp{min-height:calc(100vh - 334px)}
+html.board.glass.matte body.on-weather .wnow b{font-size:104px;font-weight:850;font-stretch:112%;letter-spacing:-.06em}
+html.board.glass.matte body.on-weather .wd{font-size:19px;min-height:50px}html.board.glass.matte body.on-weather .wd .i{width:32px;height:32px}
+html.board.glass.matte body.on-weather .wd>i{background:#242426}html.board.glass.matte body.on-weather .wd>i>i{background:linear-gradient(90deg,#4aa8ff,#ffc34d)}
+html.board.glass.matte body.on-weather .hours .i{width:40px;height:40px}html.board.glass.matte body.on-weather .hours b{font-size:23px;font-weight:750}html.board.glass.matte body.on-weather .hours small{color:#6cc0ff;font-weight:650}
+/* Faith */
+html.board.glass.matte body.wall.on-faith .cols{display:grid;grid-template-columns:1.7fr 1fr;gap:10px;align-items:stretch}
+html.board.glass.matte body.wall.on-faith .word blockquote{font-size:clamp(40px,4vw,76px);max-width:none}html.board.glass.matte body.wall.on-faith .word>small{display:none}
+html.board.glass.matte body.wall.on-faith .word{position:relative;padding:26px 0 26px}html.board.glass.matte body.wall.on-faith .word>p{font-size:23px;font-weight:650;color:#a3a3a0}
+html.board.glass.matte body.wall.on-faith .devo p:not(.later){font-size:20px;font-weight:480;line-height:1.38;max-width:46em}
+html.board.glass.matte body .later{color:#a3a3a0;font-weight:650}
+/* Lists */
+html.board.glass.matte body.wall.on-lists .cols{display:grid;grid-template-columns:1.9fr 1.1fr 1.1fr;gap:10px;align-items:stretch}
+html.board.glass.matte body.wall.on-lists .card:first-child{columns:2;column-gap:34px}html.board.glass.matte body.wall.on-lists .card:first-child :is(h2,.adder){column-span:all}
+html.board.glass.matte body.wall.on-lists .card{min-height:calc(100vh - 160px)}
+html.board.glass.matte body.wall.on-lists .item{break-inside:avoid;font-size:21px;min-height:60px}html.board.glass.matte body.wall.on-lists .part{break-after:avoid;color:#a3a3a0;font-weight:650}
+html.board.glass.matte body .item .btn.icon{background:none!important;color:#8a8a87}
+}
+
+@media(min-width:1101px){.bd-day strong span{overflow:hidden;text-overflow:ellipsis}.bd-day strong small{flex:none;padding-left:6px}
+.bd-axis div span{white-space:nowrap}}
+
+html.board.glass.matte body .ring .mark{border-radius:50%}
+@media(min-width:1101px){html.board.glass.matte body.wall.on-kid .portrait:not(.pic){background:var(--c)!important;color:#0a0a0a;border-radius:14px;min-height:calc(100vh - 100px)}
+html.board.glass.matte body.wall.on-kid .portrait:not(.pic) :is(h1,p){color:#0a0a0a;text-shadow:none}
+html.board.glass.matte body.wall.on-kid .portrait:not(.pic) .ring .mark{background:#0a0a0a!important;color:var(--c)}
+html.board.glass.matte body.wall.on-kid .portrait .ring svg circle{stroke:#0a0a0a33;filter:none}html.board.glass.matte body.wall.on-kid .portrait .ring svg .arc{stroke:#0a0a0a}}
+@media(min-width:1101px) and (max-height:800px){.bd:has(.bd-extra) .bd-face{width:22px;height:22px;font-size:14px;border-radius:6px;margin:0 5px}.bd:has(.bd-extra) .bd-who strong{font-size:17px}.bd:has(.bd-extra) .bd-who u{display:none}}
+
+@media(min-width:1101px){.bd-next strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:clamp(34px,3.1vw,54px);line-height:1;text-wrap:balance}
+.bd-lane{container-type:size}.bd-who{height:100cqh}.bd-face{width:min(38px,84cqh);height:min(38px,84cqh);font-size:min(21px,48cqh);margin:0 calc((38px - min(38px,84cqh))/2)}
+.bd-ev span{font-size:min(18px,52cqh);line-height:1}.n2 .bd-ev span{font-size:min(17px,31cqh)}.n3 .bd-ev span{font-size:min(16px,24cqh)}.n2 .bd-ev,.n3 .bd-ev{padding-block:1px}.n2 .bd-ev i,.n3 .bd-ev i{inset:1.5px 1px;border-radius:5px}
+.n2 .bd-face,.n3 .bd-face{width:min(38px,60cqh);height:min(38px,60cqh);margin:0 calc((38px - min(38px,60cqh))/2)}
+.bd-none{margin:auto;font-size:26px;font-weight:650;color:#a3a3a0}}

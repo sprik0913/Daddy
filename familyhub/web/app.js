@@ -230,7 +230,7 @@ const notes = () => list('notes').filter(n => Date.now() - n.at < 3 * 864e5).sor
 const noteCard = n => { const p = D('people')[n.from]; return `<button class="note" style="--c:${p?.color || '#66685f'}" data-act="note" data-id="${esc(n.id)}"><span>${esc(n.text)}</span><small>${esc(p?.name || 'Someone')}</small></button>`; };
 const words = v => hide ? v.text.split(' ').map((w, i) => (i * 7 + 3) % 5 < hide ? `<span class="gap" data-act="peek">${esc(w)}</span>` : esc(w)).join(' ') : esc(v.text);
 const scripture = more => { const v = S.verse; return `<section class="w word"><small>Today's Scripture</small><blockquote class="${v.text.length > 110 ? 'long' : ''}">${words(v)}</blockquote><p>${esc(v.ref)}</p><div class="row tight"><button class="btn" data-act="hide">${hide >= 4 ? 'Show it all' : hide ? 'Hide more' : 'Memorize'}</button>${more}</div></section>`; };
-const wxIcon = c => icon[c < 2 ? 'sun' : c < 51 ? 'weather' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain'];
+const wxIcon = (c, h = 12) => window.wxArt && look() === 'matte' ? wxArt(c, h).replace('<svg', '<svg class="i"') : icon[c < 2 ? 'sun' : c < 51 ? 'weather' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain'];
 const inReach = () => { const { lat, lon } = cfg(); return lat >= 24 && lat <= 50 && lon >= -126 && lon <= -66; }; // the lower 48
 // Four maps. Pictures are listed last first; radar is the past hour, future the next twelve, snow and rain one picture each.
 const SHEETS = { radar: 'Radar', future: 'Future', snow: 'Snow', rain: 'Rain' };
@@ -401,7 +401,7 @@ ${kids.length ? `<div class="people" style="--n:${kids.length > 6 ? Math.ceil(ki
 <section class="card"><div class="wnow"><b>${wx.now}°</b><span>${esc(wx.say[0].toUpperCase() + wx.say.slice(1))}<br><span class="soft">High ${wx.days[0].high}°, low ${wx.days[0].low}°</span></span></div>
 <p class="wnext">${wx.wet ? `${wx.wet.snow ? 'Snow' : 'Rain'} likely ${+wx.wet.at.slice(0, 2) === new Date().getHours() ? 'right now' : 'around ' + clockTime(wx.wet.at)}` : 'Dry for the next 12 hours'}</p>
 ${wx.days.map((d, i) => `<div class="wd"><b>${i ? fmt(d.date, { weekday: 'long' }) : 'Today'}</b>${wxIcon(d.code)}<span class="soft">${d.rain >= 20 ? d.rain + '%' : ''}</span><span class="soft">${d.low}°</span><i><i style="left:${(d.low - low) / span * 100}%;right:${(top - d.high) / span * 100}%"></i></i><span>${d.high}°</span></div>`).join('')}</section></div>
-${wx.hours?.length ? `<section class="card hours">${wx.hours.map((h, i) => `<div><span class="soft">${i ? clockTime(h.at) : 'Now'}</span>${wxIcon(h.code)}<b>${h.temp}°</b><small>${h.rain >= 20 ? h.rain + '%' : ''}</small></div>`).join('')}</section>` : ''}`;
+${wx.hours?.length ? `<section class="card hours">${wx.hours.map((h, i) => `<div><span class="soft">${i ? clockTime(h.at) : 'Now'}</span>${wxIcon(h.code, +h.at.slice(0, 2))}<b>${h.temp}°</b><small>${h.rain >= 20 ? h.rain + '%' : ''}</small></div>`).join('')}</section>` : ''}`;
   },
 
   calendar() {
@@ -420,7 +420,7 @@ ${wx.hours?.length ? `<section class="card hours">${wx.hours.map((h, i) => `<div
 <button class="btn" data-act="mode">${cal.mode === 'month' ? 'Week' : 'Month'}</button><button class="btn go" data-act="newevent" data-date="${cal.mode === 'month' && !today().startsWith(cal.at.slice(0, 7)) ? first : today()}">${icon.plus}Event</button></div>
 <div class="head chips"><button class="chip" aria-pressed="${!cal.who}" data-act="who" data-id="">Everyone</button>${people().map(p => `<button class="chip" style="--c:${p.color}" aria-pressed="${cal.who === p.id}" data-act="who" data-id="${esc(p.id)}"><i class="dot"></i>${esc(p.name)}</button>`).join('')}<span class="gapx"></span>${['school', 'sports', 'church'].map(k => `<button class="chip" aria-pressed="${cal.kind === k}" data-act="kind" data-k="${k}">${KINDS[k]}</button>`).join('')}</div>
 <section class="card">${cal.mode === 'month' ? `<div class="month" style="--weeks:${days.length / 7}">${DOW.map(d => `<b>${d}</b>`).join('')}` : '<div class="week scrollx">'}${days.map(d => {
-      const all = ev.filter(x => x.date === d), same = cal.mode === 'week' ? [] : all.filter(routine), e = all.filter(x => !same.includes(x)), few = cal.mode === 'week' ? e : e.slice(0, max - (same.length && days.length > 35 ? 1 : 0));
+      const all = ev.filter(x => x.date === d), same = cal.mode === 'week' ? [] : all.filter(routine), e = all.filter(x => !same.includes(x)).sort((x, y) => cal.mode === 'month' ? !!(x.repeat && x.repeat !== 'none') - !!(y.repeat && y.repeat !== 'none') : 0), few = cal.mode === 'week' ? e : e.slice(0, max - (same.length && days.length > 35 ? 1 : 0));
       return `<button class="day ${d.slice(0, 7) !== first.slice(0, 7) && cal.mode === 'month' ? 'out' : ''} ${d === today() ? 'now' : ''}" data-act="day" data-date="${d}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}, ${all.length} events"><span>${cal.mode === 'week' ? fmt(d, { weekday: 'short' }) + ' ' : ''}${+d.slice(8)}</span>${few.map(pill).join('')}${usual(same)}${few.length < e.length ? `<i class="extra">+${e.length - few.length}</i>` : ''}</button>`;
     }).join('')}</div></section>`;
   },
