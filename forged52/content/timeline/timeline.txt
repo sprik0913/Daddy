@@ -336,20 +336,54 @@ seg: americas | 1776 | 2030 | United States |
 
 # ---------- Pictures ----------
 # pic: year | picture | caption | refs      (years before Abraham are "years from Adam" with a leading A)
-pic: A60 | tree | Eden and the first promise | GEN.2.8-9;GEN.3.15
-pic: A1656 | ark | The Flood | GEN.7.11-12
-pic: A1757 | tower | The Tower of Babel | GEN.11.4-9
-pic: -1446 | bush | The burning bush | EXO.3.2-6
-pic: -966 | temple | Solomon's temple | 1KI.6.1
-pic: -586 | flame | Jerusalem burns | 2KI.25.9
-pic: -539 | lion | Daniel and the lions | DAN.6.22
-pic: -447 | columns | The Parthenon |
-pic: -221 | wall | The Great Wall |
+pic: A60 | eden | Eden and the first promise | GEN.2.8-9;GEN.3.15
+pic: A987 | enoch | Enoch walks with God | GEN.5.24;HEB.11.5
+pic: A1656 | ark | Noah's ark | GEN.7.1;GEN.7.11-12
+pic: A1657 | rainbow | The rainbow promise | GEN.9.12-16
+pic: A1770 | babel | The Tower of Babel | GEN.11.4-9
+pic: -2085 | stars | Count the stars | GEN.15.5-6
+pic: -2050 | altar | God provides the ram | GEN.22.8;GEN.22.13-14
+pic: -1929 | ladder | Jacob's ladder | GEN.28.12-15;JHN.1.51
+pic: -1898 | coat | Joseph's coat | GEN.37.3-4
+pic: -1876 | pyramid | Down to Egypt | GEN.46.3-4
+pic: -1446 | sea | The Red Sea splits | EXO.14.21-22
+pic: -1446 | tablets | The Ten Commandments | EXO.20.1-3
+pic: -1406 | jericho | Jericho's walls fall | JOS.6.20
+pic: -1170 | gideon | Gideon's 300 | JDG.7.19-21
+pic: -1080 | samson | Samson's last stand | JDG.16.28-30
+pic: -1025 | sling | David and Goliath | 1SA.17.45-50
+pic: -966 | temple | Solomon's temple | 1KI.6.1;1KI.8.10-11
+pic: -860 | carmel | Fire on Mount Carmel | 1KI.18.36-39
+pic: -780 | whale | Jonah and the great fish | JON.1.17;JON.2.10
+pic: -740 | isaiah | Isaiah sees the Lord | ISA.6.1-8
+pic: -722 | chains | Samaria falls | 2KI.17.5-7
+pic: -586 | burn | Jerusalem burns | 2KI.25.8-10
+pic: -539 | lion | Daniel in the lions' den | DAN.6.21-22
+pic: -479 | crown | Esther is crowned | EST.2.17;EST.4.14
+pic: -445 | walls | The walls rebuilt | NEH.6.15-16
+pic: -447 | parthenon | Athens builds the Parthenon |
+pic: -333 | goat | Alexander: Daniel's goat | DAN.8.5-8;DAN.8.21
+pic: -221 | greatwall | The Great Wall | 
+pic: -164 | menorah | The temple rededicated | JHN.10.22-23
+pic: -44 | caesar | Julius Caesar falls |
+pic: -5 | manger | A Savior is born | LUK.2.10-12
 pic: 30 | cross | The cross and the empty tomb | 1CO.15.3-4
+pic: 30 | pentecost | Pentecost | ACT.2.1-4
+pic: 60 | shipwreck | Paul shipwrecked | ACT.27.41-44
 pic: 79 | volcano | Vesuvius buries Pompeii |
 pic: 80 | colosseum | The Colosseum |
-pic: 1455 | book | The printed Bible |
-pic: 1620 | ship | Pilgrims sail to America |
+pic: 95 | revelation | Revelation | REV.5.1-5
+pic: 313 | shield | Christians free to worship |
+pic: 793 | viking | The Vikings | 
+pic: 1150 | castle | Castles and cathedrals |
+pic: 1455 | press | The printed Bible | ISA.40.8
+pic: 1517 | hammer | Luther's 95 Theses | ROM.1.17
+pic: 1620 | mayflower | The Mayflower |
+pic: 1776 | bell | American independence | LEV.25.10
+pic: 1793 | globe | Missions to the world | MAT.28.19-20
+pic: 1947 | jar | The Dead Sea Scrolls | ISA.40.8
+pic: 1968 | rocket | Genesis from the moon | GEN.1.1
+pic: 2026 | you | You are here | HEB.12.1-2
 
 wfact: -221 | While China's first emperor linked the Great Wall, the Old Testament was finished and Jewish scholars in Egypt were translating it into Greek: the Septuagint, the Bible the apostles often quoted. |
 wfact: -30 | Julius Caesar (44 BC) and Cleopatra (30 BC) died about a generation before Jesus was born. | GAL.4.4
