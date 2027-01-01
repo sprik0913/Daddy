@@ -75,25 +75,31 @@ function chart(el, T, start) {
     const axis = (y) => { out.push(`<rect x="0" y="${y}" width="${W}" height="20" fill="${INK}"/>`); ticks.forEach(([t, l]) => out.push(`<text class="tp-ax" x="${x(t) + 3}" y="${y + 14}">${l}</text>`)); };
     axis(0); Y = 26;
 
-    // pictures
-    const PW = 74, PH = 60;
-    const pics = pack(T.pics.map((p, i) => { const y = p.am ? am(p.y) : p.y, cx = x(y), half = Math.max(PW / 2 - 4, Math.min(lblW(p.t, 10) / 2, 52)); return { i, y, x1: cx - half, ext: cx + half, cx }; }), -2);
-    const picRows = Math.max(1, ...pics.map((p) => p.r + 1));
-    pics.forEach((p) => { const py = Y + p.r * 84, pc = T.pics[p.i]; out.push(`<g class="tl-hit tp-pic" data-p="${p.i}" tabindex="0" role="button" aria-label="${esc(pc.t)}"><rect x="${p.cx - PW / 2}" y="${py}" width="${PW}" height="80" fill="transparent"/><g class="pop"><svg x="${p.cx - PW / 2}" y="${py}" width="${PW}" height="${PH}" viewBox="0 0 80 64" overflow="visible">${ART[pc.p] || ''}</svg></g><text class="tp-cap" x="${p.cx}" y="${py + PH + 14}" text-anchor="middle">${esc(pc.t)}</text></g>`); });
-    Y += picRows * 84 + 4; rule(Y); Y += 12;
-
-    // note cards, like the boxes of facts on the old printed charts
+    // pictures and note cards share one band, each dropped into the highest free spot (like the crowded old charts)
+    const PW = 74, PH = 60, CW = 196, CH = 98;
     const wrap = (t, n) => { const w = t.split(' '), L = ['']; w.forEach((q) => { if ((L[L.length - 1] + ' ' + q).trim().length > n) L.push(q); else L[L.length - 1] = (L[L.length - 1] + ' ' + q).trim(); }); return L; };
-    const CW = 196, cards = pack((T.cards || []).map((c, i) => { const x1 = Math.max(8, x(c.am ? am(c.y) : c.y) - CW / 2); return { i, x1, ext: x1 + CW }; }), 6);
-    if (cards.length) {
-      heading('Notes from the story', Y + 10, INK); Y += 18;
-      cards.forEach((q) => {
-        const c = T.cards[q.i], cy = Y + q.r * 112, L = wrap(c.x, 34), more = L.length > 5, lines = L.slice(0, 5);
-        if (more) lines[4] = lines[4].replace(/[.,;:]?$/, '…');
-        out.push(`<g class="tl-hit tp-card" data-c="${q.i}" tabindex="0" role="button" aria-label="${esc(c.t)}"><rect x="${q.x1 + 3}" y="${cy + 3}" width="${CW}" height="102" rx="10" fill="${INK}"/><rect x="${q.x1}" y="${cy}" width="${CW}" height="102" rx="10" fill="#fffbe8" stroke="${INK}" stroke-width="2"/><rect x="${q.x1}" y="${cy}" width="${CW}" height="22" rx="10" fill="${PAL[CYCLE[q.i % CYCLE.length]]}" stroke="${INK}" stroke-width="2"/><text class="tp-ctitle" x="${q.x1 + 9}" y="${cy + 15}">${esc(c.t)}</text>${lines.map((l, k) => `<text class="tp-ctext" x="${q.x1 + 9}" y="${cy + 38 + k * 13}">${esc(l)}</text>`).join('')}</g>`);
-      });
-      Y += Math.max(1, ...cards.map((q) => q.r + 1)) * 112 + 4; rule(Y); Y += 12;
-    }
+    const boxes = [
+      ...T.pics.map((p, i) => { const cx = x(p.am ? am(p.y) : p.y), L = p.t.length > 18 ? wrap(p.t, 18).slice(0, 2) : [p.t], half = Math.max(PW / 2, ...L.map((l) => lblW(l, 10) / 2 - 4)); return { k: 'p', i, cx, L, x1: cx - half, x2: cx + half, h: L.length > 1 ? 90 : 80 }; }),
+      ...(T.cards || []).map((c, i) => { const x1 = Math.max(8, x(c.am ? am(c.y) : c.y) - CW / 2); return { k: 'c', i, x1, x2: x1 + CW, h: CH + 8 }; }),
+    ].sort((p, q) => p.x1 - q.x1);
+    const placedB = [];
+    const free = (x1, x2, y, h) => !placedB.some((o) => o.x1 < x2 - 2 && o.x2 > x1 + 2 && o.y < y + h && o.y + o.h > y);
+    const DX = [0]; for (let d = 10; d <= 110; d += 10) DX.push(d, -d);
+    boxes.forEach((bx) => {
+      // try the top row first, sliding up to 110px sideways; then the next rows
+      const levels = [0, ...new Set(placedB.map((o) => o.y + o.h))].sort((p, q) => p - q);
+      let done = false;
+      for (const y of levels) { for (const d of DX) { if (bx.x1 + d < 4 || !free(bx.x1 + d, bx.x2 + d, y, bx.h)) continue; bx.dx = d; bx.x1 += d; bx.x2 += d; if (bx.cx != null) bx.cx += d; bx.y = y; done = true; break; } if (done) break; }
+      placedB.push(bx);
+    });
+    const bandH = Math.max(84, ...placedB.map((o) => o.y + o.h));
+    placedB.forEach((bx) => {
+      const by = Y + bx.y;
+      if (bx.k === 'p') { const pc = T.pics[bx.i]; if (bx.dx) out.push(`<path d="M${bx.cx} ${by + 4}Q${bx.cx - bx.dx * 0.2} ${Y - 2} ${bx.cx - bx.dx} ${Y - 4}" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="2 3" opacity=".55"/><circle cx="${bx.cx - bx.dx}" cy="${Y - 4}" r="2.5" fill="#ff3b3b" stroke="${INK}"/>`); out.push(`<g class="tl-hit tp-pic" data-p="${bx.i}" tabindex="0" role="button" aria-label="${esc(pc.t)}"><rect x="${bx.cx - PW / 2}" y="${by}" width="${PW}" height="80" fill="transparent"/><g class="pop"><svg x="${bx.cx - PW / 2}" y="${by}" width="${PW}" height="${PH}" viewBox="0 0 80 64" overflow="visible">${ART[pc.p] || ''}</svg></g>${bx.L.map((l, k) => `<text class="tp-cap" x="${bx.cx}" y="${by + PH + 14 + k * 11}" text-anchor="middle">${esc(l)}</text>`).join('')}</g>`); return; }
+      const c = T.cards[bx.i], L = wrap(c.x, 34), lines = L.slice(0, 5); if (L.length > 5) lines[4] = lines[4].replace(/[.,;:]?$/, '…');
+      out.push(`<g class="tl-hit tp-card" data-c="${bx.i}" tabindex="0" role="button" aria-label="${esc(c.t)}"><rect x="${bx.x1 + 3}" y="${by + 3}" width="${CW}" height="${CH}" rx="10" fill="${INK}"/><rect x="${bx.x1}" y="${by}" width="${CW}" height="${CH}" rx="10" fill="#fffbe8" stroke="${INK}" stroke-width="2"/><rect x="${bx.x1}" y="${by}" width="${CW}" height="22" rx="10" fill="${PAL[CYCLE[bx.i % CYCLE.length]]}" stroke="${INK}" stroke-width="2"/><text class="tp-ctitle" x="${bx.x1 + 9}" y="${by + 15}">📜 ${esc(c.t)}</text>${lines.map((l, k) => `<text class="tp-ctext" x="${bx.x1 + 9}" y="${by + 37 + k * 12.5}">${esc(l)}</text>`).join('')}</g>`);
+    });
+    Y += bandH + 4; rule(Y); Y += 12;
 
     // genealogy rivers
     const adamX = x(OFF);
@@ -151,7 +157,13 @@ function chart(el, T, start) {
       const gi = G.findIndex((g) => g.n === (PIN[it.t] || 'Shem')), g = G[gi], px2 = it.t === 'The first promise' ? x(g.s) + 4 : x(it.s), py = GT + gi * GR + 8;
       out.push(`<g class="tl-hit" data-i="${T.items.indexOf(it)}" tabindex="0" role="button" aria-label="${esc(it.t)}"><path d="M${px2} ${py - 7}l4 7-4 7-4-7z" fill="#fff6dc" stroke="${INK}" stroke-width="1.1"/><text class="tp-pin" x="${px2 + 6}" y="${py - 7}">${esc(it.t)}</text></g>`);
     });
-    Y = Math.max(Y, genBottom); rule(Y); Y += 8;
+    Y = Math.max(Y, genBottom) + 6;
+    // the "stream of time": a wavy black ribbon through the middle of the chart, as on the old printed charts
+    { const sy = Y + 14; let top = '', bot = ''; for (let q = 0; q <= W; q += 8) { const w = Math.sin(q / 38) * 3; top += `${q ? 'L' : 'M'}${q} ${(sy - 11 + w).toFixed(1)}`; bot = `L${q} ${(sy + 11 + w).toFixed(1)}` + bot; }
+      let mid = ''; for (let q = 0; q <= W; q += 8) mid += `${q ? 'L' : 'M'}${q} ${(sy + Math.sin(q / 38) * 3 + Math.sin(q / 9) * 1.2).toFixed(1)}`;
+      out.push(`<path d="${top}${bot.replace(/^L/, 'L')}Z" fill="${INK}"/><path d="${mid}" fill="none" stroke="#fff" stroke-width="1" opacity=".25"/>`);
+      ticks.forEach(([t, l]) => { if (l) out.push(`<text class="tp-ax" x="${x(t) + 3}" y="${sy + 4 + Math.sin(x(t) / 38) * 3}">${l}</text>`); });
+      Y = sy + 20; }
 
     // the nations
     heading('The nations, side by side', Y + 10, '#7a2e1c'); Y += 16;
@@ -190,6 +202,7 @@ function chart(el, T, start) {
 
     el.innerHTML = `<div class="chips tl-jump" aria-label="Jump to">${JUMPS.map(([l, y]) => `<button class="chip" type="button" data-j="${y}">${esc(l)}</button>`).join('')}</div>
       <div class="tl-zoom"><button class="btn ghost sm" type="button" id="tlFull">${icon('maximize')}Full screen</button><span class="grow"></span><button class="iconbtn" type="button" data-z="-1" aria-label="Zoom out">${icon('minus')}</button><span class="faint">Zoom</span><button class="iconbtn" type="button" data-z="1" aria-label="Zoom in">${icon('plus')}</button></div>
+      <div class="tl-mini" role="slider" aria-label="Overview: tap to jump" tabindex="0"><svg viewBox="0 0 ${W} 60" preserveAspectRatio="none">${(() => { const e = T.items.filter((i) => i.l === 'era'); return e.map((it, k) => `<rect x="${x(it.s)}" y="0" width="${Math.max(4, x(it.e) - x(it.s))}" height="60" fill="${PAL[CYCLE[k % CYCLE.length]]}"/>`).join(''); })()}${T.pics.map((p) => `<circle cx="${x(p.am ? am(p.y) : p.y)}" cy="44" r="14" fill="${INK}" opacity=".5"/>`).join('')}</svg><div class="tl-mini-lbls">${[['Adam', OFF], ['Flood', am(1656)], ['Abraham', -2091], ['Moses', -1446], ['David', -1010], ['Exile', -586], ['Jesus', 0], ['Church', 600], ['Reform', 1517], ['Today', 2026]].map(([l, y]) => `<span style="left:${(x(y) / W * 100).toFixed(2)}%">${l}</span>`).join('')}</div><i class="tl-mini-box"></i></div>
       <div class="tl-wrap tp"><div class="tl-scroll"><svg class="tl-svg tp-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bible and world history from Adam to today"><defs><pattern id="tpDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#f0d9a6"/><circle cx="10" cy="10" r="1.3" fill="#f0d9a6"/></pattern></defs><rect width="${W}" height="${H}" fill="#fff4d6"/><rect width="${W}" height="${H}" fill="url(#tpDots)"/>${zoomBand}${grid.join('')}${out.join('')}${over.join('')}</svg></div><div class="tl-now" aria-hidden="true"><b></b></div></div>
       <div class="tl-key"><span><i class="good"></i>King did right</span><span><i class="evil"></i>King did evil</span><span>Drag sideways and down · tap anything</span></div>
       <div class="tl-moment tp-moment" aria-live="polite"></div>
@@ -197,6 +210,12 @@ function chart(el, T, start) {
       <div class="section"><div class="section-h"><h2 class="h3">From Adam to Joseph</h2></div><div class="list">${T.facts.map((f, i) => `<button class="li" type="button" data-f="${i}" style="width:100%;text-align:left">${icon('sparkles')}<span class="grow">${esc(f.t)}</span>${icon('chevron-right')}</button>`).join('')}</div></div>`;
     paintIcons(el);
     const sc = el.querySelector('.tl-scroll');
+    const mini = el.querySelector('.tl-mini'), box = el.querySelector('.tl-mini-box');
+    const syncMini = () => { box.style.left = `${sc.scrollLeft / W * 100}%`; box.style.width = `${Math.max(1.2, sc.clientWidth / W * 100)}%`; };
+    const miniGo = (ev) => { const r = mini.getBoundingClientRect(); sc.scrollTo({ left: (ev.clientX - r.left) / r.width * W - sc.clientWidth / 2, behavior: ev.type === 'click' ? 'smooth' : 'auto' }); };
+    mini.onclick = miniGo; mini.onpointermove = (ev) => { if (ev.buttons) miniGo(ev); };
+    mini.onkeydown = (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); sc.scrollBy({ left: (ev.key === 'ArrowRight' ? 1 : -1) * sc.clientWidth * 0.8, behavior: 'smooth' }); } };
+    sc.addEventListener('scroll', syncMini, { passive: true }); requestAnimationFrame(syncMini);
     const go = (y, smooth) => sc.scrollTo({ left: x(y) - sc.clientWidth / 2, behavior: smooth ? 'smooth' : 'auto' });
     go(midYear ?? (start === 'adam' ? OFF + 300 : start));
 

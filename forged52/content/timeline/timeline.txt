@@ -436,6 +436,20 @@ pic: 1793 | globe | Missions to the world | MAT.28.19-20
 pic: 1947 | jar | The Dead Sea Scrolls | ISA.40.8
 pic: 1968 | rocket | Genesis from the moon | GEN.1.1
 pic: 2026 | you | You are here | HEB.12.1-2
+pic: A130 | cainabel | Cain and Abel | GEN.4.3-8
+pic: 70 | arch | Jerusalem and the temple fall | LUK.21.5-6
+pic: 325 | nicaea | The Nicene Creed | JHN.1.1-3
+pic: 405 | scribe | Jerome's Latin Bible |
+pic: 1348 | plague | The Black Death |
+pic: 1382 | wycliffe | Wycliffe's English Bible | PSA.119.105
+pic: 1415 | stake | Jan Hus burned | REV.2.10
+pic: 1610 | telescope | Galileo's telescope | PSA.19.1
+pic: 1740 | preacher | The Great Awakening | ACT.2.37-41
+pic: 1783 | balloon | First balloon flight |
+pic: 1830 | train | The railroad |
+pic: 1844 | telegraph | "What hath God wrought" | NUM.23.23
+pic: 1903 | plane | First airplane |
+pic: 1989 | berlin | The Berlin Wall falls |
 
 wfact: -221 | While China's first emperor linked the Great Wall, the Old Testament was finished and Jewish scholars in Egypt were translating it into Greek: the Septuagint, the Bible the apostles often quoted. |
 wfact: -30 | Julius Caesar (44 BC) and Cleopatra (30 BC) died about a generation before Jesus was born. | GAL.4.4

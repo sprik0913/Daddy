@@ -1337,6 +1337,11 @@ body.tl-full .tl-moment{max-height:120px;overflow:auto}
 .tp-svg .tp-cap{font-size:11px;font-weight:800;letter-spacing:.02em;paint-order:stroke;stroke:#fff4d6;stroke-width:4px;stroke-linejoin:round}
 .tp-svg .tp-mark{font-size:11px;font-weight:800;fill:#1d6fd1;letter-spacing:.1em}
 .tp-svg .tp-flow{font-size:11px;font-weight:800;fill:#7a3e12;paint-order:stroke;stroke:#fff4d6;stroke-width:3px}
+.tp-svg .tp-stream{font-family:var(--font-display);font-size:10px;letter-spacing:.3em;fill:#ffe45c;opacity:.75;pointer-events:none}
+.tl-mini{position:relative;height:46px;margin:0 0 10px;border:3px solid #1a1a1a;border-radius:12px;overflow:hidden;background:#fff4d6;box-shadow:3px 3px 0 #1a1a1a;cursor:pointer;touch-action:none}
+.tl-mini svg{position:absolute;inset:0;width:100%;height:100%}
+.tl-mini-lbls span{position:absolute;top:3px;transform:translateX(-10%);font:800 9px/1 var(--font-display);color:#1a1a1a;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.tl-mini-box{position:absolute;top:0;bottom:0;border:3px solid #ff3b3b;border-radius:6px;background:rgba(255,255,255,.35);pointer-events:none;min-width:8px}
 .tp-svg .tp-ctitle{font-size:11px;font-weight:900;letter-spacing:.02em;fill:#1a1a1a;pointer-events:none}
 .tp-svg .tp-ctext{font-family:var(--font-body,system-ui);font-size:10px;font-weight:600;fill:#2a2a2a;pointer-events:none}
 .tp-svg .tp-card{cursor:pointer}
