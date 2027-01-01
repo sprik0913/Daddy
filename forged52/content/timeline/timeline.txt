@@ -450,6 +450,52 @@ pic: 1830 | train | The railroad |
 pic: 1844 | telegraph | "What hath God wrought" | NUM.23.23
 pic: 1903 | plane | First airplane |
 pic: 1989 | berlin | The Berlin Wall falls |
+pic: A1 | creation | Let there be light | GEN.1.1-3
+pic: A30 | animals | Adam names the animals | GEN.2.19-20
+pic: A1000 | oldman | Methuselah: 969 years | GEN.5.27
+pic: A1655 | rain | Forty days of rain | GEN.7.11-12
+pic: A1720 | bricks | Nations spread out | GEN.10.32
+pic: -2067 | sodom | Fire on Sodom | GEN.19.24-26
+pic: -2066 | baby | Isaac, "he laughs" | GEN.21.1-6
+pic: -2026 | well | Rebekah at the well | GEN.24.15-20
+pic: -1906 | wrestle | Jacob wrestles God | GEN.32.24-30
+pic: -1885 | dreams | Joseph reads dreams | GEN.41.25-32
+pic: -1600 | bricks | Slaves in Egypt | EXO.1.13-14
+pic: -1526 | basket | Baby in a basket | EXO.2.1-10
+pic: -1447 | bush | The burning bush | EXO.3.1-6
+pic: -1446 | plagues | The ten plagues | EXO.8.1-6
+pic: -1445 | manna | Bread from heaven | EXO.16.13-15
+pic: -1445 | calf | The golden calf | EXO.32.1-8
+pic: -1407 | snake | The bronze serpent | NUM.21.8-9;JHN.3.14-15
+pic: -1400 | sunstill | The sun stands still | JOS.10.12-14
+pic: -1100 | ruth | Ruth gleans | RUT.2.2-12
+pic: -1070 | samuel | "Speak, Lord" | 1SA.3.8-10
+pic: -1000 | harp | David's psalms | PSA.23.1-6
+pic: -968 | wisdom | Solomon asks for wisdom | 1KI.3.5-12
+pic: -865 | ravens | Fed by ravens | 1KI.17.2-6
+pic: -850 | chariot | Chariot of fire | 2KI.2.11-12
+pic: -580 | furnace | Into the fire | DAN.3.19-27
+pic: -539 | writing | Writing on the wall | DAN.5.5-28
+pic: -516 | rebuild | The temple rebuilt | EZR.6.14-16
+pic: -458 | ezra | Ezra reads the Law | NEH.8.1-8
+pic: -283 | library | Library of Alexandria |
+pic: -312 | road | Roman roads |
+pic: -4 | magi | Wise men follow the star | MAT.2.1-11
+pic: 8 | boyjesus | Jesus, age 12, in the temple | LUK.2.41-50
+pic: 26 | dove | Jesus is baptized | MAT.3.16-17
+pic: 28 | calm | "Peace, be still" | MRK.4.37-41
+pic: 29 | loaves | Feeding the 5,000 | JHN.6.9-13
+pic: 30 | donkey | Palm Sunday | MAT.21.6-9
+pic: 30 | supper | The Last Supper | LUK.22.19-20
+pic: 34 | damascus | Saul meets Jesus | ACT.9.3-6
+pic: 55 | letters | Paul writes letters | 2TI.3.16
+pic: 200 | catacomb | Worship in the catacombs |
+pic: 432 | patrick | Patrick goes to Ireland |
+pic: 529 | monastery | Monks copy the Bible |
+pic: 1200 | cathedral | The cathedrals |
+pic: 1950 | crowd | Billy Graham crusades | ROM.10.14-15
+pic: 2000 | bibles | The Bible in 3,000+ languages | REV.7.9
+pic: 2015 | phone | The Bible in your pocket | PSA.119.11
 
 wfact: -221 | While China's first emperor linked the Great Wall, the Old Testament was finished and Jewish scholars in Egypt were translating it into Greek: the Septuagint, the Bible the apostles often quoted. |
 wfact: -30 | Julius Caesar (44 BC) and Cleopatra (30 BC) died about a generation before Jesus was born. | GAL.4.4

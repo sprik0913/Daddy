@@ -1404,3 +1404,23 @@ body.tl-full .tl-moment{max-height:120px;overflow:auto}
 .ts-chip span{opacity:.7;font-weight:600}
 .ts-chip.good{background:#c9ecb5}.ts-chip.evil{background:#ffc2b5}.ts-chip.nat{background:#fff4b8}.ts-chip.world{background:#ffe2c2}
 @media (prefers-reduced-motion:reduce){.ts-stop,.ts-stop.pre{transition:none;opacity:1;transform:none}}
+.ts-life{margin:16px 12px 0;padding:12px 10px 10px;border:3px solid #1a1a1a;border-radius:16px;background:#fff;box-shadow:4px 4px 0 #1a1a1a}
+.ts-life h3{margin:0 0 10px;font:900 14px/1.1 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#7a2e1c}
+.ts-axis{position:relative;height:16px;margin:0 4px;border-bottom:2.5px solid #1a1a1a}
+.ts-axis span{position:absolute;top:0;transform:translateX(-50%);font:900 10.5px/1 var(--font-display);white-space:nowrap;color:#1a1a1a}
+.ts-axis span:first-child{transform:none}
+.ts-lines{position:relative;margin:0 4px;padding:6px 0 2px}
+.ts-tick{position:absolute;top:0;bottom:0;border-left:1.5px dashed rgba(181,67,44,.35)}
+.ts-now{position:absolute;top:-4px;bottom:0;width:3px;margin-left:-1.5px;background:#ff3b3b;border-radius:2px;z-index:1;opacity:.8;pointer-events:none;box-shadow:0 0 0 1px #fff}
+.ts-ln{position:relative;display:block;width:100%;height:34px;border:0;background:none;padding:0;cursor:pointer;color:#1a1a1a}
+.ts-bar{position:absolute;top:19px;height:11px;border:2px solid #1a1a1a;border-radius:6px;background:var(--c);box-shadow:2px 2px 0 #1a1a1a;min-width:6px;transition:transform .15s}
+.ts-bar em{position:absolute;top:-4px;left:2px;font-size:8px;font-style:normal}.ts-bar em.r{left:auto;right:2px}
+.ts-ln.pt .ts-bar{width:12px!important;height:12px;margin-left:-6px;top:18px;border-radius:3px;transform:rotate(45deg);min-width:0}
+.ts-lbl{position:absolute;z-index:3;top:2px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;white-space:nowrap;font-size:12.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ts-lbl b{font:900 13px/1.2 var(--font-display)}
+.ts-lbl span{opacity:.65;font-weight:600;font-size:11.5px}
+.ts-ln.on .ts-bar{box-shadow:0 0 0 3px #ff3b3b,2px 2px 0 3px #1a1a1a}
+.ts-ln.on .ts-lbl b{color:#c4241b}
+.ts-slide{display:flex;flex-direction:column;gap:4px;margin:10px 4px 0;font:900 12px/1 var(--font-display);text-transform:uppercase;letter-spacing:.06em;color:#7a2e1c}
+.ts-slide input{width:100%;accent-color:#ff3b3b;height:28px}
+.ts-alive{margin:6px 4px 0;font-size:14px;line-height:1.45;font-weight:600;color:#1a1a1a}
