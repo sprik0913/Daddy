@@ -241,3 +241,117 @@ wfact: 30 | When Jesus was crucified: Tiberius ruled Rome, Pilate governed Judea
 wfact: 80 | The Colosseum was built partly with spoils from the Jerusalem temple, destroyed just as Jesus said. | LUK.21.5-6
 wfact: 1947 | The Dead Sea Scrolls showed Isaiah copied faithfully across a thousand years. | ISA.40.8
 wfact: 1968 | The first men to orbit the moon read "In the beginning, God created the heavens and the earth" to the whole world. | GEN.1.1
+
+# ---------- Nations (the colored streams that run beside Israel) ----------
+# nation: id | title | color      seg: nation | start | end | name | note
+nation: israel | Israel | gold
+seg: israel | -2091 | -1876 | Patriarchs in Canaan | Abraham, Isaac and Jacob live as sojourners in the promised land.
+seg: israel | -1876 | -1446 | In Egypt | Seventy go down; a nation comes out.
+seg: israel | -1446 | -1406 | Wilderness |
+seg: israel | -1406 | -1050 | Judges |
+seg: israel | -1050 | -931 | United kingdom | Saul, David, Solomon.
+seg: israel | -931 | -586 | Israel and Judah | The north falls in 722 BC, Judah in 586 BC.
+seg: israel | -586 | -538 | Exile |
+seg: israel | -538 | -332 | Persian province | The temple and the walls rebuilt.
+seg: israel | -332 | -167 | Greek rule | Alexander, then the Ptolemies and the Seleucids.
+seg: israel | -167 | -63 | Maccabees | The revolt that Hanukkah remembers, then the Hasmonean kings.
+seg: israel | -63 | 70 | Roman rule | Herod, Pilate, Jesus, the apostles.
+seg: israel | 70 | 135 | Revolts | Jerusalem destroyed in 70; the last revolt crushed in 135.
+seg: israel | 135 | 1948 | Scattered among the nations | The Jewish people live in dispersion for 1,800 years.
+seg: israel | 1948 | 2030 | Modern Israel |
+nation: egypt | Egypt | red
+seg: egypt | -2181 | -2055 | First Intermediate | The pyramids were already centuries old.
+seg: egypt | -2055 | -1650 | Middle Kingdom | Joseph's Egypt, on an early date.
+seg: egypt | -1650 | -1550 | Hyksos |
+seg: egypt | -1550 | -1069 | New Kingdom | The age of the great pharaohs and the Exodus.
+seg: egypt | -1069 | -664 | Divided Egypt |
+seg: egypt | -664 | -525 | Late Period | Pharaoh Neco kills Josiah at Megiddo (609 BC).
+seg: egypt | -525 | -332 | Persian rule |
+seg: egypt | -332 | -30 | Ptolemies | Greek kings in Alexandria. Cleopatra is the last.
+seg: egypt | -30 | 641 | Rome and Byzantium | A great center of early Christianity.
+seg: egypt | 641 | 1805 | Arab and Ottoman rule |
+seg: egypt | 1805 | 1953 | Khedives and Britain |
+seg: egypt | 1953 | 2030 | Republic |
+nation: meso | Babylon, Assyria and Persia | green
+seg: meso | -2200 | -2154 | Akkad |
+seg: meso | -2112 | -2004 | Ur | Abraham's city, Ur of the Chaldeans.
+seg: meso | -1894 | -1595 | Old Babylon | Hammurabi's law code.
+seg: meso | -1595 | -1155 | Kassites |
+seg: meso | -1155 | -911 | Small kingdoms |
+seg: meso | -911 | -609 | Assyria | Took the northern kingdom captive. Nineveh repented at Jonah's preaching.
+seg: meso | -626 | -539 | Babylon | Nebuchadnezzar destroyed Jerusalem. Daniel served in his court.
+seg: meso | -539 | -331 | Persia | Cyrus sent the exiles home. Esther was queen here.
+seg: meso | -312 | -141 | Seleucids |
+seg: meso | -141 | 224 | Parthians | Parthians heard Peter at Pentecost (Acts 2:9).
+seg: meso | 224 | 651 | Sassanid Persia |
+seg: meso | 651 | 1258 | Caliphates | Baghdad becomes a great capital.
+seg: meso | 1258 | 1534 | Mongols and successors |
+seg: meso | 1534 | 1918 | Ottoman rule |
+seg: meso | 1918 | 2030 | Iraq and Iran |
+nation: greece | Greece | blue
+seg: greece | -1600 | -1100 | Mycenaeans |
+seg: greece | -1100 | -800 | Dark Age |
+seg: greece | -800 | -480 | City-states | The first Olympics, Homer, Sparta and Athens.
+seg: greece | -480 | -336 | Classical Athens | Socrates, Plato and the Parthenon.
+seg: greece | -336 | -323 | Alexander | Conquers the known world by 32.
+seg: greece | -323 | -146 | Hellenistic kingdoms | Greek becomes the language of the world, and later of the New Testament.
+seg: greece | -146 | 330 | Roman Greece | Paul preaches in Athens and Corinth.
+nation: rome | Rome | pink
+seg: rome | -753 | -509 | Kings of Rome |
+seg: rome | -509 | -27 | Republic | Ends with Julius Caesar and civil war.
+seg: rome | -27 | 476 | Roman Empire | The world Jesus was born into.
+seg: rome | 476 | 1453 | Byzantine Empire | The eastern empire, from Constantinople.
+seg: rome | 1453 | 1922 | Ottoman Empire |
+nation: europe | Europe and Britain | tan
+seg: europe | 43 | 410 | Roman Britain |
+seg: europe | 410 | 800 | Barbarian kingdoms | Franks, Goths, Anglo-Saxons. Missionaries like Patrick and Boniface.
+seg: europe | 800 | 1066 | Charlemagne and the Vikings |
+seg: europe | 1066 | 1517 | Middle Ages | Cathedrals, crusades and the Black Death.
+seg: europe | 1517 | 1648 | Reformation and wars of religion |
+seg: europe | 1648 | 1914 | Modern Europe | Revivals, missions and empires.
+seg: europe | 1914 | 2030 | World wars to today |
+nation: china | China | yellow
+seg: china | -2070 | -1600 | Xia | China's traditional first dynasty.
+seg: china | -1600 | -1046 | Shang |
+seg: china | -1046 | -771 | Western Zhou |
+seg: china | -770 | -256 | Eastern Zhou | Confucius and Laozi.
+seg: china | -256 | -221 | Warring States |
+seg: china | -221 | -206 | Qin | The first emperor. The walls linked into the Great Wall.
+seg: china | -206 | 220 | Han | The Silk Road links China and Rome.
+seg: china | 220 | 581 | Division |
+seg: china | 581 | 618 | Sui |
+seg: china | 618 | 907 | Tang | The first Christian missionaries reach China (635).
+seg: china | 907 | 960 | Five Dynasties |
+seg: china | 960 | 1279 | Song |
+seg: china | 1279 | 1368 | Yuan (Mongols) |
+seg: china | 1368 | 1644 | Ming |
+seg: china | 1644 | 1912 | Qing | Hudson Taylor and the China Inland Mission.
+seg: china | 1912 | 1949 | Republic |
+seg: china | 1949 | 2030 | People's Republic | One of the fastest-growing churches in the world.
+nation: americas | The Americas | purple
+seg: americas | 250 | 900 | Classic Maya |
+seg: americas | 1428 | 1521 | Aztecs |
+seg: americas | 1492 | 1776 | Colonies |
+seg: americas | 1776 | 2030 | United States |
+
+# ---------- Pictures ----------
+# pic: year | picture | caption | refs      (years before Abraham are "years from Adam" with a leading A)
+pic: A60 | tree | Eden and the first promise | GEN.2.8-9;GEN.3.15
+pic: A1656 | ark | The Flood | GEN.7.11-12
+pic: A1757 | tower | The Tower of Babel | GEN.11.4-9
+pic: -1446 | bush | The burning bush | EXO.3.2-6
+pic: -966 | temple | Solomon's temple | 1KI.6.1
+pic: -586 | flame | Jerusalem burns | 2KI.25.9
+pic: -539 | lion | Daniel and the lions | DAN.6.22
+pic: -447 | columns | The Parthenon |
+pic: -221 | wall | The Great Wall |
+pic: 30 | cross | The cross and the empty tomb | 1CO.15.3-4
+pic: 79 | volcano | Vesuvius buries Pompeii |
+pic: 80 | colosseum | The Colosseum |
+pic: 1455 | book | The printed Bible |
+pic: 1620 | ship | Pilgrims sail to America |
+
+wfact: -221 | While China's first emperor linked the Great Wall, the Old Testament was finished and Jewish scholars in Egypt were translating it into Greek: the Septuagint, the Bible the apostles often quoted. |
+wfact: -30 | Julius Caesar (44 BC) and Cleopatra (30 BC) died about a generation before Jesus was born. | GAL.4.4
+wfact: A874 | Adam was still alive when Lamech, Noah's father, was born. Methuselah could have heard about Eden from Adam and told Noah. | GEN.5.5
+wfact: A1656 | By Genesis' numbers, Methuselah died the year of the Flood. He lived 969 years, the longest in Scripture. | GEN.5.27

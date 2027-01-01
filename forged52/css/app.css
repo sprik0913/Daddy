@@ -1324,3 +1324,27 @@ span.tl-m-t.c-word{color:var(--c-word)}span.tl-m-t.c-forge{color:var(--c-forge)}
 body.tl-full .topbar,body.tl-full .tl-hero,body.tl-full .tl-seg,body.tl-full .tl-note,body.tl-full nav,body.tl-full .tabbar,body.tl-full .tl-key,body.tl-full .section{display:none!important}
 body.tl-full .tl-wrap .tl-scroll{max-height:none;height:calc(100dvh - 290px)}
 body.tl-full .tl-moment{max-height:120px;overflow:auto}
+/* parchment chart */
+.tl-wrap.tp .tl-scroll{background:#f3e8cb;border:2px solid #2b1d0e;border-radius:6px;margin:6px 0 0;padding:0;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 40px rgba(120,80,30,.18)}
+.tp-svg{font-family:Georgia,"Times New Roman",serif}
+.tp-svg text{fill:#2b1d0e}
+.tp-svg .tp-ax{fill:#f3e8cb;font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.tp-svg .tp-sec{font-size:10.5px;font-weight:700;letter-spacing:.18em;font-style:italic}
+.tp-svg .tp-gen{font-size:10px;font-weight:700;letter-spacing:.06em;pointer-events:none}
+.tp-svg .tp-lbl{font-size:11px;font-weight:700;pointer-events:none}
+.tp-svg .tp-seg{font-size:9.5px;font-weight:700;letter-spacing:.06em;pointer-events:none}
+.tp-svg .tp-nat{font-size:9px;font-weight:700;letter-spacing:.16em;fill:#7a2e1c}
+.tp-svg .tp-cap{font-size:9.5px;font-weight:700;font-style:italic}
+.tp-svg .tp-mark{font-size:10px;font-weight:700;fill:#1f4f7a;letter-spacing:.1em}
+.tp-svg .tp-flow{font-size:9.5px;font-style:italic;font-weight:700;fill:#5b3a1d}
+.tp-svg .tl-hit:hover rect,.tp-svg .tl-hit:focus rect{stroke-width:2}
+.tp-moment{background:#f3e8cb;color:#2b1d0e;border:2px solid #2b1d0e;font-family:Georgia,"Times New Roman",serif}
+.tp-moment .faint{color:#6b5535}
+.tp-m-year{font-weight:800;font-size:1.05rem;letter-spacing:.04em}
+.tp-moment .tl-m-lane{border-top:1px solid rgba(43,29,14,.2)}
+.tp-moment .tl-m-t{color:#7a2e1c}
+.tp-moment .tl-chip{background:#fff8e6;border-color:rgba(43,29,14,.35);color:#2b1d0e;font-family:inherit}
+.tp-moment .tl-chip.good{border-color:#4f8a3c}.tp-moment .tl-chip.evil{border-color:#b5432c}
+.tl-wrap.tp .tl-now{border-left-color:#b5432c;box-shadow:none}
+.tl-wrap.tp .tl-now b{background:#2b1d0e;color:#f3e8cb;top:26px}
+.tp-svg .tp-pin{font-size:9px;font-style:italic;font-weight:700;paint-order:stroke;stroke:#f3e8cb;stroke-width:3px;pointer-events:none}
