@@ -10,6 +10,7 @@ import { P } from '../core/data.js';
 import { $, esc, icon, paintIcons, sheet, sheetHead } from '../core/ui.js';
 import { openReader } from './reader.js';
 import { ART } from './timeline-art.js';
+import { story } from './timeline-story.js';
 
 // Vintage print palette
 const INK = '#1a1a1a';
@@ -36,16 +37,20 @@ export async function render(main, param = '') {
   <section class="tl-hero rise">
     <div class="eyebrow c">The Bible timeline</div>
     <h1 class="display">6,000 years.<br>One story.</h1>
-    <p class="lead" style="margin-top:8px">From Adam to today, with the nations running side by side. See who talked with Adam, what China was building when the Old Testament closed, and what the world looked like the day Jesus died. Drag the chart and the line shows everything happening at that moment. Tap anything to read it in Scripture.</p>
+    <p class="lead" style="margin-top:8px">From Adam to today in 14 chapters. Scroll down the story, tap any picture to read it in Scripture, or open the big chart to see every nation side by side.</p>
   </section>
+  <div class="ts-mode" role="tablist" aria-label="View"><button type="button" role="tab" data-mode="story">📖 Story</button><button type="button" role="tab" data-mode="chart">🗺️ Big chart</button></div>
   <div id="tlBody"></div>
   <p class="faint tl-note">Before Abraham, years are counted from Adam using the ages in Genesis 5 and 11 (genealogies can skip generations, and Christians differ on the age of the earth). Later dates follow a traditional early-Exodus chronology (1446 BC) and Edwin Thiele’s dates for the kings; dates before about 1000 BC are approximate and scholars differ. ${FLAGS.contentReviewed ? '' : 'Original FORGED52 chart and artwork, a draft awaiting pastoral review. Scripture is the authority.'}</p>`;
   paintIcons(main);
   const start = param === 'adam' ? 'adam' : /^-?\d+$/.test(param) ? +param : 'adam';
-  chart($('#tlBody'), T, start);
+  const setMode = (m) => { if (m === 'story') document.body.classList.remove('tl-full'); try { localStorage.setItem('f52.tlmode', m); } catch {} main.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-selected', b.dataset.mode === m); }); chart($('#tlBody'), T, start, m); };
+  main.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => setMode(b.dataset.mode));
+  let saved = 'story'; try { saved = localStorage.getItem('f52.tlmode') || 'story'; } catch {}
+  setMode(saved === 'chart' ? 'chart' : 'story');
 }
 
-function chart(el, T, start) {
+function chart(el, T, start, mode) {
   const OFF = T.abraham.bc - T.abraham.am;             // the year of Adam on the BC scale
   const am = (a) => a + OFF;                             // years from Adam -> BC scale
   const G = T.gen.map((g) => ({ ...g, s: am(g.b), e: am(g.d) }));
@@ -53,6 +58,12 @@ function chart(el, T, start) {
   const JUMPS = [['Adam', OFF], ['Methuselah', am(687)], ['Flood', am(1656)], ['Babel', am(1757)], ['Abraham', -2091], ['Joseph', -1880], ['Exodus', -1446], ['David', -1010], ['Elijah', -860], ['Isaiah', -720], ['Exile', -586], ['Esther', -480], ['Great Wall', -221], ['Jesus', 30], ['Paul', 55], ['Pompeii', 79], ['Rome falls', 476], ['Reformation', 1517], ['USA', 1776], ['Today', 2026]];
   const fmtYear = (y) => (y < T.abraham.bc ? `Year ${y - OFF} from Adam` : yrs(y));
 
+  const openGen = (i) => { const g = G[i]; const with_ = G.filter((o) => o !== g && o.s < g.e && o.e > g.s).map((o) => o.n); detail(g.n, `Born year ${g.b} from Adam · lived ${g.life} years`, g.note, g.refs, `${g.f ? `<p class="muted" style="margin-top:8px">Son of ${esc(g.f)}, born when his father was ${g.b - G.find((o) => o.n === g.f).b}.</p>` : ''}<p class="muted" style="margin-top:8px"><b>Alive at the same time as:</b> ${esc(with_.join(', '))}</p>`); };
+  const sameTime = (s, e, not) => [...T.items.filter((o) => o !== not && o.l !== 'era' && o.l !== 'empires' && o.s <= e + 2 && o.e >= s - 2).map((o) => o.t), ...T.nations.flatMap((n) => n.segs.filter((g) => g !== not && g.s <= e && g.e >= s).map((g) => `${n.t}: ${g.t}`))];
+  const openItem = (i) => { const it = T.items[i]; const lane = T.lanes.find((l) => l.id === it.l); const o = sameTime(it.s, it.e, it); detail(`${it.ic ? it.ic + ' ' : ''}${it.t}`, `${lane.t} · ${span(it)}`, it.note, it.refs, `${it.j ? `<p class="muted" style="margin-top:8px">${it.j === 'good' ? 'Scripture says he did what was right in the eyes of the Lord.' : 'Scripture says he did evil in the eyes of the Lord.'}</p>` : ''}${o.length ? `<p class="muted" style="margin-top:8px"><b>At the same time:</b> ${esc(o.slice(0, 16).join(' · '))}</p>` : ''}`); };
+  const openSeg = (id, k) => { const n = T.nations.find((q) => q.id === id), g = n.segs[k]; const o = sameTime(g.s, g.e, g).filter((t) => !t.startsWith(n.t + ':')); detail(`${n.t}: ${g.t}`, `${yrs(g.s)} – ${g.e >= 2030 ? 'today' : yrs(g.e)}`, g.note, [], o.length ? `<p class="muted" style="margin-top:8px"><b>At the same time:</b> ${esc(o.slice(0, 16).join(' · '))}</p>` : ''); };
+  const openPic = (i) => { const p = T.pics[i]; const y = p.am ? am(p.y) : p.y; detail(p.t, fmtYear(y), '', p.refs, `<svg viewBox="0 0 80 64" width="240" height="192" class="tp-big">${ART[p.p] || ''}</svg>`); };
+  if (mode === 'story') return story(el, T, { OFF, am, yrs, fmtYear, detail, openGen, openItem, openSeg, start });
   const draw = (midYear) => {
     const SEGS = [[FIRST, -2200, 0.62], [-2200, -50, 1.3], [-50, 100, 5], [100, 1400, 0.55], [1400, LAST, 1.7]];
     const segs = []; let px = 0;
@@ -220,11 +231,6 @@ function chart(el, T, start) {
     go(midYear ?? (start === 'adam' ? OFF + 300 : start));
 
     // details
-    const openGen = (i) => { const g = G[i]; const with_ = G.filter((o) => o !== g && o.s < g.e && o.e > g.s).map((o) => o.n); detail(g.n, `Born year ${g.b} from Adam · lived ${g.life} years`, g.note, g.refs, `${g.f ? `<p class="muted" style="margin-top:8px">Son of ${esc(g.f)}, born when his father was ${g.b - G.find((o) => o.n === g.f).b}.</p>` : ''}<p class="muted" style="margin-top:8px"><b>Alive at the same time as:</b> ${esc(with_.join(', '))}</p>`); };
-    const sameTime = (s, e, not) => [...T.items.filter((o) => o !== not && o.l !== 'era' && o.l !== 'empires' && o.s <= e + 2 && o.e >= s - 2).map((o) => o.t), ...T.nations.flatMap((n) => n.segs.filter((g) => g !== not && g.s <= e && g.e >= s).map((g) => `${n.t}: ${g.t}`))];
-    const openItem = (i) => { const it = T.items[i]; const lane = T.lanes.find((l) => l.id === it.l); const o = sameTime(it.s, it.e, it); detail(`${it.ic ? it.ic + ' ' : ''}${it.t}`, `${lane.t} · ${span(it)}`, it.note, it.refs, `${it.j ? `<p class="muted" style="margin-top:8px">${it.j === 'good' ? 'Scripture says he did what was right in the eyes of the Lord.' : 'Scripture says he did evil in the eyes of the Lord.'}</p>` : ''}${o.length ? `<p class="muted" style="margin-top:8px"><b>At the same time:</b> ${esc(o.slice(0, 16).join(' · '))}</p>` : ''}`); };
-    const openSeg = (id, k) => { const n = T.nations.find((q) => q.id === id), g = n.segs[k]; const o = sameTime(g.s, g.e, g).filter((t) => !t.startsWith(n.t + ':')); detail(`${n.t}: ${g.t}`, `${yrs(g.s)} – ${g.e >= 2030 ? 'today' : yrs(g.e)}`, g.note, [], o.length ? `<p class="muted" style="margin-top:8px"><b>At the same time:</b> ${esc(o.slice(0, 16).join(' · '))}</p>` : ''); };
-    const openPic = (i) => { const p = T.pics[i]; const y = p.am ? am(p.y) : p.y; detail(p.t, fmtYear(y), '', p.refs, `<svg viewBox="0 0 80 64" width="240" height="192" class="tp-big">${ART[p.p] || ''}</svg>`); };
     const wire = (sel, fn) => el.querySelectorAll(sel).forEach((b) => { b.onclick = () => fn(b); b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(b); } }; });
     wire('svg [data-g]', (b) => openGen(+b.dataset.g));
     wire('svg [data-i]', (b) => openItem(+b.dataset.i));
