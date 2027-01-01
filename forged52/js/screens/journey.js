@@ -19,7 +19,7 @@ function renderMap(main, param = '') {
   const c = P.catchup(store.done, store.start);
   main.innerHTML = `
   <div class="eyebrow" style="color:var(--c-word)">The journey</div><h1 class="h1" style="margin-top:4px">52 weeks. A lifetime of transformation.</h1>
-  <section class="panel" data-c="word">
+  <section class="panel glow" data-c="word">
     <div style="display:flex;gap:16px;align-items:center">
       <div class="rsvg" style="width:84px;height:84px;flex:none"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="30" fill="none" stroke-width="7"/><circle class="val" cx="36" cy="36" r="30" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - pct}"/></svg><div class="mid"><b class="num">${pct}%</b></div></div>
       <div><div class="h3">Week ${cw} of 52</div><div class="faint">${store.done.size} of 364 readings · ${fullWeeks} full week${fullWeeks === 1 ? '' : 's'} · ${P.chaptersDone(D.plans, store.route, store.done)} chapters</div></div>

@@ -13,7 +13,7 @@ const bump = () => ls.set('forged.crewActs', String(+(ls.get('forged.crewActs') 
 
 // The weekly accountability conversation: meant for a phone call or a table, not the app.
 export function conversation() {
-  return `<section class="panel rise section" data-c="bro" aria-labelledby="cvH"><div class="pk"><span class="ic">${icon('messages-square')}</span><span class="t">This week’s conversation</span></div>
+  return `<section class="panel glow rise section" data-c="bro" aria-labelledby="cvH"><div class="pk"><span class="ic">${icon('messages-square')}</span><span class="t">This week’s conversation</span></div>
     <p class="h3" id="cvH">Get with one brother this week. Go through these. Tell the truth.</p>
     <ol class="cv-q">${CREW_QS.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>
     <div class="cv-ways">${CREW_WAYS.map(([ic, t, d]) => `<div><b>${icon(ic)} ${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>
