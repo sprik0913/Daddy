@@ -104,11 +104,7 @@ export async function render(main) {
 
   <div id="tWord"></div>
 
-  <a class="slim-prog" href="#profile" aria-label="Your progress: ${streak} day streak, ${pct}% of the Bible, week ${curW} of 52">
-    <span class="${streak ? 'lit' : ''}">${icon('flame')}<b class="num">${streak}</b> day streak</span>
-    <span>${icon('book-open')}<b class="num">${pct}%</b> of the Bible</span>
-    <span>${icon('calendar')}Week <b class="num">${curW}</b>/52</span>
-  </a>
+  <section class="cmd rise" id="tPlan" aria-label="Today's battle plan"></section>
 
 
   ${path === 'journal' ? '<div id="tSJ"></div>' : ''}
@@ -129,12 +125,12 @@ export async function render(main) {
     ${pk('heart-handshake', 'Welcome back')}
     <div class="h3">Today is another opportunity to grow.</div>
     <p class="muted" style="margin-top:4px">You have ${c.behind} readings to catch up on, and that's okay. Nothing is lost. Today's reading is below.</p>
-    <div class="list" style="margin-top:12px">
+    <details class="cmd-fold"><summary>${icon('chevron-down')} See your options</summary><div class="list" style="margin-top:12px">
       <button class="li" type="button" data-cu="gradual" style="width:100%;text-align:left">${icon('trending-up')}<span class="grow"><span class="t">Catch up gradually</span><br><span class="s">One extra reading a day until you're caught up</span></span>${icon('chevron-right')}</button>
       <a class="li" href="#journey-catchup">${icon('list-checks')}<span class="grow"><span class="t">Open the catch-up center</span><br><span class="s">See every missed reading and pick what to read</span></span>${icon('chevron-right')}</a>
       <button class="li" type="button" data-cu="resume" style="width:100%;text-align:left">${icon('rotate-ccw')}<span class="grow"><span class="t">Move my plan forward</span><br><span class="s">Pick up at Day ${c.next}. Completed readings stay completed.</span></span>${icon('chevron-right')}</button>
       <button class="li" type="button" data-cu="keep" style="width:100%;text-align:left">${icon('x')}<span class="grow"><span class="t">Not today</span><br><span class="s">Hide this until tomorrow</span></span></button>
-    </div>
+    </div></details>
   </section>` : ''}
 
   <section class="panel rise ${done ? 'is-done' : ''}" data-c="word" id="tReading" aria-labelledby="tRef">
@@ -178,14 +174,14 @@ export async function render(main) {
 
 
 
-  <section class="panel rise" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
+  <section class="panel rise" id="tMis" data-c="${MISSION_COLOR[dm[0]] || 'forge'}" aria-labelledby="tDm">
     ${pk('target', "Today's mission", dmDone ? ok('Done') : '<span class="r">Optional</span>')}
     <p class="h3" id="tDm" style="font-weight:600;line-height:1.35">${esc(dm[1])}</p>
     <button class="refbtn" type="button" id="tDmRef" style="margin-top:10px">${icon('book-open')} ${esc(dm[3])}</button>
     <div class="acts"><button class="btn ${dmDone ? 'done' : 'cc'}" type="button" id="tDmDone">${dmDone ? icon('check-circle-2') + ' Done today' : icon('circle') + ' I did this'}</button></div>
   </section>
 
-  <section class="panel quiet rise" data-c="pray" aria-labelledby="tPrayH">
+  <section class="panel quiet rise" id="tPray" data-c="pray" aria-labelledby="tPrayH">
     ${pk('hand-heart', 'Prayer', parts.prayer ? ok('Prayed') : '')}
     <p class="serif" id="tPrayH" style="font-size:1.06rem;line-height:1.6">${esc(prayerText)}</p>
     <div class="section-h" style="margin:var(--s5) 0 8px"><div class="eyebrow c">My prayer requests</div><a class="link" href="#journal-prayer" style="font-size:.84rem">All prayers</a></div>
@@ -197,6 +193,7 @@ export async function render(main) {
 
   <div id="tTrack"></div>
 
+  <div class="lvl-h"><span>${icon('swords')}</span><div><h2>Level up</h2><p>Go further today: train, memorize, check in and stand with your brothers.</p></div></div>
   <section class="panel quiet rise" data-c="bro" id="tBro" aria-labelledby="tBroH">
     ${pk('users', 'Brotherhood')}
     <div id="tBroBody"><a class="sec-row" href="#crew"><div class="grow"><div class="h3" id="tBroH">Start or join a crew</div><div class="muted" style="font-size:.94rem">Optional. Private groups of 2–12 men. Men grow faster together.</div></div>${icon('chevron-right')}</a></div>
@@ -206,20 +203,6 @@ export async function render(main) {
   <section id="tMorning" class="mfd" aria-label="Morning Forge"></section>
 
 
-  <section class="panel quiet open-verse rise" data-c="ach" aria-labelledby="tVotdRef">
-    ${pk('sparkles', 'Verse of the day')}
-    <p class="verse" id="tVotd">&nbsp;</p>
-    <div class="verse-ref" id="tVotdRef">${esc(votd[4])} · WEB</div>
-    <div class="toolrow" role="group" aria-label="Verse actions">
-      <button class="tool" type="button" data-vt="save" aria-pressed="${votdSaved}">${icon(votdSaved ? 'heart' : 'heart')}Save</button>
-      <button class="tool" type="button" data-vt="bm" aria-pressed="${votdBm}">${icon(votdBm ? 'bookmark-check' : 'bookmark')}Bookmark</button>
-      <button class="tool" type="button" data-vt="copy">${icon('copy')}Copy</button>
-      <button class="tool" type="button" data-vt="share">${icon('share-2')}Share</button>
-      <button class="tool" type="button" data-vt="img">${icon('image')}Image</button>
-      <button class="tool" type="button" data-vt="mem" aria-pressed="${votdMem}">${icon('brain')}Memorize</button>
-    </div>
-    <a class="link" href="#verse" style="display:inline-flex;align-items:center;gap:6px;margin-top:14px">${icon('shuffle')} Another verse</a>
-  </section>
 
   <div class="section-title"><h2>Enter the Forge</h2><a href="#forge">All challenges</a></div>
   <div id="tForge" class="chal-row" aria-label="Guided challenges"><p class="faint">Loading challenges…</p></div>
@@ -236,6 +219,21 @@ export async function render(main) {
     <a class="sc" data-c="forge" href="#journal"><span class="ic">${icon('book-marked')}</span>Journal</a>
   </div>
 
+  <details class="td-more" id="tMore"><summary><span class="grow"><b>Verse of the day, check-in and memory</b><span>Tap to open</span></span>${icon('chevron-down')}</summary>
+  <section class="panel quiet open-verse rise" data-c="ach" aria-labelledby="tVotdRef">
+    ${pk('sparkles', 'Verse of the day')}
+    <p class="verse" id="tVotd">&nbsp;</p>
+    <div class="verse-ref" id="tVotdRef">${esc(votd[4])} · WEB</div>
+    <div class="toolrow" role="group" aria-label="Verse actions">
+      <button class="tool" type="button" data-vt="save" aria-pressed="${votdSaved}">${icon(votdSaved ? 'heart' : 'heart')}Save</button>
+      <button class="tool" type="button" data-vt="bm" aria-pressed="${votdBm}">${icon(votdBm ? 'bookmark-check' : 'bookmark')}Bookmark</button>
+      <button class="tool" type="button" data-vt="copy">${icon('copy')}Copy</button>
+      <button class="tool" type="button" data-vt="share">${icon('share-2')}Share</button>
+      <button class="tool" type="button" data-vt="img">${icon('image')}Image</button>
+      <button class="tool" type="button" data-vt="mem" aria-pressed="${votdMem}">${icon('brain')}Memorize</button>
+    </div>
+    <a class="link" href="#verse" style="display:inline-flex;align-items:center;gap:6px;margin-top:14px">${icon('shuffle')} Another verse</a>
+  </section>
   <section class="panel quiet rise" data-c="pray" aria-labelledby="tMoodH">
     ${pk('heart-pulse', 'Check in', '<span class="r">' + icon('lock') + ' Private</span>')}
     <p class="h3" id="tMoodH">How is your heart today?</p>
@@ -255,7 +253,43 @@ export async function render(main) {
 
 
 
+  </details>
   <p class="faint" style="text-align:center;margin:var(--s7) 0 0">${esc(BRAND.grace)}</p>`;
+
+  // ----- the command center: today's five moves, a ring and the numbers -----
+  let devoE = null;
+  const planNow = () => {
+    const el = $('#tPlan'); if (!el) return;
+    const rec = dayRec(todayStr), k = rec ? STEPS.filter((x) => rec.steps[x.key]).length : 0;
+    let dvDone = false; if (devoE?.out) { try { dvDone = JSON.parse(localStorage.getItem(`f52.dvdone.${devoE.title}`) || '[]').length >= devoE.out.length; } catch {} }
+    const pp = store.parts(n), rd = store.done.has(n), mi = !!store.st.dailyMissions[todayStr];
+    const moves = [
+      { id: 'tReading', ic: 'book-open', t: 'Read the Word', s: `${P.nice(r.ref)} · ~${mins} min`, ok: rd },
+      ...(devoE ? [{ id: 'tDevo', ic: 'flame', t: 'Devotional', s: devoE.title, ok: dvDone }] : []),
+      { id: 'tSecret', ic: 'wind', t: 'Time with God', s: rec?.obey ? 'Met with him' : k ? `${k} of 6 practices` : 'Six practices', ok: !!rec?.obey },
+      { id: 'tPray', ic: 'hand-heart', t: 'Pray', s: 'For your home and your brothers', ok: !!pp.prayer },
+      { id: 'tMis', ic: 'target', t: "Today's mission", s: dm[1], ok: mi },
+    ];
+    const got = moves.filter((m) => m.ok).length, all = got === moves.length, C = 2 * Math.PI * 46;
+    const line = all ? 'Battle won. Go lead your people.' : got === 0 ? 'The day isn\'t won yet. Start with the Word.' : got >= moves.length - 1 ? 'One more. Finish strong.' : 'Keep swinging. You\'re in the fight.';
+    el.classList.toggle('won', all);
+    el.innerHTML = `<div class="cmd-top">
+        <div class="cmd-ring" role="img" aria-label="${got} of ${moves.length} done"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="46" class="bg"/><circle cx="54" cy="54" r="46" class="fg" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - got / moves.length)}"/></svg><div><b>${got}<small>/${moves.length}</small></b><span>done</span></div></div>
+        <div class="cmd-txt"><div class="cmd-k">${icon('swords')} Today's battle plan</div><p>${esc(line)}</p></div>
+      </div>
+      <a class="cmd-stats" href="#profile" aria-label="Your progress">
+        <span class="${streak ? 'lit' : ''}"><b>${icon('flame')}${streak}</b><i>day streak</i></span>
+        <span><b>${pct}%</b><i>of the Bible</i></span>
+        <span><b>${curW}<small>/52</small></b><i>week</i></span>
+        <span><b>${best}</b><i>best streak</i></span>
+      </a>
+      <div class="cmd-moves">${moves.map((m, i) => `<button type="button" class="cmd-mv${m.ok ? ' ok' : ''}" data-go="${m.id}"><span class="cmd-ic">${icon(m.ok ? 'check' : m.ic)}</span><span class="grow"><b>${esc(m.t)}</b><small>${esc(m.s)}</small></span><span class="cmd-n">${m.ok ? 'Done' : String(i + 1).padStart(2, '0')}</span></button>`).join('')}</div>`;
+    paintIcons(el);
+    el.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { const t = document.getElementById(b.dataset.go); if (!t) return; if (t.hidden) t.hidden = false; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  };
+  planNow();
+  if (!main.dataset.planWired) { main.dataset.planWired = '1'; main.addEventListener('click', () => setTimeout(() => document.getElementById('tPlan') && window.__f52plan?.(), 350)); }
+  window.__f52plan = planNow;
 
   // ----- animate rings -----
   requestAnimationFrame(() => requestAnimationFrame(() => main.querySelectorAll('.rsvg .val[data-to]').forEach((v) => { v.style.strokeDashoffset = v.dataset.to; })));
@@ -361,7 +395,7 @@ export async function render(main) {
   }).catch(() => {});
 
   // Daily devotional for this reading
-  devoFor(r.ref).then((e) => mountDevo($('#tDevo'), e, { eyebrow: isToday ? 'Today’s devotional' : 'Devotional' }));
+  devoFor(r.ref).then((e) => { mountDevo($('#tDevo'), e, { eyebrow: isToday ? 'Today’s devotional' : 'Devotional' }); devoE = e; planNow(); });
   todayCard($('#tSJ'));
   $('#tYearToggle')?.addEventListener('click', () => { showYear = !showYear; rerender(); });
 
