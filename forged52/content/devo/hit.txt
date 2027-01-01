@@ -1,0 +1,254 @@
+# The hit layer: what makes each devotional land in the first five seconds.
+# title: replaces the title (shorter, harder); hook: the gut punch shown huge at the top (one or two short sentences,
+# second person, no profanity); line: the one sentence he'll remember, shown as a pull quote after the reading.
+# Original FORGED52 content. Draft awaiting pastoral review.
+
+## Ezek 43-48
+title: Get In Over Your Head
+hook: You can still touch bottom. That's the problem.
+line: Ankle-deep dads raise ankle-deep kids.
+
+## John 1-2
+title: He Flips Tables
+hook: Jesus walked into a holy place and started throwing furniture. He's coming for your phone next.
+line: You don't clean the temple and then come to Jesus. You come to Jesus, and he cleans the temple.
+
+## II Thes
+title: Clock In for God
+hook: Your boss isn't your audience. Never was.
+line: If your crew knows you better than your kids do, the money doesn't matter.
+
+## Lev 25-27
+title: Rest Is an Order
+hook: God commanded the dirt to take a day off. You think you're tougher than dirt?
+line: Rest isn't the reward for finishing. It's obedience for a man who isn't God.
+
+## I Chron 1-4
+title: It Stops With You
+hook: Your dad handed you something. You decide if your son gets it.
+line: A curse runs downhill until a man stands in the way.
+
+## Psalms 93-95
+title: Numb
+hook: You used to feel something when you sinned. Now you just clear the history.
+line: A hard heart isn't built in a day. It's built one click at a time.
+
+## Prov 16
+title: Rule Your Spirit
+hook: You can bench 300 and still lose a fight to a spilled drink.
+line: The strongest man in the house is the one who can shut his mouth.
+
+## Daniel 1-6
+title: No Thanks, King
+hook: Everyone at the table said yes. Daniel said no, and the room got quiet.
+line: Resolve it before the cup is in your hand, or you won't resolve it at all.
+
+## John 3-4
+title: Start Over
+hook: A religious leader came at night with questions. Jesus told him he needed a whole new birth.
+line: You can't improve your way into the kingdom. You have to be born into it.
+
+## I Tim 1-3
+title: Lead Your House
+hook: If your house is a mess, your title at church means nothing.
+line: The first pulpit a man fills is his own kitchen table.
+
+## II Chron 34-35
+title: Read It Out Loud
+hook: A king found the Bible under the rubble and tore his clothes. When did it last wreck you?
+line: If your kids never hear you read it, they'll assume you don't.
+
+## Zephaniah 1-3
+title: He Sings Over You
+hook: The God who could crush you is singing about you.
+line: You're not a project he's tolerating. You're a son he's celebrating.
+
+## Jeremiah 1-4
+title: Stop Saying "I'm Only"
+hook: "I'm only a..." is how men get out of what God called them to.
+line: God doesn't call the qualified. He goes with the ones he calls.
+
+## Jeremiah 5-8
+title: You Don't Even Blush
+hook: The scary part isn't the affair. It's when you stop feeling bad about the texting.
+line: Sin starts as a secret and ends as a personality.
+
+## Jeremiah 9-12
+title: Say It to His Face
+hook: Jeremiah asked God why the wicked win. God didn't strike him down. He answered.
+line: God would rather hear your complaint than your silence.
+
+## Jeremiah 13-16
+title: Alone
+hook: You've got 400 contacts and nobody who knows what's really going on.
+line: Isolation isn't strength. It's the enemy's favorite hunting ground.
+
+## Jeremiah 17-21
+title: When You Want to Quit
+hook: Jeremiah cursed the day he was born. Then he kept preaching anyway.
+line: The fire in your bones is louder than the voice telling you to quit.
+
+## II Kings 24
+title: Heed the Warning
+hook: God warned Judah for years. Then one day the warnings stopped.
+line: The warning is the mercy. Don't wait for the wall.
+
+## Jeremiah 22-26
+title: How You Lead People
+hook: The king built himself a palace with cedar paneling. God asked who he'd fed.
+line: Your crew will forget your title. They'll remember how you treated them.
+
+## Jeremiah 27-29
+title: Bloom Where You're Stuck
+hook: God told his people to plant gardens in the land that conquered them.
+line: Stop waiting for a better life to start living this one.
+
+## Num 1-4
+title: God Counts the Tent Pegs
+hook: Somebody had to carry the pegs. God wrote their names down.
+line: No job done for God is too small for God to notice.
+
+## I Chron 5-9
+title: One Night
+hook: Reuben lost his birthright in one night. The Bible still mentions it over a thousand years later.
+line: One night of lust can write a line in your family's history.
+
+## Psalms 96-98
+title: Sing Like You Mean It
+hook: You yell at the TV for your team. You mumble through the songs about the King.
+line: A man will always make noise about what he actually loves.
+
+## Prov 17-18
+title: A Brother Born for War
+hook: Everybody's your friend until the divorce papers, the diagnosis or the layoff.
+line: You find out who your brothers are in the hospital hallway.
+
+## Daniel 7-12
+title: God Is Seated
+hook: Empires rose like monsters out of the sea. God didn't even stand up.
+line: The throne isn't empty, and it isn't nervous.
+
+## John 5-6
+title: Where Else Would I Go?
+hook: The crowd walked out on Jesus. He turned to the twelve and asked if they were leaving too.
+line: When faith gets hard, remember: there's nowhere else with words of life.
+
+## I Tim 4-6
+title: The Money Trap
+hook: Nobody falls into greed. They walk in one "just a little more" at a time.
+line: Contentment is the only raise that never runs out.
+
+## Num 5-8
+title: Speak a Blessing
+hook: God wrote the words he wanted spoken over his people. Your kids are waiting to hear them from you.
+line: Your kids will hear a thousand voices. Make sure one of them is blessing them.
+
+## Jeremiah 30-31
+title: A New Heart
+hook: God didn't promise to give you better rules. He promised to give you a new heart.
+line: Grace doesn't lower the bar. It gives you legs to clear it.
+
+## Jeremiah 32-34
+title: Buy the Field
+hook: The enemy army was outside the walls, and God told Jeremiah to buy real estate.
+line: Faith is investing in a promise while the city is burning.
+
+## Jeremiah 35-37
+title: What Your Kids Will Keep
+hook: One dad's word held for generations. His grandkids still obeyed it.
+line: Your kids will forget your speeches. They'll keep your example.
+
+## Jeremiah 38-40
+title: Scared of People
+hook: The king had all the power and was afraid of what people would say.
+line: Fear of man is a cage with the door unlocked.
+
+## Jeremiah 41-44
+title: Asking for Advice You Won't Take
+hook: They swore they'd obey whatever God said. Then he said it.
+line: Don't ask God for direction if you've already packed for Egypt.
+
+## Jeremiah 45-48
+title: Seek Not Great Things
+hook: Baruch wanted a big life. God offered him something better: his life.
+line: Great things for yourself is a small dream.
+
+## Jeremiah 49-50
+title: Your Redeemer Is Strong
+hook: You're not fighting this alone. Your Redeemer has a name, and it's the Lord of Armies.
+line: The one who bought you back is strong enough to keep you.
+
+## Jeremiah 51-52
+title: A Seat at the Table
+hook: A king rotted in prison for 37 years. Then one day they gave him new clothes and a seat at the table.
+line: Your worst chapter isn't your last one.
+
+## I Chron 10-14
+title: Afraid of God That Day
+hook: David tried to move God's presence his own way, and a man died.
+line: God is good, but he is not tame, and he's not your mascot.
+
+## Psalms 99-101
+title: Guard Your Eyes
+hook: David made a vow about his screens before there were screens.
+line: What you watch tonight is discipling you.
+
+## Prov 19
+title: While There Is Hope
+hook: Discipline your kids while they still listen. The window closes faster than you think.
+line: Correction without love breeds rebels. Love without correction breeds them too.
+
+## Hosea 1-7
+title: Go Again
+hook: God told Hosea to go buy back the wife who left him.
+line: That's not weakness. That's what God did for you.
+
+## John 7-9
+title: Rivers of Living Water
+hook: Jesus stood up on the biggest day of the festival and shouted: "Thirsty? Come to me."
+line: You were made to be a river, not a reservoir.
+
+## II Tim 1-2
+title: Four Generations
+hook: Paul trained Timothy to train men who'd train others. Who are you training?
+line: If your faith dies with you, you only kept it. You didn't pass it on.
+
+## Num 9-12
+title: Too Heavy for Me Alone
+hook: Moses told God he'd rather die than carry them all by himself. God didn't shame him. He sent help.
+line: You were never meant to carry it alone. Asking for help is obedience.
+
+## Habakkuk 1-3
+title: How Long?
+hook: Habakkuk screamed at the sky. God's answer was worse than he expected, and then better.
+line: Even if the fig tree fails, I will rejoice in the Lord.
+
+## II Kings 25
+title: Scrap Metal
+hook: The bronze pillars of Solomon's temple got hauled off as scrap metal.
+line: Everything you're building that isn't for God ends up scrap.
+
+## II Chron 36
+title: No Remedy
+hook: God kept sending messengers because he had compassion. They kept laughing.
+line: There's a last warning. You don't get told which one it is.
+
+## Lam 1-2
+title: I Rebelled
+hook: The city burned, and Jeremiah didn't blame God. He said, "The Lord is right. I rebelled."
+line: Owning your failure is the first step out of it.
+
+## Lam 3-5
+title: I Am the Man
+hook: "I am the man who has seen affliction." Then, in the middle of the ashes: "His mercies are new every morning."
+line: You can be crushed and still be held.
+
+## Obadiah
+title: Drop the Grudge
+hook: Edom held a grudge against his brother for a thousand years. It destroyed Edom.
+line: A grudge is a prison you build for someone else and then move into.
+
+## Psalms 74, 79-80, 82
+title: Defend the Weak
+hook: God put the judges on trial for ignoring the weak. Strength was given to you for somebody.
+line: Real strength stands between the weak and the wolf.

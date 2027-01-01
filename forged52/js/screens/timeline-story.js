@@ -5,6 +5,23 @@ import { ART } from './timeline-art.js';
 
 const COLORS = ['#ff6b5b', '#ffc93c', '#6fd36f', '#5cb8ff', '#ff9ec4', '#e7a86a', '#ffe45c', '#b18cff', '#c6e06a', '#7fd6ff'];
 
+// each chapter's cover: a big cartoon and the story in one punchy line
+const COVER = {
+  'In the beginning': ['creation', 'God speaks, and everything that is shows up. Then man picks the one tree he was told not to.'],
+  'The Flood and the nations': ['ark', 'God washes the world and starts over with one family. Then they try to build their way to heaven.'],
+  'The patriarchs': ['stars', 'One old man with no kids gets told to count the stars. That\'s how many sons are coming.'],
+  'Israel in Egypt': ['bricks', 'Joseph saves Egypt. Four hundred years later, Egypt makes his family slaves.'],
+  'The wilderness': ['sea', 'The sea splits, bread falls from the sky, and Israel still complains for forty years.'],
+  'Conquest and judges': ['jericho', 'Walls fall at a shout. Then everyone does what\'s right in his own eyes.'],
+  'The united kingdom': ['sling', 'A shepherd kid drops a giant and becomes king. His son builds God a house.'],
+  'The divided kingdom': ['carmel', 'The kingdom splits in two, and God sends fire, prophets and warning after warning.'],
+  'Exile in Babylon': ['lion', 'Jerusalem burns. In Babylon, four young men won\'t bow, not even to save their lives.'],
+  'The return': ['walls', 'God brings them home. They rebuild the temple and put the walls back up in 52 days.'],
+  'The silent years': ['greatwall', 'Four hundred years with no new prophet. Empires rise, roads get built, and the world gets ready.'],
+  'Jesus': ['manger', 'God shows up as a baby. Thirty-three years later, he walks out of a tomb.'],
+  'The early church': ['pentecost', 'Fire falls, and a handful of fishermen turn the world upside down.'],
+  'The church age': ['press', 'Persecuted, split and revived, the church keeps going. Now it\'s your turn to carry it.'],
+};
 export function story(el, T, h) {
   const { OFF, am, yrs, fmtYear, detail, openGen, openItem, openSeg, start } = h;
   const Y = (o) => (o.am ? am(o.y) : o.y);
@@ -64,7 +81,8 @@ export function story(el, T, h) {
     const world = T.items.map((it, i) => [it, i]).filter(([it]) => it.l === 'world' && it.s < c.e && it.e >= c.s);
     const meanwhile = [...nat.map(([n, g, k]) => chip(`data-sn="${n.id}" data-sk="${k}"`, n.t, g.t, 'nat')), ...world.map(([it, i]) => chip(`data-si="${i}"`, `${it.ic ? it.ic + ' ' : ''}${it.t}`, yrs(it.s), 'world'))];
     return `<section class="ts-ch" id="ts-${ci}" data-ci="${ci}" style="--c:${col}">
-      <header class="ts-head"><span class="ts-num">${ci + 1}</span><span class="ts-ic" aria-hidden="true">${c.ic || '✨'}</span><div><h2>${esc(c.t)}</h2><p>${esc(span(c))}</p></div></header>
+      <header class="ts-head"><div class="ts-head-t"><span class="ts-num">${ci + 1}</span><h2>${esc(c.t)}</h2><p>${esc(span(c))}</p></div>${COVER[c.t] ? `<svg viewBox="0 0 80 64" class="ts-cover" aria-hidden="true">${ART[COVER[c.t][0]] || ''}</svg>` : `<span class="ts-ic" aria-hidden="true">${c.ic || '✨'}</span>`}</header>
+      ${COVER[c.t] ? `<p class="ts-hook">${esc(COVER[c.t][1])}</p>` : ''}
       ${c.note ? `<p class="ts-note">${esc(c.note)}</p>` : ''}
       ${stops.length ? `<div class="ts-stops">${stops.map((s) => s.html).join('')}</div>` : ''}
       ${life}

@@ -1424,3 +1424,54 @@ body.tl-full .tl-moment{max-height:120px;overflow:auto}
 .ts-slide{display:flex;flex-direction:column;gap:4px;margin:10px 4px 0;font:900 12px/1 var(--font-display);text-transform:uppercase;letter-spacing:.06em;color:#7a2e1c}
 .ts-slide input{width:100%;accent-color:#ff3b3b;height:28px}
 .ts-alive{margin:6px 4px 0;font-size:14px;line-height:1.45;font-weight:600;color:#1a1a1a}
+
+/* devotional v2: hits first */
+.dv2 .dv-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dv2 .dv-issue{font-size:.64rem;font-weight:800;text-transform:uppercase}
+.dv-hook{margin-top:14px;font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(1.9rem,9vw,2.9rem);line-height:.98;letter-spacing:-.01em;color:var(--text);text-wrap:balance}
+.dv2 .dv-t{margin-top:14px;font-size:1rem;line-height:1;letter-spacing:.08em}
+.dv2 .dv-t span{display:inline-block;padding:7px 12px 6px;background:var(--flame);color:#1A0700;transform:rotate(-1.5deg);border-radius:6px;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.dv2 .dv-v{position:relative;margin-top:20px;padding:22px 16px 14px;border:2px solid var(--text);border-radius:16px;background:var(--bg-2);box-shadow:5px 5px 0 var(--flame)}
+.dv-v-tag{position:absolute;top:-11px;left:14px;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--text);color:var(--bg);font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.dv-v-tag .lucide{width:12px;height:12px}
+.dv2 .dv-v blockquote{font-size:1.16rem}
+.dv2 .dv-b p.dv-first::first-letter{float:left;font-family:var(--font-display);font-weight:800;font-size:3.4em;line-height:.8;margin:6px 6px 0 0;color:var(--flame)}
+.dv-line{position:relative;margin:22px 0 0;padding:18px 18px 18px 22px;border-left:6px solid var(--flame);background:rgba(var(--flame-rgb),.1);border-radius:0 16px 16px 0;font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(1.3rem,6vw,1.75rem);line-height:1.08;color:var(--text);text-wrap:balance}
+.dv-line span{position:absolute;top:-18px;right:12px;font-size:4.6rem;line-height:1;color:var(--flame);opacity:.5;font-family:Georgia,serif}
+.dv2 .dv-out{margin-top:22px;border-width:2px}
+.dv2 .dv-out.all{border-color:var(--good);background:rgba(120,220,120,.1)}
+.dv-count{margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--card-2);color:var(--text);letter-spacing:.05em}
+.dv-steps{display:grid;gap:10px;margin-top:12px}
+.dv-step{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);line-height:1.45;font-size:.98rem;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.dv-step:active{transform:scale(.98)}
+.dv-box{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;border:2px solid var(--text-3);color:transparent;margin-top:1px}
+.dv-box .lucide{width:16px;height:16px;stroke-width:3}
+.dv-n{display:none}
+.dv-step.on{border-color:var(--good);background:rgba(120,220,120,.1)}
+.dv-step.on .dv-box{background:var(--good);border-color:var(--good);color:#0b1a0b}
+.dv-step.on .grow{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.dv2 .dv-push{border-left-width:6px}
+.dv2 .dv-push p{font-size:1.1rem}
+.dv2 .dv-pr{border-top:0;margin-top:18px;padding:16px;border-radius:16px;background:var(--bg-2);text-align:left}
+.dv-pr-k{display:flex;align-items:center;gap:6px;font-style:normal;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.dv-pr-k .lucide{width:14px;height:14px}
+.dv2 .dv-pr p{margin-top:8px;font-style:italic;font-size:1.02rem}
+/* study dares and missions */
+.sj-mission{margin:0 0 12px;padding:14px 16px;border-radius:16px;border:2px solid var(--text);background:var(--bg-2);box-shadow:4px 4px 0 var(--flame)}
+.sj-mk,.sj-dk{display:flex;align-items:center;gap:6px;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--flame)}
+.sj-mk .lucide,.sj-dk .lucide{width:15px;height:15px}
+.sj-mission p{margin-top:6px;font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:1.15rem;line-height:1.1;color:var(--text)}
+.sj-dare{display:block;width:100%;text-align:left;margin-top:14px;padding:16px;border-radius:18px;border:2px solid var(--flame);background:rgba(var(--flame-rgb),.12);color:var(--text);cursor:pointer;transition:transform .15s}
+.sj-dare:active{transform:scale(.98)}
+.sj-dt{display:block;margin-top:8px;font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(1.3rem,6vw,1.7rem);line-height:1.05}
+.sj-dc{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 12px;border-radius:999px;background:var(--card-2);font-size:.85rem;font-weight:700}
+.sj-dc .lucide{width:15px;height:15px}
+.sj-dare.on{border-color:var(--good);background:rgba(120,220,120,.12)}
+.sj-dare.on .sj-dc{background:var(--good);color:#0b1a0b}
+.ts-head{position:relative;min-height:128px;align-items:flex-end;overflow:hidden}
+.ts-head-t{position:relative;z-index:1;flex:1;min-width:0}
+.ts-head-t .ts-num{margin-bottom:8px}
+.ts-cover{flex:none;width:132px;height:auto;margin:-6px -6px -10px 0;overflow:visible;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35));animation:tsFloat 4s ease-in-out infinite}
+@keyframes tsFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.ts-hook{margin:14px 16px 0;font:900 clamp(1.2rem,5.6vw,1.55rem)/1.08 var(--font-display);text-transform:uppercase;letter-spacing:-.005em;color:#1a1a1a;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){.ts-cover{animation:none}}

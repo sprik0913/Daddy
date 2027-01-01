@@ -41,6 +41,23 @@ for path in sorted(glob.glob(os.path.join(S.ROOT, 'content/sj/[0-9]*.txt'))):
         if len(wk['group']) < 2: S.problems.append(f'{name}: week "{wk["t"]}" needs a small-group guide')
         if not wk['days']: S.problems.append(f'{name}: week "{wk["t"]}" has no days')
     series.append(cur)
+# daily dares and weekly missions (content/sj/dares.txt), matched by study id and order
+D, cur = {}, None
+for n, raw in enumerate(open(os.path.join(S.ROOT, 'content/sj/dares.txt'), encoding='utf-8'), 1):
+    line = raw.rstrip('\n')
+    if not line.strip() or line.startswith('# '): continue
+    if line.startswith('## '): cur = D.setdefault(line[3:].strip(), []); continue
+    if line.startswith('= '): cur.append({'m': line[2:].strip(), 'd': []}); continue
+    if line.startswith('- ') and cur: cur[-1]['d'].append(line[2:].strip()); continue
+    S.problems.append(f'dares.txt:{n}: unknown line')
+for s_ in series:
+    wks = D.get(s_.get('id'))
+    if not wks: S.problems.append(f'dares.txt: no dares for {s_.get("id")}'); continue
+    if len(wks) != len(s_['weeks']): S.problems.append(f'dares.txt: {s_["id"]} has {len(wks)} weeks, study has {len(s_["weeks"])}'); continue
+    for wi, (w, x) in enumerate(zip(s_['weeks'], wks)):
+        if len(x['d']) != len(w['days']): S.problems.append(f'dares.txt: {s_["id"]} week {wi + 1} has {len(x["d"])} dares for {len(w["days"])} days'); continue
+        w['mission'] = x['m']
+        for d, t in zip(w['days'], x['d']): d['dare'] = t
 ids = [s.get('id') for s in series]
 if len(ids) != len(set(ids)): S.problems.append('two series share an id')
 if S.problems:

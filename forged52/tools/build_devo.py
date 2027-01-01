@@ -49,6 +49,23 @@ for path in sorted(glob.glob(os.path.join(S.ROOT, 'content/devo/batch*.txt'))):
         elif k == 'out': cur['out'] = [x.strip() for x in v.split('||') if x.strip()]
         else: S.problems.append(f'{where}: unknown field {k!r}')
 
+# hit layer: a harder title, the hook and the pull-quote line for every devotional
+cur = None
+for n, raw in enumerate(open(os.path.join(S.ROOT, 'content/devo/hit.txt'), encoding='utf-8'), 1):
+    line = raw.rstrip('\n'); where = f'hit.txt:{n}'
+    if not line.strip() or (line.startswith('#') and not line.startswith('## ')): continue
+    if line.startswith('## '):
+        key = line[3:].strip(); cur = out.get(key)
+        if cur is None: S.problems.append(f'{where}: no devotional for "{key}"')
+        continue
+    k, _, v = line.partition(':'); k = k.strip(); v = v.strip()
+    if cur is None: continue
+    if k in ('title', 'hook', 'line'): cur[k] = v
+    else: S.problems.append(f'{where}: unknown field {k!r}')
+for key, e in out.items():
+    for f in ('hook', 'line'):
+        if not e.get(f): S.problems.append(f'{key}: missing {f} in hit.txt')
+
 # growth layer: "The challenge" and "Hungry for more?" for every devotional
 cur = None
 for n, raw in enumerate(open(os.path.join(S.ROOT, 'content/devo/grow.txt'), encoding='utf-8'), 1):

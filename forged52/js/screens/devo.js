@@ -13,18 +13,34 @@ export async function devoFor(ref) {
   try { const d = await loadDevo(), e = d.days[ref]; return e ? { ...e, tn: d.topics?.[e.topic]?.[1] || '' } : null; } catch { return null; }
 }
 
+const doneKey = (e) => `f52.dvdone.${e.title}`;
+const getDone = (e) => { try { return JSON.parse(localStorage.getItem(doneKey(e)) || '[]'); } catch { return []; } };
 export function devoHTML(e, { eyebrow = 'Today’s devotional' } = {}) {
-  return `<div class="dv-k">${icon('flame')} ${esc(eyebrow)}</div>
-    ${e.tn ? `<div class="dv-tags"><span class="dv-issue">${esc(e.tn)}</span></div>` : ''}
-    <h2 class="dv-t">${esc(e.title)}</h2>
-    <figure class="dv-v"><blockquote data-dv-text>${esc(e.verse.t)}</blockquote><figcaption data-dv-ref>${esc(e.verse.label)} · WEB</figcaption></figure>
-    <div class="dv-b">${e.p.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
-    ${e.out ? `<div class="dv-out"><div class="dv-ok">${icon(e.fight ? 'door-open' : 'footprints')} ${e.fight ? 'The way out' : 'Live it today'}</div><ol>${e.out.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+  const done = getDone(e);
+  return `<div class="dv2">
+    <div class="dv-top"><span class="dv-k">${icon('flame')} ${esc(eyebrow)}</span>${e.tn ? `<span class="dv-issue">${esc(e.tn)}</span>` : ''}</div>
+    ${e.hook ? `<p class="dv-hook">${esc(e.hook)}</p>` : ''}
+    <h2 class="dv-t"><span>${esc(e.title)}</span></h2>
+    <figure class="dv-v"><span class="dv-v-tag">${icon('book-open')} The Word</span><blockquote data-dv-text>${esc(e.verse.t)}</blockquote><figcaption data-dv-ref>${esc(e.verse.label)} · WEB</figcaption></figure>
+    <div class="dv-b">${e.p.map((x, i) => `<p${i === 0 ? ' class="dv-first"' : ''}>${esc(x)}</p>`).join('')}</div>
+    ${e.line ? `<blockquote class="dv-line"><span aria-hidden="true">“</span>${esc(e.line)}</blockquote>` : ''}
+    ${e.out ? `<div class="dv-out"><div class="dv-ok">${icon(e.fight ? 'door-open' : 'footprints')} ${e.fight ? 'The way out' : 'Live it today'}<span class="dv-count" data-dv-count>${done.length}/${e.out.length}</span></div><div class="dv-steps">${e.out.map((x, i) => `<button type="button" class="dv-step${done.includes(i) ? ' on' : ''}" data-dv-step="${i}" aria-pressed="${done.includes(i)}"><span class="dv-box">${icon('check')}</span><span class="dv-n">${i + 1}</span><span class="grow">${esc(x)}</span></button>`).join('')}</div>
       ${e.fight || e.help ? `<button class="link dv-help" type="button" data-dv-help>${icon('life-buoy')} ${e.fight ? 'Need help getting out?' : 'Need someone to talk to?'} You're not alone.</button>` : ''}</div>` : ''}
-    ${e.push ? `<div class="dv-push"><div class="dv-pk">${icon('flame')} The challenge</div><p>${esc(e.push)}</p></div>` : ''}
+    ${e.push ? `<div class="dv-push"><div class="dv-pk">${icon('zap')} The challenge</div><p>${esc(e.push)}</p></div>` : ''}
     ${e.more ? `<button class="dv-more" type="button" data-dv-more><span class="grow"><span class="dv-mk">Hungry for more?</span><b>Read ${esc(e.more.label)}</b><span class="faint">${esc(e.more.why)}</span></span>${icon('arrow-right')}</button>` : ''}
-    <p class="dv-pr">${esc(e.prayer)}</p>
-    ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:12px;font-size:.8rem">Original FORGED52 devotional, a draft awaiting pastoral review. Scripture is the authority.</p>'}`;
+    <div class="dv-pr"><span class="dv-pr-k">${icon('hand')} Pray it</span><p>${esc(e.prayer)}</p></div>
+    ${FLAGS.contentReviewed ? '' : '<p class="faint" style="margin-top:12px;font-size:.8rem">Original FORGED52 devotional, a draft awaiting pastoral review. Scripture is the authority.</p>'}
+  </div>`;
+}
+function wireSteps(el, e) {
+  el.querySelectorAll('[data-dv-step]').forEach((b) => b.onclick = () => {
+    const i = +b.dataset.dvStep; let d = getDone(e); d = d.includes(i) ? d.filter((q) => q !== i) : [...d, i];
+    try { localStorage.setItem(doneKey(e), JSON.stringify(d)); } catch {}
+    b.classList.toggle('on', d.includes(i)); b.setAttribute('aria-pressed', d.includes(i));
+    const c = el.querySelector('[data-dv-count]'); if (c) c.textContent = `${d.length}/${e.out.length}`;
+    if (d.length === e.out.length) { el.querySelector('.dv-out')?.classList.add('all'); navigator.vibrate?.(30); }
+  });
+  if (getDone(e).length === e.out?.length) el.querySelector('.dv-out')?.classList.add('all');
 }
 // swap the WEB key verse for the chosen translation when it can be fetched
 export function fillVerse(root, e) {
@@ -35,7 +51,7 @@ export function fillVerse(root, e) {
     if (t) t.textContent = r.verses.map((x) => x.t).join(' '); if (f) f.textContent = `${v.label} · ${r.translation}`;
   }).catch(() => {});
 }
-export function mountDevo(el, e, opts) { if (!el || !e) return; el.innerHTML = devoHTML(e, opts); el.hidden = false; paintIcons(el); fillVerse(el, e); el.querySelector('[data-dv-help]')?.addEventListener('click', helpSheet); el.querySelector('[data-dv-more]')?.addEventListener('click', () => { const m = e.more; import('./reader.js').then((R) => R.openReader({ chapters: [{ usfm: m.u, name: P.BOOKNAME[m.u], ch: m.c }], startV: m.a, title: `${P.BOOKNAME[m.u]} ${m.c}` })); }); }
+export function mountDevo(el, e, opts) { if (!el || !e) return; el.innerHTML = devoHTML(e, opts); el.hidden = false; paintIcons(el); fillVerse(el, e); wireSteps(el, e); el.querySelector('[data-dv-help]')?.addEventListener('click', helpSheet); el.querySelector('[data-dv-more]')?.addEventListener('click', () => { const m = e.more; import('./reader.js').then((R) => R.openReader({ chapters: [{ usfm: m.u, name: P.BOOKNAME[m.u], ch: m.c }], startV: m.a, title: `${P.BOOKNAME[m.u]} ${m.c}` })); }); }
 
 // Real help for men who are stuck. Shown from every devotional. Nothing here is tracked.
 export function helpSheet() {

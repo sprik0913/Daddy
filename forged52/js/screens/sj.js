@@ -135,6 +135,7 @@ function seriesView(main, s) {
   </section>
   ${s.weeks.map((w, wi) => `<section class="section">
     <div class="section-h"><h2 class="h2">Week ${wi + 1}: ${esc(w.t)}</h2></div>
+    ${w.mission ? `<div class="sj-mission"><span class="sj-mk">${icon('target')} This week's mission</span><p>${esc(w.mission)}</p></div>` : ''}
     <div class="list">${w.days.map((d) => { i++; const x = r[i]; return `<a class="li" href="#scripture-${s.id}-${i}"><span class="sj-n ${x?.done ? 'on' : ''}">${x?.done ? icon('check') : i}</span><span class="grow"><span class="t">${esc(d.title)}</span><br><span class="s">${esc(d.ref.label)}${x?.e ? ' · ' + esc(x.e.slice(0, 60)) : ''}</span></span>${icon('chevron-right')}</a>`; }).join('')}</div>
     <details class="understand sj-group"><summary>${icon('users')} Small-group guide ${icon('chevron-right').replace('aria-hidden', 'class="chev" aria-hidden')}</summary>
       <div class="ublk"><h4>Open</h4><p>Pray briefly. Then go around: what verse did you write out this week, and why that one?</p></div>
@@ -192,7 +193,8 @@ async function session(main, s, n) {
       <p class="muted">Turn the verse into a prayer. Thank him, confess, ask. Use his words, then your own.</p>
       ${ta('g', 'Lord, ...', 5)}`,
     execute: () => `<div class="eyebrow c">E · Execute</div><h2 class="h1" style="margin-top:6px">One thing. Today.</h2>
-      <p class="muted" style="margin-top:6px">Not a resolution. One specific thing you will do today because of what God showed you. Who, what, when.</p>
+      ${d.dare ? `<button type="button" class="sj-dare${e.dared ? ' on' : ''}" id="sjDare" aria-pressed="${!!e.dared}"><span class="sj-dk">${icon('zap')} Today's dare</span><span class="sj-dt">${esc(d.dare)}</span><span class="sj-dc">${icon('check')} <span>${e.dared ? 'Done. Well fought.' : 'Tap when you\'ve done it'}</span></span></button>` : ''}
+      <p class="muted" style="margin-top:12px">Or write your own: one specific thing you will do today because of what God showed you. Who, what, when.</p>
       ${ta('e', 'Today I will ...', 3)}
       <div class="acts"><button class="btn cc" type="button" id="sjFinish">${icon(e.done ? 'check-circle-2' : 'flame')} ${e.done ? 'Saved' : 'Finish and save'}</button></div>
       <div id="sjDone"></div>`,
@@ -217,6 +219,7 @@ async function session(main, s, n) {
     if (STEPS[step] === 'find') { passage($('#sjText'), d); writeVerse(d); $('#sjWrote').onchange = (ev) => save('wrote', ev.target.checked); }
     main.querySelector('[data-reread]')?.addEventListener('click', () => { step = 1; draw(); });
     $('#sjFinish')?.addEventListener('click', () => finish());
+    $('#sjDare')?.addEventListener('click', (ev) => { const b = ev.currentTarget; save('dared', !e.dared); b.classList.toggle('on', !!e.dared); b.setAttribute('aria-pressed', !!e.dared); b.querySelector('.sj-dc span').textContent = e.dared ? 'Done. Well fought.' : 'Tap when you\'ve done it'; if (e.dared) navigator.vibrate?.(30); });
   };
   const finish = () => {
     main.querySelectorAll('.sj-ta').forEach((t) => { e[t.dataset.k] = t.value; });
