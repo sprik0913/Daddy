@@ -40,6 +40,7 @@ fact: The genealogies may skip generations, as Bible genealogies sometimes do. T
 lane: era | Eras
 lane: people | People of faith
 lane: rulers | Rulers in Jesus' world
+lane: emperors | Emperors of Rome
 lane: israel | Kings of Israel (north)
 lane: judah | Kings of all Israel, then Judah (south)
 lane: prophets | Prophets
@@ -191,19 +192,19 @@ item: church | ~1900 | 1950 | The gospel goes global | The church grows fastest 
 item: church | 2026 | 2026 | You are here | Your chapter of the story. What will you do with it? | HEB.12.1-2 | ic=📍
 
 item: rulers | -37 | -4 | Herod the Great | Rebuilt the temple into a wonder of the world, and tried to kill the newborn King. | MAT.2.1-3;MAT.2.16 | ic=👑
-item: rulers | -27 | 14 | Caesar Augustus | His census sent Joseph and Mary to Bethlehem, just as Micah foretold. | LUK.2.1-5 | ic=🦅
+item: emperors | -27 | 14 | Caesar Augustus | His census sent Joseph and Mary to Bethlehem, just as Micah foretold. | LUK.2.1-5 | ic=🦅
 item: rulers | -4 | 6 | Archelaus | Herod's son. Joseph avoided Judea because of him and settled in Nazareth. | MAT.2.22-23
 item: rulers | -4 | 39 | Herod Antipas | Beheaded John the Baptist. Mocked Jesus at his trial. | MRK.6.17-18;LUK.23.8-11
-item: rulers | 14 | 37 | Tiberius Caesar | Emperor when John began preaching and when Jesus was crucified. | LUK.3.1-2
+item: emperors | 14 | 37 | Tiberius Caesar | Emperor when John began preaching and when Jesus was crucified. | LUK.3.1-2
 item: rulers | 18 | 36 | Caiaphas | The high priest who said it was better for one man to die for the people. | JHN.11.49-52
 item: rulers | 26 | 36 | Pontius Pilate | Washed his hands and handed Jesus over. Also named by the Roman historian Tacitus. | MAT.27.24-26
 item: rulers | 41 | 44 | Herod Agrippa I | Killed James, jailed Peter, and was struck down by an angel. | ACT.12.1-3;ACT.12.21-23
-item: rulers | 41 | 54 | Claudius | Expelled the Jews from Rome, which brought Aquila and Priscilla to Paul. | ACT.18.1-3
+item: emperors | 41 | 54 | Claudius | Expelled the Jews from Rome, which brought Aquila and Priscilla to Paul. | ACT.18.1-3
 item: rulers | ~52 | 59 | Felix | Kept Paul in prison two years, hoping for a bribe. | ACT.24.24-27
-item: rulers | 54 | 68 | Nero | Paul appealed to Caesar: this Caesar. Blamed Christians for the fire of Rome. By tradition Peter and Paul died under him. | ACT.25.10-12 | ic=🔥
+item: emperors | 54 | 68 | Nero | Paul appealed to Caesar: this Caesar. Blamed Christians for the fire of Rome. By tradition Peter and Paul died under him. | ACT.25.10-12 | ic=🔥
 item: rulers | ~59 | 62 | Festus | Heard Paul's defense with King Agrippa. "Almost you persuade me." | ACT.26.24-29
-item: rulers | 69 | 79 | Vespasian | His son Titus destroyed Jerusalem in AD 70. |
-item: rulers | 81 | 96 | Domitian | Early Christian tradition places John's exile on Patmos in his reign. | REV.1.9
+item: emperors | 69 | 79 | Vespasian | His son Titus destroyed Jerusalem in AD 70. |
+item: emperors | 81 | 96 | Domitian | Early Christian tradition places John's exile on Patmos in his reign. | REV.1.9
 
 item: world | ~-1754 | -1754 | Code of Hammurabi | A Babylonian king carves one of the oldest law codes. Moses' law comes centuries later. | | ic=📜
 item: world | -1279 | -1213 | Ramesses II | Egypt's most famous pharaoh. Those who date the Exodus late place it in his reign. | | ic=🐫
@@ -302,14 +303,65 @@ seg: rome | -509 | -27 | Republic | Ends with Julius Caesar and civil war.
 seg: rome | -27 | 476 | Roman Empire | The world Jesus was born into.
 seg: rome | 476 | 1453 | Byzantine Empire | The eastern empire, from Constantinople.
 seg: rome | 1453 | 1922 | Ottoman Empire |
-nation: europe | Europe and Britain | tan
-seg: europe | 43 | 410 | Roman Britain |
-seg: europe | 410 | 800 | Barbarian kingdoms | Franks, Goths, Anglo-Saxons. Missionaries like Patrick and Boniface.
-seg: europe | 800 | 1066 | Charlemagne and the Vikings |
-seg: europe | 1066 | 1517 | Middle Ages | Cathedrals, crusades and the Black Death.
-seg: europe | 1517 | 1648 | Reformation and wars of religion |
-seg: europe | 1648 | 1914 | Modern Europe | Revivals, missions and empires.
-seg: europe | 1914 | 2030 | World wars to today |
+nation: britain | Britain | red
+seg: britain | 43 | 410 | Roman Britain |
+seg: britain | 410 | 1066 | Anglo-Saxons | Patrick, Columba and Aidan bring the gospel to the British Isles.
+seg: britain | 1066 | 1154 | Normans | William the Conqueror.
+seg: britain | 1154 | 1485 | Plantagenets | Magna Carta (1215). Wycliffe's English Bible (1382).
+seg: britain | 1485 | 1603 | Tudors | Henry VIII breaks with Rome. Tyndale's New Testament. Elizabeth I.
+seg: britain | 1603 | 1714 | Stuarts | The King James Bible (1611).
+seg: britain | 1714 | 1837 | Hanoverians | Wesley and Whitefield preach; Wilberforce fights the slave trade.
+seg: britain | 1837 | 1901 | Victoria | Spurgeon preaches in London; missionaries go out across the world.
+seg: britain | 1901 | 1952 | World wars |
+seg: britain | 1952 | 2022 | Elizabeth II |
+seg: britain | 2022 | 2030 | Charles III |
+nation: france | France | blue
+seg: france | 481 | 751 | Merovingians | Clovis is baptized (about 496).
+seg: france | 751 | 987 | Carolingians | Charlemagne is crowned emperor in 800.
+seg: france | 987 | 1328 | Capetians | The great cathedrals rise.
+seg: france | 1328 | 1589 | Valois | Joan of Arc. Calvin flees to Geneva.
+seg: france | 1589 | 1792 | Bourbons | Louis XIV, the Sun King.
+seg: france | 1792 | 1804 | Revolution |
+seg: france | 1804 | 1815 | Napoleon |
+seg: france | 1815 | 1870 | Kings and Second Empire |
+seg: france | 1870 | 1940 | Third Republic |
+seg: france | 1940 | 1958 | War and Fourth Republic |
+seg: france | 1958 | 2030 | Fifth Republic |
+nation: germany | Germany | tan
+seg: germany | 843 | 962 | East Francia |
+seg: germany | 962 | 1806 | Holy Roman Empire | Luther posts his 95 Theses in Wittenberg (1517).
+seg: germany | 1806 | 1871 | German states |
+seg: germany | 1871 | 1918 | German Empire |
+seg: germany | 1918 | 1933 | Weimar Republic |
+seg: germany | 1933 | 1945 | Nazi Germany | Dietrich Bonhoeffer resists and is executed in 1945.
+seg: germany | 1945 | 1990 | Divided Germany |
+seg: germany | 1990 | 2030 | Germany |
+nation: spain | Spain | gold
+seg: spain | -218 | 409 | Roman Spain | Paul hoped to preach in Spain (Romans 15:24).
+seg: spain | 409 | 711 | Visigoths |
+seg: spain | 711 | 1492 | Moors and Reconquista |
+seg: spain | 1492 | 1700 | Spanish Empire |
+seg: spain | 1700 | 1931 | Bourbon Spain |
+seg: spain | 1931 | 1975 | Republic, war and Franco |
+seg: spain | 1975 | 2030 | Kingdom of Spain |
+nation: russia | Russia | purple
+seg: russia | 862 | 1240 | Kievan Rus | Prince Vladimir is baptized in 988.
+seg: russia | 1240 | 1480 | Mongol rule |
+seg: russia | 1480 | 1721 | Tsars of Muscovy | Ivan the Terrible.
+seg: russia | 1721 | 1917 | Russian Empire | Peter the Great to Nicholas II.
+seg: russia | 1917 | 1991 | Soviet Union | The church survives decades of persecution.
+seg: russia | 1991 | 2030 | Russia |
+nation: india | India | green
+seg: india | -1500 | -500 | Vedic age |
+seg: india | -500 | -322 | Kingdoms of the Ganges | The Buddha teaches.
+seg: india | -322 | -185 | Maurya Empire | Ashoka.
+seg: india | -185 | 320 | Many kingdoms | By ancient tradition the apostle Thomas reaches India.
+seg: india | 320 | 550 | Gupta Empire |
+seg: india | 550 | 1206 | Regional kingdoms |
+seg: india | 1206 | 1526 | Delhi Sultanate |
+seg: india | 1526 | 1857 | Mughal Empire | The Taj Mahal. William Carey arrives in 1793.
+seg: india | 1858 | 1947 | British India |
+seg: india | 1947 | 2030 | Republic of India |
 nation: china | China | yellow
 seg: china | -2070 | -1600 | Xia | China's traditional first dynasty.
 seg: china | -1600 | -1046 | Shang |
@@ -389,3 +441,77 @@ wfact: -221 | While China's first emperor linked the Great Wall, the Old Testame
 wfact: -30 | Julius Caesar (44 BC) and Cleopatra (30 BC) died about a generation before Jesus was born. | GAL.4.4
 wfact: A874 | Adam was still alive when Lamech, Noah's father, was born. Methuselah could have heard about Eden from Adam and told Noah. | GEN.5.5
 wfact: A1656 | By Genesis' numbers, Methuselah died the year of the Flood. He lived 969 years, the longest in Scripture. | GEN.5.27
+
+item: emperors | 37 | 41 | Caligula | Ordered his statue set up in the Jerusalem temple. He died first. |
+item: emperors | 79 | 81 | Titus | Destroyed Jerusalem as a general in AD 70. |
+item: emperors | 98 | 117 | Trajan | Ruled that Christians were not to be hunted, but were to be executed if accused and they refused to recant. |
+item: emperors | 117 | 138 | Hadrian | Rebuilt Jerusalem as a pagan city after the last revolt. |
+item: emperors | 161 | 180 | Marcus Aurelius | Philosopher emperor. Justin Martyr and Polycarp died in the persecutions of his era. |
+item: emperors | 249 | 251 | Decius | The first empire-wide persecution. |
+item: emperors | 284 | 305 | Diocletian | The Great Persecution: Bibles burned, churches destroyed. |
+item: emperors | 306 | 337 | Constantine | Ended the persecution and called the Council of Nicaea. | | ic=☧
+item: emperors | 379 | 395 | Theodosius I | Made Christianity the official faith of the empire (380). |
+item: emperors | 527 | 565 | Justinian | Built the Hagia Sophia in Constantinople. |
+
+item: church | ~35 | 107 | Ignatius | Bishop of Antioch, martyred in Rome. "I am God's wheat." |
+item: church | ~69 | 155 | Polycarp | Disciple of John. "Eighty-six years I have served him, and he has done me no wrong." |
+item: church | ~100 | 165 | Justin Martyr | Philosopher who defended the faith and died for it. |
+item: church | ~130 | 202 | Irenaeus | Taught against the false teachers; a student of Polycarp. |
+item: church | ~155 | 240 | Tertullian | "The blood of the martyrs is the seed of the church." |
+item: church | ~296 | 373 | Athanasius | Stood for Christ's full deity "against the world." |
+item: church | 354 | 430 | Augustine | "Our heart is restless until it rests in you." | ROM.13.13-14
+item: church | ~347 | 407 | John Chrysostom | "Golden-mouthed" preacher of Constantinople. |
+item: church | 1090 | 1153 | Bernard of Clairvaux | |
+item: church | ~1330 | 1384 | John Wycliffe | Put the whole Bible into English. |
+item: church | ~1372 | 1415 | Jan Hus | Burned at the stake for preaching the Bible. |
+item: church | 1483 | 1546 | Martin Luther | "Here I stand." | ROM.1.17
+item: church | ~1494 | 1536 | William Tyndale | Translated the New Testament into English and was executed for it. |
+item: church | 1509 | 1564 | John Calvin | |
+item: church | ~1514 | 1572 | John Knox | "Give me Scotland, or I die." |
+item: church | 1628 | 1688 | John Bunyan | Wrote The Pilgrim's Progress in jail. |
+item: church | 1703 | 1791 | John Wesley | His heart was "strangely warmed." |
+item: church | 1703 | 1758 | Jonathan Edwards | |
+item: church | 1714 | 1770 | George Whitefield | Preached to crowds of tens of thousands, often in the open air. |
+item: church | 1761 | 1834 | William Carey | "Expect great things from God; attempt great things for God." |
+item: church | 1832 | 1905 | Hudson Taylor | |
+item: church | 1834 | 1892 | Charles Spurgeon | |
+item: church | 1837 | 1899 | D. L. Moody | A shoe salesman who preached to millions. |
+item: church | 1918 | 2018 | Billy Graham | |
+
+item: world | 1564 | 1616 | Shakespeare | |
+item: world | 1564 | 1642 | Galileo | |
+item: world | 1643 | 1727 | Isaac Newton | Wrote more about the Bible than about physics. |
+item: world | 1706 | 1790 | Benjamin Franklin | |
+item: world | 1769 | 1769 | Steam engine | James Watt's improved engine. | | ic=🚂
+item: world | 1783 | 1783 | First balloon flight | | | ic=🎈
+item: world | 1844 | 1844 | The telegraph | Morse's first long-distance message: "What hath God wrought." | NUM.23.23 | ic=📡
+item: world | 1809 | 1865 | Abraham Lincoln | |
+item: world | 1876 | 1876 | Telephone | | | ic=☎️
+item: world | 1903 | 1903 | First airplane | | | ic=✈️
+item: world | 1989 | 1989 | The Berlin Wall falls | | | ic=🧱
+
+# ---------- Notes (the boxes of facts, like the old chart) ----------
+# card: year | title | text | refs       (A = years from Adam)
+card: A0 | When did it begin? | Old charts like this one followed Archbishop Ussher (1650) and put creation at 4004 BC. Christians hold different views on the age of the earth. This chart counts years from Adam using the ages in Genesis 5 and 11. | GEN.1.1
+card: A687 | Three men, Adam to Noah | Adam was still alive for the first 243 years of Methuselah's life, and Methuselah lived 600 years alongside Noah. The story of Eden could pass from Adam to Noah through one man. | GEN.5.25-27
+card: A1657 | Noah's three sons | Shem: Elam, Asshur, Arpachshad, Lud, Aram. Ham: Cush, Mizraim (Egypt), Put, Canaan. Japheth: Gomer, Magog, Madai, Javan (the Greeks), Tubal, Meshech, Tiras. "From these the nations spread abroad on the earth." | GEN.10.32
+card: -550 | The 7 Wonders | The Great Pyramid, the Hanging Gardens of Babylon, the Temple of Artemis at Ephesus (Acts 19), the Statue of Zeus, the Mausoleum, the Colossus of Rhodes (Paul sailed past it, Acts 21:1) and the Lighthouse of Alexandria. | ACT.19.27
+card: -300 | The 400 silent years | No new prophet from Malachi to John the Baptist. Persia, Alexander, the Ptolemies and the Seleucids rule. The Scriptures go into Greek, synagogues spread, Pharisees and Sadducees rise, and Rome builds roads. "When the fullness of time had come, God sent forth his Son." | GAL.4.4-5
+card: 60 | What happened to the Twelve | Scripture tells us Herod killed James with the sword. Early tradition says Peter was crucified in Rome, Andrew in Greece, Thomas reached India, and John died old in Ephesus. Most of the rest, tradition says, died as martyrs. | ACT.12.1-2
+card: 95 | The seven churches | Jesus sent Revelation to Ephesus, Smyrna, Pergamum, Thyatira, Sardis, Philadelphia and Laodicea. Some were faithful, some asleep, one lukewarm. | REV.1.11
+card: 325 | Creeds and councils | Nicaea (325): Jesus is fully God. Constantinople (381): the Holy Spirit is God. Chalcedon (451): Jesus is one person, fully God and fully man. | JHN.1.1
+card: 1000 | How we got the Bible | The Old Testament was written over about a thousand years, the New Testament in about fifty. Jerome's Latin Bible (405), Wycliffe's English (1382), Gutenberg's press (1455), Tyndale (1526), the King James (1611), the Dead Sea Scrolls (1947). | 2TI.3.16-17
+card: 1520 | Five "alones" | The Reformation's cry: Scripture alone, grace alone, faith alone, Christ alone, to the glory of God alone. | EPH.2.8-9
+card: 1740 | Revivals and missions | The Great Awakening (Whitefield, Wesley, Edwards), then Carey to India, Judson to Burma, Hudson Taylor to China, Livingstone to Africa. | MAT.24.14
+card: 1880 | Where the old chart ends | The first edition of this kind of chart was printed in 1871. Since then the church has grown the fastest in Africa, Asia and Latin America. The story is still being written. | REV.7.9-10
+
+# ---------- The line of Cain (dates unknown; drawn for the family tree only) ----------
+# cain: name | father | note | refs
+cain: Abel | Adam | Offered his best to God. Killed by his brother. | GEN.4.4-8;HEB.11.4
+cain: Cain | Adam | The first murderer. "Am I my brother's keeper?" | GEN.4.8-9
+cain: Enoch | Cain | Cain built a city and named it after him. Not the Enoch who walked with God. | GEN.4.17
+cain: Irad | Enoch | | GEN.4.18
+cain: Mehujael | Irad | | GEN.4.18
+cain: Methushael | Mehujael | | GEN.4.18
+cain: Lamech | Methushael | Boasted of killing a man. Not Noah's father. | GEN.4.23-24
+cain: Jabal, Jubal, Tubal-cain | Lamech | The first herdsmen, musicians and metalworkers. | GEN.4.20-22

@@ -1337,6 +1337,9 @@ body.tl-full .tl-moment{max-height:120px;overflow:auto}
 .tp-svg .tp-cap{font-size:11px;font-weight:800;letter-spacing:.02em;paint-order:stroke;stroke:#fff4d6;stroke-width:4px;stroke-linejoin:round}
 .tp-svg .tp-mark{font-size:11px;font-weight:800;fill:#1d6fd1;letter-spacing:.1em}
 .tp-svg .tp-flow{font-size:11px;font-weight:800;fill:#7a3e12;paint-order:stroke;stroke:#fff4d6;stroke-width:3px}
+.tp-svg .tp-ctitle{font-size:11px;font-weight:900;letter-spacing:.02em;fill:#1a1a1a;pointer-events:none}
+.tp-svg .tp-ctext{font-family:var(--font-body,system-ui);font-size:10px;font-weight:600;fill:#2a2a2a;pointer-events:none}
+.tp-svg .tp-card{cursor:pointer}
 .tp-svg .tp-pin{font-size:10px;font-weight:800;paint-order:stroke;stroke:#fff4d6;stroke-width:3px;pointer-events:none}
 .tp-svg .tl-hit:hover rect,.tp-svg .tl-hit:focus rect{stroke-width:3}
 .tp-pic .pop{transition:transform .28s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:50% 100%}

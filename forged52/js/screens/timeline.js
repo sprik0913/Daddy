@@ -1,6 +1,7 @@
 // BIBLE TIMELINE: one long cartoon chart, in the spirit of the old fold-out "synchronological" charts (original
 // FORGED52 artwork and text). From Adam to today: the patriarchs' lives as wavy rivers, then Bible history, then the nations
-// flowing side by side (Israel, Egypt, Babylon, Greece, Rome, China...), world events and church history.
+// flowing side by side (Israel, Egypt, Babylon, Greece, Rome, Britain, France, China...), emperors, world events,
+// church history and boxes of notes, laid out like the 1870s Adams chart but drawn fresh as a cartoon.
 // A line in the middle shows everything happening at that moment. Data: data/timeline.json (content/timeline).
 // Routes: #timeline, #timeline-adam (starts at Adam), #timeline-<year> (e.g. #timeline--221 for 221 BC)
 import { FLAGS } from '../config.js';
@@ -14,7 +15,7 @@ import { ART } from './timeline-art.js';
 const INK = '#1a1a1a';
 const PAL = { red: '#ff6b5b', gold: '#ffc93c', green: '#6fd36f', blue: '#5cb8ff', pink: '#ff9ec4', tan: '#e7a86a', yellow: '#ffe45c', purple: '#b18cff', sky: '#7fd6ff', sand: '#ffd98a', olive: '#c6e06a' };
 const CYCLE = ['red', 'gold', 'green', 'blue', 'pink', 'tan', 'yellow', 'purple', 'olive', 'sky'];
-const LANE_P = { era: null, people: 'gold', rulers: 'sky', israel: 'red', judah: 'gold', prophets: 'green', promise: 'yellow', events: 'tan', world: 'sand', church: 'purple' };
+const LANE_P = { era: null, people: 'gold', rulers: 'sky', israel: 'red', judah: 'gold', prophets: 'green', promise: 'yellow', events: 'tan', world: 'sand', church: 'purple', emperors: 'pink' };
 const BIBLE = ['people', 'prophets', 'israel', 'judah', 'rulers', 'promise', 'events'];
 const GEN_DUP = new Set(['Abraham', 'Isaac', 'Jacob (Israel)', 'Joseph']); // already drawn as rivers
 let zoom = 1;
@@ -53,7 +54,7 @@ function chart(el, T, start) {
   const fmtYear = (y) => (y < T.abraham.bc ? `Year ${y - OFF} from Adam` : yrs(y));
 
   const draw = (midYear) => {
-    const SEGS = [[FIRST, -2200, 0.62], [-2200, -50, 1.3], [-50, 100, 5], [100, 1400, 0.42], [1400, LAST, 0.95]];
+    const SEGS = [[FIRST, -2200, 0.62], [-2200, -50, 1.3], [-50, 100, 5], [100, 1400, 0.55], [1400, LAST, 1.7]];
     const segs = []; let px = 0;
     for (const [a, b, k] of SEGS) { segs.push([a, b, k * zoom, px]); px += (b - a) * k * zoom; }
     const x = (y) => { for (const [a, b, k, p] of segs) if (y <= b) return p + (Math.max(y, a) - a) * k; return px; };
@@ -81,7 +82,32 @@ function chart(el, T, start) {
     pics.forEach((p) => { const py = Y + p.r * 84, pc = T.pics[p.i]; out.push(`<g class="tl-hit tp-pic" data-p="${p.i}" tabindex="0" role="button" aria-label="${esc(pc.t)}"><rect x="${p.cx - PW / 2}" y="${py}" width="${PW}" height="80" fill="transparent"/><g class="pop"><svg x="${p.cx - PW / 2}" y="${py}" width="${PW}" height="${PH}" viewBox="0 0 80 64" overflow="visible">${ART[pc.p] || ''}</svg></g><text class="tp-cap" x="${p.cx}" y="${py + PH + 14}" text-anchor="middle">${esc(pc.t)}</text></g>`); });
     Y += picRows * 84 + 4; rule(Y); Y += 12;
 
+    // note cards, like the boxes of facts on the old printed charts
+    const wrap = (t, n) => { const w = t.split(' '), L = ['']; w.forEach((q) => { if ((L[L.length - 1] + ' ' + q).trim().length > n) L.push(q); else L[L.length - 1] = (L[L.length - 1] + ' ' + q).trim(); }); return L; };
+    const CW = 196, cards = pack((T.cards || []).map((c, i) => { const x1 = Math.max(8, x(c.am ? am(c.y) : c.y) - CW / 2); return { i, x1, ext: x1 + CW }; }), 6);
+    if (cards.length) {
+      heading('Notes from the story', Y + 10, INK); Y += 18;
+      cards.forEach((q) => {
+        const c = T.cards[q.i], cy = Y + q.r * 112, L = wrap(c.x, 34), more = L.length > 5, lines = L.slice(0, 5);
+        if (more) lines[4] = lines[4].replace(/[.,;:]?$/, '…');
+        out.push(`<g class="tl-hit tp-card" data-c="${q.i}" tabindex="0" role="button" aria-label="${esc(c.t)}"><rect x="${q.x1 + 3}" y="${cy + 3}" width="${CW}" height="102" rx="10" fill="${INK}"/><rect x="${q.x1}" y="${cy}" width="${CW}" height="102" rx="10" fill="#fffbe8" stroke="${INK}" stroke-width="2"/><rect x="${q.x1}" y="${cy}" width="${CW}" height="22" rx="10" fill="${PAL[CYCLE[q.i % CYCLE.length]]}" stroke="${INK}" stroke-width="2"/><text class="tp-ctitle" x="${q.x1 + 9}" y="${cy + 15}">${esc(c.t)}</text>${lines.map((l, k) => `<text class="tp-ctext" x="${q.x1 + 9}" y="${cy + 38 + k * 13}">${esc(l)}</text>`).join('')}</g>`);
+      });
+      Y += Math.max(1, ...cards.map((q) => q.r + 1)) * 112 + 4; rule(Y); Y += 12;
+    }
+
     // genealogy rivers
+    const adamX = x(OFF);
+    if (T.cain?.length) {
+      // Cain's family: Genesis gives no ages, so these are drawn as a small tree beside Adam, not to scale
+      heading("Cain's line (Genesis 4, no dates given)", Y + 10, INK, 8, adamX + 400); Y += 18;
+      const CR = 15, cy0 = Y;
+      T.cain.forEach((c, i) => {
+        const depth = c.f === 'Adam' ? 0 : T.cain.findIndex((o) => o.n === c.f), px1 = adamX + 10 + Math.max(0, depth) * 46, y = cy0 + i * CR + 8, w = Math.max(90, lblW(c.n.toUpperCase(), 10) + 14);
+        const fy = c.f === 'Adam' ? cy0 - 6 : cy0 + T.cain.findIndex((o) => o.n === c.f) * CR + 8;
+        out.push(`<g class="tl-hit" data-cn="${i}" tabindex="0" role="button" aria-label="${esc(c.n)}"><path d="M${px1 - 14} ${fy}C${px1 - 14} ${y} ${px1 - 8} ${y} ${px1} ${y}" fill="none" stroke="${INK}" stroke-width="1.1" stroke-dasharray="2 2"/><path d="M${px1} ${y}H${px1 + w}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${px1} ${y}H${px1 + w}" stroke="${c.n === 'Abel' ? PAL.sky : '#b9a88c'}" stroke-width="9" stroke-linecap="round"/><text class="tp-gen" x="${px1 + 4}" y="${y + 3.5}">${esc(c.n.toUpperCase())}</text></g>`);
+      });
+      Y = cy0 + T.cain.length * CR + 10;
+    }
     heading('The line of promise: from Adam to Joseph', Y + 10, INK, 8, x(-1790) - 300); Y += 18;
     const GT = Y, GR = 16;
     G.forEach((g, i) => {
@@ -152,7 +178,7 @@ function chart(el, T, start) {
 
     // world events and church history
     rule(Y); Y += 8;
-    ['world', 'church'].map((id) => T.lanes.find((l) => l.id === id)).filter(Boolean).forEach(drawLane);
+    ['emperors', 'world', 'church'].map((id) => T.lanes.find((l) => l.id === id)).filter(Boolean).forEach(drawLane);
     Y += 4; axis(Y); Y += 22;
     const H = Y;
 
@@ -185,6 +211,8 @@ function chart(el, T, start) {
     wire('svg [data-i]', (b) => openItem(+b.dataset.i));
     wire('svg [data-n]', (b) => openSeg(b.dataset.n, +b.dataset.k));
     wire('svg [data-p]', (b) => openPic(+b.dataset.p));
+    wire('svg [data-c]', (b) => { const c = T.cards[+b.dataset.c]; detail(c.t, fmtYear(c.am ? am(c.y) : c.y), c.x, c.refs); });
+    wire('svg [data-cn]', (b) => { const c = T.cain[+b.dataset.cn]; detail(c.n, `Son of ${c.f} · Genesis gives no ages for this line`, c.note, c.refs); });
     el.querySelectorAll('[data-j]').forEach((b) => b.onclick = () => go(+b.dataset.j, true));
     el.querySelectorAll('[data-wf]').forEach((b) => b.onclick = () => { const f = T.wfacts[+b.dataset.wf], y = f.am ? am(f.y) : f.y; el.querySelector('.tl-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); go(y, true); detail('Did you know?', fmtYear(y), f.t, f.refs); });
     el.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { const f = T.facts[+b.dataset.f]; detail('Did you know?', '', f.t, f.refs); });
@@ -204,7 +232,7 @@ function chart(el, T, start) {
       const rows = [];
       const alive = G.filter((g) => g.s <= y && g.e >= y);
       if (alive.length) rows.push(['Alive then', alive.map((g) => `<button class="tl-chip" type="button" data-mg="${G.indexOf(g)}"><b>${esc(g.n)}</b> age ${y - g.s}</button>`)]);
-      for (const l of [T.lanes.find((q) => q.id === 'era'), ...lanes, ...['world', 'church'].map((id) => T.lanes.find((q) => q.id === id))]) { const a = T.items.filter((i) => i.l === l.id && i.s <= y1 && i.e >= y0); if (a.length) rows.push([l.t, a.map((i) => `<button class="tl-chip ${i.j || ''}" type="button" data-mi="${T.items.indexOf(i)}">${esc((i.ic ? i.ic + ' ' : '') + i.t)}</button>`)]); }
+      for (const l of [T.lanes.find((q) => q.id === 'era'), ...lanes, ...['emperors', 'world', 'church'].map((id) => T.lanes.find((q) => q.id === id))]) { const a = T.items.filter((i) => i.l === l.id && i.s <= y1 && i.e >= y0); if (a.length) rows.push([l.t, a.map((i) => `<button class="tl-chip ${i.j || ''}" type="button" data-mi="${T.items.indexOf(i)}">${esc((i.ic ? i.ic + ' ' : '') + i.t)}</button>`)]); }
       const nat = T.nations.flatMap((n) => n.segs.map((g, k) => [n, g, k]).filter(([, g]) => g.s <= y1 && g.e >= y0));
       if (nat.length) rows.push(['The nations', nat.map(([n, g, k]) => `<button class="tl-chip" type="button" data-mn="${n.id}" data-mk="${k}"><b>${esc(n.t)}</b> ${esc(g.t)}</button>`)]);
       const pics = T.pics.map((p, i) => [p, i]).filter(([p]) => { const py = p.am ? am(p.y) : p.y; return py >= y0 - 2 && py <= y1 + 2; });

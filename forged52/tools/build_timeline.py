@@ -6,7 +6,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_study as S
 
-gen, facts, lanes, items, wfacts, nations, pics = [], [], [], [], [], [], []
+gen, facts, lanes, items, wfacts, nations, pics, cards, cain = [], [], [], [], [], [], [], [], []
 yr_any = lambda v: ('A', int(v[1:])) if v.startswith('A') else (None, int(v))
 born = {}
 yr = lambda v: (int(v.lstrip('~')), v.startswith('~'))
@@ -50,8 +50,14 @@ for n, raw in enumerate(open(os.path.join(S.ROOT, 'content/timeline/timeline.txt
         y, pic, cap, refs = (parts + [''] * 4)[:4]; a, v = yr_any(y); p = {'y': v, 'p': pic, 't': cap, 'refs': S.refs(refs, where, text=False)}
         if a: p['am'] = 1
         pics.append(p)
+    elif kind == 'card':
+        y, title, text, refs = (parts + [''] * 4)[:4]; a, v = yr_any(y); c = {'y': v, 't': title, 'x': text, 'refs': S.refs(refs, where, text=False)}
+        if a: c['am'] = 1
+        cards.append(c)
+    elif kind == 'cain':
+        n, f, note, refs = (parts + [''] * 4)[:4]; cain.append({'n': n, 'f': f, 'note': note, 'refs': S.refs(refs, where, text=False)})
     else: S.problems.append(f'{where}: unknown line')
 if S.problems:
     print('\n'.join(S.problems)); sys.exit(1)
-json.dump({'draft': True, 'gen': gen, 'facts': facts, 'lanes': lanes, 'items': items, 'wfacts': wfacts, 'nations': nations, 'pics': pics, 'abraham': {'am': born['Abraham'], 'bc': -2166}}, open(os.path.join(S.ROOT, 'data/timeline.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'draft': True, 'gen': gen, 'facts': facts, 'lanes': lanes, 'items': items, 'wfacts': wfacts, 'nations': nations, 'pics': pics, 'cards': cards, 'cain': cain, 'abraham': {'am': born['Abraham'], 'bc': -2166}}, open(os.path.join(S.ROOT, 'data/timeline.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'timeline.json: {len(gen)} generations (Adam to Joseph, {gen[-1]["d"]} years), {len(items)} items in {len(lanes)} lanes')
