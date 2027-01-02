@@ -11,6 +11,8 @@ This repo sets up:
 - **Themes** you can switch with one command, with photo wallpapers.
 - **Sprik Home**, our own smaller launcher, as an alternative (`sprik`).
 
+Also in this repo, unrelated to the TV: **[Higgsfield studio](higgsfield/README.md)**, a web app for making AI images and videos.
+
 ## What you need
 - A computer (Windows, Mac or Linux) on the same Wi-Fi as the TV.
 - **adb**: download "SDK Platform-Tools" from

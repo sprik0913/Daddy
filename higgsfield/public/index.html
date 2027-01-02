@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="referrer" content="no-referrer">
+<title>Higgsfield studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <form id="composer" autocomplete="off">
+    <h1>Studio</h1>
+    <div class="tabs" role="group" aria-label="What to make">
+      <button type="button" data-kind="image" aria-pressed="false">Image</button>
+      <button type="button" data-kind="video" aria-pressed="true">Video</button>
+    </div>
+
+    <label for="prompt">Describe it</label>
+    <textarea id="prompt" rows="5" placeholder="A slow tracking shot along a lake road at dusk, headlights on, light rain"></textarea>
+
+    <label for="model">Model</label>
+    <select id="model"></select>
+    <p id="blurb" class="hint"></p>
+
+    <div id="photos">
+      <span class="label" id="photo-label">Photo</span>
+      <div id="thumbs"></div>
+      <label class="add" id="add">Add a photo<input id="file" type="file" accept="image/*" multiple></label>
+      <p id="photo-hint" class="hint"></p>
+    </div>
+
+    <div id="options"></div>
+    <details id="more"><summary>Camera and look</summary><div id="creative"></div></details>
+
+    <div class="go">
+      <button id="go" type="submit">Generate</button>
+      <p id="cost" class="hint" aria-live="polite"></p>
+      <p id="error" role="alert"></p>
+    </div>
+  </form>
+
+  <section aria-labelledby="h-work">
+    <h2 id="h-work">Your work</h2>
+    <p id="empty">Nothing here yet. Images and videos you generate show up here, newest first. Higgsfield deletes them after about 7 days, so save the ones you like.</p>
+    <div id="grid"></div>
+  </section>
+</main>
+
+<dialog id="lock" aria-labelledby="h-lock">
+  <form id="unlock">
+    <h2 id="h-lock">Enter passcode</h2>
+    <input id="passcode" type="password" autocomplete="current-password" aria-label="Passcode" required>
+    <button type="submit">Open studio</button>
+    <p id="lock-error" role="alert"></p>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
