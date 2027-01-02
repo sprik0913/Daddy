@@ -29,6 +29,8 @@ let jobs = store.get('jobs', []);
 let styles = null;
 let pendingKey = null; // reused if a submit fails midway, so a retry can't be charged twice
 let costTimer, costRun = 0;
+let estimate = null; // dollars for the current settings
+let filter = 'all';
 
 class ApiError extends Error { constructor(m, status) { super(m); this.status = status; } }
 
@@ -61,6 +63,7 @@ const maxPhotos = () => {
 function setKind(k) {
   kind = k;
   store.set('kind', k);
+  document.body.dataset.mode = k;
   for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === k);
   const list = config.models.filter((m) => m.kind === k);
   $('model').replaceChildren(...list.map((m) => el('option', { value: m.id, textContent: m.name })));
@@ -187,6 +190,7 @@ function payload(prompt) {
 function updateCost() {
   clearTimeout(costTimer);
   const run = ++costRun;
+  estimate = null;
   $('cost').textContent = '';
   if (!config.configured || $('lock').open || photos.some((p) => !p.url)) return;
   costTimer = setTimeout(async () => {
@@ -194,6 +198,7 @@ function updateCost() {
       const r = await api('estimate', { method: 'POST', body: payload('A quiet street at dusk') });
       if (run !== costRun) return;
       const n = Number(r.usd);
+      if (r.usd !== null && Number.isFinite(n)) estimate = n;
       $('cost').textContent = r.usd !== null && Number.isFinite(n) ? `About $${n.toFixed(n < 0.1 ? 3 : 2)}` : r.note || '';
     } catch { /* the estimate is only a convenience */ }
   }, 400);
@@ -205,6 +210,7 @@ async function generate(e) {
   const prompt = $('prompt').value.trim();
   if (!prompt) { $('error').textContent = 'Describe what you want first.'; $('prompt').focus(); return; }
   const body = payload(prompt);
+  const cost = estimate;
   const same = JSON.stringify(body);
   if (pendingKey?.same !== same) pendingKey = { same, key: uuid() };
   $('go').disabled = true;
@@ -212,11 +218,17 @@ async function generate(e) {
   try {
     const r = await api('generate', { method: 'POST', body: { ...body, key: pendingKey.key } });
     pendingKey = null;
-    const job = { id: r.id, status: r.status, kind, model: body.model, name: model().name, prompt, at: Date.now() };
+    const job = { id: r.id, status: r.status, kind, model: body.model, name: model().name, prompt, cost, at: Date.now() };
     jobs.unshift(job);
     saveJobs();
     showJobs();
     follow(job);
+    if (cost === null) { // tapped before the estimate arrived
+      api('estimate', { method: 'POST', body }).then((e) => {
+        const n = Number(e.usd);
+        if (e.usd !== null && Number.isFinite(n)) { job.cost = n; saveJobs(); drawBoard(); }
+      }, () => {});
+    }
     if (matchMedia('(max-width: 820px)').matches) $('h-work').scrollIntoView();
   } catch (err) {
     // A clear refusal means nothing was started; only unclear failures keep the key.
@@ -265,6 +277,36 @@ async function follow(job) {
   following.delete(job.id);
 }
 
+const stage = (j) => ({ queued: 'wait', completed: 'done', failed: 'fail', nsfw: 'fail', canceled: 'off' }[j.status] || 'make');
+function elapsed(job) {
+  const s = Math.max(0, Math.floor((Date.now() - job.at) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+setInterval(() => {
+  for (const c of document.querySelectorAll('.clock')) {
+    const job = jobs.find((j) => j.id === c.closest('.card').dataset.id);
+    if (job) c.textContent = elapsed(job);
+  }
+}, 1000);
+
+function drawBoard() {
+  const n = { wait: 0, make: 0, done: 0, fail: 0, off: 0 };
+  let cost = 0;
+  for (const j of jobs) {
+    n[stage(j)]++;
+    if (j.status === 'completed') cost += j.cost || 0; // only finished work is charged
+  }
+  for (const k of ['wait', 'make', 'done', 'fail']) {
+    $(`n-${k}`).textContent = n[k];
+    $(`n-${k}`).parentNode.classList.toggle('on', n[k] > 0);
+  }
+  $('n-cost').textContent = `$${cost.toFixed(2)}`;
+  const shown = filter === 'all' ? jobs.length : jobs.filter((j) => j.kind === filter).length;
+  $('empty').hidden = jobs.length > 0;
+  $('none').hidden = !jobs.length || shown > 0;
+  $('grid').dataset.filter = filter;
+}
+
 function card(job) {
   let media;
   const expired = job.expires && Date.parse(job.expires) < Date.now();
@@ -279,7 +321,9 @@ function card(job) {
           nsfw: 'Blocked by Higgsfield’s content filter. You were not charged.',
           completed: 'Finished, but Higgsfield sent no file.',
           failed: `${job.error || 'It did not work.'}` }[job.status] || 'Working';
-    media = el('div', { className: 'media' }, el('div', { className: live ? 'wait live' : 'wait', textContent: text }));
+    media = el('div', { className: 'media' }, el('div', { className: live ? 'wait live' : 'wait' },
+      el('strong', { textContent: text }), ...(live ? [el('span', { className: 'clock', textContent: elapsed(job) })] : [])));
+    if (live) media.firstChild.firstChild.after(el('i'));
   }
   const acts = el('div', { className: 'acts' });
   const act = (textContent, onclick) => acts.append(el('button', { type: 'button', textContent, onclick }));
@@ -311,19 +355,22 @@ function card(job) {
   const when = new Date(job.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const n = el('article', { className: 'card' }, media, el('p', { textContent: job.prompt }), el('small', { textContent: `${job.name}, ${when}` }), acts);
   n.dataset.id = job.id;
+  n.dataset.type = job.kind;
+  n.dataset.state = stage(job);
   return n;
 }
 
 // Redraws one card only, so a video playing in another card keeps playing.
 function drawJob(job) {
   for (const n of $('grid').children) if (n.dataset.id === job.id) n.replaceWith(card(job));
+  drawBoard();
 }
 function showJobs() {
   const have = new Map([...$('grid').children].map((n) => [n.dataset.id, n]));
   const keep = new Set(jobs.map((j) => j.id));
   for (const [id, n] of have) if (!keep.has(id)) n.remove();
   for (const j of [...jobs].reverse()) if (!have.has(j.id)) $('grid').prepend(card(j));
-  $('empty').hidden = jobs.length > 0;
+  drawBoard();
 }
 
 async function save(url, job, link) {
@@ -372,10 +419,19 @@ $('file').onchange = (e) => { const f = [...e.target.files]; e.target.value = ''
 $('prompt').value = store.get('prompt', '');
 $('prompt').oninput = () => store.set('prompt', $('prompt').value);
 for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => setKind(b.dataset.kind);
+for (const b of document.querySelectorAll('[data-filter]')) {
+  b.onclick = () => {
+    filter = b.dataset.filter;
+    for (const x of document.querySelectorAll('nav button')) x.setAttribute('aria-pressed', x === b);
+    drawBoard();
+  };
+}
 
 showJobs();
 try {
   config = await api('config');
+  $('link').textContent = config.configured ? 'Key added' : 'No key yet';
+  $('link').className = config.configured ? 'ok' : 'no';
   if (!config.configured) $('error').textContent = 'No Higgsfield key yet. Add it to the server to start generating.';
   if (config.locked) {
     // Checks the saved passcode; a wrong one opens the lock screen.

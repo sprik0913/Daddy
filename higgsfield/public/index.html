@@ -3,16 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#060b18">
 <meta name="referrer" content="no-referrer">
 <title>Higgsfield studio</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+  <h1>Studio</h1>
+  <nav aria-label="Show">
+    <button type="button" data-filter="all" aria-pressed="true">All work</button>
+    <button type="button" data-filter="video" aria-pressed="false">Videos</button>
+    <button type="button" data-filter="image" aria-pressed="false">Images</button>
+  </nav>
+  <p id="link"></p>
+</header>
 <main>
   <form id="composer" autocomplete="off">
-    <h1>Studio</h1>
     <div class="tabs" role="group" aria-label="What to make">
       <button type="button" data-kind="image" aria-pressed="false">Image</button>
       <button type="button" data-kind="video" aria-pressed="true">Video</button>
@@ -43,8 +51,16 @@
   </form>
 
   <section aria-labelledby="h-work">
+    <dl id="board">
+      <div class="s-wait"><dt>Waiting</dt><dd id="n-wait">0</dd></div>
+      <div class="s-make"><dt>Making</dt><dd id="n-make">0</dd></div>
+      <div class="s-done"><dt>Finished</dt><dd id="n-done">0</dd></div>
+      <div class="s-fail"><dt>Didn’t work</dt><dd id="n-fail">0</dd></div>
+      <div class="s-cost"><dt>Estimated spend</dt><dd id="n-cost">$0.00</dd></div>
+    </dl>
     <h2 id="h-work">Your work</h2>
     <p id="empty">Nothing here yet. Images and videos you generate show up here, newest first. Higgsfield deletes them after about 7 days, so save the ones you like.</p>
+    <p id="none" hidden>Nothing of this kind yet.</p>
     <div id="grid"></div>
   </section>
 </main>
